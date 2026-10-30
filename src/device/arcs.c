@@ -3,7 +3,7 @@
  * same system on the same kind of board. A 640x480 panel that is physically
  * 480x640 portrait and mounted turned - the other way round from the Pixel
  * 2's - buttons read straight from the kernel, the RK817 codec, a sysfs
- * backlight and battery, and no radio yet. Its system is plastron:
+ * backlight and battery, and Wi-Fi on the board. Its system is plastron:
  * mainline Linux, Panfrost, SDL2 drawing through KMS.
  *
  * What differs from the Pixel 2 is marked where it is: the turn
@@ -37,6 +37,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <net/if.h>
+#include <netinet/in.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -853,11 +856,34 @@ bool plat_usb_audio_present(void)
  * computer one of its own (S40usbgadget), so the screen shows the same thing
  * every time, cable in or not. Whether a computer is there is left to the
  * screen's browser row, as on the Pixel 2. The ARC-S's DC port is a device
- * and nothing else (its OTG port is the host), so there's no role to ask. */
+ * and nothing else (its OTG port is the host), so there's no role to ask.
+ *
+ * But not while Wi-Fi has an address: then the files go over the air, Over
+ * The Hare, as on the Brick. The ARC-S has both at once, where the Pixel 2's
+ * one port is a cable or a Wi-Fi adapter, never both, and a cable always
+ * offered would leave Over The Hare out of the menu. The same server answers
+ * on both (it listens on every address), so a cable still works then. One
+ * ioctl, asked as menus are built. */
 #define CABLE_ADDR "10.42.0.1"
+
+static bool wifi_has_address(void)
+{
+	struct ifreq ifr;
+	int fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+	bool has;
+
+	if (fd < 0) return false;
+	memset(&ifr, 0, sizeof ifr);
+	snprintf(ifr.ifr_name, sizeof ifr.ifr_name, "wlan0");
+	has = ioctl(fd, SIOCGIFADDR, &ifr) == 0 &&
+	      ((struct sockaddr_in *)&ifr.ifr_addr)->sin_addr.s_addr != 0;
+	close(fd);
+	return has;
+}
 
 bool plat_cable_link(char *addr, size_t n)
 {
+	if (wifi_has_address()) return false;
 	if (addr && n) snprintf(addr, n, "%s", CABLE_ADDR);
 	return true;
 }
@@ -937,9 +963,9 @@ void plat_brightness_set(int level)
 	levels_save();
 }
 
-/* No radio on the board. Wi-Fi is a USB adapter, there while one is plugged
- * in: plastron loads its driver then (usbrole), and wlan0 is the sign. Asked
- * as menus are built, and one access() is all it costs. No Bluetooth. */
+/* Wi-Fi is on the board (an RTL8821CS, rtw88, built into plastron's kernel),
+ * so wlan0 is there from boot; kept as the Pixel 2's test all the same. Asked
+ * as menus are built, and one access() is all it costs. No Bluetooth yet. */
 bool plat_has_wifi(void)      { return access("/sys/class/net/wlan0", F_OK) == 0; }
 bool plat_has_bluetooth(void) { return false; }
 
