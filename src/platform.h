@@ -195,6 +195,13 @@ int         plat_coreopt_count(const char *tag);
 const char *plat_coreopt(const char *tag, int i);
 /* The turbo map for this system, or NULL. */
 const char *plat_turbo_map(const char *tag);
+/* The device's own map for a system and the core running it (the core's
+ * short name, "fceumm"), sent to Diatom in place of the turbo map, or NULL
+ * for none. For a device whose buttons sit unlike the pads the systems had,
+ * so a game gets its own pad's layout; per core as well as per system, as
+ * each core puts a console's buttons on different RetroPad buttons. Optional:
+ * a device file without one gets platform.c's, which says NULL. */
+const char *plat_input_map(const char *tag, const char *core);
 
 /* Where Diatom is actually drawing the game, from its DISPLAY message. False
  * until it has said, which is the standalone path and the first moments of a

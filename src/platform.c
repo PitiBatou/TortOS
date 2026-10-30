@@ -152,6 +152,14 @@ static void turbos_load(void)
 	db_each_prefix(db_lib(), "turbo.", turbo_row, NULL);
 }
 
+/* A device without maps of its own (see platform.h) */
+__attribute__((weak)) const char *plat_input_map(const char *tag, const char *core)
+{
+	(void)tag;
+	(void)core;
+	return NULL;
+}
+
 /* The map for this system, or NULL for one that wants none. */
 const char *plat_turbo_map(const char *tag)
 {

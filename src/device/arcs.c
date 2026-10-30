@@ -377,6 +377,76 @@ static bool fn_chorded;         /* and a volume key was used under it */
 static bool menu_release_next;  /* a MENU tap reported last poll ends this one */
 static in_button vol_as[2] = { IN_NONE, IN_NONE };  /* what each volume key went down as */
 
+/* ---- the games' buttons ---------------------------------------------------- */
+
+/* Each game gets its own console's pad, laid out where that pad had its
+ * buttons, rather than the ARC's labels: TortOS's menus keep the labels. The
+ * ARC's face buttons are A B C along the bottom and X Y Z above, so on a
+ * two-button console A (left) is the pad's left button, B its right one, and
+ * the turbo above each (X over A, Y over B) fires the button below it.
+ *
+ * A map is Diatom's (SETMAP): ARC button : RetroPad button, where the ARC's
+ * buttons are Diatom's a b c x y z l1 r1 l2 r2 (its port/arcs.c) and the
+ * targets are RetroPad names. Two sources on one target fire for either.
+ * Which RetroPad button is which console button is each CORE's choice, so a
+ * map is per system AND core, checked in the core's own source at the commit
+ * shipped (TortOS v2.1.1's cores, 2026-10-31):
+ *
+ *   fceumm, mgba         A = A, B = B (NES and Game Boy: B left, A right)
+ *   snes9x2010           the SNES's own names
+ *   genesis_plus_gx      6-button: Y = A, B = B, A = C, L = X, X = Y, R = Z,
+ *                        SELECT = MODE (b7e79b3, libretro.c); the Master
+ *                        System and Game Gear: B = button 1, A = button 2
+ *                        (INPUT_B is INPUT_BUTTON1, core/input_hw/input.h)
+ *   mednafen_pce_fast    A = I, B = II, Y = III, X = IV, L = V, R = VI,
+ *                        L2 = 2/6-button switch, L3/R3 = turbo switches
+ *                        (bebe2b13, libretro.c's descriptors)
+ *   mednafen_ngp         B = A, A = B (a50d5ac, libretro.c)
+ *
+ * A core added or swapped in needs its own line here, from its source: a
+ * system's map is never assumed to suit another core. A player can override
+ * one with "map.<TAG>.<core>" in the device's database. Where a map is
+ * given, the system's turbo map (turbo.<TAG>, which assumes the Pixel 2's
+ * buttons) is not sent: the turbo is in the map. */
+static const struct { const char *tag, *core, *map; } input_maps[] = {
+	/* NES: A, B -> B, A; turbo B, A */
+	{ "NES",  "fceumm",            "a:b,b:a,x:b~3,y:a~3" },
+	{ "GB",   "mgba",              "a:b,b:a,x:b~3,y:a~3" },
+	{ "GBC",  "mgba",              "a:b,b:a,x:b~3,y:a~3" },
+	/* GBA: the same, its L and R where the ARC's are */
+	{ "GBA",  "mgba",              "a:b,b:a,x:b~3,y:a~3" },
+	/* SNES: Y B along the bottom, X A above (A and C: B, A; X and Y: Y, X),
+	 * and its L and R on C and Z as well as on the shoulders */
+	{ "SFC",  "snes9x2010",        "a:b,b:a,x:y,y:x,c:r1,z:l1" },
+	/* Genesis as labelled: A B C, X Y Z. L1 and R1 stay the core's L and R,
+	 * an extra X and Z */
+	{ "MD",   "genesis_plus_gx",   "a:y,b:b,c:a,x:l1,y:x,z:r1" },
+	/* Master System, Game Gear: A = 1, B = 2 */
+	{ "SMS",  "genesis_plus_gx",   "a:b,b:a,x:b~3,y:a~3" },
+	{ "GG",   "genesis_plus_gx",   "a:b,b:a,x:b~3,y:a~3" },
+	/* PC Engine, 2-button: A = II, B = I. L2 would switch the pad to 6
+	 * buttons and C and Z (RetroPad L3, R3 unmapped) its turbo, so none */
+	{ "PCE",  "mednafen_pce_fast", "a:b,b:a,x:b~3,y:a~3,l2:none,c:none,z:none" },
+	/* Neo Geo Pocket as labelled: A, B */
+	{ "NGP",  "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
+	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
+};
+
+const char *plat_input_map(const char *tag, const char *core)
+{
+	static char own[128];
+	char key[64];
+	size_t i;
+
+	if (!tag || !core) return NULL;
+	snprintf(key, sizeof key, "map.%s.%s", tag, core);
+	if (db_get_str(db_dev(), key, own, sizeof own, NULL) && own[0]) return own;
+	for (i = 0; i < sizeof input_maps / sizeof input_maps[0]; i++)
+		if (!strcmp(input_maps[i].tag, tag) && !strcmp(input_maps[i].core, core))
+			return input_maps[i].map;
+	return NULL;
+}
+
 /* No L2+R2 battery flash, the Pixel 2's ask to its gauge: the ARC-S's lights
  * are plastron's batleds', and TortOS shows the level on screen
  * (plat_battery_lights). */

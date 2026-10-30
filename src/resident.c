@@ -340,9 +340,25 @@ bool plat_resident_send(const char *tag, const char *core, const char *rom,
 		 * not press the button - which cost an hour on 2026-08-31. Diatom logs
 		 * the receiving half for the same reason. */
 		{
-			const char *tm = plat_turbo_map(tag);
-			fprintf(stderr, "turbo: %s %s\n", tag ? tag : "?",
-			        tm && *tm ? tm : "(none)");
+			/* The device's map for the system and core if it has one (it
+			 * carries the turbo too), the system's turbo map otherwise. The
+			 * core by its short name: "fceumm" out of
+			 * .../cores/fceumm_libretro.so. */
+			char name[64];
+			const char *base = strrchr(core, '/'), *end, *tm;
+
+			base = base ? base + 1 : core;
+			end = strstr(base, "_libretro");
+			snprintf(name, sizeof name, "%.*s",
+			         (int)(end ? (size_t)(end - base) : strlen(base)), base);
+			tm = plat_input_map(tag, name);
+			if (tm) {
+				fprintf(stderr, "map: %s %s %s\n", tag ? tag : "?", name, tm);
+			} else {
+				tm = plat_turbo_map(tag);
+				fprintf(stderr, "turbo: %s %s\n", tag ? tag : "?",
+				        tm && *tm ? tm : "(none)");
+			}
 			if (tm && *tm) dsend("SETMAP\tmap=%s", tm);
 		}
 
