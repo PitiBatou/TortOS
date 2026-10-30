@@ -56,12 +56,22 @@ grep -q '^project(mGBA C)$' CMakeLists.txt || { echo "!! CMakeLists edit failed"
 # libretro target appends $ZLIB_LIBRARIES to OS_LIB, but the bundled-zlib path
 # sets ZLIB_LIBRARY, so zlib is compiled and never linked. The core then builds,
 # loads, and dies at dlopen with "undefined symbol: crc32".
+# GCC's own ar and ranlib (-gcc-ar, -gcc-ranlib), not binutils': mGBA's
+# Release build compiles with link-time optimisation, and the bundled zlib's
+# objects are then LTO objects, which binutils' ar can't read without GCC's
+# LTO plugin. Where Docker runs this image natively (an arm64 host) that
+# happened to work; on an x86-64 host, with the cross toolchain, the plain
+# aarch64-linux-gnu-ar couldn't find the plugin ("plugin needed to handle
+# lto object"), the zlib archive came out empty and the check below failed
+# with crc32 undefined (2026-10-31). The gcc- wrappers load the plugin
+# themselves, on either host.
 docker run --rm -v "$SRC:/src" mgba-xbuild bash -lc '
 set -e
 HARD="-D_FORTIFY_SOURCE=2 -fstack-protector-strong -O2"
 cmake -S /src -B /src/bl -DBUILD_LIBRETRO=ON -DSKIP_LIBRARY=ON \
   -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
   -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_AR=/usr/bin/aarch64-linux-gnu-gcc-ar -DCMAKE_RANLIB=/usr/bin/aarch64-linux-gnu-gcc-ranlib \
   -DCMAKE_C_FLAGS="$HARD" \
   -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON -DZLIB_LIBRARIES=zlibstatic \
   -DUSE_FFMPEG=OFF -DUSE_PNG=OFF -DUSE_LIBZIP=OFF -DUSE_SQLITE3=OFF \
