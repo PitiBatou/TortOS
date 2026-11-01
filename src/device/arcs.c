@@ -17,10 +17,12 @@
  * TortOS draws exactly as it does on the Brick, at 1024x768 landscape, into an
  * offscreen texture; plat_present scales that to 640x480 and turns it onto the
  * panel. Measured on this GPU 2026-10-01: a turned present holds the panel's
- * full 60 fps. With an HDMI cable in at start the picture goes there instead,
- * unturned, scaled to a 4:3 frame in the HDMI mode with black either side, and
- * the panel goes dark (hdmi_find); Diatom's port/arcs.c makes the same choice
- * by the same rule, so a game comes up on the screen the shelf is on.
+ * full 60 fps. With an HDMI cable in the picture goes there instead, unturned,
+ * scaled to a 4:3 frame in the HDMI mode with black either side, and the panel
+ * goes dark (hdmi_find); Diatom's port/arcs.c makes the same choice by the
+ * same rule, so a game comes up on the screen the shelf is on. A cable put in
+ * or taken out at the shelf builds the screen again on the other one
+ * (plat_display_changed); during a game Diatom follows it itself.
  *
  * The display is shared with Diatom by passing DRM master:
  * device_display_release before a game presents, device_display_take when the
@@ -66,6 +68,8 @@ static int           panel_w, panel_h; /* the output's mode: the panel, portrait
 static SDL_Rect      pic;              /* where screen_tex lands on it, before the turn */
 static double        pic_turn;         /* 90 on the panel, 0 on HDMI */
 static bool          on_hdmi;
+static int           hdmi_seen = -1;   /* the cable as plat_video_init last found it */
+static Uint32        moved_at;         /* plat_display_changed said yes, for the timing */
 static int           drm_fd = -1;      /* SDL's, for passing the display to Diatom */
 
 SDL_Renderer *plat_renderer(void) { return ren; }
@@ -130,6 +134,24 @@ static void take_from_splash(void)
 	}
 }
 
+/* The HDMI connector's state as the kernel last found it: its interrupt
+ * re-detects the connector on a plug or unplug (dw-hdmi, through
+ * drm_helper_hpd_irq_event), and sysfs reads that, without probing the TV:
+ * 1000 reads took 70 ms on the device, 2026-11-01. 1 connected, 0 not, -1
+ * no such connector. */
+static int hdmi_status(void)
+{
+	char buf[16] = { 0 };
+	int fd = open("/sys/class/drm/card0-HDMI-A-1/status", O_RDONLY | O_CLOEXEC);
+	ssize_t n;
+
+	if (fd < 0) return -1;
+	n = read(fd, buf, sizeof buf - 1);
+	close(fd);
+	if (n <= 0) return -1;
+	return !strncmp(buf, "connected", 9);
+}
+
 /* Black around the picture, then the picture. On the panel, 1024x768 down to
  * 640x480 and a quarter turn CLOCKWISE: the ARC-S's panel is mounted the other
  * way round from the Pixel 2's (its device tree says rotation = <90>, the
@@ -173,15 +195,43 @@ void plat_present(void)
 	} else {
 		show_screen();
 	}
+	if (moved_at) {
+		fprintf(stderr, "video: on the %s %u ms after the cable changed\n",
+		        on_hdmi ? "HDMI" : "panel", (unsigned)(SDL_GetTicks() - moved_at));
+		moved_at = 0;
+	}
 	SDL_SetRenderDrawColor(ren, r, g, b, a);
+}
+
+/* An HDMI cable put in or taken out since plat_video_init, the same reading
+ * twice half a second apart (a plug bounces as it goes in), compared with
+ * what plat_video_init found rather than with on_hdmi, so a cable it could
+ * not use asks once and not every second. Looked at every half second. */
+bool plat_display_changed(void)
+{
+	static Uint32 last;
+	static int pending = -1;
+	Uint32 now = SDL_GetTicks();
+	int st;
+
+	if (now - last < 500) return false;
+	last = now;
+	st = hdmi_status();
+	if (st < 0 || st == hdmi_seen) { pending = -1; return false; }
+	if (st != pending) { pending = st; return false; }
+	pending = -1;
+	moved_at = now;
+	fprintf(stderr, "video: HDMI %s; building the screen again\n",
+	        st ? "connected" : "disconnected");
+	return true;
 }
 
 void plat_draw_to_screen(void) { SDL_SetRenderTarget(ren, screen_tex); }
 
 /* ---- HDMI ------------------------------------------------------------------
  *
- * Used when a cable is in as TortOS starts (taking one out or putting one in
- * later is not followed yet). The mode is set by the file hdmi-mode in the
+ * Used when a cable is in as the screen is built: at start, and again each
+ * time a cable goes in or comes out (plat_display_changed). The mode is set by the file hdmi-mode in the
  * device's userdata, one line such as 1920x1080; without it, 1280x720. Which
  * of the TV's modes that means is decided by hdmi_pick, and Diatom's
  * port/arcs.c (hdmi_pick there too) decides it the same way: the two must
@@ -298,6 +348,7 @@ bool plat_video_init(void)
 		fprintf(stderr, "video init: %s\n", SDL_GetError());
 		return false;
 	}
+	hdmi_seen = hdmi_status();
 	display = hdmi_find(&hdmi_w, &hdmi_h);
 	if (display >= SDL_GetNumVideoDisplays()) {
 		fprintf(stderr, "video: HDMI is display %d of %d to SDL; on the panel\n",
@@ -1095,9 +1146,9 @@ bool plat_usb_audio_present(void)
 	return false;
 }
 
-/* The picture on HDMI (on_hdmi, at start), to a sink that takes sound: one
- * whose ELD, the audio part of its EDID, which the HDMI card's "ELD" control
- * holds, lists an audio format. Its first byte carries the ELD's version in
+/* HDMI connected now, to a sink that takes sound: one whose ELD, the audio
+ * part of its EDID, which the HDMI card's "ELD" control holds, lists an audio
+ * format. Its first byte carries the ELD's version in
  * the top five bits, never 0 in a real one, and its sixth the number of audio
  * formats in its top four. All zeros is no ELD, a DVI monitor; no formats is
  * a sink without sound. Either way the sound stays on the device. The Acer
@@ -1107,7 +1158,10 @@ bool plat_hdmi_audio_present(void)
 	static int fd = -2;
 	struct px_ctl_elem_value c;
 
-	if (!on_hdmi) return false;
+	/* The cable as it is, not the screen the launcher is on: during a game
+	 * Diatom follows the cable itself, and the sound has to move with it,
+	 * as an unplugged HDMI output goes on taking sound without an error. */
+	if (hdmi_status() != 1) return false;
 	if (fd == -2 && (fd = card_ctl_open("HDMI")) < 0)
 		fprintf(stderr, "audio: no HDMI sound card\n");
 	if (fd < 0) return false;

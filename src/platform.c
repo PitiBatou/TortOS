@@ -166,6 +166,12 @@ __attribute__((weak)) bool plat_hdmi_audio_present(void)
 	return false;
 }
 
+/* A device with one screen (see platform.h) */
+__attribute__((weak)) bool plat_display_changed(void)
+{
+	return false;
+}
+
 /* The map for this system, or NULL for one that wants none. */
 const char *plat_turbo_map(const char *tag)
 {

@@ -4,8 +4,31 @@ This is the `arc-s` branch of TortOS, part of RikuGame (陸亀, "tortoise"),
 a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. It adds the
 device's file, `src/device/arcs.c` (its panel, buttons, sound, battery,
 cable and per-system button maps), `sd/arcs/launch.sh`, the `arcs` payload
-in `mk/payload.sh`, and one optional hook in shared code
-(`plat_input_map`). Its libretro cores are TortOS v2.1.1's own.
+in `mk/payload.sh`, and a few small changes to shared code, listed below.
+Its libretro cores are TortOS v2.1.1's own.
+
+## Changes to shared code
+
+Kept small, so upstream merges stay easy. Each optional hook has a weak
+default that leaves the Brick and the GKD Pixel 2 as they were.
+
+- `plat_input_map` (`src/platform.c`, `platform.h`): per-system button maps,
+  sent to Diatom in place of `turbo.<TAG>`.
+- `plat_bt_on_needs_reboot` (`src/bt_menu.c`, `bt_menu.h`): the Bluetooth
+  screen's "at the next boot" wording. Likely wrong on the Brick too; if
+  upstream changes the string, this hook goes.
+- `plat_hdmi_audio_present` (`src/platform.c`, `platform.h`) and the
+  `AOUT_HDMI` destination (`src/audioout.c`, `audioout.h`,
+  `tools/audioout-check.c`, and `aout_now`, `aout_actual` and `aout_apply` in
+  `src/main.c`): HDMI's sound, below Bluetooth and above the speaker.
+- `plat_display_changed` (`src/platform.c`, `platform.h`), polled in
+  `main()`'s loop: an HDMI cable in or out at the shelf.
+- **A pure move in `src/main.c`, for merges:** the screen teardown and
+  rebuild that `launch()` runs around a game without a resident were moved,
+  unchanged, into `video_down()` and `video_up()` just above `launch()`, so
+  the main loop can run them too. The only edits are the indent and
+  `return` becoming `return false` in `video_up()`. An upstream change to
+  either block belongs in those functions now.
 
 ## About this project
 

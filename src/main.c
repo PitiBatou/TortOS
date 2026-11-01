@@ -9767,6 +9767,30 @@ static void respawn_resident(app *a)
 	plat_spawn_detached(argv, NULL, P_ROOT);
 }
 
+/* The screen torn down and built again, by the game run without a resident
+ * below, and by the main loop when the device's screen changes
+ * (plat_display_changed). Moved here as they were. */
+static void video_down(app *a)
+{
+	free_all_textures(a);
+	texload_fonts(false);   /* the workers' fonts go before TTF_Quit */
+	ui_quit();
+	plat_input_quit();
+	plat_video_quit();
+}
+
+static bool video_up(app *a)
+{
+	if (!plat_video_init() || !plat_input_init()) { a->running = false; return false; }
+	a->r = plat_renderer();
+	ui_init(a->r, P_FONT);
+	texload_fonts(true);
+	a->menu_w = 0;   /* fonts reopened: remeasure the panel */
+	prime_sys_window(a);
+	prime_window(a, a->sys_cursor);
+	return true;
+}
+
 static void launch(app *a)
 {
 	sysview *v = &a->view[a->sys_cursor];
@@ -10079,11 +10103,7 @@ static void launch(app *a)
 		 * emulator and became the same one held differently. It has to take
 		 * the display, so this side tears its own down first. */
 		anim_launch(a, 190);
-		free_all_textures(a);
-		texload_fonts(false);   /* the workers' fonts go before TTF_Quit */
-		ui_quit();
-		plat_input_quit();
-		plat_video_quit();
+		video_down(a);
 
 		argv[n++] = elf;
 		argv[n++] = (char *)"--core";            argv[n++] = core;
@@ -10123,13 +10143,7 @@ static void launch(app *a)
 		argv[n] = NULL;
 		fprintf(stderr, "diatom exited %d\n", plat_run(argv, NULL, P_ROOT));
 
-		if (!plat_video_init() || !plat_input_init()) { a->running = false; return; }
-		a->r = plat_renderer();
-		ui_init(a->r, P_FONT);
-		texload_fonts(true);
-		a->menu_w = 0;   /* fonts reopened: remeasure the panel */
-		prime_sys_window(a);
-		prime_window(a, a->sys_cursor);
+		if (!video_up(a)) return;
 		/* The display is ours again and no game is running: the safe moment
 		 * to put a resident emulator back, so the NEXT launch is fast. */
 		respawn_resident(a);
@@ -12386,6 +12400,15 @@ int main(int argc, char *argv[])
 		 * SETAUDIO while idle, so a cable plugged in at the shelf moves the
 		 * sound before the next launch rather than at it. */
 		aout_apply(false);
+
+		/* The device's screen changed under the shelf (an HDMI cable in or
+		 * out, on the RG ARC-S): built again on the new one, as after a game
+		 * without a resident. */
+		if (plat_display_changed()) {
+			video_down(&a);
+			if (!video_up(&a)) break;
+			redraw_now();
+		}
 
 		/* An account answer that outlived its game, merged when it lands, and
 		 * then whatever was waiting on it sent. */

@@ -279,6 +279,14 @@ bool plat_usb_audio_present(void);
  * device with no HDMI output (the Brick, the GKD Pixel 2). */
 bool plat_hdmi_audio_present(void);
 
+/* The screen to draw on has changed under the launcher (an HDMI cable put in
+ * or taken out): true once per change, and the main loop then tears the
+ * screen down and builds it again, as after a game run without the resident,
+ * so plat_video_init picks the new one. Polled every pass at the shelf; cheap.
+ * Optional, with a weak default in platform.c that says no, for a device with
+ * one screen. */
+bool plat_display_changed(void);
+
 /* Files move over the USB cable rather than Wi-Fi: the device's USB port is a
  * network link to a computer (the GKD Pixel 2). True, with the address a
  * browser opens (addr may be NULL); false on a device that moves files over
