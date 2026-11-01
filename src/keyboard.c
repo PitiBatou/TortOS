@@ -277,6 +277,10 @@ kb_result kb_prompt(SDL_Renderer *r, in_state *in, const char *title,
 
 	for (;;) {
 		plat_input_poll(in);
+		/* The device's screen changed (an HDMI cable): cancelled, as with MENU,
+		 * so the screen under it is drawn on the new one (main.c's
+		 * screen_gone_back). */
+		if (plat_display_changed()) in->pressed[IN_MENU] = true;
 		if (in->quit_requested) return KB_CANCEL;
 		/* Typing a password is the longest anyone stares at this device
 		 * without pressing anything, and it was the one screen where that

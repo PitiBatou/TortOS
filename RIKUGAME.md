@@ -23,9 +23,12 @@ default that leaves the Brick and the GKD Pixel 2 as they were.
   `src/main.c`): HDMI's sound, below Bluetooth and above the speaker.
 - `plat_display_changed` (`src/platform.c`, `platform.h`), polled in
   `main()`'s loop and in `menu_run_body()`: an HDMI cable in or out at the
-  shelf or in a menu. A counter, `g_own_textures`, raised around
-  `muse_open()`'s screens, holds the menus' rebuild back while Muse (which
-  holds its covers as textures) is open. Under the in-game menu the menus
+  shelf or in a menu. Screens with loops of their own leave as if B were
+  pressed (`screen_gone_back()`, one line after each loop's
+  `plat_input_poll`, 19 of them; MENU in `src/keyboard.c`), down to a level
+  that can rebuild. A counter, `g_own_textures`, raised around
+  `muse_open()`'s screens, makes a menu over Muse close instead of
+  rebuilding, as Muse holds its covers as textures. Under the in-game menu the menus
   close back to `game_menu()` instead (`g_in_game_menu`, `g_screen_moved`),
   which drops the paused frame's texture, rebuilds, and opens again, still
   paused; its preview load moved into that loop. `launch()` also rebuilds

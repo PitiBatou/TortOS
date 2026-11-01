@@ -4794,6 +4794,8 @@ static void wait_panel(app *a, const char *heading, const char *msg)
 static bool g_menu_closing;
 
 /* True when a menu screen should leave: B, MENU, or a MENU pressed deeper in. */
+static void screen_gone_back(app *a);
+
 static bool menu_leaving(app *a)
 {
 	if (a->in.pressed[IN_MENU]) g_menu_closing = true;
@@ -4822,6 +4824,7 @@ static bool confirm_panel(app *a, const char *heading, const char *msg,
 
 	for (;;) {
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; return false; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return false; }
 		if (menu_leaving(a)) return false;
@@ -4919,9 +4922,10 @@ static bool video_up(app *a);
 static bool screen_moved(app *a);
 /* Screens open that hold textures of their own, which a rebuild of the screen
  * would free under them: Muse's (its covers). The menus rebuild only while
- * there are none. The in-game menu holds one too (the paused frame), but
- * lets it go and rebuilds itself: under it the menus close back to it
- * (g_screen_moved), and it opens again on the new screen. */
+ * there are none; over Muse they close, and Muse walks out (screen_gone_back).
+ * The in-game menu holds one too (the paused frame), but lets it go and
+ * rebuilds itself: under it the menus close back to it (g_screen_moved), and
+ * it opens again on the new screen. */
 static int  g_own_textures;
 static bool g_in_game_menu, g_screen_moved;
 
@@ -4958,6 +4962,7 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		if (!rows[sel].live) sel = menu_step_sel(rows, n, sel, +1);
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		/* Where the sound goes, followed in the menus too: a headset connected
 		 * from the Bluetooth screen, or a cable plugged in, only took the sound
 		 * once the menus were left - seen 2026-09-26. It sends only on a change.
@@ -4970,9 +4975,11 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		/* The device's screen changed (an HDMI cable, on the RG ARC-S): built
 		 * again and this menu drawn there, unless a screen under it holds
 		 * textures of its own, which the rebuild would free under it
-		 * (g_own_textures); then back at the shelf. Under the in-game menu,
-		 * every menu closes back to it, and it rebuilds (game_menu). */
-		if (!g_own_textures && plat_display_changed()) {
+		 * (g_own_textures): then this menu closes, and that screen walks out
+		 * (screen_gone_back). Under the in-game menu, every menu closes back
+		 * to it, and it rebuilds (game_menu). */
+		if (plat_display_changed()) {
+			if (g_own_textures) return MENU_LEFT_BACK;
 			if (g_in_game_menu) {
 				g_screen_moved = true;
 				g_menu_closing = true;
@@ -5782,6 +5789,7 @@ static void xfer_screen(app *a)
 		hare_rows(rows, who, moved, st.last[0] ? st.last : "waiting");
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { hare_stop(); a->running = false; return; }
 
 		/* Auto Off must not shut the device down in the middle of a 900MB
@@ -6016,6 +6024,7 @@ static void art_screen(app *a, const char *only, const char *one,
 				int st = ss_run_step();
 
 				plat_input_poll(&a->in);
+				screen_gone_back(a);
 				if (a->in.quit_requested) { ss_run_cancel(); a->running = false; return; }
 				if (a->in.pressed[IN_POWER] || idle_due(a)) {
 					ss_run_cancel();
@@ -6131,6 +6140,7 @@ static void art_screen(app *a, const char *only, const char *one,
 		}
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { art_cancel(); a->running = false; return; }
 
 		/* A fetch in flight is not somebody in the room, so it does not hold
@@ -6392,6 +6402,7 @@ static void bt_screen(app *a)
 		                      BT_VISIBLE);
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		muse_poll();                        /* see menu_run_body */
 		aout_apply(false);
 		if (a->in.quit_requested) { a->running = false; return; }
@@ -6688,6 +6699,7 @@ static bool stats_screen(app *a)
 		                                 : "A: go    Y: by system    L/R: window");
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; return false; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return false; }
 		if (menu_leaving(a)) done = true;
@@ -6843,6 +6855,7 @@ static void about_screen(app *a)
 		rows[3] = (menu_row){ "Awake for", up,   false };
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; return; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
 		if (menu_leaving(a)) done = true;
@@ -6893,6 +6906,7 @@ static void controls_screen(app *a)
 		snprintf(head, sizeof head, "Controls: %s", ctl_page_name(page));
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; return; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
 		if (menu_leaving(a)) done = true;
@@ -7683,6 +7697,7 @@ static int slot_strip(app *a, SDL_Texture *bg, int saving)
 
 	while (!done && !want_quit) {
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 
 		if (in_repeat(&a->in, IN_LEFT) || in_repeat(&a->in, IN_RIGHT)) {
 			int dir = in_repeat(&a->in, IN_RIGHT) ? 1 : -1, next = sel;
@@ -7893,6 +7908,7 @@ static bool cheevo_detail_screen(app *a, SDL_Texture *bg, bool over_shelf,
 
 	while (!done && !want_quit) {
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 
 		if (a->in.pressed[IN_BACK] || a->in.pressed[IN_ACCEPT]) done = 1;
 		if (a->in.pressed[IN_MENU]) { done = 1; close_all = true; g_menu_closing = true; }
@@ -8529,6 +8545,7 @@ static void muse_locked(app *a)
 	while (!want_quit && a->running) {
 		muse_screen_poll();
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; break; }
 		/* Power, or Auto Off once the music has stopped long enough. The
 		 * light first, so the power-off animation is seen. */
@@ -8606,6 +8623,7 @@ static muse_exit muse_now_screen(app *a)
 		cover_answers();
 		mn = musec_now();
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; how = MUSE_CLOSE; break; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { muse_power(a); how = MUSE_CLOSE; break; }
 		if (a->in.pressed[IN_BACK]) break;
@@ -8776,6 +8794,7 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 		loaded = mn->state == MU_PLAYING || mn->state == MU_PAUSED;
 		playing = musec_path();
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 
 		snprintf(heading, sizeof heading, "%s\n%s", al->name,
 		         g_muse.artists[art].name);
@@ -9023,6 +9042,7 @@ static void muse_shelf_screen(app *a, bool now)
 		muse_screen_poll();
 		cover_answers();
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { a->running = false; break; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { muse_power(a); break; }
 		/* B and SELECT both leave, which is the rule everywhere in Muse: one
@@ -9350,6 +9370,7 @@ static void album_art_screen(app *a)
 		rows[2] = (menu_row){ working ? "B to stop" : "B to close", NULL, false };
 
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) { museart_cancel(); a->running = false; return; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) {
 			museart_cancel();
@@ -9406,6 +9427,7 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 
 	while (!done && !want_quit && a->running) {
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 		if (a->in.quit_requested) break;
 		if (menu_leaving(a) || a->in.pressed[IN_ACCEPT] || a->in.pressed[IN_X]) done = 1;
 		if (a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
@@ -9470,6 +9492,7 @@ static void cheevos_screen(app *a, SDL_Texture *bg, bool over_shelf)
 
 	while (!done && !want_quit) {
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 
 		if (in_repeat(&a->in, IN_UP))   sel = (sel + n - 1) % n;
 		if (in_repeat(&a->in, IN_DOWN)) sel = (sel + 1) % n;
@@ -9825,6 +9848,17 @@ static bool video_up(app *a)
 	prime_sys_window(a);
 	prime_window(a, a->sys_cursor);
 	return true;
+}
+
+/* The device's screen changed under a screen with a loop of its own, which
+ * cannot build the screen again under itself: it leaves as if B were pressed,
+ * and so does each screen under it, down to one that can, which is drawn
+ * there: a menu over the shelf, the in-game menu (still paused), or the
+ * shelf. Muse closes on the way, its music playing on. One line after each
+ * such loop's poll. */
+static void screen_gone_back(app *a)
+{
+	if (plat_display_changed()) a->in.pressed[IN_BACK] = true;
 }
 
 /* The device's screen changed (plat_display_changed): the rebuild above, and
@@ -10382,6 +10416,7 @@ static void seq_card(app *a)
 
 	while (!done && !want_quit) {
 		plat_input_poll(&a->in);
+		screen_gone_back(a);
 
 		if (a->in.pressed[IN_BACK] || a->in.pressed[IN_ACCEPT]) done = 1;
 		if (a->in.pressed[IN_MENU]) done = 1;
