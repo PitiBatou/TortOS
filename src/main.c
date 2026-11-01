@@ -4916,6 +4916,7 @@ typedef struct {
 static bool muse_open(app *a, const menu_style *over, void *ctx);
 static void video_down(app *a);
 static bool video_up(app *a);
+static bool screen_moved(app *a);
 /* Screens open that hold textures of their own, which a rebuild of the screen
  * would free under them: Muse's (its covers). The menus rebuild only while
  * there are none. The in-game menu holds one too (the paused frame), but
@@ -4977,8 +4978,7 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 				g_menu_closing = true;
 				return MENU_LEFT_BACK;
 			}
-			video_down(a);
-			if (!video_up(a)) return MENU_LEFT_GONE;
+			if (!screen_moved(a)) return MENU_LEFT_GONE;
 		}
 		if (a->in.quit_requested) { a->running = false; return MENU_LEFT_GONE; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) {
@@ -9705,8 +9705,7 @@ static void game_menu(app *a)
 		if (!g_screen_moved) break;
 		g_screen_moved = false;
 		c.resume = false;
-		video_down(a);
-		if (!video_up(a)) break;
+		if (!screen_moved(a)) break;
 	}
 
 	/* Asked to quit with the menu open. Leaving here without saying anything
@@ -9826,6 +9825,18 @@ static bool video_up(app *a)
 	prime_sys_window(a);
 	prime_window(a, a->sys_cursor);
 	return true;
+}
+
+/* The device's screen changed (plat_display_changed): the rebuild above, and
+ * Muse's Now Playing cover with it, which is kept between visits to Muse and
+ * which no teardown frees, so after a rebuild it pointed at a texture of the
+ * renderer gone (the in-game menu misbehaved after Muse, 2026-11-02). Never
+ * while a Muse screen is open: the callers see to that (g_own_textures). */
+static bool screen_moved(app *a)
+{
+	np_forget();
+	video_down(a);
+	return video_up(a);
 }
 
 static void launch(app *a)
@@ -10069,10 +10080,8 @@ static void launch(app *a)
 				if (r == RES_PAUSED) {
 					/* The cable moved during the game, which Diatom
 					 * followed: the menu goes where the game went. */
-					if (plat_display_changed()) {
-						video_down(a);
-						if (!video_up(a)) return;
-					}
+					if (plat_display_changed() && !screen_moved(a))
+						return;
 					game_menu(a);
 					continue;
 				}
@@ -12451,8 +12460,7 @@ int main(int argc, char *argv[])
 		 * out, on the RG ARC-S): built again on the new one, as after a game
 		 * without a resident. */
 		if (plat_display_changed()) {
-			video_down(&a);
-			if (!video_up(&a)) break;
+			if (!screen_moved(&a)) break;
 			redraw_now();
 		}
 

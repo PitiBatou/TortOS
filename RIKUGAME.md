@@ -29,7 +29,9 @@ default that leaves the Brick and the GKD Pixel 2 as they were.
   close back to `game_menu()` instead (`g_in_game_menu`, `g_screen_moved`),
   which drops the paused frame's texture, rebuilds, and opens again, still
   paused; its preview load moved into that loop. `launch()` also rebuilds
-  before the in-game menu when the cable moved during the game.
+  before the in-game menu when the cable moved during the game. All of
+  these go through `screen_moved()`, which also forgets Muse's cached Now
+  Playing cover (`np_forget()`), as no teardown frees it.
 - **A pure move in `src/main.c`, for merges:** the screen teardown and
   rebuild that `launch()` runs around a game without a resident were moved,
   unchanged, into `video_down()` and `video_up()` just above `launch()`, so
