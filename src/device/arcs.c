@@ -964,14 +964,20 @@ void plat_brightness_set(int level)
 }
 
 /* Wi-Fi and Bluetooth are on the board, the two halves of an RTL8821CS, both
- * built into plastron's kernel (rtw88, and the H5 UART driver), so wlan0 and
- * hci0 are there from boot; asked for all the same, as the Pixel 2 asks for
- * wlan0, so a kernel without one shows no menu for it. Asked as menus are
- * built, and one access() each is all it costs. The Bluetooth menu and the
+ * built into plastron's kernel (rtw88, and the H5 UART driver). wlan0 is
+ * there from boot, asked for as the Pixel 2 asks for it; one access() as
+ * menus are built.
+ *
+ * Bluetooth is the hardware, always there, as on the Brick (brick.c says
+ * true too), and never hci0: hci0 is Bluetooth ON. plastron's
+ * /etc/init.d/bluetooth stop takes it away (the chip unbound from its
+ * driver, as the Brick's has none while off), and a test for it hid the menu
+ * once Bluetooth was off, so it couldn't be turned on again (2026-11-01).
+ * Whether it is on is bt.c's to ask (bt_status). The Bluetooth menu and the
  * headsets are TortOS's own, as on the Brick (src/bt.c, src/btvol.c), with
- * plastron's /etc/init.d/bluetooth and the Brick's part of launch.sh. */
+ * the Brick's part of launch.sh. */
 bool plat_has_wifi(void)      { return access("/sys/class/net/wlan0", F_OK) == 0; }
-bool plat_has_bluetooth(void) { return access("/sys/class/bluetooth/hci0", F_OK) == 0; }
+bool plat_has_bluetooth(void) { return true; }
 
 /* FUNCTION with volume up or down (key_event). */
 bool plat_brightness_on_volume(void) { return true; }

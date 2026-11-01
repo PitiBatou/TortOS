@@ -256,14 +256,20 @@ bt_reconnect() {
 # bt_on, at boot, so a headset paired and connected after Bluetooth was
 # turned on from the menu had no Audio Output until a reboot (seen on the
 # ARC-S 2026-11-01). Waits for bluetoothd by its PID file, every 2 s, as the
-# Wi-Fi follower below looks for wlan0; once, as bt_reconnect never returns.
+# Wi-Fi follower below looks for wlan0. bt_reconnect loops for good once it
+# has an adapter, and returns only if there was none when it started (hci0
+# is there only while Bluetooth is on): then back to waiting, so a stack
+# started again later still gets its loop.
 bt_follow() {
-	until [ -r /var/run/bluetoothd.pid ] && read p < /var/run/bluetoothd.pid &&
-	      [ -n "$p" ] && [ -d "/proc/$p" ]; do
+	while :; do
+		until [ -r /var/run/bluetoothd.pid ] && read p < /var/run/bluetoothd.pid &&
+		      [ -n "$p" ] && [ -d "/proc/$p" ]; do
+			sleep 2
+		done
+		sleep 3          # let both profiles register with BlueZ before any connect
+		bt_reconnect
 		sleep 2
 	done
-	sleep 3          # let both profiles register with BlueZ before any connect
-	bt_reconnect
 }
 
 # Bluetooth once TortOS has drawn its first frame, when a splash would end,
