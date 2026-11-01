@@ -736,6 +736,13 @@ void plat_input_poll(in_state *st)
 	poll_fd(fd_pad, st);
 	poll_fd(fd_keys, st);
 	poll_fd(fd_power, st);
+	/* The screen changed (an HDMI cable in or out): B, every poll until it is
+	 * built again. The shelf and the menus look first and build it again,
+	 * so they never see this; every other screen, which cannot build it under
+	 * itself, leaves on it, and so does each under it, down to one that can
+	 * (main.c's menu_run_body and main loop, and game_menu). The keyboard,
+	 * where B deletes, cancels on its own (keyboard.c). */
+	if (plat_display_changed()) st->pressed[IN_BACK] = true;
 }
 
 bool device_power_pressed(void)
