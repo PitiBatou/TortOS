@@ -1096,10 +1096,12 @@ bool plat_usb_audio_present(void)
 }
 
 /* The picture on HDMI (on_hdmi, at start), to a sink that takes sound: one
- * that sent an ELD, the audio part of its EDID, which the HDMI card's "ELD"
- * control holds. Its first byte carries the ELD's version in the top five
- * bits, never 0 in a real one; all zeros is none, a monitor without speakers
- * or a DVI one, and the sound stays on the device. */
+ * whose ELD, the audio part of its EDID, which the HDMI card's "ELD" control
+ * holds, lists an audio format. Its first byte carries the ELD's version in
+ * the top five bits, never 0 in a real one, and its sixth the number of audio
+ * formats in its top four. All zeros is no ELD, a DVI monitor; no formats is
+ * a sink without sound. Either way the sound stays on the device. The Acer
+ * XB271HU here: version 2, one format, two-channel PCM at up to 48 kHz. */
 bool plat_hdmi_audio_present(void)
 {
 	static int fd = -2;
@@ -1113,7 +1115,7 @@ bool plat_hdmi_audio_present(void)
 	c.id.iface = 3;                                 /* SNDRV_CTL_ELEM_IFACE_PCM */
 	snprintf((char *)c.id.name, sizeof c.id.name, "ELD");
 	if (ioctl(fd, PX_CTL_ELEM_READ, &c) < 0) return false;
-	return (c.value.bytes.data[0] >> 3) != 0;
+	return (c.value.bytes.data[0] >> 3) != 0 && (c.value.bytes.data[5] >> 4) != 0;
 }
 
 /* Files over the USB cable: plastron gives usb0 this address and hands the
