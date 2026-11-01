@@ -23,6 +23,7 @@
  * device_display_release before a game presents, device_display_take when the
  * launcher has the screen back. */
 #include "audioout.h"
+#include "bt_menu.h"
 #include "db.h"
 #include "device.h"
 #include "platform.h"
@@ -978,6 +979,13 @@ void plat_brightness_set(int level)
  * the Brick's part of launch.sh. */
 bool plat_has_wifi(void)      { return access("/sys/class/net/wlan0", F_OK) == 0; }
 bool plat_has_bluetooth(void) { return true; }
+
+/* No: with Bluetooth off there is no adapter (hci0 goes with it, above), and
+ * A on the Bluetooth screen brings it up at once (bt_up, plastron's
+ * /etc/init.d/bluetooth start, under a second), so the screen says "A: turn
+ * on" and reads "off" rather than its "at the next boot" and "no adapter"
+ * (bt_menu.h). */
+bool plat_bt_on_needs_reboot(void) { return false; }
 
 /* FUNCTION with volume up or down (key_event). */
 bool plat_brightness_on_volume(void) { return true; }

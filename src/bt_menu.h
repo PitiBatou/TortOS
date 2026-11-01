@@ -36,4 +36,14 @@ int bt_menu_build(const bt_ui *u, menu_row *out, int max, int visible);
  * so a fixed legend would be wrong two rows out of three. */
 const char *bt_menu_footer(const bt_ui *u);
 
+/* Whether turning Bluetooth on with no adapter takes effect only at the next
+ * boot, as this screen has always said ("A: turn on at the next boot", the
+ * toggle reading "no adapter"). Optional, for the device file: the default,
+ * in bt_menu.c, says yes, so a device without its own says what it always
+ * said. A device whose stack comes up at once (bt_up) and whose adapter is
+ * simply absent while Bluetooth is off - the RG ARC-S's - says no, and the
+ * screen offers "A: turn on" and reads "off". Here and not in platform.h, as
+ * this file must not include SDL, which platform.h does. */
+bool plat_bt_on_needs_reboot(void);
+
 #endif
