@@ -155,15 +155,22 @@ static int hdmi_status(void)
 /* The cable once it has held a reading for a second: a plug bounces as it
  * goes in, and both the picture (plat_display_changed) and the sound
  * (plat_hdmi_audio_present) moved back and forth with it, the sound a few
- * times at every change (2026-11-01). The first reading is taken as it is. */
+ * times at every change (2026-11-01). The first reading is taken as it is,
+ * and so is one after a second or more without any, as Diatom's port does:
+ * the cable has had time to settle, and the in-game menu, the first to ask
+ * after a game that moved, stayed on the old screen (2026-11-02). */
 static int hdmi_cable(void)
 {
 	static int stable = -2, cand = -2;
-	static Uint32 since;
+	static Uint32 since, last;
 	Uint32 now = SDL_GetTicks();
 	int raw = hdmi_status();
 
-	if (stable == -2) return stable = cand = raw;
+	if (stable == -2 || now - last >= 1000) {
+		last = now;
+		return stable = cand = raw;
+	}
+	last = now;
 	if (raw != cand) {
 		cand = raw;
 		since = now;

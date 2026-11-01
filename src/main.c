@@ -4917,9 +4917,12 @@ static bool muse_open(app *a, const menu_style *over, void *ctx);
 static void video_down(app *a);
 static bool video_up(app *a);
 /* Screens open that hold textures of their own, which a rebuild of the screen
- * would free under them: Muse's (its covers) and the in-game menu (the paused
- * frame). The menus rebuild only while there are none. */
-static int g_own_textures;
+ * would free under them: Muse's (its covers). The menus rebuild only while
+ * there are none. The in-game menu holds one too (the paused frame), but
+ * lets it go and rebuilds itself: under it the menus close back to it
+ * (g_screen_moved), and it opens again on the new screen. */
+static int  g_own_textures;
+static bool g_in_game_menu, g_screen_moved;
 
 /* Read every frame through the caller's pointer, so a screen that keeps its
  * style inside its own context can change it between frames. The info screen
@@ -4966,8 +4969,14 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		/* The device's screen changed (an HDMI cable, on the RG ARC-S): built
 		 * again and this menu drawn there, unless a screen under it holds
 		 * textures of its own, which the rebuild would free under it
-		 * (g_own_textures); then back at the shelf. */
+		 * (g_own_textures); then back at the shelf. Under the in-game menu,
+		 * every menu closes back to it, and it rebuilds (game_menu). */
 		if (!g_own_textures && plat_display_changed()) {
+			if (g_in_game_menu) {
+				g_screen_moved = true;
+				g_menu_closing = true;
+				return MENU_LEFT_BACK;
+			}
 			video_down(a);
 			if (!video_up(a)) return MENU_LEFT_GONE;
 		}
@@ -9661,14 +9670,6 @@ static void game_menu(app *a)
 	const char *pv = plat_resident_last_preview();
 
 	c.a = a;
-	if (pv && *pv) {
-		SDL_Surface *sf = IMG_Load(pv);
-
-		if (sf) {
-			c.bg = SDL_CreateTextureFromSurface(a->r, sf);
-			SDL_FreeSurface(sf);
-		}
-	}
 	/* Measured across every mode label, so cycling Display does not resize
 	 * the panel underneath the cursor. */
 	c.st.fixed_w     = gm_width(a);
@@ -9681,14 +9682,32 @@ static void game_menu(app *a)
 	 * a->in afterwards would always say no button was pressed. MENU from a
 	 * screen this menu opened - the save slots, Achievements - comes back as
 	 * MENU_LEFT_BACK too, so it is Continue from there as well. */
-	g_menu_closing = false;
-	g_own_textures++;
-	if (menu_run(a, &c.st, gm_menu_build, gm_key, &c) == MENU_LEFT_BACK)
-		c.resume = true;
-	g_own_textures--;
-	g_menu_closing = false;
+	/* Round again, still paused, when the device's screen changed under the
+	 * menu (g_screen_moved): the paused frame is a texture of the screen
+	 * being replaced, so it goes first, and comes back on the new one. */
+	for (;;) {
+		if (pv && *pv) {
+			SDL_Surface *sf = IMG_Load(pv);
 
-	if (c.bg) SDL_DestroyTexture(c.bg);
+			if (sf) {
+				c.bg = SDL_CreateTextureFromSurface(a->r, sf);
+				SDL_FreeSurface(sf);
+			}
+		}
+		g_menu_closing = false;
+		g_in_game_menu = true;
+		if (menu_run(a, &c.st, gm_menu_build, gm_key, &c) == MENU_LEFT_BACK)
+			c.resume = true;
+		g_in_game_menu = false;
+		g_menu_closing = false;
+
+		if (c.bg) { SDL_DestroyTexture(c.bg); c.bg = NULL; }
+		if (!g_screen_moved) break;
+		g_screen_moved = false;
+		c.resume = false;
+		video_down(a);
+		if (!video_up(a)) break;
+	}
 
 	/* Asked to quit with the menu open. Leaving here without saying anything
 	 * strands the game: it is paused, waiting on this socket, and the wait

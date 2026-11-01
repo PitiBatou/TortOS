@@ -24,10 +24,12 @@ default that leaves the Brick and the GKD Pixel 2 as they were.
 - `plat_display_changed` (`src/platform.c`, `platform.h`), polled in
   `main()`'s loop and in `menu_run_body()`: an HDMI cable in or out at the
   shelf or in a menu. A counter, `g_own_textures`, raised around
-  `muse_open()`'s screens and `game_menu()`'s `menu_run`, holds the menus'
-  rebuild back while a screen holding its own textures is open. `launch()`
-  also rebuilds before the in-game menu when the cable moved during the
-  game.
+  `muse_open()`'s screens, holds the menus' rebuild back while Muse (which
+  holds its covers as textures) is open. Under the in-game menu the menus
+  close back to `game_menu()` instead (`g_in_game_menu`, `g_screen_moved`),
+  which drops the paused frame's texture, rebuilds, and opens again, still
+  paused; its preview load moved into that loop. `launch()` also rebuilds
+  before the in-game menu when the cable moved during the game.
 - **A pure move in `src/main.c`, for merges:** the screen teardown and
   rebuild that `launch()` runs around a game without a resident were moved,
   unchanged, into `video_down()` and `video_up()` just above `launch()`, so
