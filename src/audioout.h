@@ -24,7 +24,7 @@
  * to a headset that is not there. The only override worth having is REFUSING
  * Bluetooth, so that is the only one offered. */
 typedef enum {
-	AOUT_AUTO = 0,   /* USB, then wired, then Bluetooth, then the speaker */
+	AOUT_AUTO = 0,   /* USB, then wired, then Bluetooth, then HDMI, then the speaker */
 	AOUT_SPEAKER,    /* never Bluetooth; a cable still works */
 	AOUT_POLICY_COUNT
 } aout_policy;
@@ -38,27 +38,35 @@ typedef enum {
  * GKD Pixel 2). Its device string is the system's "usb", a mixed device in
  * front of the DAC, so unlike a Bluetooth sink it is not handed between Muse
  * and Diatom: both have it at once, as both have the codec. */
-typedef enum { AOUT_SPK = 0, AOUT_WIRED, AOUT_BT, AOUT_USB } aout_dest;
+/* HDMI is a fifth: the TV's speakers, on a device with an HDMI output that is
+ * showing the picture (the RG ARC-S). Mixed like USB, the system's "hdmi", so
+ * both Diatom and Muse have it at once. It ranks below Bluetooth and above
+ * only the speaker: a cable in the jack or a connected headset is closer to
+ * the player than the TV, and the TV is where they are looking. */
+typedef enum { AOUT_SPK = 0, AOUT_WIRED, AOUT_BT, AOUT_USB, AOUT_HDMI } aout_dest;
 
-/* The USB destination's device string, in the system's ALSA config. */
-#define AOUT_USB_DEVICE "usb"
+/* The USB and HDMI destinations' device strings, in the system's ALSA config. */
+#define AOUT_USB_DEVICE  "usb"
+#define AOUT_HDMI_DEVICE "hdmi"
 
 typedef struct {
 	aout_policy policy;
 	bool        wired;     /* a jack is inserted, from SW_HEADPHONE_INSERT */
 	bool        usb;       /* a USB sound card is plugged in */
+	bool        hdmi;      /* the picture is on HDMI, to a sink that takes sound */
 	const char *bt_sink;   /* ALSA device for a connected sink, else NULL/"" */
 } aout_state;
 
-/* usb > wired > bluetooth > speaker. A cable is the clearest statement of
- * intent a player can make, and it beats a headset that merely happens to be
- * connected; of two cables, a DAC is the one plugged in on purpose. Eric's
+/* usb > wired > bluetooth > hdmi > speaker. A cable is the clearest statement
+ * of intent a player can make, and it beats a headset that merely happens to
+ * be connected; of two cables, a DAC is the one plugged in on purpose. Eric's
  * call, 2026-10-05. A charging cable is not a sound card, so it changes
- * nothing. */
+ * nothing. HDMI, in both policies: pinned to Speaker refuses Bluetooth, not
+ * the TV the game is on. */
 aout_dest   aout_resolve(const aout_state *s);
 
-/* The device string to hand Diatom: the sink's own name, AOUT_USB_DEVICE, or
- * "" for the codec.
+/* The device string to hand Diatom: the sink's own name, AOUT_USB_DEVICE,
+ * AOUT_HDMI_DEVICE, or "" for the codec.
  * Never NULL, so a caller can always print or compare it. */
 const char *aout_device(const aout_state *s);
 
@@ -84,8 +92,8 @@ typedef enum {
 } aout_channels;
 
 /* Where a device string reaches. "" is the codec, so the jack decides between
- * wired and the speaker; the system's "usb" is the DAC; anything else is a
- * sink. Each program asks for its own: with Muse on a headset, Diatom is on
+ * wired and the speaker; the system's "usb" is the DAC and its "hdmi" the TV;
+ * anything else is a sink. Each program asks for its own: with Muse on a headset, Diatom is on
  * the codec, and the two need different mixes. */
 aout_dest     aout_dest_of(const aout_state *s, const char *dev);
 

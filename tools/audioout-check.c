@@ -24,7 +24,7 @@ static void ck(int cond, const char *what)
 static aout_state st(aout_policy p, bool wired, const char *bt)
 {
 	aout_state s;
-	s.policy = p; s.wired = wired; s.usb = false; s.bt_sink = bt;
+	s.policy = p; s.wired = wired; s.usb = false; s.hdmi = false; s.bt_sink = bt;
 	return s;
 }
 
@@ -58,6 +58,44 @@ static void usb_dac(void)
 	ck(strcmp(aout_dest_name(AOUT_USB), aout_dest_name(AOUT_WIRED)) != 0 &&
 	   strcmp(aout_dest_name(AOUT_USB), aout_dest_name(AOUT_SPK)) != 0,
 	   "and the menu can tell it from the jack and the speaker");
+}
+
+/* HDMI showing the picture: the TV's speakers, below a cable in the jack and a
+ * connected headset, above only the device's speaker, in either policy (pinned
+ * to Speaker refuses Bluetooth, not the TV), and the system's mixed "hdmi"
+ * device. Below a DAC, which beats everything. */
+static void hdmi(void)
+{
+	aout_state s;
+	int p, w, b;
+
+	printf("HDMI:\n");
+	s = st(AOUT_AUTO, false, NULL); s.hdmi = true;
+	ck(aout_resolve(&s) == AOUT_HDMI, "wins over the speaker");
+	ck(!strcmp(aout_device(&s), AOUT_HDMI_DEVICE), "and sends the mixed hdmi device");
+	s = st(AOUT_AUTO, true, NULL); s.hdmi = true;
+	ck(aout_resolve(&s) == AOUT_WIRED, "loses to a cable in the jack");
+	s = st(AOUT_AUTO, false, BT); s.hdmi = true;
+	ck(aout_resolve(&s) == AOUT_BT, "loses to a connected headset");
+	s = st(AOUT_SPEAKER, false, BT); s.hdmi = true;
+	ck(aout_resolve(&s) == AOUT_HDMI, "wins when pinned to Speaker, with a headset refused");
+	s = st(AOUT_AUTO, true, BT); s.hdmi = true; s.usb = true;
+	ck(aout_resolve(&s) == AOUT_USB, "and a DAC beats it");
+	for (p = 0; p < AOUT_POLICY_COUNT; p++)
+		for (w = 0; w < 2; w++)
+			for (b = 0; b < 2; b++) {
+				aout_state u = st((aout_policy)p, w != 0, b ? BT : NULL);
+				aout_dest without = aout_resolve(&u);
+
+				u.hdmi = true;
+				ck(without == AOUT_SPK ? aout_resolve(&u) == AOUT_HDMI
+				                       : aout_resolve(&u) == without,
+				   "it takes only what would have been the speaker");
+			}
+	ck(aout_dest_of(&s, AOUT_HDMI_DEVICE) == AOUT_HDMI, "the system's hdmi is the TV");
+	ck(strcmp(aout_dest_name(AOUT_HDMI), aout_dest_name(AOUT_SPK)) != 0 &&
+	   strcmp(aout_dest_name(AOUT_HDMI), aout_dest_name(AOUT_USB)) != 0,
+	   "and the menu can tell it from the speaker and a DAC");
 }
 
 /* The rule the whole feature is: wired > bluetooth > speaker. */
@@ -159,7 +197,7 @@ static void names(void)
 
 /* ---- which ears hear what ---------------------------------------------------
  *
- * Four choices and four destinations, sixteen cases: every one, because the
+ * Four choices and five destinations, twenty cases: every one, because the
  * point of the setting is a player who cannot hear one side, and the case
  * nobody thought of is the one that puts the sound there. */
 static void channels(void)
@@ -169,7 +207,7 @@ static void channels(void)
 
 	printf("which ears hear what:\n");
 	for (c = 0; c < AOUT_CHANNELS_COUNT; c++)
-		for (d = AOUT_SPK; d <= AOUT_USB; d++) {
+		for (d = AOUT_SPK; d <= AOUT_HDMI; d++) {
 			aout_channels got = aout_channels_for((aout_channels)c, (aout_dest)d);
 			aout_channels want = (aout_channels)c;
 
@@ -178,7 +216,7 @@ static void channels(void)
 			ck(got == want, "the mix for each choice and destination");
 			n++;
 		}
-	ck(n == 16, "sixteen combinations were actually tried");
+	ck(n == 20, "twenty combinations were actually tried");
 	ck(aout_channels_for(AOUT_MONO_LEFT, AOUT_SPK) == AOUT_MONO,
 	   "one side on the speaker is mono, never silence");
 	ck(aout_channels_for(AOUT_MONO_RIGHT, AOUT_WIRED) == AOUT_MONO_RIGHT,
@@ -309,6 +347,7 @@ int main(void)
 	names();
 	channels();
 	usb_dac();
+	hdmi();
 	reapply_rule();
 	the_measured_case();
 	ladder();

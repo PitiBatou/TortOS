@@ -273,6 +273,12 @@ bool plat_headphones_present(void);
  * False on a device whose port can't be one safely (the Brick). */
 bool plat_usb_audio_present(void);
 
+/* The picture is on HDMI, to a TV or monitor that takes sound: the system's
+ * "hdmi" device reaches it (src/audioout.h, below Bluetooth, above the
+ * speaker). Optional, with a weak default in platform.c that says no, for a
+ * device with no HDMI output (the Brick, the GKD Pixel 2). */
+bool plat_hdmi_audio_present(void);
+
 /* Files move over the USB cable rather than Wi-Fi: the device's USB port is a
  * network link to a computer (the GKD Pixel 2). True, with the address a
  * browser opens (addr may be NULL); false on a device that moves files over
