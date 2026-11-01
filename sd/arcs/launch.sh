@@ -270,13 +270,23 @@ bt_follow() {
 # as the Brick's radios_after_splash (Wi-Fi follows wlan0 below, as on the
 # Pixel 2): the stack when it was left on, and the follower either way.
 # Bounded: a splash that never ends holds it 20 s at most.
+#
+# Left off, the system's stop, which on the ARC-S takes the chip away from
+# its driver: the kernel attaches it at boot, where the Brick's comes up only
+# with Bluetooth, and TortOS takes a hci0 that is there for Bluetooth on (and
+# asked bluetoothctl, which waits for a bluetoothd that isn't running). And
+# the radio is then off from boot, as on the Brick.
 bt_after_splash() {
 	i=0
 	while [ $i -lt 200 ] && pidof splash > /dev/null; do
 		sleep 0.1
 		i=$((i + 1))
 	done
-	[ "$BLUETOOTH" = 1 ] && bt_on
+	if [ "$BLUETOOTH" = 1 ]; then
+		bt_on
+	else
+		/etc/init.d/bluetooth stop > /dev/null 2>&1
+	fi
 	bt_follow
 }
 bt_after_splash &
