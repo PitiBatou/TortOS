@@ -4914,6 +4914,12 @@ typedef struct {
 /* SELECT: Muse, over whatever is on screen. Declared here, after menu_style,
  * because it borrows two of its hooks. */
 static bool muse_open(app *a, const menu_style *over, void *ctx);
+static void video_down(app *a);
+static bool video_up(app *a);
+/* Screens open that hold textures of their own, which a rebuild of the screen
+ * would free under them: Muse's (its covers) and the in-game menu (the paused
+ * frame). The menus rebuild only while there are none. */
+static int g_own_textures;
 
 /* Read every frame through the caller's pointer, so a screen that keeps its
  * style inside its own context can change it between frames. The info screen
@@ -4957,6 +4963,14 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		 * song while a menu was open. #45. */
 		muse_poll();
 		aout_apply(false);
+		/* The device's screen changed (an HDMI cable, on the RG ARC-S): built
+		 * again and this menu drawn there, unless a screen under it holds
+		 * textures of its own, which the rebuild would free under it
+		 * (g_own_textures); then back at the shelf. */
+		if (!g_own_textures && plat_display_changed()) {
+			video_down(a);
+			if (!video_up(a)) return MENU_LEFT_GONE;
+		}
 		if (a->in.quit_requested) { a->running = false; return MENU_LEFT_GONE; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) {
 			if (!st->on_power) { power_off(a); return MENU_LEFT_GONE; }
@@ -8866,7 +8880,9 @@ static bool muse_open(app *a, const menu_style *over, void *ctx)
 	g_muse_over = over;
 	g_muse_over_ctx = ctx;
 	g_muse_gone = false;
+	g_own_textures++;
 	muse_shelf_screen(a, mn->state == MU_PLAYING || mn->state == MU_PAUSED);
+	g_own_textures--;
 	g_muse_over = NULL;
 	g_muse_over_ctx = NULL;
 	/* Nothing Muse did closes the menu it may have been opened over. */
@@ -9666,8 +9682,10 @@ static void game_menu(app *a)
 	 * screen this menu opened - the save slots, Achievements - comes back as
 	 * MENU_LEFT_BACK too, so it is Continue from there as well. */
 	g_menu_closing = false;
+	g_own_textures++;
 	if (menu_run(a, &c.st, gm_menu_build, gm_key, &c) == MENU_LEFT_BACK)
 		c.resume = true;
+	g_own_textures--;
 	g_menu_closing = false;
 
 	if (c.bg) SDL_DestroyTexture(c.bg);
@@ -9768,7 +9786,7 @@ static void respawn_resident(app *a)
 }
 
 /* The screen torn down and built again, by the game run without a resident
- * below, and by the main loop when the device's screen changes
+ * below, and by the main loop and the menus when the device's screen changes
  * (plat_display_changed). Moved here as they were. */
 static void video_down(app *a)
 {

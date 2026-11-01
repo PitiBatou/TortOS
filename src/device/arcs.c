@@ -152,6 +152,27 @@ static int hdmi_status(void)
 	return !strncmp(buf, "connected", 9);
 }
 
+/* The cable once it has held a reading for a second: a plug bounces as it
+ * goes in, and both the picture (plat_display_changed) and the sound
+ * (plat_hdmi_audio_present) moved back and forth with it, the sound a few
+ * times at every change (2026-11-01). The first reading is taken as it is. */
+static int hdmi_cable(void)
+{
+	static int stable = -2, cand = -2;
+	static Uint32 since;
+	Uint32 now = SDL_GetTicks();
+	int raw = hdmi_status();
+
+	if (stable == -2) return stable = cand = raw;
+	if (raw != cand) {
+		cand = raw;
+		since = now;
+	} else if (raw != stable && now - since >= 1000) {
+		stable = raw;
+	}
+	return stable;
+}
+
 /* Black around the picture, then the picture. On the panel, 1024x768 down to
  * 640x480 and a quarter turn CLOCKWISE: the ARC-S's panel is mounted the other
  * way round from the Pixel 2's (its device tree says rotation = <90>, the
@@ -203,26 +224,21 @@ void plat_present(void)
 	SDL_SetRenderDrawColor(ren, r, g, b, a);
 }
 
-/* An HDMI cable put in or taken out since plat_video_init, the same reading
- * twice half a second apart (a plug bounces as it goes in), compared with
- * what plat_video_init found rather than with on_hdmi, so a cable it could
- * not use asks once and not every second. Looked at every half second. */
+/* An HDMI cable put in or taken out since plat_video_init (hdmi_cable, so
+ * steady for a second), compared with what plat_video_init found rather than
+ * with on_hdmi, so a cable it could not use asks once and not every pass.
+ * True until the screen is built again: a menu that cannot rebuild leaves it
+ * for the shelf. */
 bool plat_display_changed(void)
 {
-	static Uint32 last;
-	static int pending = -1;
-	Uint32 now = SDL_GetTicks();
-	int st;
+	int st = hdmi_cable();
 
-	if (now - last < 500) return false;
-	last = now;
-	st = hdmi_status();
-	if (st < 0 || st == hdmi_seen) { pending = -1; return false; }
-	if (st != pending) { pending = st; return false; }
-	pending = -1;
-	moved_at = now;
-	fprintf(stderr, "video: HDMI %s; building the screen again\n",
-	        st ? "connected" : "disconnected");
+	if (st < 0 || st == hdmi_seen) return false;
+	if (!moved_at) {
+		moved_at = SDL_GetTicks();
+		fprintf(stderr, "video: HDMI %s; building the screen again\n",
+		        st ? "connected" : "disconnected");
+	}
 	return true;
 }
 
@@ -348,7 +364,7 @@ bool plat_video_init(void)
 		fprintf(stderr, "video init: %s\n", SDL_GetError());
 		return false;
 	}
-	hdmi_seen = hdmi_status();
+	hdmi_seen = hdmi_cable();
 	display = hdmi_find(&hdmi_w, &hdmi_h);
 	if (display >= SDL_GetNumVideoDisplays()) {
 		fprintf(stderr, "video: HDMI is display %d of %d to SDL; on the panel\n",
@@ -754,7 +770,6 @@ struct px_ctl_elem_value {
 	} value;
 	unsigned char reserved[128];
 };
-#define PX_CTL_ELEM_READ  _IOWR('U', 0x12, struct px_ctl_elem_value)
 #define PX_CTL_ELEM_WRITE _IOWR('U', 0x13, struct px_ctl_elem_value)
 /* For adding HDMI's volume control, as the Pixel 2's file adds its USB one */
 struct px_ctl_elem_info {
@@ -1146,30 +1161,59 @@ bool plat_usb_audio_present(void)
 	return false;
 }
 
-/* HDMI connected now, to a sink that takes sound: one whose ELD, the audio
- * part of its EDID, which the HDMI card's "ELD" control holds, lists an audio
- * format. Its first byte carries the ELD's version in
- * the top five bits, never 0 in a real one, and its sixth the number of audio
- * formats in its top four. All zeros is no ELD, a DVI monitor; no formats is
- * a sink without sound. Either way the sound stays on the device. The Acer
- * XB271HU here: version 2, one format, two-channel PCM at up to 48 kHz. */
+/* HDMI connected (hdmi_cable), to a sink that takes sound, by its EDID as
+ * the kernel keeps it (sysfs, the last one read, no probe of the TV): the
+ * kernel's own test, drm_detect_monitor_audio, a CTA-861 extension block
+ * (tag 2) with its basic-audio bit (byte 3, 0x40) or an audio data block
+ * (tag 1) in its data block collection, bytes 4 to byte 2's offset. A DVI
+ * monitor, or an HDMI one without sound, has neither, and the sound stays on
+ * the device. The Acer XB271HU here: basic audio set (byte 3 is 0xc1).
+ *
+ * Not the HDMI card's "ELD" control, as at first: that is a copy, made when
+ * the cable goes in and when the HDMI sound device opens, and the one made
+ * at the plug is empty, as dw-hdmi gives an ELD only while the output is lit.
+ * So after an unplug it read no sound until something opened the device,
+ * which nothing did, as it read no sound: the music moved to the TV at the
+ * first plug and never again (2026-11-01).
+ *
+ * The cable as it is, not the screen the launcher is on: during a game
+ * Diatom follows the cable itself, and the sound has to move with it, as an
+ * unplugged HDMI output goes on taking sound without an error. */
+static bool edid_has_audio(void)
+{
+	unsigned char e[1024];
+	int fd, n, b;
+
+	if ((fd = open("/sys/class/drm/card0-HDMI-A-1/edid", O_RDONLY | O_CLOEXEC)) < 0)
+		return false;
+	n = (int)read(fd, e, sizeof e);
+	close(fd);
+	for (b = 128; b + 128 <= n; b += 128) {
+		const unsigned char *x = e + b;
+		int i, end = x[2];
+
+		if (x[0] != 0x02) continue;
+		if (x[3] & 0x40) return true;
+		for (i = 4; i < end && end <= 127; i += 1 + (x[i] & 0x1f))
+			if ((x[i] >> 5) == 1) return true;
+	}
+	return false;
+}
+
+/* Asked several times a frame (aout_now): the EDID is read again once a
+ * second at most, which also picks up the one a re-plug's probe brings. */
 bool plat_hdmi_audio_present(void)
 {
-	static int fd = -2;
-	struct px_ctl_elem_value c;
+	static Uint32 at;
+	static bool has;
+	Uint32 now = SDL_GetTicks();
 
-	/* The cable as it is, not the screen the launcher is on: during a game
-	 * Diatom follows the cable itself, and the sound has to move with it,
-	 * as an unplugged HDMI output goes on taking sound without an error. */
-	if (hdmi_status() != 1) return false;
-	if (fd == -2 && (fd = card_ctl_open("HDMI")) < 0)
-		fprintf(stderr, "audio: no HDMI sound card\n");
-	if (fd < 0) return false;
-	memset(&c, 0, sizeof c);
-	c.id.iface = 3;                                 /* SNDRV_CTL_ELEM_IFACE_PCM */
-	snprintf((char *)c.id.name, sizeof c.id.name, "ELD");
-	if (ioctl(fd, PX_CTL_ELEM_READ, &c) < 0) return false;
-	return (c.value.bytes.data[0] >> 3) != 0 && (c.value.bytes.data[5] >> 4) != 0;
+	if (hdmi_cable() != 1) return false;
+	if (!at || now - at >= 1000) {
+		has = edid_has_audio();
+		at = now ? now : 1;
+	}
+	return has;
 }
 
 /* Files over the USB cable: plastron gives usb0 this address and hands the

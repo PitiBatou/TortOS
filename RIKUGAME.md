@@ -22,7 +22,10 @@ default that leaves the Brick and the GKD Pixel 2 as they were.
   `tools/audioout-check.c`, and `aout_now`, `aout_actual` and `aout_apply` in
   `src/main.c`): HDMI's sound, below Bluetooth and above the speaker.
 - `plat_display_changed` (`src/platform.c`, `platform.h`), polled in
-  `main()`'s loop: an HDMI cable in or out at the shelf.
+  `main()`'s loop and in `menu_run_body()`: an HDMI cable in or out at the
+  shelf or in a menu. A counter, `g_own_textures`, raised around
+  `muse_open()`'s screens and `game_menu()`'s `menu_run`, holds the menus'
+  rebuild back while a screen holding its own textures is open.
 - **A pure move in `src/main.c`, for merges:** the screen teardown and
   rebuild that `launch()` runs around a game without a resident were moved,
   unchanged, into `video_down()` and `video_up()` just above `launch()`, so
