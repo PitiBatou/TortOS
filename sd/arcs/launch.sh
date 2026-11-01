@@ -109,8 +109,8 @@ bt_on() {
 	# before start_resident found none. The emulator and Muse see the new
 	# file at their next open (ALSA_CONFIG_PATH, above)
 	command -v bt_write_asoundrc > /dev/null && bt_write_asoundrc
-	sleep 3          # let both profiles register with BlueZ before any connect
-	bt_reconnect
+	# The reconnect loop is bt_follow's (below), not started here: on the
+	# ARC-S the stack is as often started later, from TortOS's menu
 }
 
 # Whether bluealsa has an A2DP stream for this address yet. The link comes up
@@ -249,18 +249,37 @@ bt_reconnect() {
 # speaker.
 [ -f "$TORTOS_DIR/bt-alsa.sh" ] && . "$TORTOS_DIR/bt-alsa.sh"
 
+# The reconnect loop, which alone tells TortOS where the sound can go
+# (/tmp/tortos_btsink), whenever Bluetooth's stack is running: started at boot
+# by bt_on, or later from TortOS's Bluetooth menu (its bt_up runs
+# /etc/init.d/bluetooth start itself). The Brick starts the loop only in
+# bt_on, at boot, so a headset paired and connected after Bluetooth was
+# turned on from the menu had no Audio Output until a reboot (seen on the
+# ARC-S 2026-11-01). Waits for bluetoothd by its PID file, every 2 s, as the
+# Wi-Fi follower below looks for wlan0; once, as bt_reconnect never returns.
+bt_follow() {
+	until [ -r /var/run/bluetoothd.pid ] && read p < /var/run/bluetoothd.pid &&
+	      [ -n "$p" ] && [ -d "/proc/$p" ]; do
+		sleep 2
+	done
+	sleep 3          # let both profiles register with BlueZ before any connect
+	bt_reconnect
+}
+
 # Bluetooth once TortOS has drawn its first frame, when a splash would end,
 # as the Brick's radios_after_splash (Wi-Fi follows wlan0 below, as on the
-# Pixel 2). Bounded: a splash that never ends holds it 20 s at most.
+# Pixel 2): the stack when it was left on, and the follower either way.
+# Bounded: a splash that never ends holds it 20 s at most.
 bt_after_splash() {
 	i=0
 	while [ $i -lt 200 ] && pidof splash > /dev/null; do
 		sleep 0.1
 		i=$((i + 1))
 	done
-	bt_on
+	[ "$BLUETOOTH" = 1 ] && bt_on
+	bt_follow
 }
-[ "$BLUETOOTH" = 1 ] && bt_after_splash &
+bt_after_splash &
 
 # Running already? By the pid file and /proc, rather than pidof's walk of
 # every process. A pid reused after a crash is caught by the name.
