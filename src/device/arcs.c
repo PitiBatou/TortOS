@@ -17,7 +17,10 @@
  * TortOS draws exactly as it does on the Brick, at 1024x768 landscape, into an
  * offscreen texture; plat_present scales that to 640x480 and turns it onto the
  * panel. Measured on this GPU 2026-10-01: a turned present holds the panel's
- * full 60 fps.
+ * full 60 fps. With an HDMI cable in at start the picture goes there instead,
+ * unturned, scaled to a 4:3 frame in the HDMI mode with black either side, and
+ * the panel goes dark (hdmi_find); Diatom's port/arcs.c makes the same choice
+ * by the same rule, so a game comes up on the screen the shelf is on.
  *
  * The display is shared with Diatom by passing DRM master:
  * device_display_release before a game presents, device_display_take when the
@@ -31,6 +34,8 @@
 #include <SDL_syswm.h>
 
 #include <dirent.h>
+#include <drm/drm.h>
+#include <drm/drm_mode.h>
 #include <fcntl.h>
 #include <linux/input.h>
 #include <signal.h>
@@ -57,7 +62,10 @@ const char *P_FONT = "/mnt/SDCARD/TortOS/menu.ttf";
 static SDL_Window   *win;
 static SDL_Renderer *ren;
 static SDL_Texture  *screen_tex;       /* TORTOS_SCREEN_W x H, what TortOS draws on */
-static int           panel_w, panel_h; /* the panel as it is, portrait */
+static int           panel_w, panel_h; /* the output's mode: the panel, portrait, or HDMI's */
+static SDL_Rect      pic;              /* where screen_tex lands on it, before the turn */
+static double        pic_turn;         /* 90 on the panel, 0 on HDMI */
+static bool          on_hdmi;
 static int           drm_fd = -1;      /* SDL's, for passing the display to Diatom */
 
 SDL_Renderer *plat_renderer(void) { return ren; }
@@ -122,20 +130,17 @@ static void take_from_splash(void)
 	}
 }
 
-/* Black around the picture, then the picture: 1024x768 down to 640x480 and a
- * quarter turn CLOCKWISE: the ARC-S's panel is mounted the other way round
- * from the Pixel 2's (its device tree says rotation = <90>, the Pixel's
- * <270>), so the Pixel's -90 becomes +90. Diatom's port/arcs.c turns the same
- * way. Still to be checked by eye with a marker drawn top-left, as the
- * Pixel's was. */
+/* Black around the picture, then the picture. On the panel, 1024x768 down to
+ * 640x480 and a quarter turn CLOCKWISE: the ARC-S's panel is mounted the other
+ * way round from the Pixel 2's (its device tree says rotation = <90>, the
+ * Pixel's <270>), so the Pixel's -90 becomes +90. Diatom's port/arcs.c turns
+ * the same way. On HDMI, unturned, to the 4:3 frame hdmi_frame worked out. */
 static void show_screen(void)
 {
-	SDL_Rect dest = { (panel_w - 640) / 2, (panel_h - 480) / 2, 640, 480 };
-
 	SDL_SetRenderTarget(ren, NULL);
 	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 	SDL_RenderClear(ren);
-	SDL_RenderCopyEx(ren, screen_tex, NULL, &dest, 90, NULL, SDL_FLIP_NONE);
+	SDL_RenderCopyEx(ren, screen_tex, NULL, &pic, pic_turn, NULL, SDL_FLIP_NONE);
 	SDL_RenderPresent(ren);
 	SDL_SetRenderTarget(ren, screen_tex);
 }
@@ -173,11 +178,114 @@ void plat_present(void)
 
 void plat_draw_to_screen(void) { SDL_SetRenderTarget(ren, screen_tex); }
 
+/* ---- HDMI ------------------------------------------------------------------
+ *
+ * Used when a cable is in as TortOS starts (taking one out or putting one in
+ * later is not followed yet). The mode is set by the file hdmi-mode in the
+ * device's userdata, one line such as 1920x1080; without it, 1280x720. Which
+ * of the TV's modes that means is decided by hdmi_pick, and Diatom's
+ * port/arcs.c (hdmi_pick there too) decides it the same way: the two must
+ * agree, or a game's frames would not fit the mode the shelf left lit. */
+
+/* The size asked for, then 1280x720, then 1920x1080, then the TV's preferred
+ * mode, then its first; progressive only, and of several at a size the one
+ * closest to 60 Hz (TVs list 50 and 59.94 beside 60). */
+static int hdmi_pick(const struct drm_mode_modeinfo *m, int n, int want_w, int want_h)
+{
+	const int sizes[3][2] = { { want_w, want_h }, { 1280, 720 }, { 1920, 1080 } };
+	int s, i, best = -1;
+	long long best_off = 0;
+
+	for (s = 0; s < 3 && best < 0; s++)
+		for (i = 0; i < n; i++) {
+			long long total = (long long)m[i].htotal * m[i].vtotal, off;
+
+			if (m[i].hdisplay != sizes[s][0] || m[i].vdisplay != sizes[s][1] ||
+			    (m[i].flags & DRM_MODE_FLAG_INTERLACE) || !total) continue;
+			/* mHz from the pixel clock (kHz), off 60 Hz */
+			off = llabs(m[i].clock * 1000000LL / total - 60000);
+			if (best < 0 || off < best_off) { best = i; best_off = off; }
+		}
+	for (i = 0; i < n && best < 0; i++)
+		if (m[i].type & DRM_MODE_TYPE_PREFERRED) best = i;
+	return best < 0 ? 0 : best;
+}
+
+/* Whether HDMI is connected, and if so the SDL display it is and the size of
+ * the mode hdmi_pick chose; -1 if not. SDL's KMSDRM driver makes a display of
+ * each connected connector with modes, in the kernel's order, so counting
+ * them the same way gives its index. The two ioctls from drm_mode.h, as for
+ * master above: no library for so little. Opening the device does not need
+ * master and does not disturb the splash. */
+static int hdmi_find(int *w, int *h)
+{
+	struct drm_mode_card_res res = { 0 };
+	uint32_t ids[16];
+	char path[128];
+	FILE *f;
+	int want_w = 1280, want_h = 720, fd, i, n = 0, found = -1;
+
+	snprintf(path, sizeof path, "%s/hdmi-mode", P_USERDATA);
+	if ((f = fopen(path, "r"))) {
+		int a, b;
+
+		if (fscanf(f, "%dx%d", &a, &b) == 2 && a > 0 && b > 0) { want_w = a; want_h = b; }
+		fclose(f);
+	}
+
+	if ((fd = open("/dev/dri/card0", O_RDWR | O_CLOEXEC)) < 0) return -1;
+	if (ioctl(fd, DRM_IOCTL_MODE_GETRESOURCES, &res) != 0 || res.count_connectors > 16) {
+		close(fd);
+		return -1;
+	}
+	res = (struct drm_mode_card_res){ .connector_id_ptr = (uintptr_t)ids,
+	                                  .count_connectors = res.count_connectors };
+	if (ioctl(fd, DRM_IOCTL_MODE_GETRESOURCES, &res) != 0) { close(fd); return -1; }
+
+	for (i = 0; i < (int)res.count_connectors && found < 0; i++) {
+		struct drm_mode_get_connector c = { .connector_id = ids[i] };
+		struct drm_mode_modeinfo modes[64];
+		int k;
+
+		/* No modes asked for: the kernel probes the connector first. */
+		if (ioctl(fd, DRM_IOCTL_MODE_GETCONNECTOR, &c) != 0) continue;
+		if (c.connection != 1 || !c.count_modes) continue;   /* 1: connected */
+		if (c.connector_type == DRM_MODE_CONNECTOR_HDMIA && c.count_modes <= 64) {
+			c = (struct drm_mode_get_connector){ .connector_id = ids[i],
+			                                     .modes_ptr = (uintptr_t)modes,
+			                                     .count_modes = c.count_modes };
+			if (ioctl(fd, DRM_IOCTL_MODE_GETCONNECTOR, &c) == 0 && c.count_modes) {
+				k = hdmi_pick(modes, (int)c.count_modes, want_w, want_h);
+				*w = modes[k].hdisplay;
+				*h = modes[k].vdisplay;
+				found = n;
+			}
+		}
+		n++;
+	}
+	close(fd);
+	return found;
+}
+
+/* The largest 4:3 frame in the mode, centered: 960x720 in 1280x720, 1440x1080
+ * in 1920x1080, black either side. */
+static SDL_Rect hdmi_frame(int w, int h)
+{
+	SDL_Rect r = { 0, 0, w, h };
+
+	if (w * 3 > h * 4) r.w = h * 4 / 3;
+	else               r.h = w * 3 / 4;
+	r.x = (w - r.w) / 2;
+	r.y = (h - r.h) / 2;
+	return r;
+}
+
 bool plat_video_init(void)
 {
 	SDL_DisplayMode mode;
 	SDL_SysWMinfo info;
 	SDL_RendererInfo ri;
+	int display = -1, hdmi_w = 0, hdmi_h = 0;
 
 	/* Linear, so the scale from 1024x768 to 640x480 is smooth rather than
 	 * dropping every third line. */
@@ -190,18 +298,43 @@ bool plat_video_init(void)
 		fprintf(stderr, "video init: %s\n", SDL_GetError());
 		return false;
 	}
-	if (SDL_GetDesktopDisplayMode(0, &mode) != 0) {
-		fprintf(stderr, "display mode: %s\n", SDL_GetError());
-		return false;
+	display = hdmi_find(&hdmi_w, &hdmi_h);
+	if (display >= SDL_GetNumVideoDisplays()) {
+		fprintf(stderr, "video: HDMI is display %d of %d to SDL; on the panel\n",
+		        display, SDL_GetNumVideoDisplays());
+		display = -1;
 	}
-	panel_w = mode.w;
-	panel_h = mode.h;
-	win = SDL_CreateWindow("TortOS", 0, 0, panel_w, panel_h,
+	/* Back from HDMI (a game run without the resident, the cable out
+	 * meanwhile): the panel lights again. */
+	if (on_hdmi && display < 0) { on_hdmi = false; plat_backlight(true); }
+	on_hdmi = display >= 0;
+	if (on_hdmi) {
+		/* A fullscreen window takes the display's mode closest to its size. */
+		panel_w = hdmi_w;
+		panel_h = hdmi_h;
+		pic = hdmi_frame(panel_w, panel_h);
+		pic_turn = 0;
+	} else {
+		/* The panel, display 0: the DSI connector comes before HDMI. */
+		if (SDL_GetDesktopDisplayMode(0, &mode) != 0) {
+			fprintf(stderr, "display mode: %s\n", SDL_GetError());
+			return false;
+		}
+		display = 0;
+		panel_w = mode.w;
+		panel_h = mode.h;
+		pic = (SDL_Rect){ (panel_w - 640) / 2, (panel_h - 480) / 2, 640, 480 };
+		pic_turn = 90;
+	}
+	win = SDL_CreateWindow("TortOS", SDL_WINDOWPOS_UNDEFINED_DISPLAY(display),
+	                       SDL_WINDOWPOS_UNDEFINED_DISPLAY(display), panel_w, panel_h,
 	                       SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_SHOWN);
 	if (!win) {
 		fprintf(stderr, "window: %s\n", SDL_GetError());
 		return false;
 	}
+	/* On HDMI the panel goes dark; the brightness is kept for its return. */
+	if (on_hdmi) plat_backlight(false);
 	/* KMS draws a pointer unless told not to. */
 	SDL_ShowCursor(SDL_DISABLE);
 	ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
@@ -225,10 +358,10 @@ bool plat_video_init(void)
 		fprintf(stderr, "video: no DRM handle; games cannot take the display\n");
 
 	if (SDL_GetRendererInfo(ren, &ri) == 0)
-		fprintf(stderr, "renderer: %s, driver: %s, vsync %s, panel %dx%d\n",
+		fprintf(stderr, "renderer: %s, driver: %s, vsync %s, %s %dx%d, picture %dx%d at %d,%d\n",
 		        ri.name, SDL_GetCurrentVideoDriver(),
 		        (ri.flags & SDL_RENDERER_PRESENTVSYNC) ? "granted" : "DECLINED (requested)",
-		        panel_w, panel_h);
+		        on_hdmi ? "HDMI" : "panel", panel_w, panel_h, pic.w, pic.h, pic.x, pic.y);
 	return true;
 }
 
@@ -826,10 +959,11 @@ void plat_settings_init(void)
 }
 
 /* Off and back on at the same level: bl_power, the backlight's own switch, so
- * the brightness is not touched. Muse's pocket lock. */
+ * the brightness is not touched. Muse's pocket lock. On HDMI the panel stays
+ * off. */
 void plat_backlight(bool on)
 {
-	write_file(BACKLIGHT_POWER, on ? "0\n" : "4\n");
+	write_file(BACKLIGHT_POWER, on && !on_hdmi ? "0\n" : "4\n");
 }
 
 /* A plug going in or out brings back that output's own level (one never set
