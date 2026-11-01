@@ -10047,7 +10047,16 @@ static void launch(app *a)
 			 * shelf simply holds until the game's first frame replaces it. */
 			for (;;) {
 				r = plat_resident_wait();
-				if (r == RES_PAUSED) { game_menu(a); continue; }
+				if (r == RES_PAUSED) {
+					/* The cable moved during the game, which Diatom
+					 * followed: the menu goes where the game went. */
+					if (plat_display_changed()) {
+						video_down(a);
+						if (!video_up(a)) return;
+					}
+					game_menu(a);
+					continue;
+				}
 				break;
 			}
 			resident = (r == RES_EXIT);
