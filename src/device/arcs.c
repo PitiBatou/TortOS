@@ -45,9 +45,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
-#include <sys/socket.h>
-#include <net/if.h>
-#include <netinet/in.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -1230,38 +1227,40 @@ bool plat_hdmi_audio_present(void)
 	return has;
 }
 
-/* Files over the USB cable: plastron gives usb0 this address and hands the
- * computer one of its own (S40usbgadget), so the screen shows the same thing
- * every time, cable in or not. Whether a computer is there is left to the
- * screen's browser row, as on the Pixel 2. The ARC-S's DC port is a device
- * and nothing else (its OTG port is the host), so there's no role to ask.
+/* Files over the USB cable while a computer is on it, Over The Hare otherwise,
+ * as on the Brick, the other device with both: the link is up (usb0's carrier)
+ * and the cable has power. plastron gives usb0 this address and hands the
+ * computer one of its own (S40usbgadget), and its cable_watch lets go of the
+ * bus when the cable goes, which is what brings the carrier down. Not by
+ * whether Wi-Fi has an address: turning Wi-Fi off leaves one on wlan0, so Down
+ * To The Wire never came (2026-11-02). Two small reads, asked as menus are built.
  *
- * But not while Wi-Fi has an address: then the files go over the air, Over
- * The Hare, as on the Brick. The ARC-S has both at once, where the Pixel 2's
- * one port is a cable or a Wi-Fi adapter, never both, and a cable always
- * offered would leave Over The Hare out of the menu. The same server answers
- * on both (it listens on every address), so a cable still works then. One
- * ioctl, asked as menus are built. */
+ * Still true for a moment after plat_cable_reconnect, whose own drop of the link
+ * isn't the cable going: Down To The Wire asks as it opens, straight after
+ * one, and would say it had gone. */
 #define CABLE_ADDR "10.42.0.1"
+#define CABLE_RECONNECT_MS 5000u
 
-static bool wifi_has_address(void)
+static unsigned cable_reconnected;
+
+static bool file_starts(const char *path, const char *word)
 {
-	struct ifreq ifr;
-	int fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
-	bool has;
+	char buf[32] = "";
+	int fd = open(path, O_RDONLY | O_CLOEXEC);
 
 	if (fd < 0) return false;
-	memset(&ifr, 0, sizeof ifr);
-	snprintf(ifr.ifr_name, sizeof ifr.ifr_name, "wlan0");
-	has = ioctl(fd, SIOCGIFADDR, &ifr) == 0 &&
-	      ((struct sockaddr_in *)&ifr.ifr_addr)->sin_addr.s_addr != 0;
+	if (read(fd, buf, sizeof buf - 1) < 0) buf[0] = '\0';
 	close(fd);
-	return has;
+	return strncmp(buf, word, strlen(word)) == 0;
 }
 
 bool plat_cable_link(char *addr, size_t n)
 {
-	if (wifi_has_address()) return false;
+	if (!file_starts("/sys/class/power_supply/charger/online", "1"))
+		return false;
+	if (!file_starts("/sys/class/net/usb0/carrier", "1") &&
+	    !(cable_reconnected && plat_now_ms() - cable_reconnected < CABLE_RECONNECT_MS))
+		return false;
 	if (addr && n) snprintf(addr, n, "%s", CABLE_ADDR);
 	return true;
 }
@@ -1291,6 +1290,7 @@ void plat_cable_reconnect(void)
 		if ((fd = open(path, O_WRONLY | O_CLOEXEC)) < 0) continue;
 		if (write(fd, "connect", 7) < 0) { /* the next screen tries again */ }
 		close(fd);
+		cable_reconnected = plat_now_ms();
 		fprintf(stderr, "wire: the cable connection made fresh\n");
 		break;
 	}
