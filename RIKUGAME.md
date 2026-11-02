@@ -5,7 +5,7 @@ a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. It adds the
 device's file, `src/device/arcs.c` (its panel, buttons, sound, battery,
 cable and per-system button maps), `sd/arcs/launch.sh`, the `arcs` payload
 in `mk/payload.sh`, and a few small changes to shared code, listed below.
-Its libretro cores are TortOS v2.1.1's own.
+Based on upstream's v2.1.1, and its libretro cores are v2.1.1's own.
 
 ## Changes to shared code
 
@@ -15,7 +15,7 @@ else on this branch is the ARC-S's own: `src/device/arcs.c`,
 `sd/arcs/launch.sh` and this file.
 
 The shared files touched, against upstream, and why (`git diff
-$(git merge-base HEAD main) --stat` lists the same twelve):
+v2.1.1 --stat` lists the same twelve, with the three above):
 
 | File | What changed |
 |---|---|
