@@ -640,6 +640,21 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 };
 
+/* The Looks (diatom's port/arcs.c draws them; settings in library.db). */
+const plat_look *plat_looks(int *count)
+{
+	static const plat_look looks[] = {
+		{ "nearest",     "Pixel"  },
+		{ "smooth",      "Smooth" },
+		{ "shimmerless", "Sharp"  },
+		{ "grid",        "Grid"   },
+		{ "scanlines",   "CRT"    },
+	};
+
+	*count = (int)(sizeof looks / sizeof looks[0]);
+	return looks;
+}
+
 const char *plat_input_map(const char *tag, const char *core)
 {
 	static char own[128];

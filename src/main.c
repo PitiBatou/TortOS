@@ -99,6 +99,7 @@ typedef struct {
 	 * whatever sits at index 0 is what an untouched card plays at - see the
 	 * note on DMODES itself. */
 	int dmode;
+	int look;               /* index into plat_looks; per system, in library.db */
 	/* Index into SORTS. Zero is by name, which is what every shelf was
 	 * before this existed and what an untouched one still is. On Muse's
 	 * shelf an ml_order instead, whose zero is by artist. */
@@ -257,6 +258,18 @@ static void display_load(app *a)
 		if (!db_get_str(db_dev(), key, name, sizeof name, NULL)) continue;
 		for (k = 0; k < DMODE_COUNT; k++)
 			if (!strcmp(DMODES[k].name, name)) { a->view[i].dmode = k; break; }
+	}
+	{
+		int nl;
+		const plat_look *l = plat_looks(&nl);
+
+		for (i = 0; i < a->sys.count; i++) {
+			snprintf(key, sizeof key, "look.%s", a->sys.systems[i].tag);
+			a->view[i].look = 0;
+			if (!nl || !db_get_str(db_lib(), key, name, sizeof name, NULL)) continue;
+			for (k = 0; k < nl; k++)
+				if (!strcmp(l[k].name, name)) { a->view[i].look = k; break; }
+		}
 	}
 }
 
@@ -7729,6 +7742,19 @@ static int slot_strip(app *a, SDL_Texture *bg, int saving)
 	return done == 1 ? chosen : 0;
 }
 
+/* Tell Diatom a system's mode, and its Look where the device has them. */
+static void send_display(app *a, int o)
+{
+	int nl;
+	const plat_look *l = plat_looks(&nl);
+
+	if (nl)
+		plat_resident_line("SETDISPLAY\tmode=%s\tfilter=%s",
+		                   DMODES[a->view[o].dmode].name, l[a->view[o].look].name);
+	else
+		plat_resident_line("SETDISPLAY\tmode=%s", DMODES[a->view[o].dmode].name);
+}
+
 /* Change the mode, keep it, tell the running game, and take back the rect so
  * the backdrop behind the menu redraws where the game is about to be. */
 static void gm_cycle_display(app *a, int d)
@@ -7741,7 +7767,23 @@ static void gm_cycle_display(app *a, int d)
 
 	v->dmode = (v->dmode + d + DMODE_COUNT) % DMODE_COUNT;
 	display_save(a);
-	plat_resident_line("SETDISPLAY\tmode=%s", DMODES[v->dmode].name);
+	send_display(a, shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor));
+	plat_resident_sync_rect(150);
+}
+
+/* The same for the Look, by the owner's system too, in library.db. Seen once the
+ * game is back on: the menu's backdrop is the paused frame, not Diatom's drawing. */
+static void gm_cycle_look(app *a, int d)
+{
+	int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor), nl;
+	const plat_look *l = plat_looks(&nl);
+	char key[CFG_STR + 16];
+
+	if (!nl) return;
+	a->view[o].look = (a->view[o].look + d + nl) % nl;
+	snprintf(key, sizeof key, "look.%s", a->sys.systems[o].tag);
+	db_set_str(db_lib(), key, l[a->view[o].look].name);
+	send_display(a, o);
 	plat_resident_sync_rect(150);
 }
 
@@ -7754,6 +7796,13 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 	u.dmode  = DMODES[a->view[a->sys_cursor].dmode].label;
 	u.earned = chv_earned();
 	u.total  = chv_count();
+	{
+		int nl;
+		const plat_look *l = plat_looks(&nl);
+
+		u.look = nl ? l[a->view[shelf_owner(a, a->sys_cursor,
+		                                    a->view[a->sys_cursor].cursor)].look].label : NULL;
+	}
 	return gm_rows(&u, out, b);
 }
 
@@ -9528,13 +9577,20 @@ static int gm_width(app *a)
 {
 	menu_row rows[GM_ROWS];
 	gm_bufs b;
-	int w = 0, k;
+	int w = 0, k, n, nl;
+	const plat_look *l = plat_looks(&nl);
 
-	gm_build(a, rows, &b);
+	n = gm_build(a, rows, &b);
 	for (k = 0; k < DMODE_COUNT; k++) {
 		int mw;
 		rows[GM_DISPLAY].value = DMODES[k].label;
-		mw = menu_measure(rows, GM_ROWS, NULL);
+		mw = menu_measure(rows, n, NULL);
+		if (mw > w) w = mw;
+	}
+	for (k = 0; k < nl; k++) {
+		int mw;
+		rows[GM_LOOK].value = l[k].label;
+		mw = menu_measure(rows, n, NULL);
 		if (mw > w) w = mw;
 	}
 	return w;
@@ -9593,6 +9649,16 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 {
 	gm_ctx *c = ctx;
 
+	{
+		int nl;
+
+		plat_looks(&nl);
+		sel = gm_row_at(nl > 0, sel);
+	}
+	if (sel == GM_LOOK && (key == IN_LEFT || key == IN_RIGHT)) {
+		gm_cycle_look(a, key == IN_RIGHT ? 1 : -1);
+		return MENU_STAY;
+	}
 	/* Applied to the running game at once, not on resume: the whole point of
 	 * this row being here rather than on the shelf is judging the mode against
 	 * the game it is being applied to. Diatom takes SETDISPLAY while paused,
@@ -9644,6 +9710,9 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 	case GM_DISPLAY:
 		gm_cycle_display(a, +1);
 		break;
+	case GM_LOOK:
+		gm_cycle_look(a, 1);
+		return MENU_STAY;
 	case GM_CHEEVOS:
 		cheevos_screen(a, c->bg, false);
 		break;
@@ -10029,8 +10098,7 @@ static void launch(app *a)
 			 * a system that has never been set would otherwise inherit
 			 * whatever the previous one chose. Ordered on the same socket, so
 			 * it lands before the first frame. */
-			plat_resident_line("SETDISPLAY\tmode=%s",
-			                   DMODES[a->view[o].dmode].name);
+			send_display(a, o);
 
 			/* Auto Off. Out here rather than inside the chv_load branch
 			 * above, which is where the first version put it and is the same

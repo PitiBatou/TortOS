@@ -101,13 +101,14 @@ int gi_rows(menu_row *out, const game_info *gi, bool net);
 /* ---------- the in-game menu ---------------------------------------------- */
 
 typedef enum {
-	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY, GM_CHEEVOS, GM_RESET, GM_QUIT,
+	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY, GM_LOOK, GM_CHEEVOS, GM_RESET, GM_QUIT,
 	GM_ROWS
 } gm_row;
 
 /* What the in-game menu needs to know, gathered by the caller. */
 typedef struct {
 	const char *dmode;    /* the display mode's label */
+	const char *look;     /* the Look's label; NULL: this device has none, no row */
 	int         earned;
 	int         total;    /* 0: this game has no achievement set */
 } gm_ui;
@@ -117,5 +118,8 @@ typedef struct {
 typedef struct { char cheevos[24]; } gm_bufs;
 
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b);
+
+/* The row at position `sel`: past Display they sit one earlier with no Look row. */
+int gm_row_at(bool has_look, int sel);
 
 #endif

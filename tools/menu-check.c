@@ -888,11 +888,11 @@ static void ingame_rows(void)
 	menu_row rows[GM_ROWS];
 	int got[GM_ROWS], n, k;
 
-	u.dmode = "Native"; u.earned = 12; u.total = 40;
+	u.dmode = "Native"; u.look = "Pixel"; u.earned = 12; u.total = 40;
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
-	ck(n == GM_ROWS, "seven rows");
+	ck(n == GM_ROWS, "eight rows");
 	ck(!strcmp(rows[GM_CONTINUE].label, "Continue"), "Continue leads");
 	ck(!strcmp(val(&rows[GM_DISPLAY]), "Native"), "Display carries the mode");
 	ck(!strcmp(val(&rows[GM_CHEEVOS]), "12 / 40"), "Cheevos counts the set");
@@ -902,6 +902,16 @@ static void ingame_rows(void)
 
 	u.earned = 0; u.total = 0;
 	n = gm_rows(&u, rows, &b);
+	printf("in-game menu, a device with no Looks:\n");
+	u.look = NULL;
+	n = gm_rows(&u, rows, &b);
+	ck(n == GM_ROWS - 1, "no Look row");
+	ck(!strcmp(rows[GM_LOOK].label, "Cheevos"), "the rows close up");
+	ck(gm_row_at(false, GM_LOOK) == GM_CHEEVOS && gm_row_at(false, GM_DISPLAY) == GM_DISPLAY,
+	   "and a position still finds its row");
+	u.look = "Pixel";
+	n = gm_rows(&u, rows, &b);
+
 	printf("in-game menu, a game with no set:\n");
 	ck(!strcmp(val(&rows[GM_CHEEVOS]), "none"), "Cheevos says none");
 	ck(!rows[GM_CHEEVOS].live, "and does nothing");

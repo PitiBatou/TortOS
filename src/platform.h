@@ -203,6 +203,12 @@ const char *plat_turbo_map(const char *tag);
  * a device file without one gets platform.c's, which says NULL. */
 const char *plat_input_map(const char *tag, const char *core);
 
+/* The Looks this device's Diatom draws, the first the default, for the in-game
+ * menu's Look row: each one's name in SETDISPLAY's filter field and its label.
+ * Optional, with a weak default in platform.c: none, and no row. */
+typedef struct { const char *name, *label; } plat_look;
+const plat_look *plat_looks(int *count);
+
 /* Where Diatom is actually drawing the game, from its DISPLAY message. False
  * until it has said, which is the standalone path and the first moments of a
  * launch. Cached rather than asked for: Diatom reports it from the one place
