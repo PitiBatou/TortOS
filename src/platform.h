@@ -211,9 +211,18 @@ const plat_look *plat_looks(int *count);
 /* A Look chosen in the game on the device's own keys since the last ask, by its
  * plat_look name, or NULL. */
 const char *plat_look_moved(void);
+/* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
+ * when there is nothing to offer: none in its folder, or not on the panel. */
 /* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to
  * offer: not on HDMI, or the screen has only one of the modes. Stepping takes
  * the next and asks for the screen to be built again (plat_display_changed). */
+const char *plat_overlay_label(const char *tag);
+/* The longest label this system's row can show, for the menu's width. */
+const char *plat_overlay_widest(const char *tag);
+/* Next or previous for this system, kept, and told to the game. */
+void plat_overlay_step(const char *tag, int d);
+/* Tell the game this system's overlay: before each game and each change. */
+void plat_overlay_apply(const char *tag);
 const char *plat_hdmi_mode_label(void);
 void plat_hdmi_mode_step(void);
 

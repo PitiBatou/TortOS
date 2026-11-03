@@ -7748,6 +7748,7 @@ static void send_display(app *a, int o)
 	int nl;
 	const plat_look *l = plat_looks(&nl);
 
+	plat_overlay_apply(a->sys.systems[o].tag);
 	if (nl)
 		plat_resident_line("SETDISPLAY\tmode=%s\tfilter=%s",
 		                   DMODES[a->view[o].dmode].name, l[a->view[o].look].name);
@@ -7803,6 +7804,8 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 		u.look = nl ? l[a->view[shelf_owner(a, a->sys_cursor,
 		                                    a->view[a->sys_cursor].cursor)].look].label : NULL;
 	}
+	u.overlay = plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
+	                               a->view[a->sys_cursor].cursor)].tag);
 	u.hdmi = plat_hdmi_mode_label();
 	return gm_rows(&u, out, b);
 }
@@ -9594,6 +9597,19 @@ static int gm_width(app *a)
 		mw = menu_measure(rows, n, NULL);
 		if (mw > w) w = mw;
 	}
+	{
+		const char *tag = a->sys.systems[shelf_owner(a, a->sys_cursor,
+		                  a->view[a->sys_cursor].cursor)].tag;
+		const char *widest = plat_overlay_label(tag) ? plat_overlay_widest(tag) : NULL;
+
+		if (widest && nl) {
+			int mw;
+
+			rows[GM_OVERLAY].value = widest;
+			mw = menu_measure(rows, n, NULL);
+			if (mw > w) w = mw;
+		}
+	}
 	return w;
 }
 
@@ -9654,7 +9670,14 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		int nl;
 
 		plat_looks(&nl);
-		sel = gm_row_at(nl > 0, plat_hdmi_mode_label() != NULL, sel);
+		sel = gm_row_at(nl > 0, plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
+		                a->view[a->sys_cursor].cursor)].tag) != NULL,
+		                plat_hdmi_mode_label() != NULL, sel);
+	}
+	if (sel == GM_OVERLAY && (key == IN_LEFT || key == IN_RIGHT || key == IN_ACCEPT)) {
+		plat_overlay_step(a->sys.systems[shelf_owner(a, a->sys_cursor,
+		                  a->view[a->sys_cursor].cursor)].tag, key == IN_LEFT ? -1 : 1);
+		return MENU_STAY;
 	}
 	if (sel == GM_HDMI && (key == IN_LEFT || key == IN_RIGHT || key == IN_ACCEPT)) {
 		plat_hdmi_mode_step();
@@ -9718,6 +9741,7 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 	case GM_LOOK:
 		gm_cycle_look(a, 1);
 		return MENU_STAY;
+	case GM_OVERLAY:
 	case GM_HDMI:
 		return MENU_STAY;
 	case GM_CHEEVOS:

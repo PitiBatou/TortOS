@@ -888,7 +888,7 @@ static void ingame_rows(void)
 	menu_row rows[GM_ROWS];
 	int got[GM_ROWS], n, k;
 
-	u.dmode = "Native"; u.look = "Pixel"; u.hdmi = "720p"; u.earned = 12; u.total = 40;
+	u.dmode = "Native"; u.look = "Pixel"; u.overlay = "Off"; u.hdmi = "720p"; u.earned = 12; u.total = 40;
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
@@ -903,18 +903,23 @@ static void ingame_rows(void)
 	u.earned = 0; u.total = 0;
 	n = gm_rows(&u, rows, &b);
 	printf("in-game menu, a device with no Looks:\n");
-	u.look = NULL; u.hdmi = NULL;
+	u.look = NULL; u.overlay = NULL; u.hdmi = NULL;
 	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 2, "no Look or HDMI row");
+	ck(n == GM_ROWS - 3, "no Look, Overlay or HDMI row");
 	ck(!strcmp(rows[GM_LOOK].label, "Cheevos"), "the rows close up");
-	ck(gm_row_at(false, false, GM_LOOK) == GM_CHEEVOS && gm_row_at(false, false, GM_DISPLAY) == GM_DISPLAY,
+	ck(gm_row_at(false, false, false, GM_LOOK) == GM_CHEEVOS &&
+	   gm_row_at(false, false, false, GM_DISPLAY) == GM_DISPLAY,
 	   "and a position still finds its row");
-	u.look = "Pixel";
+	u.look = "Pixel"; u.overlay = "Off";
 	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_HDMI].label, "Cheevos"), "a Look row and no HDMI");
-	ck(gm_row_at(true, false, GM_HDMI) == GM_CHEEVOS && gm_row_at(true, true, GM_HDMI) == GM_HDMI,
-	   "and the HDMI row is found when it's there");
-	u.hdmi = "720p";
+	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_HDMI].label, "Cheevos"), "on the panel: Overlay, no HDMI");
+	ck(gm_row_at(true, true, false, GM_HDMI) == GM_CHEEVOS && gm_row_at(true, true, true, GM_HDMI) == GM_HDMI,
+	   "and the rows are found when they're there");
+	u.overlay = NULL; u.hdmi = "720p";
+	n = gm_rows(&u, rows, &b);
+	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_OVERLAY].label, "HDMI"), "on HDMI: no Overlay");
+	ck(gm_row_at(true, false, true, GM_OVERLAY) == GM_HDMI, "and HDMI's row is found");
+	u.overlay = "Off";
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with no set:\n");

@@ -158,6 +158,29 @@ __attribute__((weak)) const char *plat_look_moved(void)
 	return NULL;
 }
 
+__attribute__((weak)) const char *plat_overlay_label(const char *tag)
+{
+	(void)tag;
+	return NULL;
+}
+
+__attribute__((weak)) const char *plat_overlay_widest(const char *tag)
+{
+	(void)tag;
+	return NULL;
+}
+
+__attribute__((weak)) void plat_overlay_step(const char *tag, int d)
+{
+	(void)tag;
+	(void)d;
+}
+
+__attribute__((weak)) void plat_overlay_apply(const char *tag)
+{
+	(void)tag;
+}
+
 __attribute__((weak)) const char *plat_hdmi_mode_label(void)
 {
 	return NULL;
