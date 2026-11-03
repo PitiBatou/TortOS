@@ -208,6 +208,14 @@ const char *plat_input_map(const char *tag, const char *core);
  * Optional, with a weak default in platform.c: none, and no row. */
 typedef struct { const char *name, *label; } plat_look;
 const plat_look *plat_looks(int *count);
+/* A Look chosen in the game on the device's own keys since the last ask, by its
+ * plat_look name, or NULL. */
+const char *plat_look_moved(void);
+/* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to
+ * offer: not on HDMI, or the screen has only one of the modes. Stepping takes
+ * the next and asks for the screen to be built again (plat_display_changed). */
+const char *plat_hdmi_mode_label(void);
+void plat_hdmi_mode_step(void);
 
 /* Where Diatom is actually drawing the game, from its DISPLAY message. False
  * until it has said, which is the standalone path and the first moments of a

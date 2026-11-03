@@ -7803,6 +7803,7 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 		u.look = nl ? l[a->view[shelf_owner(a, a->sys_cursor,
 		                                    a->view[a->sys_cursor].cursor)].look].label : NULL;
 	}
+	u.hdmi = plat_hdmi_mode_label();
 	return gm_rows(&u, out, b);
 }
 
@@ -9653,7 +9654,11 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		int nl;
 
 		plat_looks(&nl);
-		sel = gm_row_at(nl > 0, sel);
+		sel = gm_row_at(nl > 0, plat_hdmi_mode_label() != NULL, sel);
+	}
+	if (sel == GM_HDMI && (key == IN_LEFT || key == IN_RIGHT || key == IN_ACCEPT)) {
+		plat_hdmi_mode_step();
+		return MENU_STAY;
 	}
 	if (sel == GM_LOOK && (key == IN_LEFT || key == IN_RIGHT)) {
 		gm_cycle_look(a, key == IN_RIGHT ? 1 : -1);
@@ -9713,6 +9718,8 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 	case GM_LOOK:
 		gm_cycle_look(a, 1);
 		return MENU_STAY;
+	case GM_HDMI:
+		return MENU_STAY;
 	case GM_CHEEVOS:
 		cheevos_screen(a, c->bg, false);
 		break;
@@ -9743,6 +9750,22 @@ static void game_menu(app *a)
 	const char *pv = plat_resident_last_preview();
 
 	c.a = a;
+	{
+		const char *moved = plat_look_moved();
+		int nl, k;
+		const plat_look *l = plat_looks(&nl);
+
+		for (k = 0; moved && k < nl; k++)
+			if (!strcmp(l[k].name, moved)) {
+				char key[CFG_STR + 16];
+				int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor);
+
+				a->view[o].look = k;
+				snprintf(key, sizeof key, "look.%s", a->sys.systems[o].tag);
+				db_set_str(db_lib(), key, moved);
+				break;
+			}
+	}
 	/* Measured across every mode label, so cycling Display does not resize
 	 * the panel underneath the cursor. */
 	c.st.fixed_w     = gm_width(a);

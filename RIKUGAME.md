@@ -24,7 +24,7 @@ v2.1.1 --stat` lists these, with the three above):
 | `src/platform.h`, `src/platform.c` | three optional hooks with weak defaults: `plat_input_map`, `plat_hdmi_audio_present`, `plat_display_changed` |
 | `src/platform.h`, `src/platform.c` (more) | the optional hook `plat_looks`, weak default none: the Looks this device draws |
 | `src/game_menu.h`, `src/game_menu.c`, `tools/menu-check.c` | the in-game `Look` row, left out when the device has no Looks (`gm_row_at`) |
-| `src/main.c` (more) | `look.<tag>` in library.db, `send_display`, `gm_cycle_look`, the row's width |
+| `src/main.c` (more) | `look.<tag>` in library.db, `send_display`, `gm_cycle_look`, the row's width, `plat_look_moved` at the menu's opening, the in-game `HDMI` row (`plat_hdmi_mode_label`, `plat_hdmi_mode_step`) |
 | `src/resident.c` | sends `plat_input_map(tag, core)` to Diatom in place of `turbo.<TAG>` |
 | `src/bt_menu.h`, `src/bt_menu.c` | the optional hook `plat_bt_on_needs_reboot` (the "at the next boot" wording; likely wrong on the Brick too, and if upstream changes the string the hook goes) |
 | `src/audioout.h`, `src/audioout.c`, `tools/audioout-check.c` | the `AOUT_HDMI` destination, below Bluetooth and above the speaker, and its checks |

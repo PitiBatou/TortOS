@@ -67,6 +67,8 @@ static double        pic_turn;         /* 90 on the panel, 0 on HDMI */
 static bool          on_hdmi;
 static int           hdmi_seen = -1;   /* the cable as plat_video_init last found it */
 static Uint32        moved_at;         /* plat_display_changed said yes, for the timing */
+static bool          hdmi_both;        /* the screen offers both 720p and 1080p */
+static bool          hdmi_mode_moved;  /* the menu chose another; build the screen again */
 static int           drm_fd = -1;      /* SDL's, for passing the display to Diatom */
 
 SDL_Renderer *plat_renderer(void) { return ren; }
@@ -237,6 +239,13 @@ bool plat_display_changed(void)
 {
 	int st = hdmi_cable();
 
+	if (hdmi_mode_moved) {
+		if (!moved_at) {
+			moved_at = SDL_GetTicks();
+			fprintf(stderr, "video: HDMI mode changed; building the screen again\n");
+		}
+		return true;
+	}
 	if (st < 0 || st == hdmi_seen) return false;
 	if (!moved_at) {
 		moved_at = SDL_GetTicks();
@@ -369,7 +378,20 @@ bool plat_video_init(void)
 		return false;
 	}
 	hdmi_seen = hdmi_cable();
+	hdmi_mode_moved = false;
 	display = hdmi_find(&hdmi_w, &hdmi_h);
+	{
+		FILE *f = fopen("/sys/class/drm/card0-HDMI-A-1/modes", "r");
+		char line[32];
+		bool has720 = false, has1080 = false;
+
+		while (f && fgets(line, sizeof line, f)) {
+			if (!strncmp(line, "1280x720", 8)) has720 = true;
+			if (!strncmp(line, "1920x1080", 9)) has1080 = true;
+		}
+		if (f) fclose(f);
+		hdmi_both = has720 && has1080;
+	}
 	if (display >= SDL_GetNumVideoDisplays()) {
 		fprintf(stderr, "video: HDMI is display %d of %d to SDL; on the panel\n",
 		        display, SDL_GetNumVideoDisplays());
@@ -653,11 +675,8 @@ static int look_cmp(const void *a, const void *b)
 const plat_look *plat_looks(int *count)
 {
 	static plat_look looks[LOOKS_MAX] = {
-		{ "nearest",     "Pixel"  },
+		{ "nearest",     "Raw"    },
 		{ "smooth",      "Smooth" },
-		{ "shimmerless", "Sharp"  },
-		{ "grid",        "Grid"   },
-		{ "scanlines",   "CRT"    },
 	};
 	static char names[LOOKS_MAX][48], labels[LOOKS_MAX][48];
 	static int n;
@@ -666,7 +685,7 @@ const plat_look *plat_looks(int *count)
 		DIR *d = opendir(LOOKS_DIR);
 		struct dirent *e;
 
-		n = 5;
+		n = 2;
 		while (d && (e = readdir(d)) && n < LOOKS_MAX) {
 			size_t len = strlen(e->d_name);
 
@@ -678,10 +697,50 @@ const plat_look *plat_looks(int *count)
 			n++;
 		}
 		if (d) closedir(d);
-		qsort(looks + 5, (size_t)(n - 5), sizeof looks[0], look_cmp);
+		qsort(looks + 2, (size_t)(n - 2), sizeof looks[0], look_cmp);
 	}
 	*count = n;
 	return looks;
+}
+
+/* diatom's R2 and L2, while trying Looks (its port/arcs.c). */
+const char *plat_look_moved(void)
+{
+	static char name[64];
+	FILE *f = fopen("/tmp/arcs-look", "r");
+
+	if (!f) return NULL;
+	name[0] = '\0';
+	if (!fgets(name, sizeof name, f)) name[0] = '\0';
+	fclose(f);
+	unlink("/tmp/arcs-look");
+	name[strcspn(name, "\n")] = '\0';
+	return name[0] ? name : NULL;
+}
+
+/* The in-game menu's HDMI row: panel_h is the mode lit, and hdmi-mode is what
+ * both this file and Diatom's port read when they light one. Diatom, paused under
+ * the menu, hears of it by /tmp/arcs-hdmi-moved. */
+const char *plat_hdmi_mode_label(void)
+{
+	if (!on_hdmi || !hdmi_both) return NULL;
+	return panel_h >= 1080 ? "1080p" : "720p";
+}
+
+void plat_hdmi_mode_step(void)
+{
+	char path[128];
+	FILE *f;
+
+	if (!on_hdmi || !hdmi_both) return;
+	snprintf(path, sizeof path, "%s/hdmi-mode", P_USERDATA);
+	if (!(f = fopen(path, "w"))) return;
+	fprintf(f, "%s\n", panel_h >= 1080 ? "1280x720" : "1920x1080");
+	fflush(f);
+	fsync(fileno(f));
+	fclose(f);
+	if ((f = fopen("/tmp/arcs-hdmi-moved", "w"))) fclose(f);
+	hdmi_mode_moved = true;
 }
 
 const char *plat_input_map(const char *tag, const char *core)

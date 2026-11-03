@@ -153,6 +153,20 @@ static void turbos_load(void)
 }
 
 /* A device without Looks (see platform.h) */
+__attribute__((weak)) const char *plat_look_moved(void)
+{
+	return NULL;
+}
+
+__attribute__((weak)) const char *plat_hdmi_mode_label(void)
+{
+	return NULL;
+}
+
+__attribute__((weak)) void plat_hdmi_mode_step(void)
+{
+}
+
 __attribute__((weak)) const plat_look *plat_looks(int *count)
 {
 	*count = 0;
