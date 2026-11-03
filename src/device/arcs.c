@@ -640,18 +640,47 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 };
 
-/* The Looks (diatom's port/arcs.c draws them; settings in library.db). */
+/* The Looks (diatom's port/arcs.c draws them; settings in library.db): its own,
+ * then any shader files for trying on the card, by their file names, in order. */
+#define LOOKS_DIR "/mnt/SDCARD/.userdata/arcs/looks"
+#define LOOKS_MAX 64
+
+static int look_cmp(const void *a, const void *b)
+{
+	return strcmp(((const plat_look *)a)->label, ((const plat_look *)b)->label);
+}
+
 const plat_look *plat_looks(int *count)
 {
-	static const plat_look looks[] = {
+	static plat_look looks[LOOKS_MAX] = {
 		{ "nearest",     "Pixel"  },
 		{ "smooth",      "Smooth" },
 		{ "shimmerless", "Sharp"  },
 		{ "grid",        "Grid"   },
 		{ "scanlines",   "CRT"    },
 	};
+	static char names[LOOKS_MAX][48], labels[LOOKS_MAX][48];
+	static int n;
 
-	*count = (int)(sizeof looks / sizeof looks[0]);
+	if (!n) {
+		DIR *d = opendir(LOOKS_DIR);
+		struct dirent *e;
+
+		n = 5;
+		while (d && (e = readdir(d)) && n < LOOKS_MAX) {
+			size_t len = strlen(e->d_name);
+
+			if (len < 6 || len - 5 >= 40 || strcmp(e->d_name + len - 5, ".glsl")) continue;
+			snprintf(labels[n], sizeof labels[n], "%.*s", (int)(len - 5), e->d_name);
+			snprintf(names[n], sizeof names[n], "file:%s", labels[n]);
+			looks[n].name = names[n];
+			looks[n].label = labels[n];
+			n++;
+		}
+		if (d) closedir(d);
+		qsort(looks + 5, (size_t)(n - 5), sizeof looks[0], look_cmp);
+	}
+	*count = n;
 	return looks;
 }
 
