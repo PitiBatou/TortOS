@@ -724,7 +724,7 @@ const char *plat_look_moved(void)
  * panel. Diatom hears it through /tmp/arcs-bezel (its port/arcs.c), one line,
  * "x y w h path", w 0 for no rect of its own; no file means no overlay. */
 #define OVERLAYS_DIR "/mnt/SDCARD/Overlays"
-#define OVERLAYS_MAX 48
+#define OVERLAYS_MAX 128
 
 static char ov_tag[16], ov_names[OVERLAYS_MAX][64];
 static int  ov_n, ov_at;
