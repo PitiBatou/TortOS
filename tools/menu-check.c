@@ -424,8 +424,8 @@ static void system_menu(void)
 		ck(!strcmp(frows[1].label, "Sort By"), "and what order they are in");
 		for (k = 0; k < fn; k++) {
 			ck(strcmp(frows[k].label, "Core") != 0, "no Core: it has none");
-			ck(strcmp(frows[k].label, "Display Mode") != 0,
-			   "no Display Mode: the owner's system decides that");
+			ck(strcmp(frows[k].label, "Scaling") != 0,
+			   "no Scaling: the owner's system decides that");
 			ck(strcmp(frows[k].label, "Box Art") != 0, "no Box Art: no folder");
 			ck(strcmp(frows[k].label, "Rescan Folder") != 0, "and nothing to rescan");
 		}
@@ -476,7 +476,7 @@ static void system_menu(void)
 		   "and neither Sort By nor Rescan Folder needs one");
 		for (k = 0; k < mn; k++) {
 			ck(strcmp(mrows[k].label, "Core") != 0, "no Core: it has none");
-			ck(strcmp(mrows[k].label, "Display Mode") != 0, "no Display Mode");
+			ck(strcmp(mrows[k].label, "Scaling") != 0, "no Scaling");
 		}
 
 		/* Music and books on one card: Show, between the count and the
@@ -577,7 +577,7 @@ static void cursor_reaches(void)
 
 	printf("system menu, what the cursor can reach:\n");
 	ck(k == 4, "four rows, not seven");
-	ck(holds(got, k, SM_DISPLAY), "Display Mode");
+	ck(holds(got, k, SM_DISPLAY), "Scaling");
 	/* Live since sorting stopped being alphabetical-only. It was a
 	 * placeholder for long enough that this check counted three. */
 	ck(holds(got, k, SM_SORT), "Sort By");
@@ -894,7 +894,13 @@ static void ingame_rows(void)
 	printf("in-game menu, a game with a set:\n");
 	ck(n == GM_ROWS, "eight rows");
 	ck(!strcmp(rows[GM_CONTINUE].label, "Continue"), "Continue leads");
-	ck(!strcmp(val(&rows[GM_DISPLAY]), "Native"), "Display carries the mode");
+	ck(!strcmp(val(&rows[GM_DISPLAY]), "Native"), "Scaling carries the mode");
+	ck(rows[GM_DISPLAY].live, "and is reachable with no overlay");
+	u.locked = true;
+	n = gm_rows(&u, rows, &b);
+	ck(!strcmp(val(&rows[GM_DISPLAY]), "Set by overlay") && !rows[GM_DISPLAY].live, "an overlay locks Scaling");
+	u.locked = false;
+	n = gm_rows(&u, rows, &b);
 	ck(!strcmp(val(&rows[GM_CHEEVOS]), "12 / 40"), "Cheevos counts the set");
 	ck(rows[GM_CHEEVOS].live, "and is reachable");
 	k = reachable(rows, n, got, GM_ROWS);
@@ -906,9 +912,9 @@ static void ingame_rows(void)
 	u.look = NULL; u.overlay = NULL; u.hdmi = NULL;
 	n = gm_rows(&u, rows, &b);
 	ck(n == GM_ROWS - 3, "no Look, Overlay or HDMI row");
-	ck(!strcmp(rows[GM_LOOK].label, "Cheevos"), "the rows close up");
-	ck(gm_row_at(false, false, false, GM_LOOK) == GM_CHEEVOS &&
-	   gm_row_at(false, false, false, GM_DISPLAY) == GM_DISPLAY,
+	ck(!strcmp(rows[GM_OVERLAY].label, "Scaling") && !strcmp(rows[GM_LOOK].label, "Cheevos"), "the rows close up");
+	ck(gm_row_at(false, false, false, GM_OVERLAY) == GM_DISPLAY &&
+	   gm_row_at(false, false, false, GM_LOOK) == GM_CHEEVOS,
 	   "and a position still finds its row");
 	u.look = "Pixel"; u.overlay = "Off";
 	n = gm_rows(&u, rows, &b);
@@ -917,8 +923,8 @@ static void ingame_rows(void)
 	   "and the rows are found when they're there");
 	u.overlay = NULL; u.hdmi = "720p";
 	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_OVERLAY].label, "HDMI"), "on HDMI: no Overlay");
-	ck(gm_row_at(true, false, true, GM_OVERLAY) == GM_HDMI, "and HDMI's row is found");
+	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_OVERLAY].label, "Filter"), "on HDMI: no Overlay");
+	ck(gm_row_at(true, false, true, GM_OVERLAY) == GM_LOOK, "and Filter's row is found");
 	u.overlay = "Off";
 	n = gm_rows(&u, rows, &b);
 

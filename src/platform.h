@@ -216,6 +216,8 @@ const char *plat_look_moved(void);
 /* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to
  * offer: not on HDMI, or the screen has only one of the modes. Stepping takes
  * the next and asks for the screen to be built again (plat_display_changed). */
+/* A display mode this device doesn't offer, by DMODES' name: left out of the cycle. */
+bool plat_dmode_hidden(const char *name);
 const char *plat_overlay_label(const char *tag);
 /* The longest label this system's row can show, for the menu's width. */
 const char *plat_overlay_widest(const char *tag);

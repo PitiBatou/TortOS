@@ -669,7 +669,17 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 
 static int look_cmp(const void *a, const void *b)
 {
-	return strcmp(((const plat_look *)a)->label, ((const plat_look *)b)->label);
+	const char *x = ((const plat_look *)a)->label, *y = ((const plat_look *)b)->label;
+
+	/* Sharp.glsl belongs with the two built in, ahead of anything else on the card */
+	if (!strcmp(x, "Sharp") != !strcmp(y, "Sharp")) return strcmp(x, "Sharp") ? 1 : -1;
+	return strcmp(x, y);
+}
+
+/* 1:1 on this panel: a Game Boy is 7.5% of it, a NES 19%. */
+bool plat_dmode_hidden(const char *name)
+{
+	return !strcmp(name, "native");
 }
 
 const plat_look *plat_looks(int *count)
@@ -721,8 +731,10 @@ const char *plat_look_moved(void)
 /* The in-game menu's Overlay row, panel only: Off, then Overlays/<tag>/<name>.png by
  * name, the choice in library.db as overlay.<tag>. <name>.txt beside a PNG holds what
  * the overlay's own instructions ask of the game; so far "rect=x y w h" on the 640x480
- * panel. Diatom hears it through /tmp/arcs-bezel (its port/arcs.c), one line,
- * "x y w h path", w 0 for no rect of its own; no file means no overlay. */
+ * panel, or "rect=lines" for a CRT overlay (Diatom scales the game by whole lines), and
+ * "opacity=0.75", 1 if not given. Diatom hears it through /tmp/arcs-bezel (its
+ * port/arcs.c), one line, "x y w h opacity path", w 0 for no rect of its own, w -1 for
+ * lines; no file means no overlay. */
 #define OVERLAYS_DIR "/mnt/SDCARD/Overlays"
 #define OVERLAYS_MAX 128
 
@@ -783,6 +795,7 @@ void plat_overlay_apply(const char *tag)
 	char path[192], line[64];
 	FILE *f;
 	int x = 0, y = 0, w = 0, h = 0;
+	float opacity = 1.0f;
 
 	overlays_read(tag);
 	if (ov_at < 0) {
@@ -792,11 +805,14 @@ void plat_overlay_apply(const char *tag)
 	snprintf(path, sizeof path, "%s/%s/%s.txt", OVERLAYS_DIR, tag, ov_names[ov_at]);
 	if ((f = fopen(path, "r"))) {
 		while (fgets(line, sizeof line, f))
-			if (sscanf(line, "rect=%d %d %d %d", &x, &y, &w, &h) == 4) break;
+			if (!strncmp(line, "rect=lines", 10)) w = -1;
+			else if (sscanf(line, "rect=%d %d %d %d", &x, &y, &w, &h) != 4)
+				sscanf(line, "opacity=%f", &opacity);
 		fclose(f);
 	}
 	if (!(f = fopen("/tmp/arcs-bezel.new", "w"))) return;
-	fprintf(f, "%d %d %d %d %s/%s/%s.png\n", x, y, w, h, OVERLAYS_DIR, tag, ov_names[ov_at]);
+	fprintf(f, "%d %d %d %d %.3f %s/%s/%s.png\n", x, y, w, h, (double)opacity,
+	        OVERLAYS_DIR, tag, ov_names[ov_at]);
 	fclose(f);
 	rename("/tmp/arcs-bezel.new", "/tmp/arcs-bezel");
 }

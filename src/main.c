@@ -147,6 +147,18 @@ static const struct { const char *name, *label; } DMODES[] = {
 };
 #define DMODE_COUNT ((int)(sizeof DMODES / sizeof DMODES[0]))
 
+/* The next mode a device offers, stepping over any it hides. */
+static int dmode_step(int at, int d)
+{
+	int k;
+
+	for (k = 0; k < DMODE_COUNT; k++) {
+		at = (at + d + DMODE_COUNT) % DMODE_COUNT;
+		if (!plat_dmode_hidden(DMODES[at].name)) break;
+	}
+	return at;
+}
+
 typedef struct {
 	systems_cfg sys;
 
@@ -7259,7 +7271,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		if (d && sel == SM_DISPLAY) {
 			sysview *v = &a->view[a->sys_cursor];
 
-			v->dmode = (v->dmode + d + DMODE_COUNT) % DMODE_COUNT;
+			v->dmode = dmode_step(v->dmode, d);
 			display_save(a);
 			return MENU_STAY;
 		}
@@ -7766,7 +7778,7 @@ static void gm_cycle_display(app *a, int d)
 	 * by every game launched from there, whatever machine it came from. */
 	sysview *v = owner_view(a);
 
-	v->dmode = (v->dmode + d + DMODE_COUNT) % DMODE_COUNT;
+	v->dmode = dmode_step(v->dmode, d);
 	display_save(a);
 	send_display(a, shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor));
 	plat_resident_sync_rect(150);
@@ -7807,6 +7819,7 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 	u.overlay = plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
 	                               a->view[a->sys_cursor].cursor)].tag);
 	u.hdmi = plat_hdmi_mode_label();
+	u.locked = u.overlay && strcmp(u.overlay, "Off");
 	return gm_rows(&u, out, b);
 }
 
@@ -9588,6 +9601,14 @@ static int gm_width(app *a)
 	for (k = 0; k < DMODE_COUNT; k++) {
 		int mw;
 		rows[GM_DISPLAY].value = DMODES[k].label;
+		mw = menu_measure(rows, n, NULL);
+		if (mw > w) w = mw;
+	}
+	if (plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
+	                       a->view[a->sys_cursor].cursor)].tag)) {
+		int mw;
+
+		rows[GM_DISPLAY].value = "Set by overlay";
 		mw = menu_measure(rows, n, NULL);
 		if (mw > w) w = mw;
 	}

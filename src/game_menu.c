@@ -89,12 +89,13 @@ int gi_rows(menu_row *out, const game_info *gi, bool net)
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
-		"Continue", "Save", "Load", "Display", "Look", "Overlay", "HDMI", "Cheevos", "Reset", "Quit"
+		"Continue", "Save", "Load", "Overlay", "Filter", "Scaling", "HDMI", "Cheevos", "Reset", "Quit"
 	};
 	int i, n = GM_ROWS;
 
 	for (i = 0; i < GM_ROWS; i++) out[i] = (menu_row){ label[i], NULL, true };
-	out[GM_DISPLAY].value = u->dmode;
+	out[GM_DISPLAY].value = u->locked ? "Set by overlay" : u->dmode;
+	out[GM_DISPLAY].live = !u->locked;
 	out[GM_LOOK].value = u->look;
 	out[GM_OVERLAY].value = u->overlay;
 	out[GM_HDMI].value = u->hdmi;
@@ -114,12 +115,12 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 		for (i = GM_HDMI; i + 1 < n; i++) out[i] = out[i + 1];
 		n--;
 	}
-	if (!u->overlay) {
-		for (i = GM_OVERLAY; i + 1 < n; i++) out[i] = out[i + 1];
-		n--;
-	}
 	if (!u->look) {
 		for (i = GM_LOOK; i + 1 < n; i++) out[i] = out[i + 1];
+		n--;
+	}
+	if (!u->overlay) {
+		for (i = GM_OVERLAY; i + 1 < n; i++) out[i] = out[i + 1];
 		n--;
 	}
 	return n;
@@ -127,8 +128,8 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 
 int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, int sel)
 {
-	if (!has_look && sel >= GM_LOOK) sel++;
 	if (!has_overlay && sel >= GM_OVERLAY) sel++;
+	if (!has_look && sel >= GM_LOOK) sel++;
 	if (!has_hdmi && sel >= GM_HDMI) sel++;
 	return sel;
 }

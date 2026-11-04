@@ -101,7 +101,7 @@ int gi_rows(menu_row *out, const game_info *gi, bool net);
 /* ---------- the in-game menu ---------------------------------------------- */
 
 typedef enum {
-	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY, GM_LOOK, GM_OVERLAY, GM_HDMI, GM_CHEEVOS, GM_RESET, GM_QUIT,
+	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_OVERLAY, GM_LOOK, GM_DISPLAY, GM_HDMI, GM_CHEEVOS, GM_RESET, GM_QUIT,
 	GM_ROWS
 } gm_row;
 
@@ -111,6 +111,7 @@ typedef struct {
 	const char *look;     /* the Look's label; NULL: this device has none, no row */
 	const char *overlay;  /* the overlay's label; NULL: none to offer, no row */
 	const char *hdmi;     /* HDMI's mode; NULL: no choice of one right now, no row */
+	bool        locked;   /* an overlay sets the game's rect: Scaling says so, quietly */
 	int         earned;
 	int         total;    /* 0: this game has no achievement set */
 } gm_ui;
