@@ -1,0 +1,134 @@
+# RikuGame credits
+
+RikuGame (陸亀, "tortoise") is a port of TortOS, diatom and plastron to the
+Anbernic RG ARC-S. Almost everything in it is other people's work. This file
+says whose. The licenses themselves are in each repository's third-party
+file (`plastron/THIRD-PARTY.md`, `TortOS/THIRD-PARTY-LICENSES.md`,
+`diatom/THIRD-PARTY.md`) and, on a card, in its `Licenses` folder.
+
+## About this project
+
+RikuGame was built with AI assistance throughout: the code, kernel and build
+changes were written by AI coding agents (Anthropic's Claude, via Claude
+Code), working under my direction. I chose the approach, made the design
+decisions, and tested every change on real hardware, but I did not write the
+code by hand, and it has not been reviewed line by line by an experienced
+developer.
+
+RikuGame is an unofficial personal port. It is not affiliated with or
+endorsed by Eric Reinsmidt (TortOS, diatom, plastron), the ROCKNIX team, or
+Anbernic. Please don't report RikuGame problems to them; their projects
+aren't responsible for changes made here.
+
+## The projects RikuGame is built on
+
+- **Eric Reinsmidt**: TortOS (https://github.com/ericreinsmidt/TortOS),
+  diatom (https://github.com/ericreinsmidt/diatom) and plastron
+  (https://github.com/ericreinsmidt/plastron). RikuGame is their arc-s
+  branches: the launcher, the emulator frontend, the system, and the GKD
+  Pixel 2 and TrimUI Brick ports it was modelled on.
+- **The ROCKNIX team and contributors** (https://rocknix.org,
+  https://github.com/ROCKNIX/distribution), **and JELOS before them**
+  (https://github.com/JustEnoughLinuxOS): the RK3566 kernel config and
+  patches, the U-Boot patches and build, the RK3566 bootloader RikuGame
+  ships today (ROCKNIX 20260901's, unchanged), the joypad driver
+  (rocknix-joypad, https://github.com/ROCKNIX/rocknix-joypad) and the ARC's
+  button and joypad work (its controls patch, joypad config and quirks).
+
+## Patch authors
+
+Every patch RikuGame carries keeps its author's headers. These are the
+authors those headers name (`From:`, `Co-authored-by:`, `Signed-off-by:`),
+taken from the patches themselves on 2026-10-31.
+
+Kernel, `plastron/buildroot/board/arcs/patches/linux` (from ROCKNIX
+20260901's tree):
+
+| Author | Patches |
+|---|---|
+| Chris Morgan | RGxx3 idle states, the speaker amplifier regulator, the avdd supplies, the boot-enabled regulators, DMA for uart1, the Wi-Fi host-wake interrupt (1001, 1002, 1004, 1006, 1008, 1009) |
+| sydarn | the 1992 MHz CPU operating point, the Anbernic controls, the RG Arc panel timings, the PMIC's system-power-controller attribute (0001, 0005, 0014, 0019) |
+| spycat88 | the adc-keys redirect to the joypad (mainline 0004, with Paul Reioux), linear backlight levels, missing DMA names (0015, 0021) |
+| Paul Reioux | co-author of the adc-keys redirect (mainline 0004) |
+| brooksytech | the input-polldev driver (mainline 0002) |
+| ab0tj | the RK817 battery and charger names (0002) |
+| Sparticuz | the Wi-Fi SDIO error fix (0004) |
+| Danil Zagoskin | the Mali Bifrost device-tree properties (0008) |
+| Finley Xiao (Rockchip) | RK3568 OTP support and its device-tree node (0022, 0023) |
+| ROCKNIX | the rocknix-joypad driver; and three patches with no author in ROCKNIX's tree (0024 card-detect delay, 0666 CMA region, 7.0's 9998 initramfs warning) |
+
+Seven of these are changed in RikuGame, and their headers say how: six
+rebased to apply without fuzz (the patched source is identical) and one with
+a smaller memory reserve. One patch is RikuGame's own (the MODE key's phantom
+button).
+
+U-Boot, in the bootloader RikuGame builds as ROCKNIX does for the RK3566, with
+the same patches, unchanged:
+
+| Author | Patches |
+|---|---|
+| Chris Morgan | the panel detection logic for mainline (0003) |
+| ROCKNIX | two patches with no author in ROCKNIX's tree (003-fix-dtb-and-vs, 004-rgb20pro) |
+
+The ARC-S device tree itself is mainline Linux's
+(`rk3566-anbernic-rg-arc-s.dts`, `rk3566-anbernic-rg-arc.dtsi`,
+`rk3566-anbernic-rgxx3.dtsi`), by Chris Morgan and the kernel's other
+contributors. Chris Morgan also wrote the RK817 charger fixes in mainline
+that RikuGame's battery reporting relies on.
+
+## Upstream projects
+
+- **Linux** (https://kernel.org), its RK3566, Panfrost, rtw88 and input
+  drivers among much else.
+- **U-Boot** (https://u-boot.org).
+- **Overlays** in plastron's `buildroot/board/arcs/overlays`: ourigen's Perfect Overlays
+  (https://github.com/ourigen/perfect_overlays), derived from 1playerinsertcoin's work, with
+  bezels from mugwomp93 and drkhrse; drkhrse's bezels (https://github.com/drkhrse/drkhrse_miyoo_bezels,
+  "Not for commercial use") with grids from Jeltr0n (https://github.com/Jeltr0n/Retro-Overlays) and
+  mugwomp93 (https://github.com/mugwomp93/muOS_Customization). None states a license: permission
+  to be asked of each author before anything is published.
+- **Sharp-Shimmerless-Shader** by zadpos (Woohyun-Kang), public domain / CC0
+  (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's
+  `buildroot/board/arcs/looks/Sharp.glsl`.
+- **stb_image** by Sean Barrett and contributors, public domain or MIT
+  (https://github.com/nothings/stb): decodes overlay PNGs in diatom's port/arcs.c.
+- **Trusted Firmware-A** (https://www.trustedfirmware.org), and
+  **Rockchip's rkbin** (https://github.com/rockchip-linux/rkbin), whose BL31
+  and DDR init start the RK3566.
+- **Buildroot** (https://buildroot.org), which builds the whole system.
+- **Mesa** and its **Panfrost** driver (https://mesa3d.org), for the
+  Mali-G52.
+- **SDL** (https://libsdl.org), with SDL_image and SDL_ttf.
+- **ALSA** (https://alsa-project.org).
+- **wpa_supplicant** (https://w1.fi) for Wi-Fi, and **BlueZ**
+  (https://www.bluez.org) for Bluetooth, as plastron uses it on the Brick.
+- **linux-firmware**, and **Realtek**, for the RTL8821CS's Wi-Fi and
+  Bluetooth firmware.
+- **bluez-alsa** (https://github.com/arkq/bluez-alsa), Bluetooth audio
+  for ALSA.
+- **wireless-regdb**, the regulatory database.
+- **BusyBox**, glibc, FFmpeg, curl, OpenSSL, SQLite, zlib, libpng,
+  exfatprogs, dosfstools, util-linux and the rest of the image's packages (listed with
+  their licenses by plastron's `scripts/third-party.py`).
+
+The libretro cores, and their authors as their projects credit them:
+
+- **FCEUmm** (https://github.com/libretro/libretro-fceumm): FCE Ultra mm,
+  CaH4e3's fork of FCE Ultra, from Bero's FCE and Xodnizel's FCE Ultra.
+- **Snes9x 2010** (https://github.com/libretro/snes9x2010): the Snes9x team
+  (Gary Henderson, Jerremy Koot and many others).
+- **Genesis Plus GX** (https://github.com/libretro/Genesis-Plus-GX):
+  Eke-Eke, from Charles MacDonald's Genesis Plus.
+- **Beetle PCE Fast** (https://github.com/libretro/beetle-pce-fast-libretro)
+  and **Beetle NeoPop** (https://github.com/libretro/beetle-ngp-libretro):
+  the Mednafen team, and NeoPop's author for the Neo Geo Pocket.
+- **mGBA** (https://mgba.io): Vicki Pfau and its contributors.
+- **libretro** (https://www.libretro.com), whose API and buildbot the cores
+  come through.
+
+## Keeping this current
+
+Anything borrowed keeps its attribution, and this file and the repository's
+third-party file are updated in the same commit that adds it. Later
+additions (more cores) are credited
+when they land.
