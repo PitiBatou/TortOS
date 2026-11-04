@@ -208,6 +208,8 @@ const char *plat_input_map(const char *tag, const char *core);
  * Optional, with a weak default in platform.c: none, and no row. */
 typedef struct { const char *name, *label; } plat_look;
 const plat_look *plat_looks(int *count);
+/* Which of them a system starts on until the player chooses one. */
+int plat_look_default(const char *tag);
 /* A Look chosen in the game on the device's own keys since the last ask, by its
  * plat_look name, or NULL. */
 const char *plat_look_moved(void);

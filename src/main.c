@@ -277,7 +277,7 @@ static void display_load(app *a)
 
 		for (i = 0; i < a->sys.count; i++) {
 			snprintf(key, sizeof key, "look.%s", a->sys.systems[i].tag);
-			a->view[i].look = 0;
+			a->view[i].look = plat_look_default(a->sys.systems[i].tag);
 			if (!nl || !db_get_str(db_lib(), key, name, sizeof name, NULL)) continue;
 			for (k = 0; k < nl; k++)
 				if (!strcmp(l[k].name, name)) { a->view[i].look = k; break; }

@@ -22,7 +22,7 @@ v2.1.1 --stat` lists these, with the three above):
 | `mk/payload.sh` | the `arcs` payload, and `bt-alsa.sh` in it, as for the Brick |
 | `mk/build-mgba-bridge.sh` | builds on an x86-64 host: GCC's own `gcc-ar` and `gcc-ranlib` for the LTO objects |
 | `src/platform.h`, `src/platform.c` | three optional hooks with weak defaults: `plat_input_map`, `plat_hdmi_audio_present`, `plat_display_changed` |
-| `src/platform.h`, `src/platform.c` (more) | the optional hooks `plat_looks`, weak default none: the Looks this device draws; `plat_dmode_hidden`, weak default false: display modes it doesn't offer |
+| `src/platform.h`, `src/platform.c` (more) | the optional hooks `plat_looks`, weak default none: the Looks this device draws; `plat_dmode_hidden`, weak default false: display modes it doesn't offer; `plat_look_default`, weak default 0: the Look a system starts on, by tag |
 | `src/game_menu.h`, `src/game_menu.c`, `tools/menu-check.c` | the in-game rows `Overlay`, `Filter` (the Look), `Scaling` (was `Display`), in that order; `Filter` left out when the device has no Looks (`gm_row_at`); `Scaling` quiet when an overlay sets the rect |
 | `src/sys_menu.c`, `tools/menu-check.c` | the shelf's `Display Mode` row is `Scaling` too |
 | `src/main.c` (more) | `look.<tag>` in library.db, `send_display`, `gm_cycle_look`, the row's width, `plat_look_moved` at the menu's opening, the in-game `Overlay` and `HDMI` rows (`plat_overlay_*`, `plat_hdmi_mode_*`), `plat_overlay_apply` in `send_display`, `dmode_step`, `Set by overlay` in `gm_build` and the width |

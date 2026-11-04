@@ -42,6 +42,11 @@ for d in "$BIOS_PATH" "$ROMS_PATH" "$SAVES_PATH" "$USERDATA_PATH" "$LOGS_PATH" \
 	[ -d "$d" ] || mkdir -p "$d"
 done
 
+# The default handheld Filter, from this payload to where shaders live, if it's gone
+if [ ! -f "$USERDATA_PATH/looks/Sharp.glsl" ] && [ -f "$SDCARD/TortOS/looks/Sharp.glsl" ]; then
+	mkdir -p "$USERDATA_PATH/looks" && cp "$SDCARD/TortOS/looks/Sharp.glsl" "$USERDATA_PATH/looks/"
+fi
+
 # One log per boot, carrying the launcher and everything it starts. Ten boots
 # kept: this one and tortos.log.1 to .9, newest first. One wasn't enough: a
 # player's report can come several reboots after the fault. Only the last

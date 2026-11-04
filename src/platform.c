@@ -158,6 +158,12 @@ __attribute__((weak)) const char *plat_look_moved(void)
 	return NULL;
 }
 
+__attribute__((weak)) int plat_look_default(const char *tag)
+{
+	(void)tag;
+	return 0;
+}
+
 __attribute__((weak)) bool plat_dmode_hidden(const char *name)
 {
 	(void)name;

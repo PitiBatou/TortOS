@@ -676,6 +676,24 @@ static int look_cmp(const void *a, const void *b)
 	return strcmp(x, y);
 }
 
+/* Handhelds start on Sharp, as nearest at a fractional scale gives pixels of different
+ * sizes; consoles on Smooth, which suits the CRT overlays. Smooth too if the card has no
+ * Sharp.glsl. A choice saved for a system still wins. */
+int plat_look_default(const char *tag)
+{
+	static const char *const handheld[] = { "GB", "GBC", "GBA", "GG", "NGP", "NGPC" };
+	int n, i;
+	const plat_look *l = plat_looks(&n);
+
+	for (i = 0; i < (int)(sizeof handheld / sizeof handheld[0]); i++) {
+		if (strcmp(tag, handheld[i])) continue;
+		for (i = 0; i < n; i++)
+			if (!strcmp(l[i].name, "file:Sharp")) return i;
+		break;
+	}
+	return 1;
+}
+
 /* 1:1 on this panel: a Game Boy is 7.5% of it, a NES 19%. */
 bool plat_dmode_hidden(const char *name)
 {
