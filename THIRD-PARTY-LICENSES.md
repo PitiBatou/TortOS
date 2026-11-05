@@ -49,6 +49,30 @@ restriction.
 
 ---
 
+## libretro cores on the Anbernic RG ARC-S (`vendor/cores-arcs/`, shipped as `TortOS/cores/`)
+
+The RG ARC-S ships these in place of the table above. Each is its authors' work,
+built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`.
+
+| Core | Systems | License | Source |
+|------|---------|---------|--------|
+| `nestopia_libretro.so` | NES, Famicom Disk System | GPL-2.0 | https://github.com/libretro/nestopia at f1e02d1 |
+| `snes9x_libretro.so` | SNES | **Non-commercial** | https://github.com/libretro/snes9x at fae2fea |
+| `gambatte_libretro.so` | Game Boy, Color | GPL-2.0 | https://github.com/libretro/gambatte-libretro at 77f2567 |
+| `mgba_libretro.so` | Game Boy Advance | MPL-2.0 | https://github.com/libretro/mgba, as above |
+| `genesis_plus_gx_libretro.so` | Genesis, Master System, Game Gear, Sega CD | **Non-commercial** | https://github.com/libretro/Genesis-Plus-GX, as above |
+| `picodrive_libretro.so` | 32X | **Non-commercial** | https://github.com/libretro/picodrive at 1890c29 |
+| `mednafen_supergrafx_libretro.so` | TurboGrafx-16 and CD, SuperGrafx | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-supergrafx-libretro at 9c11dcd, **modified**: built by RikuGame with `patches/mednafen_supergrafx`, by `mk/build-supergrafx.sh` |
+| `race_libretro.so` | Neo Geo Pocket and Color | GPL-2.0 | https://github.com/libretro/RACE at c7810dd |
+| `pcsx_rearmed_libretro.so` | PlayStation | GPL-2.0 | https://github.com/libretro/pcsx_rearmed at 7b0e8f8 |
+| `fbneo_libretro.so` | Arcade | **Non-commercial** | https://github.com/libretro/FBNeo at 384609f |
+
+**Four of these forbid commercial use,** so a card carrying them can't be sold or
+shipped with a device that is. Licenses as their repositories state them, read
+2026-11-05 and 06; recheck each before any publishing.
+
+---
+
 ## Runtime libraries
 
 None are on the card. TortOS links against libraries plastron's system

@@ -72,6 +72,14 @@ static const db_default library_defaults[] = {
 	 * Donkey Kong Country 1.55x to 1.63x and Sonic 2.05x at 3x and 4x. */
 	{ "coreopt..snes9x_2010_frameskip",     "auto" },
 	{ "coreopt..genesis_plus_gx_frameskip", "auto" },
+	/* RikuGame: plain NES pixels and all 240 lines, a clean 2x on the ARC-S's
+	 * panel, instead of Nestopia's composite filter and 224 lines. */
+	{ "coreopt.NES.nestopia_blargg_ntsc_filter", "disabled" },
+	{ "coreopt.NES.nestopia_overscan_v_top",     "0" },
+	{ "coreopt.NES.nestopia_overscan_v_bottom",  "0" },
+	{ "coreopt.FDS.nestopia_blargg_ntsc_filter", "disabled" },
+	{ "coreopt.FDS.nestopia_overscan_v_top",     "0" },
+	{ "coreopt.FDS.nestopia_overscan_v_bottom",  "0" },
 };
 
 const db_default *db_defaults(db_scope scope, size_t *count)

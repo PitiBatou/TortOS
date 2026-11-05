@@ -92,6 +92,13 @@ static const struct { const char *folder, *remote, *remote2; } MAP[] = {
 	 * shelves rather than one mixed one. */
 	{ "Neo Geo Pocket",       "SNK - Neo Geo Pocket", NULL },
 	{ "Neo Geo Pocket Color", "SNK - Neo Geo Pocket Color", NULL },
+	/* The RG ARC-S's shelves (sd/arcs/systems.cfg) */
+	{ "Famicom Disk System",  "Nintendo - Family Computer Disk System", NULL },
+	{ "TurboGrafx-CD",        "NEC - PC Engine CD - TurboGrafx-CD", NULL },
+	{ "Sega CD",              "Sega - Mega-CD - Sega CD", NULL },
+	{ "32X",                  "Sega - 32X", NULL },
+	{ "PlayStation",          "Sony - PlayStation", NULL },
+	{ "Arcade",               "FBNeo - Arcade Games", NULL },
 };
 #define MAP_N ((int)(sizeof MAP / sizeof MAP[0]))
 

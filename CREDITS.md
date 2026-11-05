@@ -123,6 +123,17 @@ The libretro cores, and their authors as their projects credit them:
   and **Beetle NeoPop** (https://github.com/libretro/beetle-ngp-libretro):
   the Mednafen team, and NeoPop's author for the Neo Geo Pocket.
 - **mGBA** (https://mgba.io): Vicki Pfau and its contributors.
+- On the RG ARC-S, also: **Nestopia UE** (https://github.com/libretro/nestopia):
+  R. Belmont and R. Danbrook, from Martin Freij's Nestopia. **Snes9x**
+  (https://github.com/libretro/snes9x): the Snes9x team. **Gambatte**
+  (https://github.com/libretro/gambatte-libretro): Sindre Aamås. **PicoDrive**
+  (https://github.com/libretro/picodrive): notaz. **Beetle SuperGrafx**
+  (https://github.com/libretro/beetle-supergrafx-libretro): the Mednafen team,
+  with a small RikuGame patch. **RACE** (https://github.com/libretro/RACE):
+  its authors, from NeoPop. **PCSX ReARMed**
+  (https://github.com/libretro/pcsx_rearmed): notaz, from PCSX and its authors.
+  **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
+  FinalBurn Alpha.
 - **libretro** (https://www.libretro.com), whose API and buildbot the cores
   come through.
 

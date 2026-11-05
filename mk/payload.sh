@@ -32,7 +32,15 @@ VENDOR_DIR=${VENDOR_DIR:-$ROOT/vendor}
 [ -f "$TORTOS_ELF" ] || { echo "run make first"; exit 1; }
 DIATOM_ELF=${DIATOM_ELF:-$ROOT/../diatom/build/$DEVICE/diatom}
 [ -f "$DIATOM_ELF" ] || { echo "no diatom at $DIATOM_ELF (set DIATOM_ELF)"; exit 1; }
-[ -f "$VENDOR_DIR/cores/fceumm_libretro.so" ] || { echo "run mk/fetch-vendor.sh first"; exit 1; }
+# The RG ARC-S has its own systems and cores (RIKUGAME.md), every other device
+# upstream's
+SYSTEMS=$ROOT/config/systems.cfg
+CORES=$VENDOR_DIR/cores
+if [ "$DEVICE" = arcs ]; then
+	SYSTEMS=$ROOT/sd/arcs/systems.cfg
+	CORES=$VENDOR_DIR/cores-arcs
+fi
+[ -n "$(ls "$CORES"/*.so 2>/dev/null)" ] || { echo "payload: no cores in $CORES; run mk/fetch-vendor.sh first"; exit 1; }
 
 rm -rf "$OUT"
 mkdir -p "$P/cards" "$P/cores" "$P/res/web" \
@@ -57,7 +65,7 @@ fi
 # below reads it to refuse a card whose cores are missing, and the loop further
 # down reads it to create the ROM folders. Both run on the host, before any
 # database exists.
-cp "$ROOT/config/systems.cfg" "$P/"
+cp "$SYSTEMS" "$P/systems.cfg"
 cp -R "$ROOT/res/cards/." "$P/cards/"     # the classic/ and fancy/ sets
 cp "$ROOT/res/fonts/menu.ttf" "$P/"       # the UI face, and the in-game menu's
 cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose songs
@@ -84,7 +92,7 @@ cp "$ROOT/res/ssl/cacert.pem" "$P/"
 mkdir -p "$OUT/Licenses"
 cp "$ROOT/THIRD-PARTY-LICENSES.md" "$OUT/Licenses/TortOS.md"
 cp "$DIATOM_ELF" "$P/diatom"
-cp "$VENDOR_DIR/cores/"*.so "$P/cores/"
+cp "$CORES/"*.so "$P/cores/"
 
 # Every system on the shelf must have its core on the card.
 #
@@ -95,7 +103,7 @@ cp "$VENDOR_DIR/cores/"*.so "$P/cores/"
 # cards open onto nothing is a worse failure than a build that refuses.
 missing=
 for core in $(awk -F'|' '$1=="sys"{gsub(/^[ \t]+|[ \t]+$/,"",$4); print $4}' \
-              "$ROOT/config/systems.cfg" | sort -u); do
+              "$SYSTEMS" | sort -u); do
 	[ -f "$P/cores/${core}_libretro.so" ] || missing="$missing $core"
 done
 if [ -n "$missing" ]; then
@@ -113,7 +121,7 @@ case $DEVICE in brick|arcs) cp "$ROOT/sd/tortos/bt-alsa.sh" "$P/" ;; esac
 
 # One ROM folder per system, with the .media folder box art goes in. Read from
 # systems.cfg (awk, not sed: folder names contain spaces).
-awk -F'|' '$1=="sys"{gsub(/^[ \t]+|[ \t]+$/,"",$3); print $3}' "$ROOT/config/systems.cfg" |
+awk -F'|' '$1=="sys"{gsub(/^[ \t]+|[ \t]+$/,"",$3); print $3}' "$SYSTEMS" |
 while IFS= read -r folder; do
 	mkdir -p "$OUT/Roms/$folder/.media"
 done

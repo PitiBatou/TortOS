@@ -19,6 +19,10 @@ v2.1.1 --stat` lists these, with the three above):
 
 | File | What changed |
 |---|---|
+| `src/db.c` | default core options for Nestopia on NES and FDS: no composite filter, no overscan cut |
+| `src/config.h` | `CFG_MAX_SYSTEMS` 20: the ARC-S has more shelves |
+| `mk/payload.sh` (more) | the `arcs` payload takes `sd/arcs/systems.cfg` and `vendor/cores-arcs` |
+| `src/artscrape.c` | box art catalogs for the ARC-S's extra shelves |
 | `mk/payload.sh` | the `arcs` payload, and `bt-alsa.sh` in it, as for the Brick |
 | `mk/build-mgba-bridge.sh` | builds on an x86-64 host: GCC's own `gcc-ar` and `gcc-ranlib` for the LTO objects |
 | `src/platform.h`, `src/platform.c` | three optional hooks with weak defaults: `plat_input_map`, `plat_hdmi_audio_present`, `plat_display_changed` |
@@ -74,3 +78,23 @@ TortOS is Eric Reinsmidt's (https://github.com/ericreinsmidt/TortOS). The
 cores, their authors and licenses are in `THIRD-PARTY-LICENSES.md`; the
 RikuGame workspace's `CREDITS.md` credits everything else RikuGame is built
 on.
+
+## Cores
+
+`sd/arcs/systems.cfg` and `vendor/cores-arcs` replace upstream's for the ARC-S.
+`vendor/` is not in git, as upstream's isn't, and the buildbot keeps only a short
+archive, so these hashes record what was shipped; a copy is on the build machine.
+The picks are from benchmarks on the device, 2026-11-05 and 06.
+
+| sha256 | Core | Origin |
+|--------|------|--------|
+| `81dc337b0d55d62e6d20d1a592336cad1be5db5f74133de98af05e0f5473fa14` | nestopia | buildbot, 2026-11 |
+| `c8ce1ec5d5c15f238e4cc0e4bf154b6e2937b8b8fd1f498c4376cd81929630c6` | snes9x | buildbot, 2026-11 |
+| `2d01de2610d4f8c3245371758cd3781058066182439f9ae893b28088dc6d2680` | gambatte | buildbot, 2026-11 |
+| `810f5afe5b91d486ae6129772eb6474f016dde0b486a25c21e98e5d7d45c8a22` | mgba | TortOS v2.1.1 |
+| `33b694f2240068565057f0f96fd1b7aaba05f5a5252e5d2e4f9804fb9f3cf73d` | genesis_plus_gx | TortOS v2.1.1 |
+| `d0956ac7138ba4f8e5e849d4bd8c544f27108c17a03ea4944e56cc04a9c8028e` | picodrive | buildbot, 2026-11 |
+| `a92166fb6e1506fa2a36c4f38abd8c949324df0267b0c5735776bd657fb8379e` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh` |
+| `5c505a2d2f24aa37a7f5405f103814e094a8f2afb259d80d1f20f06bb9495163` | race | buildbot, 2026-11 |
+| `089165ed48fc0c210fd103d51d12b6927e8fcd87ce458fa87960fa7a93e44a24` | pcsx_rearmed | buildbot, 2026-11 |
+| `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, 2026-11 |

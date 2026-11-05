@@ -622,16 +622,26 @@ static in_button vol_as[2] = { IN_NONE, IN_NONE };  /* what each volume key went
  * map is per system AND core, checked in the core's own source at the commit
  * shipped (TortOS v2.1.1's cores, 2026-10-31):
  *
- *   fceumm, mgba         A = A, B = B (NES and Game Boy: B left, A right)
- *   snes9x2010           the SNES's own names
+ *   mgba                 A = A, B = B (TortOS v2.1.1's)
  *   genesis_plus_gx      6-button: Y = A, B = B, A = C, L = X, X = Y, R = Z,
  *                        SELECT = MODE (b7e79b3, libretro.c); the Master
  *                        System and Game Gear: B = button 1, A = button 2
  *                        (INPUT_B is INPUT_BUTTON1, core/input_hw/input.h)
- *   mednafen_pce_fast    A = I, B = II, Y = III, X = IV, L = V, R = VI,
- *                        L2 = 2/6-button switch, L3/R3 = turbo switches
- *                        (bebe2b13, libretro.c's descriptors)
- *   mednafen_ngp         B = A, A = B (a50d5ac, libretro.c)
+ *   fbneo                columns: bottom row B, A, R, top row Y, X, L, then R2, L2
+ *                        (libretro/FBNeo 72af9e23, retro_input.cpp, its classic pad)
+ *   picodrive            B = B, A = C, X = Y, Y = A, L = X, R = Z (libretro/picodrive
+ *                        1890c29, platform/libretro/libretro.c's descriptors)
+ *   mednafen_supergrafx  A = I, B = II, Y = III, X = IV, L = V, R = VI, L2 = Mode
+ *                        (libretro/beetle-supergrafx-libretro 9c11dcd, libretro.cpp)
+ *   nestopia             A = A, B = B, X and Y its own turbo (libretro/nestopia
+ *                        f1e02d1, libretro/libretro.cpp)
+ *   gambatte             A = A, B = B (libretro/gambatte-libretro 77f2567,
+ *                        libgambatte/libretro/libretro.cpp)
+ *   snes9x               the SNES's own names (libretro/snes9x fae2fea,
+ *                        libretro/libretro.cpp)
+ *   race                 B = A, A = B (libretro/RACE c7810dd, libretro/libretro.c)
+ *   pcsx_rearmed         B = Cross, A = Circle, X = Triangle, Y = Square
+ *                        (libretro/pcsx_rearmed 7b0e8f8, frontend/libretro.c)
  *
  * A core added or swapped in needs its own line here, from its source: a
  * system's map is never assumed to suit another core. A player can override
@@ -639,27 +649,37 @@ static in_button vol_as[2] = { IN_NONE, IN_NONE };  /* what each volume key went
  * given, the system's turbo map (turbo.<TAG>, which assumes the Pixel 2's
  * buttons) is not sent: the turbo is in the map. */
 static const struct { const char *tag, *core, *map; } input_maps[] = {
-	/* NES: A, B -> B, A; turbo B, A */
-	{ "NES",  "fceumm",            "a:b,b:a,x:b~3,y:a~3" },
-	{ "GB",   "mgba",              "a:b,b:a,x:b~3,y:a~3" },
-	{ "GBC",  "mgba",              "a:b,b:a,x:b~3,y:a~3" },
+	/* NES and its disk system: A, B -> B, A; turbo B, A */
+	{ "NES",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },
+	{ "FDS",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },
+	{ "GB",   "gambatte",          "a:b,b:a,x:b~3,y:a~3" },
+	{ "GBC",  "gambatte",          "a:b,b:a,x:b~3,y:a~3" },
 	/* GBA: the same, its L and R where the ARC's are */
 	{ "GBA",  "mgba",              "a:b,b:a,x:b~3,y:a~3" },
 	/* SNES: Y B along the bottom, X A above (A and C: B, A; X and Y: Y, X),
 	 * and its L and R on C and Z as well as on the shoulders */
-	{ "SFC",  "snes9x2010",        "a:b,b:a,x:y,y:x,c:r1,z:l1" },
-	/* Genesis as labelled: A B C, X Y Z. L1 and R1 stay the core's L and R,
-	 * an extra X and Z */
+	{ "SFC",  "snes9x",            "a:b,b:a,x:y,y:x,c:r1,z:l1" },
+	/* Genesis and Sega CD as labelled: A B C, X Y Z. L1 and R1 stay the
+	 * core's L and R, an extra X and Z */
 	{ "MD",   "genesis_plus_gx",   "a:y,b:b,c:a,x:l1,y:x,z:r1" },
+	{ "SCD",  "genesis_plus_gx",   "a:y,b:b,c:a,x:l1,y:x,z:r1" },
+	/* 32X as labelled too */
+	{ "32X",  "picodrive",         "a:y,b:b,c:a,x:l1,y:x,z:r1" },
 	/* Master System, Game Gear: A = 1, B = 2 */
 	{ "SMS",  "genesis_plus_gx",   "a:b,b:a,x:b~3,y:a~3" },
 	{ "GG",   "genesis_plus_gx",   "a:b,b:a,x:b~3,y:a~3" },
-	/* PC Engine, 2-button: A = II, B = I. L2 would switch the pad to 6
-	 * buttons and C and Z (RetroPad L3, R3 unmapped) its turbo, so none */
-	{ "PCE",  "mednafen_pce_fast", "a:b,b:a,x:b~3,y:a~3,l2:none,c:none,z:none" },
+	/* PC Engine and CD, 2-button: A = II, B = I. L2 would switch the pad to
+	 * 6 buttons and C and Z (RetroPad L3, R3 unmapped) its turbo, so none */
+	{ "PCE",  "mednafen_supergrafx", "a:b,b:a,x:b~3,y:a~3,l2:none,c:none,z:none" },
+	{ "PCECD", "mednafen_supergrafx", "a:b,b:a,x:b~3,y:a~3,l2:none,c:none,z:none" },
 	/* Neo Geo Pocket as labelled: A, B */
-	{ "NGP",  "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
-	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
+	{ "NGP",  "race",              "a:b,b:a,x:b~3,y:a~3" },
+	{ "NGPC", "race",              "a:b,b:a,x:b~3,y:a~3" },
+	/* PlayStation: Cross and Circle along the bottom, Square and Triangle
+	 * above; C and Z (L3, R3) unused on its digital pad */
+	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:none,z:none" },
+	/* Arcade: its button columns, by position */
+	{ "ARC",  "fbneo",             "a:b,b:a,c:r1,x:y,y:x,z:l1" },
 };
 
 /* The Looks (diatom's port/arcs.c draws them; settings in library.db): its own,

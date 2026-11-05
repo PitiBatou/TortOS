@@ -1,0 +1,23 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Reset the sound rate when a game is unloaded
+
+Each game gets new Blip_Buffers (pce.cpp's LoadCommonPre), but their sample rate
+is set only when the rate changes, against a static last_sound_rate. A frontend
+that keeps the core loaded between games therefore runs its second game with
+unallocated buffers: loading a CD game after a HuCard reads through a null
+pointer in the CD audio on its first frame.
+
+diff --git a/libretro.cpp b/libretro.cpp
+index 58d7a19..f11cfd1 100644
+--- a/libretro.cpp
++++ b/libretro.cpp
+@@ -1411,6 +1411,9 @@ bool retro_load_game(const struct retro_game_info *info)
+ 
+ void retro_unload_game(void)
+ {
++   /* The next game gets new Blip_Buffers, so the rate must be set on them again. */
++   last_sound_rate = 0;
++
+    if (!MDFNGameInfo)
+       return;
+ 
