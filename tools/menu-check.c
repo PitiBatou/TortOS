@@ -179,6 +179,7 @@ static void tortos_menu_offline(void)
 	int n;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.wifi = WIFI_OFF;
 	u.cards = "Plain Jane";
 	u.cards_dir = "Horizontal";
@@ -236,6 +237,7 @@ static void channels_row(void)
 	int c;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	printf("the Audio Channels row:\n");
 	u.audio_dest = AOUT_SPK;
 	for (c = 0; c < AOUT_CHANNELS_COUNT; c++) {
@@ -255,6 +257,7 @@ static void audio_row(void)
 	const char *heading;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	printf("the Audio Output row:\n");
 
 	u.audio_policy = AOUT_AUTO;
@@ -292,6 +295,7 @@ static void tortos_menu_online(void)
 	int n;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.wifi = WIFI_CONNECTED;
 	u.ssid = "kitchen";
 	u.ra_in = true;
@@ -349,6 +353,7 @@ static void wifi_row_wording(void)
 	const char *heading;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	printf("the Wi-Fi row's three off states:\n");
 
 	u.wifi = WIFI_CONNECTING;
@@ -378,6 +383,7 @@ static void system_menu(void)
 	int n;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.games = true;
 	u.wifi = WIFI_CONNECTED;
 	u.sys_name = "Game Boy";
@@ -568,6 +574,7 @@ static void cursor_reaches(void)
 	int got[MENU_MAX_ROWS], n, k;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.games = true;
 	u.wifi = WIFI_CONNECTED;
 	u.sys_name = "NES"; u.sys_core = "nestopia";
@@ -587,6 +594,7 @@ static void cursor_reaches(void)
 	   "the reported facts are not stops");
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.wifi = WIFI_OFF;
 	n = sys_menu_build(&u, rows, &b, &heading);
 	k = reachable(rows, n, got, MENU_MAX_ROWS);
@@ -631,6 +639,7 @@ static void radio_less(void)
 	bool ok;
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.wifi = WIFI_OFF;
 	u.cards = "Plain Jane";
 	u.cards_dir = "Horizontal";
@@ -638,6 +647,10 @@ static void radio_less(void)
 	k = sys_menu_tortos_rows(&u, pm);
 	for (i = 0, ok = true; i < k; i++) if (pm[i] != (pm_row)i) ok = false;
 	ck(k == PM_ROWS && ok, "every TortOS row, in the enum's order");
+	u.hdmi = NULL;
+	k = sys_menu_tortos_rows(&u, pm);
+	ck(k == PM_ROWS - 1 && pm[PM_HDMI] == PM_XFER, "no choice of HDMI mode: no row, and they close up");
+	u.hdmi = "720p";
 	k = sys_menu_system_rows(&u, sm);
 	for (i = 0, ok = true; i < k; i++) if (sm[i] != (sm_row)i) ok = false;
 	ck(k == SM_ROWS && ok, "every system row, in the enum's order");
@@ -675,6 +688,7 @@ static void radio_less(void)
 	ck(!has_label(rows, n, "Over The Hare"), "never under its Wi-Fi name");
 
 	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
 	u.games = true;
 	u.no_wifi = true;
 	u.sys_name = "NES"; u.sys_core = "nestopia";
@@ -888,6 +902,7 @@ static void ingame_rows(void)
 	menu_row rows[GM_ROWS];
 	int got[GM_ROWS], n, k;
 
+	u.locked = false;
 	u.dmode = "Native"; u.look = "Pixel"; u.overlay = "Off"; u.hdmi = "720p"; u.earned = 12; u.total = 40;
 	n = gm_rows(&u, rows, &b);
 

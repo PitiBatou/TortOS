@@ -32,6 +32,8 @@ int sys_menu_tortos_rows(const sys_ui *u, pm_row *out)
 		/* Unless the files go over a cable, which needs no radio. */
 		if (u->no_wifi && !u->cable_xfer && r == PM_XFER) continue;
 		if (u->no_bt && r == PM_BT) continue;
+		/* Only when there is a choice of HDMI mode to make, right now */
+		if (!u->hdmi && r == PM_HDMI) continue;
 		out[n++] = (pm_row)r;
 	}
 	return n;
@@ -194,6 +196,7 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 	 *
 	 * Over the USB cable, where a device does it that way, it is Down to the
 	 * Wire, and the cable is always there to try. */
+	full[PM_HDMI]         = (menu_row){ "HDMI", u->hdmi, true };
 	full[PM_XFER]         = u->cable_xfer
 	                      ? (menu_row){ XFER_NAME_CABLE, NULL, true }
 	                      : (menu_row){ XFER_NAME_WIFI, NEEDS_WIFI(net), net };

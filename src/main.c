@@ -4704,6 +4704,7 @@ static int menu_build(app *a, screen_id screen, int sys,
 	u.no_wifi = !plat_has_wifi();
 	u.no_bt   = !plat_has_bluetooth();
 	u.cable_xfer = plat_cable_link(NULL, 0);
+	u.hdmi = plat_hdmi_mode_label();
 
 	if (u.games) {
 		const system_cfg *sc = &a->sys.systems[sys];
@@ -7341,11 +7342,19 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 	 * fewer of them, and the same list the build used says which is which. */
 	{
 		sys_ui dev = { .no_wifi = !plat_has_wifi(), .no_bt = !plat_has_bluetooth(),
-		               .cable_xfer = plat_cable_link(NULL, 0) };
+		               .cable_xfer = plat_cable_link(NULL, 0),
+		               .hdmi = plat_hdmi_mode_label() };
 		pm_row ids[PM_ROWS];
 		int n = sys_menu_tortos_rows(&dev, ids);
 
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
+	}
+
+	/* Two modes, so left, right and A all turn it over. The rebuild it asks for
+	 * comes back through plat_display_changed, as a cable does. */
+	if (sel == PM_HDMI && (d || key == IN_ACCEPT)) {
+		plat_hdmi_mode_step();
+		return MENU_STAY;
 	}
 
 	/* Auto Off, on the left/right idiom Display mode uses. */
