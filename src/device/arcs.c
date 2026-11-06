@@ -757,108 +757,131 @@ const char *plat_pause_screen(void)
 	return access("/tmp/arcs-pause-screen.bmp", R_OK) == 0 ? "/tmp/arcs-pause-screen.bmp" : NULL;
 }
 
-/* The in-game menu's Overlay row, panel only: Off, then Overlays/<tag>/<name>.png by
- * name, the choice in library.db as overlay.<tag>. <name>.txt beside a PNG holds what
- * the overlay's own instructions ask of the game; so far "rect=x y w h" on the 640x480
- * panel, or "rect=lines" for a CRT overlay (Diatom scales the game by whole lines), and
- * "opacity=0.75", 1 if not given. Diatom hears it through /tmp/arcs-bezel (its
- * port/arcs.c), one line, "x y w h opacity path", w 0 for no rect of its own, w -1 for
- * lines; no file means no overlay. */
+/* The in-game menu's Overlay row: Off, then Overlays/<folder>/<name>.png by name on the
+ * panel, Overlays/HDMI/<folder>/ on HDMI, each output with its own list and choice in
+ * library.db (overlay.<tag>, overlay.hdmi.<tag>). <name>.txt beside a PNG holds what
+ * the overlay's own instructions ask of the game: "rect=x y w h", on the 640x480 panel
+ * or, for HDMI, in the 1920x1080 picture's pixels whatever the mode; "rect=lines" for a
+ * CRT overlay on the panel (Diatom scales the game by whole lines); "opacity=0.75", 1 if
+ * not given. Diatom hears them through /tmp/arcs-bezel and /tmp/arcs-bezel-hdmi (its
+ * port/arcs.c), one line each, "x y w h opacity path", w 0 for no rect of its own, w -1
+ * for lines; no file means no overlay. Both are written, so a cable plugged or pulled
+ * mid-game finds its output's overlay waiting. */
 #define OVERLAYS_DIR "/mnt/SDCARD/Overlays"
 #define OVERLAYS_MAX 128
 
-static char ov_tag[16], ov_names[OVERLAYS_MAX][64];
-static int  ov_n, ov_at;
+static struct ov_list {
+	char tag[16];
+	char names[OVERLAYS_MAX][64];
+	int  n, at;
+} ov[2];                       /* [0] the panel, [1] HDMI */
 
 static int ov_cmp(const void *a, const void *b) { return strcmp(a, b); }
 
-/* The add-on and newer home shelves have no overlays of their own: they take their
- * console's, the same CRT set every home console has. The choice is still saved
- * under the shelf's own tag. Arcade too, by Bap's choice (2026-11-07), though many of
- * its games are vertical. */
-static const char *overlays_folder(const char *tag)
+/* The add-on and newer home shelves have no overlays of their own on the panel: they
+ * take their console's, the same CRT set every home console has. A shelf with its own
+ * folder takes that. The choice is still saved under the shelf's own tag. Arcade too,
+ * by Bap's choice (2026-11-07), though many of its games are vertical. */
+static const char *overlays_folder(const char *tag, int out)
 {
 	static const struct { const char *tag, *folder; } share[] = {
 		{ "FDS", "NES" }, { "PCECD", "PCE" }, { "SCD", "MD" }, { "32X", "MD" }, { "PS", "MD" },
 		{ "ARC", "MD" },
 	};
+	static char own[96];
 	size_t i;
 
+	snprintf(own, sizeof own, "%s%s/%s", OVERLAYS_DIR, out ? "/HDMI" : "", tag);
+	if (access(own, F_OK) == 0) return tag;
 	for (i = 0; i < sizeof share / sizeof share[0]; i++)
 		if (!strcmp(tag, share[i].tag)) return share[i].folder;
 	return tag;
 }
 
-static void overlays_read(const char *tag)
+static void overlay_dir(const char *tag, int out, char *buf, size_t n)
 {
+	snprintf(buf, n, "%s%s/%s", OVERLAYS_DIR, out ? "/HDMI" : "", overlays_folder(tag, out));
+}
+
+static void overlays_read(const char *tag, int out)
+{
+	struct ov_list *l = &ov[out];
 	char path[128], name[64] = "";
-	char key[32];
+	char key[40];
 	DIR *d;
 	struct dirent *e;
 	int i;
 
-	if (!strcmp(ov_tag, tag)) return;
-	snprintf(ov_tag, sizeof ov_tag, "%s", tag);
-	ov_n = 0;
-	ov_at = -1;
-	snprintf(path, sizeof path, "%s/%s", OVERLAYS_DIR, overlays_folder(tag));
+	if (!strcmp(l->tag, tag)) return;
+	snprintf(l->tag, sizeof l->tag, "%s", tag);
+	l->n = 0;
+	l->at = -1;
+	overlay_dir(tag, out, path, sizeof path);
 	if ((d = opendir(path))) {
-		while ((e = readdir(d)) && ov_n < OVERLAYS_MAX) {
+		while ((e = readdir(d)) && l->n < OVERLAYS_MAX) {
 			size_t len = strlen(e->d_name);
 
-			if (len < 5 || len - 4 >= sizeof ov_names[0] || strcmp(e->d_name + len - 4, ".png")) continue;
-			snprintf(ov_names[ov_n++], sizeof ov_names[0], "%.*s", (int)(len - 4), e->d_name);
+			if (len < 5 || len - 4 >= sizeof l->names[0] || strcmp(e->d_name + len - 4, ".png")) continue;
+			snprintf(l->names[l->n++], sizeof l->names[0], "%.*s", (int)(len - 4), e->d_name);
 		}
 		closedir(d);
 	}
-	qsort(ov_names, (size_t)ov_n, sizeof ov_names[0], ov_cmp);
-	snprintf(key, sizeof key, "overlay.%s", tag);
+	qsort(l->names, (size_t)l->n, sizeof l->names[0], ov_cmp);
+	snprintf(key, sizeof key, out ? "overlay.hdmi.%s" : "overlay.%s", tag);
 	if (db_get_str(db_lib(), key, name, sizeof name, NULL)) {
-		for (i = 0; i < ov_n; i++)
-			if (!strcmp(ov_names[i], name)) ov_at = i;
+		for (i = 0; i < l->n; i++)
+			if (!strcmp(l->names[i], name)) l->at = i;
 		return;
 	}
 	/* Never chosen: an overlay is on by default (Bap, 2026-11-07), the first by name
-	 * that is neither an Int. (whole-number scale) nor a Glow variant: DMG, GBC, GBA,
-	 * GG (Full), NGP, NGPC, CRT. Off, once chosen, is saved as "" and stays off. */
-	for (i = 0; i < ov_n; i++)
-		if (!strstr(ov_names[i], "Int.") && !strstr(ov_names[i], "Glow")) {
-			ov_at = i;
+	 * that is none of Int. (whole-number scale), Glow or Dark Grey: DMG, GBC, GBA,
+	 * GG (Full), NGP, NGPC, CRT on the panel. Off, once chosen, is saved as "" and
+	 * stays off. */
+	for (i = 0; i < l->n; i++)
+		if (!strstr(l->names[i], "Int.") && !strstr(l->names[i], "Glow") &&
+		    !strstr(l->names[i], "Dark Grey")) {
+			l->at = i;
 			break;
 		}
 }
 
 const char *plat_overlay_label(const char *tag)
 {
-	overlays_read(tag);
-	if (on_hdmi || !ov_n) return NULL;
-	return ov_at < 0 ? "Off" : ov_names[ov_at];
+	int out = on_hdmi ? 1 : 0;
+
+	overlays_read(tag, out);
+	if (!ov[out].n) return NULL;
+	return ov[out].at < 0 ? "Off" : ov[out].names[ov[out].at];
 }
 
 const char *plat_overlay_widest(const char *tag)
 {
+	int out = on_hdmi ? 1 : 0;
 	const char *w = "Off";
 	int i;
 
-	overlays_read(tag);
-	for (i = 0; i < ov_n; i++)
-		if (strlen(ov_names[i]) > strlen(w)) w = ov_names[i];
+	overlays_read(tag, out);
+	for (i = 0; i < ov[out].n; i++)
+		if (strlen(ov[out].names[i]) > strlen(w)) w = ov[out].names[i];
 	return w;
 }
 
-void plat_overlay_apply(const char *tag)
+static void overlay_write(const char *tag, int out)
 {
-	char path[192], line[64];
+	const char *file = out ? "/tmp/arcs-bezel-hdmi" : "/tmp/arcs-bezel";
+	struct ov_list *l = &ov[out];
+	char dir[128], path[224], line[64], tmp[40];
 	FILE *f;
 	int x = 0, y = 0, w = 0, h = 0;
 	float opacity = 1.0f;
 
-	overlays_read(tag);
-	if (ov_at < 0) {
-		unlink("/tmp/arcs-bezel");
+	overlays_read(tag, out);
+	if (l->at < 0) {
+		unlink(file);
 		return;
 	}
-	snprintf(path, sizeof path, "%s/%s/%s.txt", OVERLAYS_DIR, overlays_folder(tag), ov_names[ov_at]);
+	overlay_dir(tag, out, dir, sizeof dir);
+	snprintf(path, sizeof path, "%s/%s.txt", dir, l->names[l->at]);
 	if ((f = fopen(path, "r"))) {
 		while (fgets(line, sizeof line, f))
 			if (!strncmp(line, "rect=lines", 10)) w = -1;
@@ -866,24 +889,32 @@ void plat_overlay_apply(const char *tag)
 				sscanf(line, "opacity=%f", &opacity);
 		fclose(f);
 	}
-	if (!(f = fopen("/tmp/arcs-bezel.new", "w"))) return;
-	fprintf(f, "%d %d %d %d %.3f %s/%s/%s.png\n", x, y, w, h, (double)opacity,
-	        OVERLAYS_DIR, overlays_folder(tag), ov_names[ov_at]);
+	snprintf(tmp, sizeof tmp, "%s.new", file);
+	if (!(f = fopen(tmp, "w"))) return;
+	fprintf(f, "%d %d %d %d %.3f %s/%s.png\n", x, y, w, h, (double)opacity, dir, l->names[l->at]);
 	fclose(f);
-	rename("/tmp/arcs-bezel.new", "/tmp/arcs-bezel");
+	rename(tmp, file);
+}
+
+void plat_overlay_apply(const char *tag)
+{
+	overlay_write(tag, 0);
+	overlay_write(tag, 1);
 }
 
 void plat_overlay_step(const char *tag, int d)
 {
-	char key[32];
+	int out = on_hdmi ? 1 : 0;
+	struct ov_list *l = &ov[out];
+	char key[40];
 
-	overlays_read(tag);
-	if (!ov_n) return;
+	overlays_read(tag, out);
+	if (!l->n) return;
 	/* Off is one more place in the round, -1 */
-	ov_at = (ov_at + 1 + d + ov_n + 1) % (ov_n + 1) - 1;
-	snprintf(key, sizeof key, "overlay.%s", tag);
-	db_set_str(db_lib(), key, ov_at < 0 ? "" : ov_names[ov_at]);
-	plat_overlay_apply(tag);
+	l->at = (l->at + 1 + d + l->n + 1) % (l->n + 1) - 1;
+	snprintf(key, sizeof key, out ? "overlay.hdmi.%s" : "overlay.%s", tag);
+	db_set_str(db_lib(), key, l->at < 0 ? "" : l->names[l->at]);
+	overlay_write(tag, out);
 }
 
 /* The in-game menu's HDMI row: panel_h is the mode lit, and hdmi-mode is what
