@@ -21,6 +21,7 @@ v2.1.1 --stat` lists these, with the three above):
 |---|---|
 | `src/platform.h`, `src/platform.c`, `src/main.c` (more) | `plat_pause_screen` and `plat_pause_sides`, weak, default none: the in-game menu draws that screen behind itself (its 4:3 middle when wider), and the device the sides around it; else the core's frame in the game's rect |
 | `src/game_menu.h`, `src/game_menu.c`, `src/main.c`, `src/platform.h`, `src/platform.c` (more) | the in-game Info row and screen (core, TortOS version, build date, memory, battery); `plat_core_named`, weak, default the system's core name |
+| `src/game_menu.h`, `src/game_menu.c`, `src/main.c`, `src/platform.h`, `src/platform.c`, `tools/menu-check.c` (more) | the in-game Options row and screen: a device's few core options (`plat_options`, weak, default none: no row), saved as `coreopt.<tag>.<key>` and sent to the paused game; `plat_coreopts_changed` |
 | `src/db.c` | default core option for Nestopia on NES and FDS: no composite filter |
 | `src/config.h` | `CFG_MAX_SYSTEMS` 20: the ARC-S has more shelves |
 | `mk/payload.sh` (more) | the `arcs` payload takes `sd/arcs/systems.cfg` and `vendor/cores-arcs` |

@@ -192,6 +192,18 @@ const char *plat_resident_last_preview(void);
  * Applied BEFORE the game loads, because options marked (Restart) are read at
  * retro_load_game and setting one afterwards does nothing until next launch. */
 int         plat_coreopt_count(const char *tag);
+/* After a coreopt.* row changed: read them again before the next launch */
+void        plat_coreopts_changed(void);
+/* The core options a device offers in the in-game Options, for a system and its core:
+ * each a key, a label, the core's default and the values offered with their labels.
+ * None by default, and then there is no row. */
+typedef struct { const char *value, *label; } plat_opt_value;
+typedef struct {
+	const char *key, *label, *dflt;
+	int nvalues;
+	const plat_opt_value *values;
+} plat_opt;
+const plat_opt *plat_options(const char *tag, const char *core, int *count);
 const char *plat_coreopt(const char *tag, int i);
 /* The turbo map for this system, or NULL. */
 const char *plat_turbo_map(const char *tag);

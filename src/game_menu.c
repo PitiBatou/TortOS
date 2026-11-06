@@ -90,7 +90,7 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
 		"Continue", "Save", "Load", "Overlay", "Filter", "Scaling", "HDMI", "Cheevos", "Info",
-		"Reset", "Quit"
+		"Options", "Reset", "Quit"
 	};
 	int i, n = GM_ROWS;
 
@@ -112,6 +112,10 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 		out[GM_CHEEVOS].live = false;
 	}
 	out[GM_CHEEVOS].value = b->cheevos;
+	if (!u->options) {
+		for (i = GM_OPTIONS; i + 1 < n; i++) out[i] = out[i + 1];
+		n--;
+	}
 	if (!u->hdmi) {
 		for (i = GM_HDMI; i + 1 < n; i++) out[i] = out[i + 1];
 		n--;
@@ -127,10 +131,11 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	return n;
 }
 
-int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, int sel)
+int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, bool has_options, int sel)
 {
 	if (!has_overlay && sel >= GM_OVERLAY) sel++;
 	if (!has_look && sel >= GM_LOOK) sel++;
 	if (!has_hdmi && sel >= GM_HDMI) sel++;
+	if (!has_options && sel >= GM_OPTIONS) sel++;
 	return sel;
 }

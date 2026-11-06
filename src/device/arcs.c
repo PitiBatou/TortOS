@@ -774,6 +774,68 @@ const plat_look *plat_looks(int *count)
 	return looks;
 }
 
+/* The in-game Options (Bap, 2026-11-07): a few of each core's options, keys and values
+ * from each core's libretro_core_options.h at the commit shipped. */
+#define V(v, l) { v, l }
+static const plat_opt_value ov_mgba_cc[]     = { V("OFF", "Off"), V("GBA", "On") };
+static const plat_opt_value ov_mgba_blend[]  = { V("OFF", "Off"), V("mix", "Simple"), V("mix_smart", "Smart"),
+                                                 V("lcd_ghosting", "LCD Ghosting"),
+                                                 V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
+static const plat_opt_value ov_nst_pal[]     = { V("royaltea", "Royaltea"), V("cxa2025as", "CXA2025AS (US)"),
+                                                 V("cxa2025as_jp", "CXA2025AS (JP)"),
+                                                 V("digital-prime-fbx", "Digital Prime") };
+static const plat_opt_value ov_nst_ntsc[]    = { V("disabled", "Off"), V("composite", "Composite"),
+                                                 V("svideo", "S-Video"), V("rgb", "RGB"),
+                                                 V("monochrome", "Monochrome") };
+static const plat_opt_value ov_gb_cc[]       = { V("GBC only", "On"), V("disabled", "Off") };
+static const plat_opt_value ov_gb_blend[]    = { V("disabled", "Off"), V("mix", "Simple"),
+                                                 V("lcd_ghosting", "LCD Ghosting"),
+                                                 V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
+static const plat_opt_value ov_gb_color[]    = { V("disabled", "Off"), V("auto", "Auto"), V("GBC", "GBC"),
+                                                 V("SGB", "SGB") };
+static const plat_opt_value ov_snes_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
+                                                 V("s-video", "S-Video"), V("rgb", "RGB"), V("rf", "RF"),
+                                                 V("monochrome", "Monochrome") };
+static const plat_opt_value ov_gpgx_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
+                                                 V("svideo", "S-Video"), V("rgb", "RGB"),
+                                                 V("monochrome", "Monochrome") };
+#undef V
+#define N(a) (int)(sizeof a / sizeof a[0])
+static const plat_opt opts_mgba[] = {
+	{ "mgba_color_correction", "Color Correction", "OFF", N(ov_mgba_cc), ov_mgba_cc },
+	{ "mgba_interframe_blending", "Interframe Blending", "OFF", N(ov_mgba_blend), ov_mgba_blend },
+};
+static const plat_opt opts_nestopia[] = {
+	{ "nestopia_palette", "Palette", "royaltea", N(ov_nst_pal), ov_nst_pal },
+	{ "nestopia_blargg_ntsc_filter", "NTSC Filter", "composite", N(ov_nst_ntsc), ov_nst_ntsc },
+};
+static const plat_opt opts_gb[] = {
+	{ "gambatte_gb_colorization", "GB Colorization", "disabled", N(ov_gb_color), ov_gb_color },
+	{ "gambatte_gbc_color_correction", "GBC Color Correction", "GBC only", N(ov_gb_cc), ov_gb_cc },
+	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
+};
+static const plat_opt opts_snes9x[] = {
+	{ "snes9x_blargg", "NTSC Filter", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
+};
+static const plat_opt opts_gpgx[] = {
+	{ "genesis_plus_gx_blargg_ntsc_filter", "NTSC Filter", "disabled", N(ov_gpgx_ntsc), ov_gpgx_ntsc },
+};
+
+const plat_opt *plat_options(const char *tag, const char *core, int *count)
+{
+	*count = 0;
+	if (!strcmp(core, "mgba") && !strcmp(tag, "GBA"))    { *count = N(opts_mgba);     return opts_mgba; }
+	if (!strcmp(core, "nestopia"))                       { *count = N(opts_nestopia); return opts_nestopia; }
+	/* GB Colorization only means something on a Game Boy's shelf */
+	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
+	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
+	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
+	/* Not the Game Gear: a handheld's LCD had no NTSC */
+	if (!strcmp(core, "genesis_plus_gx") && strcmp(tag, "GG")) { *count = N(opts_gpgx); return opts_gpgx; }
+	return NULL;
+}
+#undef N
+
 /* diatom's port/arcs.c names the core it opened. */
 bool plat_core_named(char *buf, size_t n)
 {

@@ -7844,6 +7844,14 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 	                               a->view[a->sys_cursor].cursor)].tag);
 	u.hdmi = plat_hdmi_mode_label();
 	u.locked = u.overlay && strcmp(u.overlay, "Off");
+	{
+		const system_cfg *sc = &a->sys.systems[shelf_owner(a, a->sys_cursor,
+		                                        a->view[a->sys_cursor].cursor)];
+		int no;
+
+		plat_options(sc->tag, sc->core, &no);
+		u.options = no > 0;
+	}
 	return gm_rows(&u, out, b);
 }
 
@@ -9522,6 +9530,77 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 	free(rows);
 }
 
+/* The in-game Options: the few core options the device offers for this system's core
+ * (plat_options), each saved as coreopt.<tag>.<key> like any core option, and sent to
+ * the paused game at once. A core reads some only as a game loads: Reset then shows
+ * them. Left, right or A steps a value. */
+static void options_screen(app *a, SDL_Texture *bg)
+{
+	const system_cfg *s = &a->sys.systems[shelf_owner(a, a->sys_cursor,
+	                                       a->view[a->sys_cursor].cursor)];
+	int n = 0, i, sel = 0;
+	const plat_opt *o = plat_options(s->tag, s->core, &n);
+	int at[16];
+	menu_row rows[16];
+	bool done = false;
+
+	if (!o || n <= 0) return;
+	if (n > 16) n = 16;
+	for (i = 0; i < n; i++) {
+		char key[96], val[64] = "";
+		int k;
+
+		/* This system's choice, else a global one, else the core's default */
+		snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o[i].key);
+		if (!db_get_str(db_lib(), key, val, sizeof val, NULL)) {
+			snprintf(key, sizeof key, "coreopt..%s", o[i].key);
+			if (!db_get_str(db_lib(), key, val, sizeof val, NULL))
+				snprintf(val, sizeof val, "%s", o[i].dflt);
+		}
+		at[i] = 0;
+		for (k = 0; k < o[i].nvalues; k++)
+			if (!strcmp(o[i].values[k].value, val)) at[i] = k;
+	}
+
+	while (!done && !want_quit && a->running) {
+		int d = 0;
+
+		for (i = 0; i < n; i++)
+			rows[i] = (menu_row){ o[i].label, o[i].values[at[i]].label, true };
+
+		plat_input_poll(&a->in);
+		if (a->in.quit_requested) { a->running = false; return; }
+		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
+		if (menu_leaving(a)) done = true;
+		if (in_repeat(&a->in, IN_DOWN) && sel < n - 1) sel++;
+		if (in_repeat(&a->in, IN_UP) && sel > 0)       sel--;
+		if (in_repeat(&a->in, IN_LEFT))  d = -1;
+		if (in_repeat(&a->in, IN_RIGHT) || a->in.pressed[IN_ACCEPT]) d = 1;
+		if (d) {
+			char key[96];
+			const char *v;
+
+			at[sel] = (at[sel] + d + o[sel].nvalues) % o[sel].nvalues;
+			v = o[sel].values[at[sel]].value;
+			snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o[sel].key);
+			db_set_str(db_lib(), key, v);
+			plat_coreopts_changed();
+			plat_resident_line("SETOPT\tkey=%s\tvalue=%s", o[sel].key, v);
+		}
+
+		if (in_repeat(&a->in, IN_VOLUP))    plat_volume_nudge(+1);
+		if (in_repeat(&a->in, IN_VOLDN))    plat_volume_nudge(-1);
+		if (in_repeat(&a->in, IN_BRIGHTUP)) plat_brightness_nudge(+1);
+		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
+
+		chv_backdrop(a, bg, false);
+		menu_draw(a, "Options", rows, n, sel, menu_std_width(a), MENU_ACCENT);
+		plat_draw_osd(a->r);
+		plat_present();
+		SDL_Delay(8);
+	}
+}
+
 /* The in-game Info: what is running and how the device is doing, over the paused
  * frame. A card rather than a list, as About is: nothing to choose. */
 static void info_screen(app *a, SDL_Texture *bg)
@@ -9778,9 +9857,13 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		int nl;
 
 		plat_looks(&nl);
-		sel = gm_row_at(nl > 0, plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
-		                a->view[a->sys_cursor].cursor)].tag) != NULL,
-		                plat_hdmi_mode_label() != NULL, sel);
+		const system_cfg *sc = &a->sys.systems[shelf_owner(a, a->sys_cursor,
+		                                        a->view[a->sys_cursor].cursor)];
+		int no;
+
+		plat_options(sc->tag, sc->core, &no);
+		sel = gm_row_at(nl > 0, plat_overlay_label(sc->tag) != NULL,
+		                plat_hdmi_mode_label() != NULL, no > 0, sel);
 	}
 	if (sel == GM_OVERLAY && (key == IN_LEFT || key == IN_RIGHT || key == IN_ACCEPT)) {
 		plat_overlay_step(a->sys.systems[shelf_owner(a, a->sys_cursor,
@@ -9857,6 +9940,9 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		break;
 	case GM_INFO:
 		info_screen(a, c->bg);
+		break;
+	case GM_OPTIONS:
+		options_screen(a, c->bg);
 		break;
 	case GM_RESET:
 		plat_resident_line("RESET");

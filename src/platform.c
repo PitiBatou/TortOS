@@ -94,6 +94,19 @@ static int coreopt_nth(const char *tag, int want, const char **out)
 	return 0;
 }
 
+void plat_coreopts_changed(void)
+{
+	ncoreopts = -1;
+}
+
+__attribute__((weak)) const plat_opt *plat_options(const char *tag, const char *core, int *count)
+{
+	(void)tag;
+	(void)core;
+	*count = 0;
+	return NULL;
+}
+
 int plat_coreopt_count(const char *tag)
 {
 	int n = 0;

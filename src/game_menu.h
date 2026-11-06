@@ -102,7 +102,7 @@ int gi_rows(menu_row *out, const game_info *gi, bool net);
 
 typedef enum {
 	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_OVERLAY, GM_LOOK, GM_DISPLAY, GM_HDMI, GM_CHEEVOS, GM_INFO,
-	GM_RESET, GM_QUIT,
+	GM_OPTIONS, GM_RESET, GM_QUIT,
 	GM_ROWS
 } gm_row;
 
@@ -113,6 +113,7 @@ typedef struct {
 	const char *overlay;  /* the overlay's label; NULL: none to offer, no row */
 	const char *hdmi;     /* HDMI's mode; NULL: no choice of one right now, no row */
 	bool        locked;   /* an overlay sets the game's rect: Scaling says so, quietly */
+	bool        options;  /* the device offers some of this core's options; false: no row */
 	int         earned;
 	int         total;    /* 0: this game has no achievement set */
 } gm_ui;
@@ -124,6 +125,6 @@ typedef struct { char cheevos[24]; } gm_bufs;
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b);
 
 /* The row at position `sel`: past Display they sit earlier without the optional rows. */
-int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, int sel);
+int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, bool has_options, int sel);
 
 #endif
