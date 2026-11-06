@@ -781,6 +781,23 @@ static int  ov_n, ov_at;
 
 static int ov_cmp(const void *a, const void *b) { return strcmp(a, b); }
 
+/* The add-on and newer home shelves have no overlays of their own: they take their
+ * console's, the same CRT set every home console has. The choice is still saved
+ * under the shelf's own tag. Arcade too, by Bap's choice (2026-11-07), though many of
+ * its games are vertical. */
+static const char *overlays_folder(const char *tag)
+{
+	static const struct { const char *tag, *folder; } share[] = {
+		{ "FDS", "NES" }, { "PCECD", "PCE" }, { "SCD", "MD" }, { "32X", "MD" }, { "PS", "MD" },
+		{ "ARC", "MD" },
+	};
+	size_t i;
+
+	for (i = 0; i < sizeof share / sizeof share[0]; i++)
+		if (!strcmp(tag, share[i].tag)) return share[i].folder;
+	return tag;
+}
+
 static void overlays_read(const char *tag)
 {
 	char path[128], name[64] = "";
@@ -793,7 +810,7 @@ static void overlays_read(const char *tag)
 	snprintf(ov_tag, sizeof ov_tag, "%s", tag);
 	ov_n = 0;
 	ov_at = -1;
-	snprintf(path, sizeof path, "%s/%s", OVERLAYS_DIR, tag);
+	snprintf(path, sizeof path, "%s/%s", OVERLAYS_DIR, overlays_folder(tag));
 	if ((d = opendir(path))) {
 		while ((e = readdir(d)) && ov_n < OVERLAYS_MAX) {
 			size_t len = strlen(e->d_name);
@@ -805,9 +822,19 @@ static void overlays_read(const char *tag)
 	}
 	qsort(ov_names, (size_t)ov_n, sizeof ov_names[0], ov_cmp);
 	snprintf(key, sizeof key, "overlay.%s", tag);
-	if (db_get_str(db_lib(), key, name, sizeof name, NULL))
+	if (db_get_str(db_lib(), key, name, sizeof name, NULL)) {
 		for (i = 0; i < ov_n; i++)
 			if (!strcmp(ov_names[i], name)) ov_at = i;
+		return;
+	}
+	/* Never chosen: an overlay is on by default (Bap, 2026-11-07), the first by name
+	 * that is neither an Int. (whole-number scale) nor a Glow variant: DMG, GBC, GBA,
+	 * GG (Full), NGP, NGPC, CRT. Off, once chosen, is saved as "" and stays off. */
+	for (i = 0; i < ov_n; i++)
+		if (!strstr(ov_names[i], "Int.") && !strstr(ov_names[i], "Glow")) {
+			ov_at = i;
+			break;
+		}
 }
 
 const char *plat_overlay_label(const char *tag)
@@ -840,7 +867,7 @@ void plat_overlay_apply(const char *tag)
 		unlink("/tmp/arcs-bezel");
 		return;
 	}
-	snprintf(path, sizeof path, "%s/%s/%s.txt", OVERLAYS_DIR, tag, ov_names[ov_at]);
+	snprintf(path, sizeof path, "%s/%s/%s.txt", OVERLAYS_DIR, overlays_folder(tag), ov_names[ov_at]);
 	if ((f = fopen(path, "r"))) {
 		while (fgets(line, sizeof line, f))
 			if (!strncmp(line, "rect=lines", 10)) w = -1;
@@ -850,7 +877,7 @@ void plat_overlay_apply(const char *tag)
 	}
 	if (!(f = fopen("/tmp/arcs-bezel.new", "w"))) return;
 	fprintf(f, "%d %d %d %d %.3f %s/%s/%s.png\n", x, y, w, h, (double)opacity,
-	        OVERLAYS_DIR, tag, ov_names[ov_at]);
+	        OVERLAYS_DIR, overlays_folder(tag), ov_names[ov_at]);
 	fclose(f);
 	rename("/tmp/arcs-bezel.new", "/tmp/arcs-bezel");
 }
