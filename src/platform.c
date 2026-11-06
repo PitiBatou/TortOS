@@ -165,6 +165,13 @@ __attribute__((weak)) bool plat_dmode_hidden(const char *name)
 	return false;
 }
 
+/* A device whose emulator keeps the paused screen as the player saw it (see
+ * platform.h); none by default, and the core's frame is drawn instead. */
+__attribute__((weak)) const char *plat_pause_screen(void)
+{
+	return NULL;
+}
+
 __attribute__((weak)) const char *plat_overlay_label(const char *tag)
 {
 	(void)tag;

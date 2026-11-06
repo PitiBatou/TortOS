@@ -751,6 +751,12 @@ const plat_look *plat_looks(int *count)
 	return looks;
 }
 
+/* diatom's port/arcs.c keeps the screen at pause, overlay and Look included. */
+const char *plat_pause_screen(void)
+{
+	return access("/tmp/arcs-pause-screen.bmp", R_OK) == 0 ? "/tmp/arcs-pause-screen.bmp" : NULL;
+}
+
 /* The in-game menu's Overlay row, panel only: Off, then Overlays/<tag>/<name>.png by
  * name, the choice in library.db as overlay.<tag>. <name>.txt beside a PNG holds what
  * the overlay's own instructions ask of the game; so far "rect=x y w h" on the 640x480

@@ -19,6 +19,7 @@ v2.1.1 --stat` lists these, with the three above):
 
 | File | What changed |
 |---|---|
+| `src/platform.h`, `src/platform.c`, `src/main.c` (more) | `plat_pause_screen`, weak, default none: the in-game menu draws that screen whole behind itself, else the core's frame in the game's rect |
 | `src/db.c` | default core option for Nestopia on NES and FDS: no composite filter |
 | `src/config.h` | `CFG_MAX_SYSTEMS` 20: the ARC-S has more shelves |
 | `mk/payload.sh` (more) | the `arcs` payload takes `sd/arcs/systems.cfg` and `vendor/cores-arcs` |

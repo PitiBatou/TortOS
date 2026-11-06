@@ -7500,12 +7500,15 @@ static void tortos_menu(app *a)
  *
  * Falls back to filling the panel when Diatom has not said - the standalone
  * path, and the first moments of a launch. */
+static bool g_paused_whole;   /* the paused frame is the whole screen (plat_pause_screen) */
+
 static void draw_paused_frame(app *a, SDL_Texture *bg)
 {
 	SDL_Rect r;
 
 	if (!bg) return;
-	if (plat_resident_rect(&r)) SDL_RenderCopy(a->r, bg, NULL, &r);
+	if (g_paused_whole)                 SDL_RenderCopy(a->r, bg, NULL, NULL);
+	else if (plat_resident_rect(&r)) SDL_RenderCopy(a->r, bg, NULL, &r);
 	else                        SDL_RenderCopy(a->r, bg, NULL, NULL);
 }
 
@@ -9820,9 +9823,12 @@ static void game_menu(app *a)
 	 * menu (g_screen_moved): the paused frame is a texture of the screen
 	 * being replaced, so it goes first, and comes back on the new one. */
 	for (;;) {
-		if (pv && *pv) {
-			SDL_Surface *sf = IMG_Load(pv);
+		{
+			const char *whole = plat_pause_screen();
+			SDL_Surface *sf = whole ? IMG_Load(whole) : NULL;
 
+			g_paused_whole = sf != NULL;
+			if (!sf && pv && *pv) sf = IMG_Load(pv);
 			if (sf) {
 				c.bg = SDL_CreateTextureFromSurface(a->r, sf);
 				SDL_FreeSurface(sf);
@@ -9836,6 +9842,7 @@ static void game_menu(app *a)
 		g_menu_closing = false;
 
 		if (c.bg) { SDL_DestroyTexture(c.bg); c.bg = NULL; }
+		g_paused_whole = false;
 		if (!g_screen_moved) break;
 		g_screen_moved = false;
 		c.resume = false;
