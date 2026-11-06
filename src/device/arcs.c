@@ -786,9 +786,11 @@ const char *plat_pause_screen(void)
  * the overlay's own instructions ask of the game: "rect=x y w h", on the 640x480 panel
  * or, for HDMI, in the 1920x1080 picture's pixels whatever the mode; "rect=lines" for a
  * CRT overlay on the panel (Diatom scales the game by whole lines); "opacity=0.75", 1 if
- * not given. Diatom hears them through /tmp/arcs-bezel and /tmp/arcs-bezel-hdmi (its
- * port/arcs.c), one line each, "x y w h opacity path", w 0 for no rect of its own, w -1
- * for lines; no file means no overlay. Both are written, so a cable plugged or pulled
+ * not given; "scale=integer", the game at the largest whole-number scale inside the
+ * window rather than filling it (a pixel grid shader stays even). Diatom hears them
+ * through /tmp/arcs-bezel and /tmp/arcs-bezel-hdmi (its port/arcs.c), one line each,
+ * "x y w h opacity integer path", w 0 for no rect of its own, w -1 for lines, integer
+ * 0 or 1; no file means no overlay. Both are written, so a cable plugged or pulled
  * mid-game finds its output's overlay waiting. */
 #define OVERLAYS_DIR "/mnt/SDCARD/Overlays"
 #define OVERLAYS_MAX 128
@@ -895,7 +897,7 @@ static void overlay_write(const char *tag, int out)
 	struct ov_list *l = &ov[out];
 	char dir[128], path[224], line[64], tmp[40];
 	FILE *f;
-	int x = 0, y = 0, w = 0, h = 0;
+	int x = 0, y = 0, w = 0, h = 0, whole = 0;
 	float opacity = 1.0f;
 
 	overlays_read(tag, out);
@@ -908,13 +910,15 @@ static void overlay_write(const char *tag, int out)
 	if ((f = fopen(path, "r"))) {
 		while (fgets(line, sizeof line, f))
 			if (!strncmp(line, "rect=lines", 10)) w = -1;
+			else if (!strncmp(line, "scale=integer", 13)) whole = 1;
 			else if (sscanf(line, "rect=%d %d %d %d", &x, &y, &w, &h) != 4)
 				sscanf(line, "opacity=%f", &opacity);
 		fclose(f);
 	}
 	snprintf(tmp, sizeof tmp, "%s.new", file);
 	if (!(f = fopen(tmp, "w"))) return;
-	fprintf(f, "%d %d %d %d %.3f %s/%s.png\n", x, y, w, h, (double)opacity, dir, l->names[l->at]);
+	fprintf(f, "%d %d %d %d %.3f %d %s/%s.png\n", x, y, w, h, (double)opacity, whole,
+	        dir, l->names[l->at]);
 	fclose(f);
 	rename(tmp, file);
 }
