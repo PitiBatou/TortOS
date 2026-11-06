@@ -88,7 +88,10 @@ that RikuGame's battery reporting relies on.
   mugwomp93 (https://github.com/mugwomp93/muOS_Customization). None states a license: permission
   to be asked of each author before anything is published.
 - **HDMI borders** in plastron's `buildroot/board/arcs/overlays/HDMI`: Watomsk's Overlays
-  (https://github.com/Watomsk/Overlays), 1080p. No license stated: permission to be asked
+  (https://github.com/Watomsk/Overlays), 1080p. The Neo Geo Pockets' are mugwomp93's frames
+  (https://github.com/mugwomp93/1024x768_overlays), scaled up. The panel's Game Gear
+  overlays carry 1playerinsertcoin's Perfect GG LCD mask (Reddit r/MiyooMini, 2024) in
+  drkhrse's frames. No license stated: permission to be asked
   before anything is published.
 - **Sharp-Shimmerless-Shader** by zadpos (Woohyun-Kang), public domain / CC0
   (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's

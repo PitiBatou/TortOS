@@ -173,6 +173,14 @@ __attribute__((weak)) const char *plat_pause_screen(void)
 }
 
 /* Where the screen is wider than what TortOS draws on (see platform.h): nothing */
+/* The running core as the emulator named it (see platform.h): unknown */
+__attribute__((weak)) bool plat_core_named(char *buf, size_t n)
+{
+	(void)buf;
+	(void)n;
+	return false;
+}
+
 __attribute__((weak)) void plat_pause_sides(const char *path)
 {
 	(void)path;

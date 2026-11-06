@@ -774,6 +774,19 @@ const plat_look *plat_looks(int *count)
 	return looks;
 }
 
+/* diatom's port/arcs.c names the core it opened. */
+bool plat_core_named(char *buf, size_t n)
+{
+	FILE *f = fopen("/tmp/arcs-core", "r");
+	bool ok;
+
+	if (!f) return false;
+	ok = fgets(buf, (int)n, f) != NULL;
+	fclose(f);
+	if (ok) buf[strcspn(buf, "\n")] = '\0';
+	return ok && buf[0];
+}
+
 /* diatom's port/arcs.c keeps the screen at pause, overlay and Look included. */
 const char *plat_pause_screen(void)
 {

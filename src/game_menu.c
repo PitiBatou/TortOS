@@ -89,7 +89,8 @@ int gi_rows(menu_row *out, const game_info *gi, bool net)
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
-		"Continue", "Save", "Load", "Overlay", "Filter", "Scaling", "HDMI", "Cheevos", "Reset", "Quit"
+		"Continue", "Save", "Load", "Overlay", "Filter", "Scaling", "HDMI", "Cheevos", "Info",
+		"Reset", "Quit"
 	};
 	int i, n = GM_ROWS;
 

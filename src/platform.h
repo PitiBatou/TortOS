@@ -217,6 +217,9 @@ const char *plat_pause_screen(void);
  * (a 16:9 TV around its 4:3), dimmed as the in-game menu dims; NULL when the menu
  * is gone. */
 void plat_pause_sides(const char *path);
+/* The running core's name and version, as the emulator gave them, for the
+ * in-game Info; false when the device doesn't know. */
+bool plat_core_named(char *buf, size_t n);
 /* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
  * when there is nothing to offer: none in its folder, or not on the panel. */
 /* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to

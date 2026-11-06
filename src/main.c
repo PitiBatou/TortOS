@@ -9522,6 +9522,69 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 	free(rows);
 }
 
+/* The in-game Info: what is running and how the device is doing, over the paused
+ * frame. A card rather than a list, as About is: nothing to choose. */
+static void info_screen(app *a, SDL_Texture *bg)
+{
+	char core[96], built[48], mem[40], batt[32], ver[48];
+	menu_row rows[5];
+	int n = 0;
+	bool done = false;
+	const system_cfg *s = &a->sys.systems[shelf_owner(a, a->sys_cursor,
+	                                       a->view[a->sys_cursor].cursor)];
+
+	if (!plat_core_named(core, sizeof core)) snprintf(core, sizeof core, "%s", s->core);
+	snprintf(ver, sizeof ver, "%s", TORTOS_VERSION);
+	snprintf(built, sizeof built, "%s", __DATE__);
+
+	while (!done && !want_quit && a->running) {
+		int pct = 0;
+		bool charging = false;
+		long avail = -1, total = -1;
+		char line[96];
+		FILE *f = fopen("/proc/meminfo", "r");
+
+		if (f) {
+			while (fgets(line, sizeof line, f)) {
+				sscanf(line, "MemTotal: %ld kB", &total);
+				sscanf(line, "MemAvailable: %ld kB", &avail);
+			}
+			fclose(f);
+		}
+		if (avail >= 0 && total > 0)
+			snprintf(mem, sizeof mem, "%ld of %ld MB free", avail / 1024, total / 1024);
+		else
+			snprintf(mem, sizeof mem, "unknown");
+		if (plat_battery(&pct, &charging))
+			snprintf(batt, sizeof batt, "%d%%%s", pct, charging ? " charging" : "");
+		else
+			snprintf(batt, sizeof batt, "unknown");
+
+		n = 0;
+		rows[n++] = (menu_row){ "Core",    core,  false };
+		rows[n++] = (menu_row){ "TortOS",  ver,   false };
+		rows[n++] = (menu_row){ "Built",   built, false };
+		rows[n++] = (menu_row){ "Memory",  mem,   false };
+		rows[n++] = (menu_row){ "Battery", batt,  false };
+
+		plat_input_poll(&a->in);
+		if (a->in.quit_requested) { a->running = false; return; }
+		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
+		if (menu_leaving(a)) done = true;
+
+		if (in_repeat(&a->in, IN_VOLUP))    plat_volume_nudge(+1);
+		if (in_repeat(&a->in, IN_VOLDN))    plat_volume_nudge(-1);
+		if (in_repeat(&a->in, IN_BRIGHTUP)) plat_brightness_nudge(+1);
+		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
+
+		chv_backdrop(a, bg, false);
+		menu_draw(a, "Info", rows, n, -1, menu_std_width(a), MENU_ACCENT);
+		plat_draw_osd(a->r);
+		plat_present();
+		SDL_Delay(8);
+	}
+}
+
 static void cheevos_screen(app *a, SDL_Texture *bg, bool over_shelf)
 {
 	int n = chv_count(), sel = 0, i, done = 0;
@@ -9791,6 +9854,9 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		return MENU_STAY;
 	case GM_CHEEVOS:
 		cheevos_screen(a, c->bg, false);
+		break;
+	case GM_INFO:
+		info_screen(a, c->bg);
 		break;
 	case GM_RESET:
 		plat_resident_line("RESET");
