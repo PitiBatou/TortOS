@@ -639,7 +639,7 @@ static in_button vol_as[2] = { IN_NONE, IN_NONE };  /* what each volume key went
  *                        libgambatte/libretro/libretro.cpp)
  *   snes9x               the SNES's own names (libretro/snes9x fae2fea,
  *                        libretro/libretro.cpp)
- *   race                 B = A, A = B (libretro/RACE c7810dd, libretro/libretro.c)
+ *   mednafen_ngp         B = A, A = B (TortOS v2.1.1's, a50d5ac, libretro.c)
  *   pcsx_rearmed         B = Cross, A = Circle, X = Triangle, Y = Square
  *                        (libretro/pcsx_rearmed 7b0e8f8, frontend/libretro.c)
  *
@@ -673,8 +673,8 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "PCE",  "mednafen_supergrafx", "a:b,b:a,x:b~3,y:a~3,l2:none,c:none,z:none" },
 	{ "PCECD", "mednafen_supergrafx", "a:b,b:a,x:b~3,y:a~3,l2:none,c:none,z:none" },
 	/* Neo Geo Pocket as labelled: A, B */
-	{ "NGP",  "race",              "a:b,b:a,x:b~3,y:a~3" },
-	{ "NGPC", "race",              "a:b,b:a,x:b~3,y:a~3" },
+	{ "NGP",  "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
+	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 	/* PlayStation: Cross and Circle along the bottom, Square and Triangle
 	 * above; C and Z (L3, R3) unused on its digital pad */
 	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:none,z:none" },
@@ -749,21 +749,6 @@ const plat_look *plat_looks(int *count)
 	}
 	*count = n;
 	return looks;
-}
-
-/* diatom's R2 and L2, while trying Looks (its port/arcs.c). */
-const char *plat_look_moved(void)
-{
-	static char name[64];
-	FILE *f = fopen("/tmp/arcs-look", "r");
-
-	if (!f) return NULL;
-	name[0] = '\0';
-	if (!fgets(name, sizeof name, f)) name[0] = '\0';
-	fclose(f);
-	unlink("/tmp/arcs-look");
-	name[strcspn(name, "\n")] = '\0';
-	return name[0] ? name : NULL;
 }
 
 /* The in-game menu's Overlay row, panel only: Off, then Overlays/<tag>/<name>.png by

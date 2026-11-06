@@ -210,9 +210,6 @@ typedef struct { const char *name, *label; } plat_look;
 const plat_look *plat_looks(int *count);
 /* Which of them a system starts on until the player chooses one. */
 int plat_look_default(const char *tag);
-/* A Look chosen in the game on the device's own keys since the last ask, by its
- * plat_look name, or NULL. */
-const char *plat_look_moved(void);
 /* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
  * when there is nothing to offer: none in its folder, or not on the panel. */
 /* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to

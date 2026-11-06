@@ -63,7 +63,7 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 | `genesis_plus_gx_libretro.so` | Genesis, Master System, Game Gear, Sega CD | **Non-commercial** | https://github.com/libretro/Genesis-Plus-GX, as above |
 | `picodrive_libretro.so` | 32X | **Non-commercial** | https://github.com/libretro/picodrive at 1890c29 |
 | `mednafen_supergrafx_libretro.so` | TurboGrafx-16 and CD, SuperGrafx | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-supergrafx-libretro at 9c11dcd, **modified**: built by RikuGame with `patches/mednafen_supergrafx`, by `mk/build-supergrafx.sh` |
-| `race_libretro.so` | Neo Geo Pocket and Color | GPL-2.0 | https://github.com/libretro/RACE at c7810dd |
+| `mednafen_ngp_libretro.so` | Neo Geo Pocket and Color | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-ngp-libretro, as above |
 | `pcsx_rearmed_libretro.so` | PlayStation | GPL-2.0 | https://github.com/libretro/pcsx_rearmed at 7b0e8f8 |
 | `fbneo_libretro.so` | Arcade | **Non-commercial** | https://github.com/libretro/FBNeo at 384609f |
 

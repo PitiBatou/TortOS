@@ -9804,22 +9804,6 @@ static void game_menu(app *a)
 	const char *pv = plat_resident_last_preview();
 
 	c.a = a;
-	{
-		const char *moved = plat_look_moved();
-		int nl, k;
-		const plat_look *l = plat_looks(&nl);
-
-		for (k = 0; moved && k < nl; k++)
-			if (!strcmp(l[k].name, moved)) {
-				char key[CFG_STR + 16];
-				int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor);
-
-				a->view[o].look = k;
-				snprintf(key, sizeof key, "look.%s", a->sys.systems[o].tag);
-				db_set_str(db_lib(), key, moved);
-				break;
-			}
-	}
 	/* Measured across every mode label, so cycling Display does not resize
 	 * the panel underneath the cursor. */
 	c.st.fixed_w     = gm_width(a);

@@ -90,6 +90,11 @@ that RikuGame's battery reporting relies on.
 - **Sharp-Shimmerless-Shader** by zadpos (Woohyun-Kang), public domain / CC0
   (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's
   `buildroot/board/arcs/looks/Sharp.glsl`.
+- **zfast_crt** and **zfast_lcd** by Greg Hogan (SoltanGris42), GPL-2.0-or-later
+  (https://github.com/libretro/glsl-shaders): the CRT and LCD filters, in plastron's
+  `buildroot/board/arcs/looks/`.
+- **ddt** (Diagonal Detection Technique) by Hyllian, MIT
+  (https://github.com/libretro/glsl-shaders): the Modern filter, beside them.
 - **stb_image** by Sean Barrett and contributors, public domain or MIT
   (https://github.com/nothings/stb): decodes overlay PNGs in diatom's port/arcs.c.
 - **Trusted Firmware-A** (https://www.trustedfirmware.org), and
@@ -129,8 +134,7 @@ The libretro cores, and their authors as their projects credit them:
   (https://github.com/libretro/gambatte-libretro): Sindre Aamås. **PicoDrive**
   (https://github.com/libretro/picodrive): notaz. **Beetle SuperGrafx**
   (https://github.com/libretro/beetle-supergrafx-libretro): the Mednafen team,
-  with a small RikuGame patch. **RACE** (https://github.com/libretro/RACE):
-  its authors, from NeoPop. **PCSX ReARMed**
+  with a small RikuGame patch. **PCSX ReARMed**
   (https://github.com/libretro/pcsx_rearmed): notaz, from PCSX and its authors.
   **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn Alpha.
