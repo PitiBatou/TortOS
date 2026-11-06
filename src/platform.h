@@ -213,6 +213,10 @@ int plat_look_default(const char *tag);
 /* The paused screen as the player saw it, overlay and Look included, as a BMP the
  * size of the picture, or NULL: then the core's frame is drawn in the game's rect. */
 const char *plat_pause_screen(void);
+/* That screen again, for the device to draw what lies outside TortOS's own picture
+ * (a 16:9 TV around its 4:3), dimmed as the in-game menu dims; NULL when the menu
+ * is gone. */
+void plat_pause_sides(const char *path);
 /* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
  * when there is nothing to offer: none in its folder, or not on the panel. */
 /* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to

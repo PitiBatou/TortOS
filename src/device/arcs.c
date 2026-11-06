@@ -34,6 +34,7 @@
 #include "platform.h"
 
 #include <SDL_syswm.h>
+#include <SDL_image.h>
 
 #include <dirent.h>
 #include <drm/drm.h>
@@ -184,11 +185,33 @@ static int hdmi_cable(void)
  * way round from the Pixel 2's (its device tree says rotation = <90>, the
  * Pixel's <270>), so the Pixel's -90 becomes +90. Diatom's port/arcs.c turns
  * the same way. On HDMI, unturned, to the 4:3 frame hdmi_frame worked out. */
+/* The paused screen, on HDMI with a border, drawn whole under TortOS's 4:3 picture
+ * and dimmed as the in-game menu dims (185 of 255), so the border shows beside it. */
+static SDL_Texture *pause_sides;
+
+void plat_pause_sides(const char *path)
+{
+	SDL_Surface *sf;
+
+	if (pause_sides) SDL_DestroyTexture(pause_sides);
+	pause_sides = NULL;
+	if (!path || !on_hdmi || !(sf = IMG_Load(path))) return;
+	if (sf->w * 3 > sf->h * 4)
+		pause_sides = SDL_CreateTextureFromSurface(ren, sf);
+	SDL_FreeSurface(sf);
+}
+
 static void show_screen(void)
 {
 	SDL_SetRenderTarget(ren, NULL);
 	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 	SDL_RenderClear(ren);
+	if (pause_sides) {
+		SDL_RenderCopy(ren, pause_sides, NULL, NULL);
+		SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+		SDL_SetRenderDrawColor(ren, 0, 0, 0, 185);
+		SDL_RenderFillRect(ren, NULL);
+	}
 	SDL_RenderCopyEx(ren, screen_tex, NULL, &pic, pic_turn, NULL, SDL_FLIP_NONE);
 	SDL_RenderPresent(ren);
 	SDL_SetRenderTarget(ren, screen_tex);

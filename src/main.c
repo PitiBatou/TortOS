@@ -7507,7 +7507,19 @@ static void draw_paused_frame(app *a, SDL_Texture *bg)
 	SDL_Rect r;
 
 	if (!bg) return;
-	if (g_paused_whole)                 SDL_RenderCopy(a->r, bg, NULL, NULL);
+	if (g_paused_whole) {
+		/* Wider than 4:3 (HDMI with a border): its 4:3 middle is this screen, and
+		 * the device draws the sides around it (plat_pause_sides) */
+		int w, h;
+		SDL_Rect mid;
+
+		SDL_QueryTexture(bg, NULL, NULL, &w, &h);
+		mid.h = h;
+		mid.w = w * 3 > h * 4 ? h * 4 / 3 : w;
+		mid.x = (w - mid.w) / 2;
+		mid.y = 0;
+		SDL_RenderCopy(a->r, bg, &mid, NULL);
+	}
 	else if (plat_resident_rect(&r)) SDL_RenderCopy(a->r, bg, NULL, &r);
 	else                        SDL_RenderCopy(a->r, bg, NULL, NULL);
 }
@@ -9828,6 +9840,7 @@ static void game_menu(app *a)
 			SDL_Surface *sf = whole ? IMG_Load(whole) : NULL;
 
 			g_paused_whole = sf != NULL;
+			plat_pause_sides(g_paused_whole ? whole : NULL);
 			if (!sf && pv && *pv) sf = IMG_Load(pv);
 			if (sf) {
 				c.bg = SDL_CreateTextureFromSurface(a->r, sf);
@@ -9843,6 +9856,7 @@ static void game_menu(app *a)
 
 		if (c.bg) { SDL_DestroyTexture(c.bg); c.bg = NULL; }
 		g_paused_whole = false;
+		plat_pause_sides(NULL);
 		if (!g_screen_moved) break;
 		g_screen_moved = false;
 		c.resume = false;

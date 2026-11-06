@@ -172,6 +172,12 @@ __attribute__((weak)) const char *plat_pause_screen(void)
 	return NULL;
 }
 
+/* Where the screen is wider than what TortOS draws on (see platform.h): nothing */
+__attribute__((weak)) void plat_pause_sides(const char *path)
+{
+	(void)path;
+}
+
 __attribute__((weak)) const char *plat_overlay_label(const char *tag)
 {
 	(void)tag;
