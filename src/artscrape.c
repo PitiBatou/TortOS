@@ -16,6 +16,7 @@
 #include "artscrape.h"
 #include "artshrink.h"
 #include "config.h"
+#include "rikugame_names.h"
 #include "library.h"
 #include "net.h"
 #include "ss.h"
@@ -193,6 +194,17 @@ static const struct { const char *from, *to; } TAG_ALIAS[] = {
 	{ "eu",     "europe" },
 	{ "jp",     "japan" },
 	{ "world",  "usa" },        /* a World dump is the one a US card wants */
+	{ "euro",   "europe" },     /* RikuGame: FBNeo's older names, libretro's arcade covers */
+};
+
+/* RikuGame: regions that share a bracket with a date or a version, as arcade
+ * names have them: "(Europe 940520)", "(000620 Euro)", "(US, rev. D)". Each
+ * such word, aliased, is a tag of its own besides the whole, so two dumps
+ * of one region share it however their dates differ. Words that are a
+ * region on their own only: a No-Intro tag is one word and gains nothing. */
+static const char *REGION_WORD[] = {
+	"usa", "europe", "japan", "asia", "korea", "brazil", "hispanic", "china",
+	"taiwan", "world", "us", "euro", "jp", "eu",
 };
 
 /* GoodTools' region codes, a letter a region and several run together: (U),
@@ -275,6 +287,23 @@ static int name_tags(const char *s, char out[][TAG_MAX], int max)
 					}
 				}
 				n++;
+				/* RikuGame: the region words of a longer tag, see REGION_WORD */
+				if (strchr(out[n - 1], ' ')) {
+					char whole[TAG_MAX], *w, *sv;
+
+					snprintf(whole, sizeof whole, "%s", out[n - 1]);
+					for (w = strtok_r(whole, " ", &sv); w && n < max;
+					     w = strtok_r(NULL, " ", &sv)) {
+						const char *r = NULL;
+
+						for (k = 0; k < sizeof REGION_WORD / sizeof REGION_WORD[0]; k++)
+							if (!strcmp(w, REGION_WORD[k])) { r = w; break; }
+						if (!r) continue;
+						for (k = 0; k < sizeof TAG_ALIAS / sizeof TAG_ALIAS[0]; k++)
+							if (!strcmp(r, TAG_ALIAS[k].from)) { r = TAG_ALIAS[k].to; break; }
+						snprintf(out[n++], TAG_MAX, "%s", r);
+					}
+				}
 			}
 			s = c < e ? c + 1 : e;
 		}
@@ -385,7 +414,8 @@ static int     g_nnames;      /* what the index held; for the message only */
 static char   *g_dat;
 static bool    g_crc_tried;
 
-typedef struct { char folder[CFG_STR]; char exts[CFG_STR]; } sysrow;
+typedef struct { char folder[CFG_STR]; char exts[CFG_STR];
+                 char tag[8]; /* RikuGame: for its names list */ } sysrow;
 static sysrow  g_sys[CFG_MAX_SYSTEMS];
 static int     g_nsys;
 static char    g_romdir[LIB_PATH];
@@ -492,6 +522,18 @@ static char g_roms[ENTRIES_MAX][NAME_MAX_];
  * readdir inside a frame. */
 static char g_rext[ENTRIES_MAX][12];
 static int  g_nroms;
+
+/* RikuGame: what a game's cover is looked up by. Its listed name where the
+ * shelf has one (src/rikugame_names.h): libretro files arcade covers by title
+ * ("1944_ The Loop Master (USA 000620)"), not by set ("1944"). Else its own
+ * name, as upstream. The cover is still saved under the file's name. One
+ * buffer: each caller uses it before asking again. */
+static const char *want(int i)
+{
+	static char b[NAME_MAX_];
+
+	return rg_names_art(g_roms[i], b, sizeof b) ? b : g_roms[i];
+}
 
 /* The one game a replace is about, or "" for an ordinary run. See art_begin. */
 static char g_only[NAME_MAX_];
@@ -605,6 +647,9 @@ static void read_roms(const char *dir, const char *exts)
 			snprintf(g_rext[g_nroms], sizeof g_rext[0], "%s", dot);
 			*dot = '\0';
 		}
+		/* RikuGame: a set the names lists hide is not on the shelf and has
+		 * no cover to fetch (src/rikugame_names.h); the caller loads them */
+		if (rg_names_hidden(g_roms[g_nroms])) continue;
 		g_nroms++;
 	}
 	closedir(d);
@@ -1233,6 +1278,7 @@ void art_begin(const systems_cfg *sys, const char *roms_dir, const char *only)
 
 		snprintf(g_sys[g_nsys].folder, CFG_STR, "%s", sys->systems[i].folder);
 		snprintf(g_sys[g_nsys].exts,   CFG_STR, "%s", sys->systems[i].exts);
+		snprintf(g_sys[g_nsys].tag, sizeof g_sys[0].tag, "%s", sys->systems[i].tag);
 		g_nsys++;
 	}
 	g_st.systems = g_nsys;
@@ -1322,6 +1368,8 @@ int art_step(void)
 		g_rem = 0;
 		g_nleft = 0;
 		g_crc_tried = false;
+		/* RikuGame: this shelf's names lists, for read_roms and want() */
+		rg_names_reload(g_romdir, g_sys[g_si].folder, g_sys[g_si].tag);
 		/* A replace is the one game, taken as named rather than found in the
 		 * folder: a disc game is a folder of its own, which read_roms does not
 		 * list, and its cover lives at the same .media path all the same. */
@@ -1448,7 +1496,7 @@ int art_step(void)
 
 		snprintf(g_st.now, sizeof g_st.now, "%s", g_roms[g_ri]);
 		mkdir(media, 0777);
-		if (!start_image(remote_nth(g_sys[g_si].folder, 0), g_roms[g_ri], dest)) {
+		if (!start_image(remote_nth(g_sys[g_si].folder, 0), want(g_ri), dest)) {
 			g_retry[g_nretry++] = g_ri;
 			g_ri++;
 			return 1;
@@ -1537,7 +1585,7 @@ int art_step(void)
 			g_qi++;
 			return 1;
 		}
-		if (!match(g_roms[g_retry[g_qi]], hitbuf, sizeof hitbuf)) {
+		if (!match(want(g_retry[g_qi]), hitbuf, sizeof hitbuf)) {
 			g_left[g_nleft++] = g_retry[g_qi];
 			snprintf(g_st.now, sizeof g_st.now, "no art for %s",
 			         g_roms[g_retry[g_qi]]);
@@ -1610,7 +1658,7 @@ int art_step(void)
 		    dat_name(crc, dname, sizeof dname) && match(dname, hitbuf, sizeof hitbuf)) {
 			fprintf(stderr, "art: %s is %s by checksum, cover %s\n",
 			        g_roms[ri], dname, hitbuf);
-		} else if (match_loose(g_roms[ri], hitbuf, sizeof hitbuf)) {
+		} else if (match_loose(want(ri), hitbuf, sizeof hitbuf)) {
 			fprintf(stderr, "art: %s loosely, cover %s\n", g_roms[ri], hitbuf);
 		} else {
 			g_left[g_nleft++] = ri;

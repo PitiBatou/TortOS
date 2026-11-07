@@ -94,6 +94,16 @@ static void check_scoring(void)
 	/* And the aliases still come first: TOSEC's EU is Europe, not
 	 * Europe and the USA. */
 	BEATS("Contra (EU)", "Contra (Europe)", "Contra (USA)");
+
+	/* RikuGame: arcade names, FBNeo's against libretro's older ones. The
+	 * region shares a bracket with a date, and Euro is Europe. */
+	BEATS("1944_ The Loop Master (Europe 000620)",
+	      "1944 - the loop master (000620 Euro)", "1944 - the loop master (000620 Japan)");
+	BEATS("1944_ The Loop Master (Europe 000620)",
+	      "1944_ The Loop Master (Euro 000620)", "1944_ The Loop Master (USA 000620)");
+	BEATS("Street Fighter Alpha 3 (Japan 980629)",
+	      "Street Fighter Zero 3 (Japan 980629)", "Street Fighter Zero 3 (Asia 980904)");
+	BEATS("Avengers (US, rev. D)", "Avengers (US set 1)", "Avengers (Japan)");
 }
 
 /* The loose pass: what it reads past, and what it must not. Measured on the

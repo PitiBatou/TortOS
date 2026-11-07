@@ -15,6 +15,7 @@ typedef struct {
 } names_list;
 
 static names_list g_user, g_shipped;
+static char g_shipped_dir[512];
 
 /* A file's name without its extension, when it has one: "sf2.zip" is "sf2",
  * and "Dr. Mario" stays whole (no extension has a space or is that long). */
@@ -93,6 +94,8 @@ void rg_names_load(const char *shipped_dir, const char *roms_root,
 {
 	char path[1024];
 
+	if (shipped_dir != g_shipped_dir)
+		snprintf(g_shipped_dir, sizeof g_shipped_dir, "%s", shipped_dir);
 	snprintf(path, sizeof path, "%s/%s/map.txt", roms_root, folder);
 	list_load(&g_user, path);
 	snprintf(path, sizeof path, "%s/%s.txt", shipped_dir, tag);
@@ -120,6 +123,33 @@ bool rg_names_apply(game_entry *g, const char *file)
 	if (t[0] == '.') return false;
 	snprintf(g->title, sizeof g->title, "%s", t);
 	return true;
+}
+
+void rg_names_reload(const char *roms_root, const char *folder, const char *tag)
+{
+	rg_names_load(g_shipped_dir, roms_root, folder, tag);
+}
+
+bool rg_names_art(const char *stem, char *out, size_t n)
+{
+	const char *t;
+	size_t o = 0;
+
+	if (!n || (!(t = find(&g_user, stem)) && !(t = find(&g_shipped, stem))) ||
+	    t[0] == '.')
+		return false;
+	for (; *t && o + 1 < n; t++)
+		out[o++] = strchr("&*/:`<>?\\|\"", *t) ? '_' : *t;
+	out[o] = '\0';
+	return !*t;     /* cut short is a different name: not asked for */
+}
+
+bool rg_names_hidden(const char *stem)
+{
+	const char *t = find(&g_user, stem);
+
+	if (!t) t = find(&g_shipped, stem);
+	return t && t[0] == '.';
 }
 
 const char *rg_title_split(const char *title, char *main, size_t n)

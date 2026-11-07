@@ -70,6 +70,23 @@ int main(void)
 	g = game("Contra (USA)");
 	ck(rg_sort_key(&g) == g.name, "any other by its file, as upstream");
 
+	printf("box art names:\n");
+	{
+		char art[256];
+
+		rg_names_reload(d, "ARC", "ARC");
+		ck(rg_names_art("sf2", art, sizeof art) &&
+		   !strcmp(art, "Street Fighter II_ The World Warrior (World 910522)"),
+		   "a cover is asked for by the listed name, ':' as libretro files it");
+		ck(rg_names_art("mslug", art, sizeof art) && !strcmp(art, "Metal Slug"),
+		   "map.txt's name steers the art too");
+		ck(!rg_names_art("neogeo", art, sizeof art), "a hidden set has none");
+		ck(rg_names_hidden("neogeo") && !rg_names_hidden("sf2") && !rg_names_hidden("pacman"),
+		   "a hidden set is left out of the art, a listed or unlisted one isn't");
+		ck(!rg_names_art("pacman", art, sizeof art), "an unlisted one keeps its own");
+		ck(!rg_names_art("sf2", art, 10), "a name cut short is never asked for");
+	}
+
 	rg_names_load(d, d, "NES", "NES");
 	g = game("sf2");
 	ck(rg_names_apply(&g, "sf2.zip") && !strcmp(g.title, "sf2"),

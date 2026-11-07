@@ -11,6 +11,7 @@
 
 #include "artscrape.h"
 #include "artshrink.h"
+#include "rikugame_names.h"
 
 static const systems_cfg *g_sys;
 static char g_roms[1024];
@@ -112,6 +113,8 @@ char *hareart_wanted(size_t *len, char *why, size_t wn)
 		/* A shelf libretro has no collection for (Muse, or one added to
 		 * systems.cfg later) has nothing to look in. */
 		if (!art_collection(sc->folder, 0) || !shelf_dir(sc, dir, sizeof dir)) continue;
+		/* RikuGame: its names lists, so a hidden set isn't counted */
+		rg_names_reload(g_roms, sc->folder, sc->tag);
 		if ((missing = art_missing(dir, sc->exts, NULL, NULL)) == 0) continue;
 		if (!first) hj_lit(&o, ",");
 		first = false;
@@ -166,13 +169,23 @@ static void add_match(matching *m, const char *stem, const char *name)
 	hj_lit(m->o, "}");
 }
 
+/* RikuGame: what a game's cover is looked up by, as a Box Art run's want()
+ * (src/artscrape.c): its listed name where its shelf has one, else its own.
+ * The cover still goes to its own stem. */
+static const char *want(const char *stem)
+{
+	static char b[512];
+
+	return rg_names_art(stem, b, sizeof b) ? b : stem;
+}
+
 /* By name: the ROM's own, exact and then normalized. */
 static void match_one(const char *stem, void *ctx)
 {
 	matching *m = ctx;
 	char name[512];
 
-	if (art_match_list(stem, m->names, name, sizeof name)) add_match(m, stem, name);
+	if (art_match_list(want(stem), m->names, name, sizeof name)) add_match(m, stem, name);
 	else m->left++;
 }
 
@@ -190,10 +203,10 @@ static void crc_one(const char *stem, void *ctx)
 	    art_match_list(dname, m->names, name, sizeof name)) {
 		fprintf(stderr, "art: %s is %s by checksum, cover %s\n", stem, dname, name);
 		add_match(m, stem, name);
-	} else if (art_match_loose(stem, m->names, name, sizeof name)) {
+	} else if (art_match_loose(want(stem), m->names, name, sizeof name)) {
 		fprintf(stderr, "art: %s loosely, cover %s\n", stem, name);
 		add_match(m, stem, name);
-	} else if (art_match_subtitle(stem, m->names, name, sizeof name)) {
+	} else if (art_match_subtitle(want(stem), m->names, name, sizeof name)) {
 		fprintf(stderr, "art: %s by its title alone, cover %s\n", stem, name);
 		add_match(m, stem, name);
 	} else {
@@ -229,6 +242,8 @@ static bool find_shelf(matching *m, char *why, size_t wn)
 		return false;
 	}
 	m->sc = &g_sys->systems[i];
+	/* RikuGame: this shelf's names lists, for want() */
+	rg_names_reload(g_roms, m->folder, m->sc->tag);
 	return true;
 }
 
