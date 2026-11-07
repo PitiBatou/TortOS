@@ -18,6 +18,9 @@ export SHARED_USERDATA_PATH=$SDCARD/.userdata/shared
 export LOGS_PATH=$USERDATA_PATH/logs
 export HOME=$USERDATA_PATH
 export TORTOS_DIATOM_SOCKET=/tmp/diatom.sock
+# RikuGame: external pads' layouts, read by SDL in TortOS and diatom alike
+# (src/device/arcs_pads.h)
+export SDL_GAMECONTROLLERCONFIG_FILE=$TORTOS_DIR/res/controllers/gamecontrollerdb.txt
 # Mesa keeps the shaders it compiles here, for the launcher and Diatom alike,
 # so they aren't compiled again at every start: the root is read-only, where
 # its own default would be. Kept to 64 MB (Mesa's default limit is 1 GB).
@@ -156,6 +159,13 @@ bt_reconnect() {
 			# every pass connected it for four seconds at a time and published
 			# a sink each time. See bond_name in src/bt.c.
 			grep -q '^\[LinkKey\]' "$d/info" 2> /dev/null || continue
+			# RikuGame: and something to play sound on. A controller (HID,
+			# 00001124, and no Audio Sink, 0000110b) reconnects by itself;
+			# dialed every pass while it slept, the radio paged it so often
+			# that a scan found nothing (2026-11-07, a DualShock 4 not seen),
+			# and a connected one would be taken for the headset below
+			grep -q '^Services=.*00001124-' "$d/info" 2> /dev/null &&
+				! grep -q '^Services=.*0000110b-' "$d/info" 2> /dev/null && continue
 			bonds="$bonds $(basename "$d")"
 		done
 		# Whoever is already connected first, and nobody dialed while one is:

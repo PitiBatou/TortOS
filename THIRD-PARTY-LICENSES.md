@@ -107,6 +107,11 @@ glibc. Their versions and licenses are in plastron's package list,
   (https://curl.se/ca/cacert.pem), Mozilla Public License 2.0. It lets TortOS
   check the servers it talks to over HTTPS; `res/ssl/README.md` says when it
   was fetched.
+- `res/controllers/gamecontrollerdb.txt` - **SDL_GameControllerDB**
+  (https://github.com/mdqinc/SDL_GameControllerDB), its Linux lines at commit
+  07af1d5 (2026-11-02), zlib license; full text in `res/controllers/LICENSE`.
+  The button layouts of external controllers SDL doesn't know itself
+  (RikuGame, `src/device/arcs_pads.h`).
 
 ---
 

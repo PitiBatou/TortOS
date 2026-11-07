@@ -152,6 +152,10 @@ The libretro cores, and their authors as their projects credit them:
 - **NextUI** (https://github.com/LoveRetro/NextUI): the `map.txt` form for a
   game's display name (a file, a tab, the name; a leading dot hides it),
   read the same way here. Its format only, no code.
+- **SDL_GameControllerDB** (https://github.com/mdqinc/SDL_GameControllerDB),
+  its many contributors: the button layouts for external controllers SDL
+  doesn't know itself, `res/controllers/gamecontrollerdb.txt` (its Linux
+  lines, zlib license).
 - **libretro** (https://www.libretro.com), whose API and buildbot the cores
   come through.
 

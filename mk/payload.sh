@@ -73,6 +73,11 @@ cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose 
 # (src/rikugame_names.h)
 mkdir -p "$P/res/names"
 cp "$ROOT/res/names/"*.txt "$P/res/names/"
+# RikuGame: SDL's controller layouts for external pads, with their license
+# (src/device/arcs_pads.h)
+mkdir -p "$P/res/controllers"
+cp "$ROOT/res/controllers/gamecontrollerdb.txt" "$ROOT/res/controllers/rikugame.txt" \
+	"$ROOT/res/controllers/LICENSE" "$P/res/controllers/"
 # Over The Hare's page. The launcher serves these off the card at P_WEB, so a
 # payload without them is a card whose transfer screen starts a server and then
 # answers its own page with a 404, which only shows on a built card - the

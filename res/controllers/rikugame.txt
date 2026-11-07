@@ -1,0 +1,7 @@
+# RikuGame's corrections to gamecontrollerdb.txt, read after it (a line here
+# replaces its line for the same pad). Each as measured on the RG ARC-S.
+#
+# 8BitDo Lite 2, Bluetooth, D-input: Home is button 2, not 12 (2026-11-07,
+# raw codes captured by hand: South b1, East b0, West b4, North b3, L b6,
+# R b7, Select b10, Start b11, Home b2, the d-pad a hat)
+05000000c82d00001251000000010000,8BitDo Lite 2,a:b1,b:b0,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b2,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b4,y:b3,platform:Linux,

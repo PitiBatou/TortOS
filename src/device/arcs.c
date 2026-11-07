@@ -32,6 +32,7 @@
 #include "db.h"
 #include "device.h"
 #include "platform.h"
+#include "arcs_pads.h"      /* RikuGame: external controllers */
 
 #include <SDL_syswm.h>
 #include <SDL_image.h>
@@ -598,6 +599,7 @@ void plat_input_flush(void)
 	drain(fd_pad);
 	drain(fd_keys);
 	drain(fd_power);
+	pads_flush();       /* RikuGame: and the external pads' */
 }
 
 /* No wait here, unlike the Brick: the keys are read straight from the kernel,
@@ -1137,6 +1139,22 @@ void plat_input_poll(in_state *st)
 	poll_fd(fd_pad, st);
 	poll_fd(fd_keys, st);
 	poll_fd(fd_power, st);
+	/* RikuGame: external pads, as the built-in pad's keys (arcs_pads.h).
+	 * Begun at the first poll, after the first frame: SDL's look at every
+	 * input node costs a close each, 10 to 50 ms while the boot is busy
+	 * (input_scan) */
+	{
+		static bool begun;
+		struct input_event pe[P_N];
+		int np, j;
+
+		if (!begun) {
+			begun = true;
+			pads_init(NULL);
+		}
+		np = pads_poll(pe, P_N);
+		for (j = 0; j < np; j++) key_event(st, &pe[j]);
+	}
 	/* The screen changed (an HDMI cable in or out): B, every poll until it is
 	 * built again. The shelf and the menus look first and build it again,
 	 * so they never see this; every other screen, which cannot build it under
