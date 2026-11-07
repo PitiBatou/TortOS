@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 #include "sys_menu.h"
+#include "rikugame_menu.h"   /* RikuGame: the menu in groups */
 
 void sys_menu_auto_off_label(int seconds, char *out, size_t n)
 {
@@ -36,6 +37,8 @@ int sys_menu_tortos_rows(const sys_ui *u, pm_row *out)
 		if (!u->hdmi && r == PM_HDMI) continue;
 		out[n++] = (pm_row)r;
 	}
+	/* RikuGame: the open page of the grouped menu (src/rikugame_menu.h) */
+	if (rg_menu_on) n = rg_menu_rows(u, out, n);
 	return n;
 }
 
@@ -238,7 +241,12 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 		pm_row ids[PM_ROWS];
 		int k, n = sys_menu_tortos_rows(u, ids);
 
-		for (k = 0; k < n; k++) out[k] = full[ids[k]];
+		for (k = 0; k < n; k++) {
+			/* RikuGame: group rows and renamed rows (src/rikugame_menu.h) */
+			out[k] = (int)ids[k] < PM_ROWS ? full[ids[k]] : (menu_row){ 0 };
+			if (rg_menu_on) rg_menu_row(u, ids[k], &out[k]);
+		}
+		if (rg_menu_on) *heading = rg_menu_heading();
 		return n;
 	}
 }

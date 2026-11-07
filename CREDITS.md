@@ -97,10 +97,10 @@ that RikuGame's battery reporting relies on.
   (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's
   `buildroot/board/arcs/looks/Sharp.glsl`.
 - **zfast_crt** and **zfast_lcd** by Greg Hogan (SoltanGris42), GPL-2.0-or-later
-  (https://github.com/libretro/glsl-shaders): the CRT and LCD filters, in plastron's
+  (https://github.com/libretro/glsl-shaders): the Scanlines and LCD Grid shaders, in plastron's
   `buildroot/board/arcs/looks/`.
 - **ddt** (Diagonal Detection Technique) by Hyllian, MIT
-  (https://github.com/libretro/glsl-shaders): the Modern filter, beside them.
+  (https://github.com/libretro/glsl-shaders): the Modern shader, beside them.
 - **stb_image** by Sean Barrett and contributors, public domain or MIT
   (https://github.com/nothings/stb): decodes overlay PNGs in diatom's port/arcs.c.
 - **Trusted Firmware-A** (https://www.trustedfirmware.org), and
@@ -143,7 +143,11 @@ The libretro cores, and their authors as their projects credit them:
   with a small RikuGame patch. **PCSX ReARMed**
   (https://github.com/libretro/pcsx_rearmed): notaz, from PCSX and its authors.
   **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
-  FinalBurn Alpha.
+  FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
+  from its arcade dat file at the same commit.
+- **NextUI** (https://github.com/LoveRetro/NextUI): the `map.txt` form for a
+  game's display name (a file, a tab, the name; a leading dot hides it),
+  read the same way here. Its format only, no code.
 - **libretro** (https://www.libretro.com), whose API and buildbot the cores
   come through.
 

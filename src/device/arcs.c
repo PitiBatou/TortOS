@@ -807,7 +807,7 @@ static const plat_opt opts_mgba[] = {
 };
 static const plat_opt opts_nestopia[] = {
 	{ "nestopia_palette", "Palette", "royaltea", N(ov_nst_pal), ov_nst_pal },
-	{ "nestopia_blargg_ntsc_filter", "NTSC Filter", "composite", N(ov_nst_ntsc), ov_nst_ntsc },
+	{ "nestopia_blargg_ntsc_filter", "Video Signal", "composite", N(ov_nst_ntsc), ov_nst_ntsc },
 };
 static const plat_opt opts_gb[] = {
 	{ "gambatte_gb_colorization", "GB Colorization", "disabled", N(ov_gb_color), ov_gb_color },
@@ -815,10 +815,10 @@ static const plat_opt opts_gb[] = {
 	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
 };
 static const plat_opt opts_snes9x[] = {
-	{ "snes9x_blargg", "NTSC Filter", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
+	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
 };
 static const plat_opt opts_gpgx[] = {
-	{ "genesis_plus_gx_blargg_ntsc_filter", "NTSC Filter", "disabled", N(ov_gpgx_ntsc), ov_gpgx_ntsc },
+	{ "genesis_plus_gx_blargg_ntsc_filter", "Video Signal", "disabled", N(ov_gpgx_ntsc), ov_gpgx_ntsc },
 };
 
 const plat_opt *plat_options(const char *tag, const char *core, int *count)

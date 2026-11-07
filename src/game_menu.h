@@ -101,30 +101,22 @@ int gi_rows(menu_row *out, const game_info *gi, bool net);
 /* ---------- the in-game menu ---------------------------------------------- */
 
 typedef enum {
-	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_OVERLAY, GM_LOOK, GM_DISPLAY, GM_HDMI, GM_CHEEVOS, GM_INFO,
-	GM_OPTIONS, GM_RESET, GM_QUIT,
+	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY, GM_CHEEVOS, GM_INFO, GM_RESET, GM_QUIT,
 	GM_ROWS
 } gm_row;
 
-/* What the in-game menu needs to know, gathered by the caller. */
+/* What the in-game menu needs to know, gathered by the caller. Every picture setting
+ * (overlay, scaling, filter, the core's own, HDMI's mode) lives one level down, in
+ * Display; a row that opens another screen says so with ">". */
 typedef struct {
-	const char *dmode;    /* the display mode's label */
-	const char *look;     /* the Look's label; NULL: this device has none, no row */
-	const char *overlay;  /* the overlay's label; NULL: none to offer, no row */
-	const char *hdmi;     /* HDMI's mode; NULL: no choice of one right now, no row */
-	bool        locked;   /* an overlay sets the game's rect: Scaling says so, quietly */
-	bool        options;  /* the device offers some of this core's options; false: no row */
 	int         earned;
 	int         total;    /* 0: this game has no achievement set */
 } gm_ui;
 
-/* Where the Cheevos row's text lives; the caller owns it, because a row holds
+/* Where the Achievements row's text lives; the caller owns it, because a row holds
  * a pointer rather than a copy. */
-typedef struct { char cheevos[24]; } gm_bufs;
+typedef struct { char cheevos[32]; } gm_bufs;
 
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b);
-
-/* The row at position `sel`: past Display they sit earlier without the optional rows. */
-int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, bool has_options, int sel);
 
 #endif

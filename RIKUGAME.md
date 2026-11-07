@@ -7,6 +7,24 @@ cable and per-system button maps), `sd/arcs/launch.sh`, the `arcs` payload
 in `mk/payload.sh`, and a few small changes to shared code, listed below.
 Based on upstream's v2.1.1, and its libretro cores are v2.1.1's own.
 
+## Our own design, where it differs from upstream's
+
+Eric has a clear vision for TortOS, and some of ours differ from it on
+purpose. Where they do, we diverge, but in our own files behind small
+marked hooks (comments starting `RikuGame:`), never by rewriting his screens
+in place, so his changes keep merging. Upstream comes in by merge.
+
+| What | Ours | Hooks in upstream's files |
+|---|---|---|
+| The TortOS menu (top shelf) | Grouped: Over The Hare (or Down To The Wire, as upstream), Wi-Fi, Bluetooth, then Sound, Display, Accounts, Library, Settings, About, each opening its rows in the same menu; a group with one row shows that row instead. Cheevos is labelled RetroAchievements, Controls Button Guide. `src/rikugame_menu.c` | `sys_menu_tortos_rows` and `sys_menu_build` (`src/sys_menu.c`), `sysmenu_key` and `tortos_menu_for`'s return value (`src/main.c`), the menu-check link (`Makefile`) |
+| Game names | Arcade games named from FinalBurn Neo's dat (`res/names/ARC.txt`, `tools/arcade-names.py`), brackets kept; NextUI's `map.txt` in any Roms folder, winning line by line, a leading dot hiding a file; a named game sorts by its name; the generated card sets a name's bracketed part smaller under the rule. `src/rikugame_names.c` | `scan_all` (`src/main.c`), `lib_scan` both passes and `game_cmp` (`src/library.c`), `sort_by_name` (`src/sort.h`), `card_surface`, `draw_wrapped_n` and the card fonts (`src/ui.c`), `res/names` in `mk/payload.sh`, `check-names` (`Makefile`, `tools/names-check.c`) |
+| The in-game menu | Continue, Save, Load, Display >, Achievements, Info >, Reset, Quit; Display opens Overlay, Scaling, Shader, the core's options, HDMI Resolution | `src/game_menu.c`, `src/game_menu.h`, `display_screen` and `info_screen` in `src/main.c` |
+
+A row upstream adds to the TortOS menu that `src/rikugame_menu.c` doesn't
+place shows at the end of Settings, and `make check-menus` fails until it is
+placed. Upstream's own menu checks run on the flat menu (`rg_menu_on`
+off), ours on the grouped one.
+
 ## Changes to shared code
 
 Kept small, so upstream merges stay easy. Each optional hook has a weak
@@ -21,7 +39,7 @@ v2.1.1 --stat` lists these, with the three above):
 |---|---|
 | `src/platform.h`, `src/platform.c`, `src/main.c` (more) | `plat_pause_screen` and `plat_pause_sides`, weak, default none: the in-game menu draws that screen behind itself (its 4:3 middle when wider), and the device the sides around it; else the core's frame in the game's rect |
 | `src/game_menu.h`, `src/game_menu.c`, `src/main.c`, `src/platform.h`, `src/platform.c` (more) | the in-game Info row and screen (core, TortOS version, build date, memory, battery); `plat_core_named`, weak, default the system's core name |
-| `src/game_menu.h`, `src/game_menu.c`, `src/main.c`, `src/platform.h`, `src/platform.c`, `tools/menu-check.c` (more) | the in-game Options row and screen: a device's few core options (`plat_options`, weak, default none: no row), saved as `coreopt.<tag>.<key>` and sent to the paused game; `plat_coreopts_changed` |
+| `src/game_menu.h`, `src/game_menu.c`, `src/main.c`, `src/platform.h`, `src/platform.c`, `tools/menu-check.c` (more) | the in-game Display screen (above) and, in it, a device's few core options (`plat_options`, weak, default none: no row), saved as `coreopt.<tag>.<key>` and sent to the paused game; `plat_coreopts_changed` |
 | `src/db.c` | default core option for Nestopia on NES and FDS: no composite filter |
 | `src/config.h` | `CFG_MAX_SYSTEMS` 20: the ARC-S has more shelves |
 | `mk/payload.sh` (more) | the `arcs` payload takes `sd/arcs/systems.cfg` and `vendor/cores-arcs` |
@@ -30,7 +48,7 @@ v2.1.1 --stat` lists these, with the three above):
 | `mk/build-mgba-bridge.sh` | builds on an x86-64 host: GCC's own `gcc-ar` and `gcc-ranlib` for the LTO objects |
 | `src/platform.h`, `src/platform.c` | three optional hooks with weak defaults: `plat_input_map`, `plat_hdmi_audio_present`, `plat_display_changed` |
 | `src/platform.h`, `src/platform.c` (more) | the optional hooks `plat_looks`, weak default none: the Looks this device draws; `plat_dmode_hidden`, weak default false: display modes it doesn't offer; `plat_look_default`, weak default 0: the Look a system starts on, by tag |
-| `src/game_menu.h`, `src/game_menu.c`, `tools/menu-check.c` | the in-game rows `Overlay`, `Filter` (the Look), `Scaling` (was `Display`), in that order; `Filter` left out when the device has no Looks (`gm_row_at`); `Scaling` quiet when an overlay sets the rect |
+| `src/game_menu.h`, `src/game_menu.c`, `src/main.c`, `tools/menu-check.c` | on the Display screen: `Overlay`, `Scaling` (was `Display`), `Shader` (the Look), in that order; `Shader` left out when the device has no Looks; `Scaling` left out when an overlay sets the rect |
 | `src/sys_menu.c`, `src/sys_menu.h`, `src/main.c`, `tools/menu-check.c` | the shelf's `Display Mode` row is `Scaling` too; an `HDMI` row in the TortOS menu under `Audio Channels`, there only when `plat_hdmi_mode_label` offers a choice |
 | `src/main.c` (more) | `look.<tag>` in library.db, `send_display`, `gm_cycle_look`, the row's width, the in-game `Overlay` and `HDMI` rows (`plat_overlay_*`, `plat_hdmi_mode_*`), `plat_overlay_apply` in `send_display`, `dmode_step`, `Set by overlay` in `gm_build` and the width |
 | `src/resident.c` | sends `plat_input_map(tag, core)` to Diatom in place of `turbo.<TAG>` |

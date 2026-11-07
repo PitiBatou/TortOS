@@ -8,6 +8,7 @@
 #include <time.h>
 
 #include "library.h"
+#include "rikugame_names.h"   /* RikuGame: names from a list */
 #include "stats.h"
 
 /* What order a shelf is in.
@@ -73,7 +74,8 @@ static int sort_by_name(const void *pa, const void *pb)
 {
 	const game_entry *a = pa, *b = pb;
 
-	return strcasecmp(a->name, b->name);
+	/* RikuGame: a listed name sorts by that name (src/rikugame_names.h) */
+	return strcasecmp(rg_sort_key(a), rg_sort_key(b));
 }
 
 /* The three numeric orders, all shaped the same: bigger first, name breaks a

@@ -46,6 +46,8 @@
 #include "ss.h"
 #include "ssrun.h"
 #include "sys_menu.h"
+#include "rikugame_menu.h"   /* RikuGame: the menu in groups */
+#include "rikugame_names.h"  /* RikuGame: names from a list */
 #include "controls.h"
 #include "cards.h"
 #include "game_menu.h"
@@ -7212,6 +7214,8 @@ static int sysmenu_build(void *ctx, menu_row *rows, int max,
 
 /* Left and right cycle the value on a row that has one; A opens whatever the
  * row leads to. Everything else the runner has already dealt with. */
+static menu_exit tortos_menu_for(app *a, int screen);   /* RikuGame: groups */
+
 static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 {
 	int d = key == IN_RIGHT ? 1 : key == IN_LEFT ? -1 : 0;
@@ -7350,6 +7354,21 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
 	}
 
+	/* RikuGame: a group row opens its page in the same menu; leaving the menu
+	 * from there (a shelf, power) leaves this one too (src/rikugame_menu.h) */
+	if (sel > PM_ROWS) {
+		if (key == IN_ACCEPT) {
+			int was = rg_menu_page;
+			menu_exit how;
+
+			rg_menu_page = sel;
+			how = tortos_menu_for(a, ((sysmenu_ctx *)ctx)->screen);
+			rg_menu_page = was;
+			if (how != MENU_LEFT_BACK) return MENU_DONE;
+		}
+		return MENU_STAY;
+	}
+
 	/* Two modes, so left, right and A all turn it over. The rebuild it asks for
 	 * comes back through plat_display_changed, as a cable does. */
 	if (sel == PM_HDMI && (d || key == IN_ACCEPT)) {
@@ -7446,7 +7465,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 	return MENU_STAY;
 }
 
-static void tortos_menu_for(app *a, int screen)
+static menu_exit tortos_menu_for(app *a, int screen)
 {
 	sysmenu_ctx c;
 
@@ -7463,7 +7482,7 @@ static void tortos_menu_for(app *a, int screen)
 		.follow_tint = screen != SCREEN_SYSTEMS,
 	};
 
-	menu_run(a, &st, sysmenu_build, sysmenu_key, &c);
+	return menu_run(a, &st, sysmenu_build, sysmenu_key, &c);
 }
 
 static void tortos_menu(app *a)
@@ -7830,28 +7849,8 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 {
 	gm_ui u;
 
-	u.dmode  = DMODES[a->view[a->sys_cursor].dmode].label;
-	u.earned = chv_earned();
-	u.total  = chv_count();
-	{
-		int nl;
-		const plat_look *l = plat_looks(&nl);
-
-		u.look = nl ? l[a->view[shelf_owner(a, a->sys_cursor,
-		                                    a->view[a->sys_cursor].cursor)].look].label : NULL;
-	}
-	u.overlay = plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
-	                               a->view[a->sys_cursor].cursor)].tag);
-	u.hdmi = plat_hdmi_mode_label();
-	u.locked = u.overlay && strcmp(u.overlay, "Off");
-	{
-		const system_cfg *sc = &a->sys.systems[shelf_owner(a, a->sys_cursor,
-		                                        a->view[a->sys_cursor].cursor)];
-		int no;
-
-		plat_options(sc->tag, sc->core, &no);
-		u.options = no > 0;
-	}
+	u.earned  = chv_earned();
+	u.total   = chv_count();
 	return gm_rows(&u, out, b);
 }
 
@@ -9530,43 +9529,60 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 	free(rows);
 }
 
-/* The in-game Options: the few core options the device offers for this system's core
- * (plat_options), each saved as coreopt.<tag>.<key> like any core option, and sent to
- * the paused game at once. A core reads some only as a game loads: Reset then shows
- * them. Left, right or A steps a value. */
-static void options_screen(app *a, SDL_Texture *bg)
+/* Display, one level down from the in-game menu: everything about how the game looks,
+ * in the order it is decided. The overlay first, as it sets the space; Scaling, hidden
+ * while an overlay sets the size; the Filter; then the core's own picture options
+ * (plat_options), each saved as coreopt.<tag>.<key> like any core option and sent to the
+ * paused game at once, some of which a core reads only as a game loads (Reset Game then
+ * shows them); and HDMI's mode while on a TV. Left, right or A steps a row. Seen once the
+ * game is back on: the backdrop is the screen as it was paused. */
+enum { DS_OVERLAY, DS_SCALING, DS_FILTER, DS_OPTION, DS_HDMI };
+
+static void display_screen(app *a, SDL_Texture *bg)
 {
-	const system_cfg *s = &a->sys.systems[shelf_owner(a, a->sys_cursor,
-	                                       a->view[a->sys_cursor].cursor)];
-	int n = 0, i, sel = 0;
-	const plat_opt *o = plat_options(s->tag, s->core, &n);
+	int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor);
+	const system_cfg *s = &a->sys.systems[o];
+	int no = 0, i, sel = 0;
+	const plat_opt *opt = plat_options(s->tag, s->core, &no);
 	int at[16];
-	menu_row rows[16];
 	bool done = false;
 
-	if (!o || n <= 0) return;
-	if (n > 16) n = 16;
-	for (i = 0; i < n; i++) {
+	if (no > 16) no = 16;
+	for (i = 0; i < no; i++) {
 		char key[96], val[64] = "";
 		int k;
 
 		/* This system's choice, else a global one, else the core's default */
-		snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o[i].key);
+		snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, opt[i].key);
 		if (!db_get_str(db_lib(), key, val, sizeof val, NULL)) {
-			snprintf(key, sizeof key, "coreopt..%s", o[i].key);
+			snprintf(key, sizeof key, "coreopt..%s", opt[i].key);
 			if (!db_get_str(db_lib(), key, val, sizeof val, NULL))
-				snprintf(val, sizeof val, "%s", o[i].dflt);
+				snprintf(val, sizeof val, "%s", opt[i].dflt);
 		}
 		at[i] = 0;
-		for (k = 0; k < o[i].nvalues; k++)
-			if (!strcmp(o[i].values[k].value, val)) at[i] = k;
+		for (k = 0; k < opt[i].nvalues; k++)
+			if (!strcmp(opt[i].values[k].value, val)) at[i] = k;
 	}
 
 	while (!done && !want_quit && a->running) {
-		int d = 0;
+		menu_row rows[24];
+		int kind[24], which[24], n = 0, nl, d = 0;
+		const plat_look *l = plat_looks(&nl);
+		const char *ov = plat_overlay_label(s->tag), *hdmi = plat_hdmi_mode_label();
 
-		for (i = 0; i < n; i++)
-			rows[i] = (menu_row){ o[i].label, o[i].values[at[i]].label, true };
+		if (ov) { kind[n] = DS_OVERLAY; rows[n++] = (menu_row){ "Overlay", ov, true }; }
+		if (!ov || !strcmp(ov, "Off")) {
+			kind[n] = DS_SCALING;
+			rows[n++] = (menu_row){ "Scaling", DMODES[owner_view(a)->dmode].label, true };
+		}
+		if (nl) { kind[n] = DS_FILTER; rows[n++] = (menu_row){ "Shader", l[a->view[o].look].label, true }; }
+		for (i = 0; i < no; i++) {
+			kind[n] = DS_OPTION;
+			which[n] = i;
+			rows[n++] = (menu_row){ opt[i].label, opt[i].values[at[i]].label, true };
+		}
+		if (hdmi) { kind[n] = DS_HDMI; rows[n++] = (menu_row){ "HDMI Resolution", hdmi, true }; }
+		if (sel >= n) sel = n - 1;
 
 		plat_input_poll(&a->in);
 		if (a->in.quit_requested) { a->running = false; return; }
@@ -9576,16 +9592,26 @@ static void options_screen(app *a, SDL_Texture *bg)
 		if (in_repeat(&a->in, IN_UP) && sel > 0)       sel--;
 		if (in_repeat(&a->in, IN_LEFT))  d = -1;
 		if (in_repeat(&a->in, IN_RIGHT) || a->in.pressed[IN_ACCEPT]) d = 1;
-		if (d) {
-			char key[96];
-			const char *v;
+		if (d && n > 0) {
+			switch (kind[sel]) {
+			case DS_OVERLAY: plat_overlay_step(s->tag, d); break;
+			case DS_SCALING: gm_cycle_display(a, d); break;
+			case DS_FILTER:  gm_cycle_look(a, d); break;
+			case DS_HDMI:    plat_hdmi_mode_step(); break;
+			case DS_OPTION: {
+				char key[96];
+				const char *v;
 
-			at[sel] = (at[sel] + d + o[sel].nvalues) % o[sel].nvalues;
-			v = o[sel].values[at[sel]].value;
-			snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o[sel].key);
-			db_set_str(db_lib(), key, v);
-			plat_coreopts_changed();
-			plat_resident_line("SETOPT\tkey=%s\tvalue=%s", o[sel].key, v);
+				i = which[sel];
+				at[i] = (at[i] + d + opt[i].nvalues) % opt[i].nvalues;
+				v = opt[i].values[at[i]].value;
+				snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, opt[i].key);
+				db_set_str(db_lib(), key, v);
+				plat_coreopts_changed();
+				plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v);
+				break;
+			}
+			}
 		}
 
 		if (in_repeat(&a->in, IN_VOLUP))    plat_volume_nudge(+1);
@@ -9594,18 +9620,22 @@ static void options_screen(app *a, SDL_Texture *bg)
 		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
 
 		chv_backdrop(a, bg, false);
-		menu_draw(a, "Options", rows, n, sel, menu_std_width(a), MENU_ACCENT);
+		menu_draw(a, "Display", rows, n, sel, menu_std_width(a), MENU_ACCENT);
 		plat_draw_osd(a->r);
 		plat_present();
 		SDL_Delay(8);
 	}
 }
 
+#ifndef TORTOS_COMMIT
+#define TORTOS_COMMIT ""
+#endif
+
 /* The in-game Info: what is running and how the device is doing, over the paused
  * frame. A card rather than a list, as About is: nothing to choose. */
 static void info_screen(app *a, SDL_Texture *bg)
 {
-	char core[96], built[48], mem[40], batt[32], ver[48];
+	char core[96], built[48], mem[64], batt[32], ver[48];
 	menu_row rows[5];
 	int n = 0;
 	bool done = false;
@@ -9613,7 +9643,9 @@ static void info_screen(app *a, SDL_Texture *bg)
 	                                       a->view[a->sys_cursor].cursor)];
 
 	if (!plat_core_named(core, sizeof core)) snprintf(core, sizeof core, "%s", s->core);
-	snprintf(ver, sizeof ver, "%s", TORTOS_VERSION);
+	/* The commit the build came from, when it was told (mk/cross.mk, COMMIT) */
+	if (TORTOS_COMMIT[0]) snprintf(ver, sizeof ver, "%s (%s)", TORTOS_VERSION, TORTOS_COMMIT);
+	else                  snprintf(ver, sizeof ver, "%s", TORTOS_VERSION);
 	snprintf(built, sizeof built, "%s", __DATE__);
 
 	while (!done && !want_quit && a->running) {
@@ -9760,44 +9792,9 @@ static int gm_width(app *a)
 {
 	menu_row rows[GM_ROWS];
 	gm_bufs b;
-	int w = 0, k, n, nl;
-	const plat_look *l = plat_looks(&nl);
+	int n = gm_build(a, rows, &b);
 
-	n = gm_build(a, rows, &b);
-	for (k = 0; k < DMODE_COUNT; k++) {
-		int mw;
-		rows[GM_DISPLAY].value = DMODES[k].label;
-		mw = menu_measure(rows, n, NULL);
-		if (mw > w) w = mw;
-	}
-	if (plat_overlay_label(a->sys.systems[shelf_owner(a, a->sys_cursor,
-	                       a->view[a->sys_cursor].cursor)].tag)) {
-		int mw;
-
-		rows[GM_DISPLAY].value = "Set by overlay";
-		mw = menu_measure(rows, n, NULL);
-		if (mw > w) w = mw;
-	}
-	for (k = 0; k < nl; k++) {
-		int mw;
-		rows[GM_LOOK].value = l[k].label;
-		mw = menu_measure(rows, n, NULL);
-		if (mw > w) w = mw;
-	}
-	{
-		const char *tag = a->sys.systems[shelf_owner(a, a->sys_cursor,
-		                  a->view[a->sys_cursor].cursor)].tag;
-		const char *widest = plat_overlay_label(tag) ? plat_overlay_widest(tag) : NULL;
-
-		if (widest && nl) {
-			int mw;
-
-			rows[GM_OVERLAY].value = widest;
-			mw = menu_measure(rows, n, NULL);
-			if (mw > w) w = mw;
-		}
-	}
-	return w;
+	return menu_measure(rows, n, NULL);
 }
 
 /* The in-game menu's context. `resume` is what the epilogue turns on: whether
@@ -9853,40 +9850,6 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 {
 	gm_ctx *c = ctx;
 
-	{
-		int nl;
-
-		plat_looks(&nl);
-		const system_cfg *sc = &a->sys.systems[shelf_owner(a, a->sys_cursor,
-		                                        a->view[a->sys_cursor].cursor)];
-		int no;
-
-		plat_options(sc->tag, sc->core, &no);
-		sel = gm_row_at(nl > 0, plat_overlay_label(sc->tag) != NULL,
-		                plat_hdmi_mode_label() != NULL, no > 0, sel);
-	}
-	if (sel == GM_OVERLAY && (key == IN_LEFT || key == IN_RIGHT || key == IN_ACCEPT)) {
-		plat_overlay_step(a->sys.systems[shelf_owner(a, a->sys_cursor,
-		                  a->view[a->sys_cursor].cursor)].tag, key == IN_LEFT ? -1 : 1);
-		return MENU_STAY;
-	}
-	if (sel == GM_HDMI && (key == IN_LEFT || key == IN_RIGHT || key == IN_ACCEPT)) {
-		plat_hdmi_mode_step();
-		return MENU_STAY;
-	}
-	if (sel == GM_LOOK && (key == IN_LEFT || key == IN_RIGHT)) {
-		gm_cycle_look(a, key == IN_RIGHT ? 1 : -1);
-		return MENU_STAY;
-	}
-	/* Applied to the running game at once, not on resume: the whole point of
-	 * this row being here rather than on the shelf is judging the mode against
-	 * the game it is being applied to. Diatom takes SETDISPLAY while paused,
-	 * answers with the new rect, and the backdrop behind this menu redraws
-	 * into it. */
-	if (sel == GM_DISPLAY && (key == IN_LEFT || key == IN_RIGHT)) {
-		gm_cycle_display(a, key == IN_RIGHT ? 1 : -1);
-		return MENU_STAY;
-	}
 	if (key != IN_ACCEPT) return MENU_STAY;
 
 	switch ((gm_row)sel) {
@@ -9923,26 +9886,14 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		memset(&a->in, 0, sizeof a->in);
 		break;
 	}
-	/* A cycles it forward as well as left and right. Every other row in this
-	 * menu is something A does, so a row that only answered to left and right
-	 * was a row that looked broken. */
 	case GM_DISPLAY:
-		gm_cycle_display(a, +1);
+		display_screen(a, c->bg);
 		break;
-	case GM_LOOK:
-		gm_cycle_look(a, 1);
-		return MENU_STAY;
-	case GM_OVERLAY:
-	case GM_HDMI:
-		return MENU_STAY;
 	case GM_CHEEVOS:
 		cheevos_screen(a, c->bg, false);
 		break;
 	case GM_INFO:
 		info_screen(a, c->bg);
-		break;
-	case GM_OPTIONS:
-		options_screen(a, c->bg);
 		break;
 	case GM_RESET:
 		plat_resident_line("RESET");
@@ -11602,6 +11553,13 @@ static void scan_all(app *a)
 {
 	for (int i = 0; i < a->sys.count; i++) {
 		sysview *v = &a->view[i];
+		/* RikuGame: this system's names lists (src/rikugame_names.h) */
+		{
+			char nd[512];
+
+			snprintf(nd, sizeof nd, "%s/res/names", P_ROOT);
+			rg_names_load(nd, P_ROMS, a->sys.systems[i].folder, a->sys.systems[i].tag);
+		}
 		lib_scan(P_ROMS, a->sys.systems[i].folder, a->sys.systems[i].exts, &v->list);
 		if (v->list.count > 0) {
 			v->tex = calloc((size_t)v->list.count, sizeof *v->tex);

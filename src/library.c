@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "library.h"
+#include "rikugame_names.h"   /* RikuGame: names from a list */
 
 #include <dirent.h>
 #include <stdio.h>
@@ -92,7 +93,8 @@ static bool folder_launch_file(const char *dirpath, char *out, size_t outsz)
 
 static int game_cmp(const void *pa, const void *pb)
 {
-	return strcasecmp(((const game_entry *)pa)->name, ((const game_entry *)pb)->name);
+	/* RikuGame: a listed name sorts by that name (src/rikugame_names.h) */
+	return strcasecmp(rg_sort_key(pa), rg_sort_key(pb));
 }
 
 /* The display title: `name` up to the first bracketed group that follows a
@@ -226,6 +228,8 @@ bool lib_scan(const char *roms_root, const char *folder, const char *exts,
 		dot = strrchr(list[n].name, '.');
 		if (dot && dot != list[n].name) *dot = '\0';
 		lib_title(list[n].name, list[n].title, sizeof list[n].title);
+		/* RikuGame: a listed name, or hidden by its list (src/rikugame_names.h) */
+		if (!rg_names_apply(&list[n], e->d_name)) continue;
 		n++;
 	}
 
@@ -272,6 +276,8 @@ bool lib_scan(const char *roms_root, const char *folder, const char *exts,
 			if (stat(dirfull, &st) == 0) list[n].added = (long)st.st_mtime;
 		}
 		lib_title(list[n].name, list[n].title, sizeof list[n].title);
+		/* RikuGame: a listed name, or hidden by its list (src/rikugame_names.h) */
+		if (!rg_names_apply(&list[n], e->d_name)) continue;
 		n++;
 	}
 	closedir(d);

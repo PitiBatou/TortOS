@@ -42,7 +42,7 @@ for d in "$BIOS_PATH" "$ROMS_PATH" "$SAVES_PATH" "$USERDATA_PATH" "$LOGS_PATH" \
 	[ -d "$d" ] || mkdir -p "$d"
 done
 
-# The shipped Filters (Sharp, CRT, LCD), from this payload to where shaders live,
+# The shipped Filters (Sharp, Scanlines, LCD Grid, Modern), from this payload to where shaders live,
 # each only if it's gone, so one a player changed stays theirs
 for f in "$SDCARD/TortOS/looks/"*.glsl; do
 	[ -f "$f" ] || continue

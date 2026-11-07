@@ -11,6 +11,7 @@
  */
 #include "../src/wifi_menu.h"
 #include "../src/sys_menu.h"
+#include "../src/rikugame_menu.h"
 #include "../src/cards.h"
 #include "../src/game_menu.h"
 
@@ -902,55 +903,29 @@ static void ingame_rows(void)
 	menu_row rows[GM_ROWS];
 	int got[GM_ROWS], n, k;
 
-	u.locked = false;
-	u.options = true;
-	u.dmode = "Native"; u.look = "Pixel"; u.overlay = "Off"; u.hdmi = "720p"; u.earned = 12; u.total = 40;
+	u.earned = 12; u.total = 40;
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
-	ck(n == GM_ROWS, "eight rows");
+	ck(n == GM_ROWS && n == 8, "eight rows: every picture setting is one level down");
 	ck(!strcmp(rows[GM_CONTINUE].label, "Continue"), "Continue leads");
-	ck(!strcmp(val(&rows[GM_DISPLAY]), "Native"), "Scaling carries the mode");
-	ck(rows[GM_DISPLAY].live, "and is reachable with no overlay");
-	u.locked = true;
-	n = gm_rows(&u, rows, &b);
-	ck(!strcmp(val(&rows[GM_DISPLAY]), "Set by overlay") && !rows[GM_DISPLAY].live, "an overlay locks Scaling");
-	u.locked = false;
-	n = gm_rows(&u, rows, &b);
-	ck(!strcmp(val(&rows[GM_CHEEVOS]), "12 / 40"), "Cheevos counts the set");
-	ck(rows[GM_CHEEVOS].live, "and is reachable");
+	ck(!strcmp(rows[GM_SAVE].label, "Save State") && !strcmp(rows[GM_LOAD].label, "Load State"),
+	   "saving says what it saves");
+	ck(!strcmp(rows[GM_DISPLAY].label, "Display") && !strcmp(val(&rows[GM_DISPLAY]), ">"),
+	   "Display says it opens a screen");
+	ck(rows[GM_DISPLAY].live, "and is reachable");
+	ck(!strcmp(rows[GM_CHEEVOS].label, "Achievements") && !strcmp(val(&rows[GM_CHEEVOS]), "12 / 40  >"),
+	   "Achievements counts the set");
+	ck(!strcmp(rows[GM_INFO].label, "Info"), "Info has its own row");
+	ck(!strcmp(rows[GM_RESET].label, "Reset Game") && !strcmp(rows[GM_QUIT].label, "Quit Game"),
+	   "and the game's two ends are named");
 	k = reachable(rows, n, got, GM_ROWS);
 	ck(k == GM_ROWS, "every row is a stop");
 
 	u.earned = 0; u.total = 0;
 	n = gm_rows(&u, rows, &b);
-	printf("in-game menu, a device with no Looks:\n");
-	u.look = NULL; u.overlay = NULL; u.hdmi = NULL;
-	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 3, "no Look, Overlay or HDMI row");
-	ck(!strcmp(rows[GM_OVERLAY].label, "Scaling") && !strcmp(rows[GM_LOOK].label, "Cheevos"), "the rows close up");
-	ck(gm_row_at(false, false, false, true, GM_OVERLAY) == GM_DISPLAY &&
-	   gm_row_at(false, false, false, true, GM_LOOK) == GM_CHEEVOS,
-	   "and a position still finds its row");
-	u.look = "Pixel"; u.overlay = "Off";
-	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_HDMI].label, "Cheevos"), "on the panel: Overlay, no HDMI");
-	ck(gm_row_at(true, true, false, true, GM_HDMI) == GM_CHEEVOS && gm_row_at(true, true, true, true, GM_HDMI) == GM_HDMI,
-	   "and the rows are found when they're there");
-	u.overlay = NULL; u.hdmi = "720p";
-	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_OVERLAY].label, "Filter"), "on HDMI: no Overlay");
-	ck(gm_row_at(true, false, true, true, GM_OVERLAY) == GM_LOOK, "and Filter's row is found");
-	u.overlay = "Off";
-	u.options = false;
-	n = gm_rows(&u, rows, &b);
-	ck(n == GM_ROWS - 1 && !strcmp(rows[GM_OPTIONS].label, "Reset"), "a core with no options: no Options row");
-	ck(gm_row_at(true, true, true, false, GM_OPTIONS) == GM_RESET, "and Reset is still found");
-	u.options = true;
-	n = gm_rows(&u, rows, &b);
-
 	printf("in-game menu, a game with no set:\n");
-	ck(!strcmp(val(&rows[GM_CHEEVOS]), "none"), "Cheevos says none");
+	ck(!strcmp(val(&rows[GM_CHEEVOS]), "none"), "Achievements says none");
 	ck(!rows[GM_CHEEVOS].live, "and does nothing");
 	k = reachable(rows, n, got, GM_ROWS);
 	ck(k == GM_ROWS - 1, "so the cursor steps over it");
@@ -1111,8 +1086,86 @@ static void card_sets(void)
 	ck(ok, "a step always lands on a different, real set");
 }
 
+/* RikuGame: the grouped TortOS menu (src/rikugame_menu.h). Every upstream row
+ * is placed, each page holds what it should, and a device without a radio
+ * loses the groups that would be empty. */
+static void grouped_menu(void)
+{
+	static const char *const top[] = {
+		"Over The Hare", "Wi-Fi", "Bluetooth", "Sound", "Display", "Accounts",
+		"Library", "Settings", "About",
+	};
+	static const struct { int page; const char *rows[4]; } pages[] = {
+		{ RG_SOUND,    { "Audio Output", "Audio Channels" } },
+		{ RG_DISPLAY,  { "HDMI", "UI Theme", "UI Direction" } },
+		{ RG_ACCOUNTS, { "RetroAchievements", "ScreenScraper" } },
+		{ RG_LIBRARY,  { "Box Art", "Play Time" } },
+		{ RG_SETTINGS, { "Date & Time", "Auto Off" } },
+		{ RG_ABOUT,    { "About TortOS", "Button Guide" } },
+	};
+	sys_ui u;
+	menu_bufs b;
+	menu_row rows[MENU_MAX_ROWS];
+	const char *heading;
+	int n, k, p, r;
+
+	printf("RikuGame grouped menu:\n");
+	rg_menu_on = true;
+	for (r = 0; r < PM_ROWS; r++)
+		if (!rg_menu_placed((pm_row)r)) {
+			printf("  FAIL: upstream row %d has no place in src/rikugame_menu.c\n", r);
+			fails++;
+		}
+
+	memset(&u, 0, sizeof u);
+	u.hdmi = "720p";
+	u.wifi = WIFI_CONNECTED;
+	u.ssid = "kitchen";
+	u.cards = "Plain Jane";
+	u.cards_dir = "Horizontal";
+	u.clock = "Oct 3, 6:12 AM";
+	rg_menu_page = 0;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(!strcmp(heading, "TortOS"), "top level heading");
+	ck(n == (int)(sizeof top / sizeof top[0]), "top level row count");
+	for (k = 0; k < n && k < (int)(sizeof top / sizeof top[0]); k++)
+		ck(!strcmp(rows[k].label, top[k]), top[k]);
+	ck(!strcmp(val(&rows[3]), ">") && rows[3].live, "a group row reads > and opens");
+
+	for (p = 0; p < (int)(sizeof pages / sizeof pages[0]); p++) {
+		rg_menu_page = pages[p].page;
+		n = sys_menu_build(&u, rows, &b, &heading);
+		for (k = 0; k < 4 && pages[p].rows[k]; k++)
+			ck(k < n && !strcmp(rows[k].label, pages[p].rows[k]), pages[p].rows[k]);
+		ck(n == k, "and nothing else on that page");
+	}
+
+	/* The cable in: upstream's row, under the cable's name */
+	u.cable_xfer = true;
+	rg_menu_page = 0;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(!strcmp(rows[0].label, "Down To The Wire"), "cable in: Down To The Wire");
+	u.cable_xfer = false;
+
+	/* No radio and no HDMI choice: Accounts goes, Display keeps two rows */
+	u.no_wifi = true;
+	u.hdmi = NULL;
+	rg_menu_page = 0;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	for (k = 0; k < n; k++)
+		ck(strcmp(rows[k].label, "Accounts") && strcmp(rows[k].label, "Wi-Fi"),
+		   "no Accounts or Wi-Fi without a radio");
+	rg_menu_page = RG_DISPLAY;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(n == 2 && !strcmp(heading, "Display"), "Display without HDMI");
+	rg_menu_page = 0;
+	rg_menu_on = false;
+}
+
 int main(void)
 {
+	/* RikuGame: upstream's checks are of upstream's flat menu */
+	rg_menu_on = false;
 	off_state();
 	scanning_state();
 	scanned_state();
@@ -1135,6 +1188,7 @@ int main(void)
 	ingame_rows();
 	audio_row();
 	channels_row();
+	grouped_menu();
 	if (fails) { printf("\n%d menu check(s) failed\n", fails); return 1; }
 	printf("\nok: menus contain what they should\n");
 	return 0;

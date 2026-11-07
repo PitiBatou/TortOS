@@ -89,53 +89,25 @@ int gi_rows(menu_row *out, const game_info *gi, bool net)
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
-		"Continue", "Save", "Load", "Overlay", "Filter", "Scaling", "HDMI", "Cheevos", "Info",
-		"Options", "Reset", "Quit"
+		"Continue", "Save State", "Load State", "Display", "Achievements", "Info",
+		"Reset Game", "Quit Game"
 	};
-	int i, n = GM_ROWS;
+	int i;
 
 	for (i = 0; i < GM_ROWS; i++) out[i] = (menu_row){ label[i], NULL, true };
-	out[GM_DISPLAY].value = u->locked ? "Set by overlay" : u->dmode;
-	out[GM_DISPLAY].live = !u->locked;
-	out[GM_LOOK].value = u->look;
-	out[GM_OVERLAY].value = u->overlay;
-	out[GM_HDMI].value = u->hdmi;
+	out[GM_DISPLAY].value = ">";
+	out[GM_INFO].value = ">";
 
 	/* Most of a library has no set, and a row that says so plainly is better
 	 * than one that is missing: "none" answers the question the player opened
 	 * the menu to ask. Drawn quiet, and does nothing when chosen - so the
 	 * cursor steps over it rather than resting on a row that ignores A. */
 	if (u->total > 0)
-		snprintf(b->cheevos, sizeof b->cheevos, "%d / %d", u->earned, u->total);
+		snprintf(b->cheevos, sizeof b->cheevos, "%d / %d  >", u->earned, u->total);
 	else {
 		snprintf(b->cheevos, sizeof b->cheevos, "none");
 		out[GM_CHEEVOS].live = false;
 	}
 	out[GM_CHEEVOS].value = b->cheevos;
-	if (!u->options) {
-		for (i = GM_OPTIONS; i + 1 < n; i++) out[i] = out[i + 1];
-		n--;
-	}
-	if (!u->hdmi) {
-		for (i = GM_HDMI; i + 1 < n; i++) out[i] = out[i + 1];
-		n--;
-	}
-	if (!u->look) {
-		for (i = GM_LOOK; i + 1 < n; i++) out[i] = out[i + 1];
-		n--;
-	}
-	if (!u->overlay) {
-		for (i = GM_OVERLAY; i + 1 < n; i++) out[i] = out[i + 1];
-		n--;
-	}
-	return n;
-}
-
-int gm_row_at(bool has_look, bool has_overlay, bool has_hdmi, bool has_options, int sel)
-{
-	if (!has_overlay && sel >= GM_OVERLAY) sel++;
-	if (!has_look && sel >= GM_LOOK) sel++;
-	if (!has_hdmi && sel >= GM_HDMI) sel++;
-	if (!has_options && sel >= GM_OPTIONS) sel++;
-	return sel;
+	return GM_ROWS;
 }

@@ -7,7 +7,7 @@
 
 .PHONY: all clean native vendor boot checkmark \
         check check-cheevos check-hare check-httpd check-idle check-rahash \
-        check-raset check-xfer check-menus check-artscrape check-artrun check-audioout \
+        check-raset check-xfer check-menus check-names check-artscrape check-artrun check-audioout \
         check-db check-stats check-sort check-bt check-ss
 
 all: check
@@ -17,7 +17,7 @@ all: check
 # of good intentions is a plan. A check nobody runs is a check that does not
 # exist, and check-menus was about to join eight others in that state.
 CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
-         check-raset check-xfer check-menus check-artscrape check-artrun check-audioout \
+         check-raset check-xfer check-menus check-names check-artscrape check-artrun check-audioout \
          check-db check-stats check-sort check-bt check-ss \
          check-muselib check-musequeue check-museart check-controls check-logpack \
          check-clock
@@ -106,6 +106,16 @@ check-xfer: build-native/xfer-check
 check-menus: build-native/menu-check
 	@./build-native/menu-check
 
+# RikuGame: game names from map.txt and the shipped lists (src/rikugame_names.h)
+check-names: build-native/names-check
+	@./build-native/names-check
+
+build-native/names-check: tools/names-check.c src/rikugame_names.c \
+                          src/rikugame_names.h src/library.c src/library.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -o $@ \
+	      tools/names-check.c src/rikugame_names.c src/library.c
+
 # Where sound goes, given a cable, a headset and a setting. Eight combinations
 # and a five-line rule, which is exactly the kind of thing that is obviously
 # right until a headset connects mid-game and it is not.
@@ -133,11 +143,12 @@ build-native/controls-check: tools/controls-check.c src/controls.c \
 build-native/menu-check: tools/menu-check.c src/wifi_menu.c src/wifi.c \
                         src/sys_menu.c src/menu.c src/game_menu.c \
                         src/audioout.c src/wifi_menu.h src/sys_menu.h \
-                        src/game_menu.h src/menu.h src/audioout.h FORCE
+                        src/game_menu.h src/menu.h src/audioout.h \
+                        src/rikugame_menu.c src/rikugame_menu.h FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -o $@ \
 	      tools/menu-check.c src/wifi_menu.c src/wifi.c src/sys_menu.c \
-	      src/menu.c src/game_menu.c src/audioout.c
+	      src/menu.c src/game_menu.c src/audioout.c src/rikugame_menu.c
 
 build-native/xfer-check: tools/xfer-check.c src/xfer.c src/xfer.h FORCE
 	@mkdir -p build-native

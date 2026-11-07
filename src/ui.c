@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "ui.h"
+#include "rikugame_names.h"   /* RikuGame: the card's bracketed part */
 
 #include <math.h>
 #include <stdio.h>
@@ -43,6 +44,7 @@ static const float font_mul[UI_F_COUNT] = {
 
 static TTF_Font *fonts[UI_F_COUNT];
 static TTF_Font *f_mark;
+static TTF_Font *f_detail;   /* RikuGame: the card's bracketed part */
 static char font_path_kept[512];
 static SDL_Texture *glow_tex;
 
@@ -118,6 +120,7 @@ void ui_quit(void)
 	for (int i = 0; i < UI_F_COUNT; i++)
 		if (fonts[i]) { TTF_CloseFont(fonts[i]); fonts[i] = NULL; }
 	if (f_mark) { TTF_CloseFont(f_mark); f_mark = NULL; }
+	if (f_detail) { TTF_CloseFont(f_detail); f_detail = NULL; }
 	TTF_Quit();
 }
 
@@ -856,8 +859,9 @@ static void blit_line(SDL_Surface *dst, TTF_Font *f, const char *line, int *y,
  * append when it no longer fits, so there is no second buffer that could
  * truncate the first. Returns the y below the last line, which is where a rule
  * under the title goes. */
-static int draw_wrapped(SDL_Surface *dst, TTF_Font *f, const char *title,
-                        int box_w, int top_y, int x)
+/* RikuGame: at most `max` lines, where upstream's is always four */
+static int draw_wrapped_n(SDL_Surface *dst, TTF_Font *f, const char *title,
+                          int box_w, int top_y, int x, int max)
 {
 	char line[256];
 	char word[96];
@@ -867,7 +871,7 @@ static int draw_wrapped(SDL_Surface *dst, TTF_Font *f, const char *title,
 	int lines = 0;
 
 	line[0] = '\0';
-	while (*p && lines < 4) {
+	while (*p && lines < max) {
 		size_t n = 0, keep;
 		int w = 0;
 
@@ -899,8 +903,14 @@ static int draw_wrapped(SDL_Surface *dst, TTF_Font *f, const char *title,
 			len = n;
 		}
 	}
-	if (line[0] && lines < 4) blit_line(dst, f, line, &y, x);
+	if (line[0] && lines < max) blit_line(dst, f, line, &y, x);
 	return y;
+}
+
+static int draw_wrapped(SDL_Surface *dst, TTF_Font *f, const char *title,
+                        int box_w, int top_y, int x)
+{
+	return draw_wrapped_n(dst, f, title, box_w, top_y, x, 4);
 }
 
 /* The first letter of the title, enormous and barely there, running off the
@@ -945,6 +955,7 @@ static void draw_watermark(SDL_Surface *dst, TTF_Font *mark, const char *title,
  * loader's workers can draw one with their own fonts (ui_card_surface) while
  * the main thread goes on drawing the shelf with its. */
 static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
+                                 TTF_Font *detail_font,
                                  const char *title, unsigned rgb,
                                  int cw, int ch, bool round)
 {
@@ -979,12 +990,21 @@ static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
 		 * card empty for the one-line titles that are most of a shelf, and the
 		 * bleed does not fill it - the face darkens toward the foot and takes
 		 * the letter's tail with it. Four lines still fit below this. */
-		int y = draw_wrapped(s, title_font, title, cw - 96,
-		                     (int)(ch * 0.38f), 48);
+		/* RikuGame: a title's bracketed part - an arcade set's region and
+		 * date, "(World 910522)" - goes under the rule in a smaller face, two
+		 * lines at most, and the name starts higher to leave it the room
+		 * (src/rikugame_names.h) */
+		char name[256];
+		const char *detail = detail_font
+		                   ? rg_title_split(title, name, sizeof name) : NULL;
+		int y = draw_wrapped(s, title_font, detail ? name : title, cw - 96,
+		                     (int)(ch * (detail ? 0.24f : 0.38f)), 48);
 
 		SDL_FillRect(s, &(SDL_Rect){ 48, y + 12, 90, 3 },
 		             SDL_MapRGBA(s->format, (Uint8)(rgb >> 16),
 		                         (Uint8)(rgb >> 8), (Uint8)rgb, 220));
+		if (detail)
+			draw_wrapped_n(s, detail_font, detail, cw - 96, y + 32, 48, 2);
 	}
 
 	if (round) round_corners(s, CARD_RADIUS);
@@ -999,7 +1019,10 @@ static SDL_Texture *make_card(SDL_Renderer *r, const char *title, unsigned rgb,
 
 	if (!f_mark && font_path_kept[0])
 		f_mark = TTF_OpenFont(font_path_kept, 560);
-	if (!(s = card_surface(fonts[UI_F_CARD], f_mark, title, rgb, cw, ch, round)))
+	if (!f_detail && font_path_kept[0])
+		f_detail = TTF_OpenFont(font_path_kept, RG_CARD_DETAIL_PT);
+	if (!(s = card_surface(fonts[UI_F_CARD], f_mark, round ? f_detail : NULL,
+	                       title, rgb, cw, ch, round)))
 		return NULL;
 	t = SDL_CreateTextureFromSurface(r, s);
 	SDL_FreeSurface(s);
@@ -1029,6 +1052,7 @@ SDL_Texture *ui_make_cover(SDL_Renderer *r, const char *title, unsigned rgb,
  * drawn with on the worker that holds them. */
 struct ui_card_fonts {
 	TTF_Font *title, *mark;
+	TTF_Font *detail;   /* RikuGame: the card's bracketed part */
 };
 
 ui_card_fonts *ui_card_fonts_open(void)
@@ -1039,6 +1063,7 @@ ui_card_fonts *ui_card_fonts_open(void)
 	f->title = TTF_OpenFont(font_path_kept,
 	                        (int)(FONT_BASE * font_mul[UI_F_CARD] + 0.5f));
 	f->mark = TTF_OpenFont(font_path_kept, 560);
+	f->detail = TTF_OpenFont(font_path_kept, RG_CARD_DETAIL_PT);
 	if (!f->title) {
 		ui_card_fonts_close(f);
 		return NULL;
@@ -1051,6 +1076,7 @@ void ui_card_fonts_close(ui_card_fonts *f)
 	if (!f) return;
 	if (f->title) TTF_CloseFont(f->title);
 	if (f->mark) TTF_CloseFont(f->mark);
+	if (f->detail) TTF_CloseFont(f->detail);
 	free(f);
 }
 
@@ -1058,8 +1084,8 @@ SDL_Surface *ui_card_surface(ui_card_fonts *f, const char *title, unsigned rgb,
                              bool album)
 {
 	if (!f) return NULL;
-	return album ? card_surface(f->title, f->mark, title, rgb, CARD_W, CARD_W, false)
-	             : card_surface(f->title, f->mark, title, rgb, CARD_W, CARD_H, true);
+	return album ? card_surface(f->title, f->mark, NULL, title, rgb, CARD_W, CARD_W, false)
+	             : card_surface(f->title, f->mark, f->detail, title, rgb, CARD_W, CARD_H, true);
 }
 
 
