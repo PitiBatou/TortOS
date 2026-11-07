@@ -38,7 +38,11 @@
  * survive contact with the photographs: measured over their opaque pixels the
  * hardware runs 0-13% saturation, Genesis at 0, because consoles are gray and
  * black plastic. There is no color in them to sample. */
+#ifdef RG_CARDS_DEFAULT            /* RikuGame: Console Logos (EU) (src/rikugame_cards.h) */
+#define CARDS_DEFAULT RG_CARDS_DEFAULT
+#else
 #define CARDS_DEFAULT "classic"
+#endif
 
 typedef struct {
 	/* What the setting stores. Separate from `dir` because a preset is art
@@ -68,8 +72,10 @@ typedef struct {
 } card_set;
 
 static const card_set CARD_SETS[] = {
+#if !RG_NO_UPSTREAM_SETS            /* RikuGame: ours alone (src/rikugame_cards.h) */
 	{ "classic", "classic", "Plain Jane",  true,  0.00f },
 	{ "fancy",   "fancy",   "Fancy Pants", false, 0.21f },   /* about 50px */
+#endif
 	RG_CARD_SETS   /* RikuGame: our sets (src/rikugame_cards.h) */
 };
 #define CARD_SET_COUNT ((int)(sizeof CARD_SETS / sizeof CARD_SETS[0]))

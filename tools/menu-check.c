@@ -1046,8 +1046,15 @@ static void card_sets(void)
 	ck(ok, "no two sets share an id or a name");
 
 	printf("choosing one by id:\n");
+#if RG_NO_UPSTREAM_SETS                /* RikuGame: ours alone, EU first (src/rikugame_cards.h) */
+	ck(cards_index("logos-jp") == 1, "a known id selects its set");
+	ck(cards_index("logos-eu") == 0, "so does the default");
+	ck(cards_index("classic") == 0 && cards_index("fancy") == 0,
+	   "upstream's two, left out, land on the default");
+#else
 	ck(cards_index("fancy") == 1, "a known id selects its set");
 	ck(cards_index("classic") == 0, "so does the default");
+#endif
 
 	/* The setting outlives the directory. A set that is removed, or a card
 	 * written by a build that had one more, must not leave the shelf blank. */

@@ -67,6 +67,13 @@ fi
 # database exists.
 cp "$SYSTEMS" "$P/systems.cfg"
 cp -R "$ROOT/res/cards/." "$P/cards/"     # the classic/ and fancy/ sets
+# RikuGame: Console Logos only (src/rikugame_cards.h): Plain Jane's Favorites and
+# Muse cards into each of its sets, which have no logo for them, and upstream's
+# two sets left out
+for s in "$P/cards/logos-"*; do
+	cp "$P/cards/classic/FAVORITES.png" "$P/cards/classic/MUSE.png" "$s/"
+done
+rm -rf "$P/cards/classic" "$P/cards/fancy"
 cp "$ROOT/res/fonts/menu.ttf" "$P/"       # the UI face, and the in-game menu's
 cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose songs
 # RikuGame: shipped game names by shelf tag, Arcade's from FinalBurn Neo's dat
