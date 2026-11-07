@@ -778,7 +778,7 @@ const plat_look *plat_looks(int *count)
 
 /* The in-game Options (Bap, 2026-11-07): a few of each core's options, keys and values
  * from each core's libretro_core_options.h at the commit shipped. */
-#define V(v, l) { v, l }
+#define V(v, l) { v, l, NULL }
 static const plat_opt_value ov_mgba_cc[]     = { V("OFF", "Off"), V("GBA", "On") };
 static const plat_opt_value ov_mgba_blend[]  = { V("OFF", "Off"), V("mix", "Simple"), V("mix_smart", "Smart"),
                                                  V("lcd_ghosting", "LCD Ghosting"),
@@ -793,14 +793,49 @@ static const plat_opt_value ov_gb_cc[]       = { V("GBC only", "On"), V("disable
 static const plat_opt_value ov_gb_blend[]    = { V("disabled", "Off"), V("mix", "Simple"),
                                                  V("lcd_ghosting", "LCD Ghosting"),
                                                  V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
-static const plat_opt_value ov_gb_color[]    = { V("disabled", "Off"), V("auto", "Auto"), V("GBC", "GBC"),
-                                                 V("SGB", "SGB") };
+/* The Game Boy's Palette (Bap, 2026-11-07): Gambatte's colorization, and with
+ * "internal" one of its own palettes, by its Internal Palette option, which for a
+ * pack's palette names the pack and that pack's option the palette. One row under
+ * a key of the launcher's own, each value setting the two or three it needs. */
+#define GB_COLOR(c) "gambatte_gb_colorization=" c
+#define GB_OWN(p)   GB_COLOR("internal") ";gambatte_gb_internal_palette=" p
+#define GB_PACK(p, k, v) GB_OWN(p) ";gambatte_gb_palette_" k "=" v
+static const plat_opt_value ov_gb_color[]    = {
+	{ "off",     "Off",         GB_COLOR("disabled") },
+	{ "auto",    "Auto",        GB_COLOR("auto") },
+	{ "gbc",     "GBC",         GB_COLOR("GBC") },
+	{ "sgb",     "SGB",         GB_COLOR("SGB") },
+	{ "dmg",     "DMG",         GB_OWN("GB - DMG") },
+	{ "pocket",  "Pocket",      GB_OWN("GB - Pocket") },
+	{ "light",   "Light",       GB_OWN("GB - Light") },
+	{ "ogre",    "Swampy Ogre", GB_PACK("TWB64 - Pack 2", "twb64_2", "TWB64 168 - Swampy Ogre Green") },
+	{ "gold",    "DMG-GOLD",    GB_PACK("TWB64 - Pack 3", "twb64_3", "TWB64 201 - DMG-GOLD") },
+	{ "bgb",     "BGB",         GB_PACK("PixelShift - Pack 1", "pixelshift_1", "PixelShift 03 - BGB 0.3 Emulator") },
+};
+#undef GB_PACK
+#undef GB_OWN
+#undef GB_COLOR
 static const plat_opt_value ov_snes_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
                                                  V("s-video", "S-Video"), V("rgb", "RGB"), V("rf", "RF"),
                                                  V("monochrome", "Monochrome") };
 static const plat_opt_value ov_gpgx_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
                                                  V("svideo", "S-Video"), V("rgb", "RGB"),
                                                  V("monochrome", "Monochrome") };
+/* Crops (Bap, 2026-11-07), from the same files: Snes9x's Crop Overscan (default ~8
+ * pixels top and bottom; 12 and 16 left out), Genesis Plus GX's Hide Master System
+ * Side Borders (the blank column many games leave on the left), and Nestopia's four
+ * Mask Overscan options (0-15 each; default 8 top and bottom, 0 at the sides) as one
+ * row of three, kept under a key of the launcher's own */
+static const plat_opt_value ov_snes_crop[]   = { V("disabled", "Off"), V("enabled", "8 px"),
+                                                 V("auto", "Auto") };
+static const plat_opt_value ov_sms_border[]  = { V("disabled", "Off"), V("left border", "Left"),
+                                                 V("left & right borders", "Left & Right") };
+#define NST_CROP(t, s) "nestopia_overscan_v_top=" t ";nestopia_overscan_v_bottom=" t \
+                       ";nestopia_overscan_h_left=" s ";nestopia_overscan_h_right=" s
+static const plat_opt_value ov_nst_crop[]    = { { "off", "Off", NST_CROP("0", "0") },
+                                                 { "tb", "Top & Bottom", NST_CROP("8", "0") },
+                                                 { "all", "All Sides", NST_CROP("8", "8") } };
+#undef NST_CROP
 #undef V
 #define N(a) (int)(sizeof a / sizeof a[0])
 static const plat_opt opts_mgba[] = {
@@ -810,17 +845,21 @@ static const plat_opt opts_mgba[] = {
 static const plat_opt opts_nestopia[] = {
 	{ "nestopia_palette", "Palette", "royaltea", N(ov_nst_pal), ov_nst_pal },
 	{ "nestopia_blargg_ntsc_filter", "Video Signal", "composite", N(ov_nst_ntsc), ov_nst_ntsc },
+	{ "rikugame_nestopia_crop", "Crop Overscan", "tb", N(ov_nst_crop), ov_nst_crop },
 };
 static const plat_opt opts_gb[] = {
-	{ "gambatte_gb_colorization", "GB Colorization", "disabled", N(ov_gb_color), ov_gb_color },
+	{ "rikugame_gb_palette", "Palette", "off", N(ov_gb_color), ov_gb_color },
 	{ "gambatte_gbc_color_correction", "GBC Color Correction", "GBC only", N(ov_gb_cc), ov_gb_cc },
 	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
 };
 static const plat_opt opts_snes9x[] = {
 	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
+	{ "snes9x_overscan", "Crop Overscan", "enabled", N(ov_snes_crop), ov_snes_crop },
 };
 static const plat_opt opts_gpgx[] = {
 	{ "genesis_plus_gx_blargg_ntsc_filter", "Video Signal", "disabled", N(ov_gpgx_ntsc), ov_gpgx_ntsc },
+	/* The Master System's only: last, so the others take the first one */
+	{ "genesis_plus_gx_left_border", "Hide Side Borders", "disabled", N(ov_sms_border), ov_sms_border },
 };
 
 const plat_opt *plat_options(const char *tag, const char *core, int *count)
@@ -833,7 +872,8 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
 	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
 	/* Not the Game Gear: a handheld's LCD had no NTSC */
-	if (!strcmp(core, "genesis_plus_gx") && strcmp(tag, "GG")) { *count = N(opts_gpgx); return opts_gpgx; }
+	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SMS")) { *count = N(opts_gpgx); return opts_gpgx; }
+	if (!strcmp(core, "genesis_plus_gx") && strcmp(tag, "GG")) { *count = N(opts_gpgx) - 1; return opts_gpgx; }
 	return NULL;
 }
 #undef N

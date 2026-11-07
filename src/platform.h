@@ -201,7 +201,11 @@ void        plat_coreopts_changed(void);
 /* The core options a device offers in the in-game Options, for a system and its core:
  * each a key, a label, the core's default and the values offered with their labels.
  * None by default, and then there is no row. */
-typedef struct { const char *value, *label; } plat_opt_value;
+/* `more`, or NULL: other core options this value sets with it, "key=value;key=value"
+ * (Nestopia's crop, four options under one row). The row's own key is then one only
+ * the launcher reads, so the menu knows which value is chosen; the core is told the
+ * rest, at once while paused and from the database at each launch. */
+typedef struct { const char *value, *label, *more; } plat_opt_value;
 typedef struct {
 	const char *key, *label, *dflt;
 	int nvalues;

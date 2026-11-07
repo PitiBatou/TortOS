@@ -9640,9 +9640,27 @@ static void display_screen(app *a, SDL_Texture *bg)
 				v = opt[i].values[at[i]].value;
 				snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, opt[i].key);
 				db_set_str(db_lib(), key, v);
-				plat_coreopts_changed();
 				if (g_ds_live)       /* RikuGame: a game to tell */
 					plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v);
+				/* RikuGame: the core options this value sets with it
+				 * (plat_opt_value's more) */
+				if (opt[i].values[at[i]].more) {
+					char more[256], *pair, *save = NULL;
+
+					snprintf(more, sizeof more, "%s", opt[i].values[at[i]].more);
+					for (pair = strtok_r(more, ";", &save); pair;
+					     pair = strtok_r(NULL, ";", &save)) {
+						char *eq = strchr(pair, '=');
+
+						if (!eq) continue;
+						*eq = '\0';
+						snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, pair);
+						db_set_str(db_lib(), key, eq + 1);
+						if (g_ds_live)
+							plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
+					}
+				}
+				plat_coreopts_changed();
 				break;
 			}
 			}
