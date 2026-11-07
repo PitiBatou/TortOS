@@ -1159,6 +1159,38 @@ static void grouped_menu(void)
 	n = sys_menu_build(&u, rows, &b, &heading);
 	ck(n == 2 && !strcmp(heading, "Settings"), "Settings without HDMI");
 	rg_menu_page = 0;
+
+	/* The system menu: Sort By, Display >, Box Art, Rescan Folder, and the
+	 * quiet line; without a radio, no Box Art */
+	printf("RikuGame system menu:\n");
+	memset(&u, 0, sizeof u);
+	u.games = true;
+	u.sys_name = "Game Boy Advance";
+	u.sys_core = "mgba";
+	u.game_count = 245;
+	u.wifi = WIFI_CONNECTED;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(n == 5, "five rows");
+	if (n == 5) {
+		ck(!strcmp(rows[0].label, "Sort By") && rows[0].live, "Sort By first");
+		ck(!strcmp(rows[1].label, "Display") && !strcmp(rows[1].value, ">"), "Display >");
+		ck(!strcmp(rows[2].label, "Box Art"), "Box Art");
+		ck(!strcmp(rows[3].label, "Rescan Folder"), "Rescan Folder");
+		ck(!strcmp(rows[4].label, "245 games  \xc2\xb7  mGBA") && !rows[4].live,
+		   "the quiet line, the core by its name, not selectable");
+	}
+	u.no_wifi = true;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(n == 4 && !strcmp(rows[2].label, "Rescan Folder"), "no Box Art without a radio");
+	u.no_wifi = false;
+	u.game_count = 1;
+	u.sys_core = "something_new";
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(n == 5 && !strcmp(rows[4].label, "1 game  \xc2\xb7  something_new"),
+	   "one game; a core not listed by its id");
+	u.fav = true;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(n == SM_FAV_ROWS, "Favorites keeps upstream's two rows");
 	rg_menu_on = false;
 }
 

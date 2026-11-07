@@ -51,4 +51,21 @@ const char *rg_menu_heading(void);
 /* Whether the table places this upstream row; for check-menus. */
 bool rg_menu_placed(pm_row r);
 
+/* The system menu (a console's shelf; not Favorites' or Muse's, which keep
+ * upstream's): Sort By, Display >, Box Art, Rescan Folder, then Games and
+ * Core as one quiet line under them, "245 games · Nestopia", which nothing
+ * selects. Display opens the in-game Display screen, saving for the system's
+ * next game (main.c's display_screen, over the shelf).
+ *
+ * The hooks: sys_menu_system_rows hands its list to rg_system_rows,
+ * sys_menu_build asks rg_system_row for the two rows it changes, sysmenu_key
+ * opens Display, and menu_shelf_width finds Sort By with rg_system_sort_row. */
+int  rg_system_rows(const sys_ui *u, sm_row *ids, int n);
+void rg_system_row(const sys_ui *u, int id, menu_row *r, menu_bufs *b);
+int  rg_system_sort_row(void);
+
+/* A core's name as people know it, from its id in systems.cfg ("mgba" is
+ * mGBA); the id itself for one not listed. */
+const char *rg_core_name(const char *id);
+
 #endif

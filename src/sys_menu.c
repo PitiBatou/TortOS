@@ -50,6 +50,8 @@ int sys_menu_system_rows(const sys_ui *u, sm_row *out)
 		if (u->no_wifi && r == SM_BOXART) continue;
 		out[n++] = (sm_row)r;
 	}
+	/* RikuGame: our order, Games and Core as a quiet line (src/rikugame_menu.h) */
+	if (rg_menu_on) n = rg_system_rows(u, out, n);
 	return n;
 }
 
@@ -148,6 +150,11 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 		 * is the one you came here to refresh, so the name still describes
 		 * what you asked for. */
 		full[SM_RESCAN]  = (menu_row){ "Rescan Folder", NULL,        true  };
+		/* RikuGame: Display >, and the quiet line (src/rikugame_menu.h) */
+		if (rg_menu_on) {
+			rg_system_row(u, SM_DISPLAY, &full[SM_DISPLAY], b);
+			rg_system_row(u, SM_GAMES, &full[SM_GAMES], b);
+		}
 		{
 			sm_row ids[SM_ROWS];
 			int k, n = sys_menu_system_rows(u, ids);

@@ -1284,6 +1284,16 @@ struct px_ctl_elem_info {
 #define HDMI_ATT_TOP    0
 #define HDMI_ATT_BOTTOM 107
 
+/* A USB-C DAC's volume (OTG host support, 2026-11-07): as the Pixel 2's, a
+ * software one, "USB Playback Volume" on the RK817's card, in front of the
+ * DAC in plastron's ALSA config (its pcm.usb), and the DAC's own control set
+ * to full when it appears (dac_full). The headphones' window, as on the
+ * Pixel 2, since a DAC drives headphones. Diatom's port/arcs.c holds the
+ * same numbers; change one, change the other. */
+#define USB_CTL         "USB Playback Volume"
+#define USB_ATT_TOP     11
+#define USB_ATT_BOTTOM  188
+
 /* sysfs, 0-255, 0 dark. The device tree's brightness-levels table sends 1 to 17
  * all to the same output (a PWM duty of 1666 of 25000 ns) and is one-to-one
  * above that, so the Brick's ladder (2, 4, 8, 16, ...) spent its bottom four
@@ -1307,11 +1317,11 @@ static int cur_vol = -1, cur_bright = -1;
 /* The output whose level is in use: the headphones when a plug is in, else
  * HDMI when it has the sound (plat_hdmi_audio_present), else the speaker.
  * out_was is the one at the last write, -1 when not known (after a game). */
-enum { OUT_SPK, OUT_HP, OUT_HDMI };
+enum { OUT_SPK, OUT_HP, OUT_HDMI, OUT_USB };
 static int out_was = -1;
 /* The speaker's, the headphones' and HDMI's own levels, -1 if not known yet;
  * cur_vol is the one of the output in use */
-static int vol_spk = -1, vol_hp = -1, vol_hdmi = -1;
+static int vol_spk = -1, vol_hp = -1, vol_hdmi = -1, vol_usb = -1;
 
 static int clampi(int v, int lo, int hi)
 {
@@ -1360,12 +1370,15 @@ static int jack_present(void)
 
 static int out_now(void)
 {
-	return jack_present() ? OUT_HP : plat_hdmi_audio_present() ? OUT_HDMI : OUT_SPK;
+	/* A DAC first, as audioout.c's rule sends the sound to it */
+	return plat_usb_audio_present() ? OUT_USB : jack_present() ? OUT_HP
+	     : plat_hdmi_audio_present() ? OUT_HDMI : OUT_SPK;
 }
 
 static int *out_level(int out)
 {
-	return out == OUT_HP ? &vol_hp : out == OUT_HDMI ? &vol_hdmi : &vol_spk;
+	return out == OUT_HP ? &vol_hp : out == OUT_HDMI ? &vol_hdmi
+	     : out == OUT_USB ? &vol_usb : &vol_spk;
 }
 
 static void ctl_write(const char *name, long raw)
@@ -1389,17 +1402,18 @@ static void ctl_write(const char *name, long raw)
  * handover, as on the Pixel 2; all three are in LEVELS_FILE, in RAM, which
  * this writes with every change and Diatom's port/arcs.c keeps up to date
  * while a game has the keys, so a plug going in or out mid-game brings back
- * that output's level there too. One line, "spk=N hp=N hdmi=N", -1 for a
+ * that output's level there too. One line, "spk=N hp=N hdmi=N usb=N", -1 for a
  * level not known yet. Change one, change the other. */
 #define LEVELS_FILE "/tmp/arcs-levels"
 
 static void levels_file_write(void)
 {
-	char text[48];
+	char text[64];
 	int fd = open(LEVELS_FILE, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
 
 	if (fd < 0) return;
-	snprintf(text, sizeof text, "spk=%d hp=%d hdmi=%d\n", vol_spk, vol_hp, vol_hdmi);
+	snprintf(text, sizeof text, "spk=%d hp=%d hdmi=%d usb=%d\n",
+	         vol_spk, vol_hp, vol_hdmi, vol_usb);
 	if (write(fd, text, strlen(text)) < 0) { /* best effort */ }
 	close(fd);
 }
@@ -1408,13 +1422,14 @@ static void levels_file_write(void)
 static void levels_file_read(void)
 {
 	FILE *f = fopen(LEVELS_FILE, "r");
-	int spk, hp, hdmi = -1;
+	int spk, hp, hdmi = -1, usb = -1;
 
 	if (!f) return;
-	if (fscanf(f, "spk=%d hp=%d hdmi=%d", &spk, &hp, &hdmi) >= 2) {
+	if (fscanf(f, "spk=%d hp=%d hdmi=%d usb=%d", &spk, &hp, &hdmi, &usb) >= 2) {
 		vol_spk  = spk  >= 0 ? clampi(spk,  0, VOL_MAX) : -1;
 		vol_hp   = hp   >= 0 ? clampi(hp,   0, VOL_MAX) : -1;
 		vol_hdmi = hdmi >= 0 ? clampi(hdmi, 0, VOL_MAX) : -1;
+		vol_usb  = usb  >= 0 ? clampi(usb,  0, VOL_MAX) : -1;
 	}
 	fclose(f);
 }
@@ -1423,6 +1438,12 @@ static long hdmi_raw(int v)
 {
 	return v == 0 ? 0
 	     : HDMI_RAW_MAX - aout_level_to_raw(v, VOL_MAX, HDMI_ATT_TOP, HDMI_ATT_BOTTOM);
+}
+
+static long usb_raw(int v)
+{
+	return v == 0 ? 0
+	     : GAIN_RAW_MAX - aout_level_to_raw(v, VOL_MAX, USB_ATT_TOP, USB_ATT_BOTTOM);
 }
 
 /* `v` for the output in use, which keeps it. Only that output's control is
@@ -1436,6 +1457,8 @@ static void apply_volume(int v)
 	*out_level(out) = v;
 	if (out == OUT_HDMI) {
 		ctl_write(HDMI_CTL, hdmi_raw(v));
+	} else if (out == OUT_USB) {
+		ctl_write(USB_CTL, usb_raw(v));
 	} else {
 		int hp = out == OUT_HP;
 		long raw = v == 0 ? 0
@@ -1451,7 +1474,7 @@ static void apply_volume(int v)
  * through it, at 0 dB, the loudest there is. Made here first, before Muse or
  * a game can play, it is kept as it is, at the player's level: the Pixel 2's
  * usb_volume_create (src/device/pixel2.c, which says why each step). */
-static void hdmi_volume_create(void)
+static void soft_volume_create(const char *name, long start)
 {
 	struct px_ctl_elem_info info;
 	unsigned int tlv[6];
@@ -1459,7 +1482,7 @@ static void hdmi_volume_create(void)
 	if (mixer_fd < 0) return;
 	memset(&info, 0, sizeof info);
 	info.id.iface = 2;                              /* SNDRV_CTL_ELEM_IFACE_MIXER */
-	snprintf((char *)info.id.name, sizeof info.id.name, "%s", HDMI_CTL);
+	snprintf((char *)info.id.name, sizeof info.id.name, "%s", name);
 	if (ioctl(mixer_fd, PX_CTL_ELEM_INFO, &info) == 0) return;
 	info.type   = 2;                                /* SNDRV_CTL_ELEM_TYPE_INTEGER */
 	info.access = 0x3 | 0x20;                       /* READWRITE, TLV_WRITE */
@@ -1467,7 +1490,7 @@ static void hdmi_volume_create(void)
 	info.owner  = 1;                                /* one element, on adding */
 	info.value.integer.max = HDMI_RAW_MAX;
 	if (ioctl(mixer_fd, PX_CTL_ELEM_ADD, &info) < 0) {
-		fprintf(stderr, "settings: could not add '%s'\n", HDMI_CTL);
+		fprintf(stderr, "settings: could not add '%s'\n", name);
 		return;
 	}
 	tlv[0] = info.id.numid;
@@ -1477,11 +1500,15 @@ static void hdmi_volume_create(void)
 	tlv[4] = (unsigned int)HDMI_DB_MIN;
 	tlv[5] = HDMI_DB_STEP;
 	if (ioctl(mixer_fd, PX_CTL_TLV_WRITE, tlv) < 0)
-		fprintf(stderr, "settings: no dB scale for '%s'\n", HDMI_CTL);
+		fprintf(stderr, "settings: no dB scale for '%s'\n", name);
 	if (ioctl(mixer_fd, PX_CTL_ELEM_UNLOCK, &info.id) < 0)
-		fprintf(stderr, "settings: could not unlock '%s'\n", HDMI_CTL);
-	ctl_write(HDMI_CTL, hdmi_raw(VOL_MAX / 2));
+		fprintf(stderr, "settings: could not unlock '%s'\n", name);
+	ctl_write(name, start);
 }
+
+static void hdmi_volume_create(void) { soft_volume_create(HDMI_CTL, hdmi_raw(VOL_MAX / 2)); }
+/* RikuGame: the DAC's, made at start as HDMI's, whether or not one is in */
+static void usb_volume_create(void)  { soft_volume_create(USB_CTL, usb_raw(VOL_MAX / 2)); }
 
 /* A card's control device by the card's name: rk817ext, the RK817, is card
  * 1, as the HDMI output, HDMI, is card 0. */
@@ -1521,6 +1548,7 @@ static void levels_save(void)
 	db_set_int(db_dev(), "volume_spk", vol_spk);
 	db_set_int(db_dev(), "volume_hp", vol_hp);
 	db_set_int(db_dev(), "volume_hdmi", vol_hdmi);
+	db_set_int(db_dev(), "volume_usb", vol_usb);
 	db_set_int(db_dev(), "brightness", cur_bright);
 }
 
@@ -1540,12 +1568,15 @@ void plat_settings_init(void)
 	vol_spk = db_get_int(db_dev(), "volume_spk", -1);
 	vol_hp  = db_get_int(db_dev(), "volume_hp", -1);
 	vol_hdmi = db_get_int(db_dev(), "volume_hdmi", -1);
+	vol_usb = db_get_int(db_dev(), "volume_usb", -1);
 	if (vol_spk < 0) vol_spk = vol_hp >= 0 ? vol_hp : v;
 	if (vol_hp < 0)  vol_hp = vol_spk;
 	if (vol_hdmi < 0) vol_hdmi = vol_spk;
+	if (vol_usb < 0) vol_usb = vol_hp;
 	vol_spk = vol_spk >= 0 ? clampi(vol_spk, 0, VOL_MAX) : -1;
 	vol_hp  = vol_hp  >= 0 ? clampi(vol_hp,  0, VOL_MAX) : -1;
 	vol_hdmi = vol_hdmi >= 0 ? clampi(vol_hdmi, 0, VOL_MAX) : -1;
+	vol_usb = vol_usb >= 0 ? clampi(vol_usb, 0, VOL_MAX) : -1;
 	v = *out_level(out_now());
 	b = db_get_int(db_dev(), "brightness", -1);
 	if (b < 0 && (raw = read_int(BACKLIGHT)) >= 0) {
@@ -1559,6 +1590,8 @@ void plat_settings_init(void)
 	cur_bright = b >= 0 ? clampi(b, 0, BRIGHT_MAX) : BRIGHT_MAX / 2;
 	hdmi_volume_create();
 	if (vol_hdmi >= 0) ctl_write(HDMI_CTL, hdmi_raw(vol_hdmi));
+	usb_volume_create();
+	if (vol_usb >= 0) ctl_write(USB_CTL, usb_raw(vol_usb));
 	if (cur_vol >= 0) apply_volume(cur_vol);
 	else levels_file_write();
 	apply_brightness(cur_bright);
@@ -1588,10 +1621,86 @@ void plat_audio_jack_poll(void)
 
 bool plat_headphones_present(void) { return jack_present() != 0; }
 
-/* No USB DAC on the ARC-S yet: its USB host port comes later. */
+/* A USB-C DAC on the OTG port (2026-11-07): a sound card with a USB id.
+ * HDMI is card 0 and the RK817 card 1, so it is card 2, which plastron's ALSA
+ * config names in its pcm.usb. Asked several times a frame (aout_now): the
+ * file's presence only, and the DAC's own volume turned to full once each
+ * time one appears. */
+static void dac_full(int card);
+
+/* Not at once: a DAC just enumerated refuses to start a stream for a moment
+ * ("unable to start PCM stream", 2026-11-07, plugged in mid-game), and a game
+ * sent to it then falls back to the speaker and waits 5 s for its retry. So
+ * a card only counts once it has been there DAC_SETTLE_MS. */
+#define DAC_SETTLE_MS 1000
+
 bool plat_usb_audio_present(void)
 {
-	return false;
+	static bool was, ready;
+	static unsigned since;
+	bool now = access("/proc/asound/card2/usbid", F_OK) == 0;
+
+	if (!now) ready = false;
+	else if (!was) since = plat_now_ms();
+	else if (!ready && plat_now_ms() - since >= DAC_SETTLE_MS) {
+		ready = true;
+		dac_full(2);
+	}
+	was = now;
+	return ready;
+}
+
+/* A DAC's own playback volumes to their top and its switches on, so the
+ * software volume in front of it is the only one that moves: plastron's
+ * usbrole does this on the Pixel 2 (package/usbrole/src/usbrole.c, dac_full,
+ * where it says why). Not a headset's microphone, monitor or sidetone. */
+/* The kernel's list request, in this file's own copies of its structs */
+struct px_ctl_elem_list {
+	unsigned int offset, space, used, count;
+	struct px_ctl_elem_id *pids;
+	unsigned char reserved[50];
+};
+#define PX_CTL_ELEM_LIST _IOWR('U', 0x10, struct px_ctl_elem_list)
+
+static void dac_full(int card)
+{
+	struct px_ctl_elem_list list;
+	struct px_ctl_elem_id ids[32];
+	char path[32];
+	unsigned int i, c;
+	int fd;
+
+	snprintf(path, sizeof path, "/dev/snd/controlC%d", card);
+	if ((fd = open(path, O_RDWR | O_CLOEXEC)) < 0) return;
+	memset(&list, 0, sizeof list);
+	list.space = 32;
+	list.pids = ids;
+	if (ioctl(fd, PX_CTL_ELEM_LIST, &list) < 0) { close(fd); return; }
+	for (i = 0; i < list.used && i < 32; i++) {
+		const char *name = (const char *)ids[i].name;
+		int volume = strstr(name, "Playback Volume") != NULL;
+		int on = strstr(name, "Playback Switch") != NULL;
+		struct px_ctl_elem_info info;
+		struct px_ctl_elem_value v;
+
+		if ((!volume && !on) || strstr(name, "Mic") || strstr(name, "Sidetone") ||
+		    strstr(name, "Monitor"))
+			continue;
+		memset(&info, 0, sizeof info);
+		info.id = ids[i];
+		/* writable (access bit 1), INTEGER (2) for a volume, BOOLEAN (1)
+		 * for a switch */
+		if (ioctl(fd, PX_CTL_ELEM_INFO, &info) < 0 || !(info.access & 0x2) ||
+		    info.type != (volume ? 2 : 1))
+			continue;
+		memset(&v, 0, sizeof v);
+		v.id = ids[i];
+		for (c = 0; c < info.count && c < 128; c++)
+			v.value.integer.value[c] = volume ? info.value.integer.max : 1;
+		if (ioctl(fd, PX_CTL_ELEM_WRITE, &v) < 0) { /* best effort */ }
+	}
+	close(fd);
+	fprintf(stderr, "settings: USB DAC on card %d, its own playback at full\n", card);
 }
 
 /* HDMI connected (hdmi_cable), to a sink that takes sound, by its EDID as

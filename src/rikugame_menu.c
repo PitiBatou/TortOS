@@ -1,5 +1,7 @@
 /* RikuGame: the TortOS menu in groups. See src/rikugame_menu.h. */
 #include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "rikugame_menu.h"
 
@@ -133,3 +135,52 @@ const char *rg_menu_heading(void)
 		if (GROUPS[g].id == rg_menu_page) return GROUPS[g].name;
 	return "TortOS";
 }
+
+/* ---- the system menu --------------------------------------------------- */
+
+int rg_system_rows(const sys_ui *u, sm_row *ids, int n)
+{
+	static const sm_row order[] = { SM_SORT, SM_DISPLAY, SM_BOXART, SM_RESCAN, SM_GAMES };
+	sm_row in[SM_ROWS];
+	int i, k, m = 0;
+
+	(void)u;
+	for (i = 0; i < n && i < SM_ROWS; i++) in[i] = ids[i];
+	/* Upstream's rows the device has, in this order; Core goes, into the
+	 * quiet line */
+	for (k = 0; k < (int)(sizeof order / sizeof order[0]); k++)
+		for (i = 0; i < n; i++)
+			if (in[i] == order[k]) { ids[m++] = order[k]; break; }
+	return m;
+}
+
+const char *rg_core_name(const char *id)
+{
+	static const struct { const char *id, *name; } names[] = {
+		{ "nestopia", "Nestopia" },           { "snes9x", "Snes9x" },
+		{ "gambatte", "Gambatte" },           { "mgba", "mGBA" },
+		{ "genesis_plus_gx", "Genesis Plus GX" }, { "picodrive", "PicoDrive" },
+		{ "mednafen_supergrafx", "Beetle SuperGrafx" },
+		{ "mednafen_ngp", "Beetle NeoPop" },  { "pcsx_rearmed", "PCSX ReARMed" },
+		{ "fbneo", "FinalBurn Neo" },
+	};
+	size_t i;
+
+	if (!id) return "";
+	for (i = 0; i < sizeof names / sizeof names[0]; i++)
+		if (!strcmp(names[i].id, id)) return names[i].name;
+	return id;
+}
+
+void rg_system_row(const sys_ui *u, int id, menu_row *r, menu_bufs *b)
+{
+	if (id == SM_DISPLAY) {
+		*r = (menu_row){ "Display", ">", true };
+	} else if (id == SM_GAMES) {
+		snprintf(b->d, sizeof b->d, "%d %s  \xc2\xb7  %s", u->game_count,
+		         u->game_count == 1 ? "game" : "games", rg_core_name(u->sys_core));
+		*r = (menu_row){ b->d, NULL, false };
+	}
+}
+
+int rg_system_sort_row(void) { return 0; }

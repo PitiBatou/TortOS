@@ -7029,6 +7029,10 @@ static int menu_shelf_width(app *a)
 		bool own  = muse || a->view[i].owner;
 		int  srow = own ? 1 : SM_SORT, show = -1;
 
+		/* RikuGame: Sort By's row in our order, and no Scaling values here
+		 * (src/rikugame_menu.h) */
+		if (rg_menu_on && !own) srow = rg_system_sort_row();
+
 		n = menu_build(a, SCREEN_GAMES, i, rows, &bufs, &heading);
 		if (muse) {
 			sm_muse_row ids[SM_MUSE_ROWS];
@@ -7050,13 +7054,13 @@ static int menu_shelf_width(app *a)
 				if (mw > w) w = mw;
 			}
 		}
-		for (k = 0; !own && k < DMODE_COUNT; k++) {
+		for (k = 0; !own && !rg_menu_on && k < DMODE_COUNT; k++) {
 			int mw;
 			rows[SM_DISPLAY].value = DMODES[k].label;
 			mw = menu_measure(rows, n, heading);
 			if (mw > w) w = mw;
 		}
-		if (!own) rows[SM_DISPLAY].value = DMODES[0].label;
+		if (!own && !rg_menu_on) rows[SM_DISPLAY].value = DMODES[0].label;
 		for (k = 0; k < (muse ? ML_ORDERS : SORT_COUNT); k++) {
 			int mw;
 			rows[srow].value = muse ? ml_order_label((ml_order)k, false) : SORTS[k].label;
@@ -7228,6 +7232,7 @@ static int sysmenu_build(void *ctx, menu_row *rows, int max,
 /* Left and right cycle the value on a row that has one; A opens whatever the
  * row leads to. Everything else the runner has already dealt with. */
 static menu_exit tortos_menu_for(app *a, int screen);   /* RikuGame: groups */
+static void display_screen(app *a, SDL_Texture *bg);    /* RikuGame: the system menu's Display */
 
 static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 {
@@ -7283,6 +7288,12 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 			int n = sys_menu_system_rows(&dev, ids);
 
 			sel = sel >= 0 && sel < n ? (int)ids[sel] : SM_ROWS;
+		}
+		/* RikuGame: Display opens the in-game Display screen, over the
+		 * shelf, saving for the next game (src/rikugame_menu.h) */
+		if (rg_menu_on && sel == SM_DISPLAY) {
+			if (key == IN_ACCEPT || d > 0) display_screen(a, NULL);
+			return MENU_STAY;
 		}
 		/* Display mode, saved the moment it changes because there is no
 		 * confirm step to hang the write off. */
@@ -7826,6 +7837,10 @@ static void send_display(app *a, int o)
 
 /* Change the mode, keep it, tell the running game, and take back the rect so
  * the backdrop behind the menu redraws where the game is about to be. */
+/* RikuGame: whether the Display screen is over a paused game, which hears its
+ * changes at once, or the shelf, where the next launch sends them */
+static bool g_ds_live = true;
+
 static void gm_cycle_display(app *a, int d)
 {
 	/* The OWNER's, so a mode chosen while playing a favorite is set for the
@@ -7836,6 +7851,7 @@ static void gm_cycle_display(app *a, int d)
 
 	v->dmode = dmode_step(v->dmode, d);
 	display_save(a);
+	if (!g_ds_live) return;      /* RikuGame: the shelf's Display */
 	send_display(a, shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor));
 	plat_resident_sync_rect(150);
 }
@@ -7852,6 +7868,7 @@ static void gm_cycle_look(app *a, int d)
 	a->view[o].look = (a->view[o].look + d + nl) % nl;
 	snprintf(key, sizeof key, "look.%s", a->sys.systems[o].tag);
 	db_set_str(db_lib(), key, l[a->view[o].look].name);
+	if (!g_ds_live) return;      /* RikuGame: the shelf's Display */
 	send_display(a, o);
 	plat_resident_sync_rect(150);
 }
@@ -9560,6 +9577,9 @@ static void display_screen(app *a, SDL_Texture *bg)
 	int at[16];
 	bool done = false;
 
+	/* RikuGame: from the system menu, over the shelf (bg NULL): saved for the
+	 * next game, nothing sent */
+	g_ds_live = bg != NULL;
 	if (no > 16) no = 16;
 	for (i = 0; i < no; i++) {
 		char key[96], val[64] = "";
@@ -9621,7 +9641,8 @@ static void display_screen(app *a, SDL_Texture *bg)
 				snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, opt[i].key);
 				db_set_str(db_lib(), key, v);
 				plat_coreopts_changed();
-				plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v);
+				if (g_ds_live)       /* RikuGame: a game to tell */
+					plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v);
 				break;
 			}
 			}
@@ -9632,7 +9653,7 @@ static void display_screen(app *a, SDL_Texture *bg)
 		if (in_repeat(&a->in, IN_BRIGHTUP)) plat_brightness_nudge(+1);
 		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
 
-		chv_backdrop(a, bg, false);
+		chv_backdrop(a, bg, !g_ds_live);   /* RikuGame: the shelf, from the system menu */
 		menu_draw(a, "Display", rows, n, sel, menu_std_width(a), MENU_ACCENT);
 		plat_draw_osd(a->r);
 		plat_present();
