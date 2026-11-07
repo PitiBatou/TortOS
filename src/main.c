@@ -2458,6 +2458,19 @@ static void on_speed(int x)
 		plat_resident_line("OVERLAY\tpath=%s\tms=1500", p);
 }
 
+/* RikuGame: rewind's notice, as fast forward's above: on every MENU+L1, and
+ * when rewind turns itself off at its oldest state or for fast forward */
+static void on_rewind(int x)
+{
+	char p[CFG_STR * 2], body[16];
+
+	if (x > 0) snprintf(body, sizeof body, "%dx", x);
+	else       snprintf(body, sizeof body, "Off");
+	snprintf(p, sizeof p, "%s/notice.dtov", P_USERDATA);
+	if (notice_render("Rewind", body, p))
+		plat_resident_line("OVERLAY\tpath=%s\tms=1500", p);
+}
+
 /* ---------- where you were ------------------------------------------------ */
 
 /* Coming back to the shelf you left is worth four lines of file handling: the
@@ -12449,6 +12462,7 @@ int main(int argc, char *argv[])
 		chv_earned_load();
 		plat_resident_on_unlock(on_cheevo_unlocked);
 		plat_resident_on_speed(on_speed);
+		plat_resident_on_rewind(on_rewind);   /* RikuGame */
 		plat_resident_on_tick(on_game_tick);
 		plat_resident_on_battery_empty(battery_empty);
 

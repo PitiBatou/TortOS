@@ -139,6 +139,10 @@ void plat_resident_on_unlock(void (*fn)(int id));
  * callback for the unlock's reason. NULL to stop. */
 void plat_resident_on_speed(void (*fn)(int x));
 
+/* RikuGame: Diatom's rewind speed, 0 (off) to 4, on every change: MENU+L1,
+ * and rewind turning itself off. NULL to stop. */
+void plat_resident_on_rewind(void (*fn)(int x));
+
 /* Called from inside plat_resident_wait roughly ten times a second, which is
  * the rate its socket poll already runs at. For work the launcher wants to do
  * WHILE a game is running and cannot do anywhere else, because this process is
