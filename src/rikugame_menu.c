@@ -11,18 +11,18 @@ int  rg_menu_page;
 /* Each page, in order. Group rows sit on the top level only. */
 static const int PAGE_TOP[] = {
 	PM_XFER, PM_WIFI, PM_BT,
-	RG_SOUND, RG_DISPLAY, RG_ACCOUNTS, RG_LIBRARY, RG_SETTINGS, RG_ABOUT, END
+	RG_SOUND, RG_UI, RG_ACCOUNTS, RG_LIBRARY, RG_SETTINGS, RG_ABOUT, END
 };
 static const int PAGE_SOUND[]    = { PM_AUDIO, PM_CHANNELS, END };
-static const int PAGE_DISPLAY[]  = { PM_HDMI, PM_THEME, PM_DIR, END };
+static const int PAGE_UI[]       = { PM_THEME, PM_DIR, END };
 static const int PAGE_ACCOUNTS[] = { PM_ACHIEVEMENTS, PM_SS, END };
 static const int PAGE_LIBRARY[]  = { PM_SCRAPE, PM_STATS, END };
-static const int PAGE_SETTINGS[] = { PM_CLOCK, PM_SLEEP, END };
+static const int PAGE_SETTINGS[] = { PM_CLOCK, PM_SLEEP, PM_HDMI, END };
 static const int PAGE_ABOUT[]    = { PM_ABOUT, PM_CONTROLS, END };
 
 static const struct { int id; const char *name; const int *rows; } GROUPS[] = {
 	{ RG_SOUND,    "Sound",    PAGE_SOUND },
-	{ RG_DISPLAY,  "Display",  PAGE_DISPLAY },
+	{ RG_UI,       "User Interface", PAGE_UI },
 	{ RG_ACCOUNTS, "Accounts", PAGE_ACCOUNTS },
 	{ RG_LIBRARY,  "Library",  PAGE_LIBRARY },
 	{ RG_SETTINGS, "Settings", PAGE_SETTINGS },
@@ -118,6 +118,9 @@ void rg_menu_row(const sys_ui *u, int id, menu_row *r)
 	case PM_ACHIEVEMENTS: r->label = "RetroAchievements"; break;
 	/* A page you read, not a setting: what each button does */
 	case PM_CONTROLS:     r->label = "Button Guide"; break;
+	/* Under User Interface, which already says "UI" */
+	case PM_THEME:        r->label = "Theme"; break;
+	case PM_DIR:          r->label = "Direction"; break;
 	default: break;
 	}
 }

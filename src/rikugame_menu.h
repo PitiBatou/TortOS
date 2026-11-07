@@ -2,7 +2,7 @@
  *
  * Upstream's TortOS menu is one flat list (src/sys_menu.h says why each row
  * sits where it does). RikuGame shows it as a short top level - Transfer,
- * Wi-Fi, Bluetooth - and groups: Sound, Display, Accounts, Library, Settings,
+ * Wi-Fi, Bluetooth - and groups: Sound, User Interface, Accounts, Library, Settings,
  * About. Eric's design differs on purpose, so this lives here rather than in
  * his files: which row goes where, the group rows' labels and the few renamed
  * rows. What a row DOES is still upstream's, in main.c's sysmenu_key.
@@ -26,7 +26,7 @@
 /* The group rows, numbered past upstream's rows so the two never meet. A
  * group with one row shows that row in its place. */
 enum {
-	RG_SOUND = PM_ROWS + 1, RG_DISPLAY, RG_ACCOUNTS, RG_LIBRARY,
+	RG_SOUND = PM_ROWS + 1, RG_UI, RG_ACCOUNTS, RG_LIBRARY,
 	RG_SETTINGS, RG_ABOUT, RG_END
 };
 

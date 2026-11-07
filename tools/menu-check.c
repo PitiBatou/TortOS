@@ -1092,15 +1092,15 @@ static void card_sets(void)
 static void grouped_menu(void)
 {
 	static const char *const top[] = {
-		"Over The Hare", "Wi-Fi", "Bluetooth", "Sound", "Display", "Accounts",
+		"Over The Hare", "Wi-Fi", "Bluetooth", "Sound", "User Interface", "Accounts",
 		"Library", "Settings", "About",
 	};
 	static const struct { int page; const char *rows[4]; } pages[] = {
 		{ RG_SOUND,    { "Audio Output", "Audio Channels" } },
-		{ RG_DISPLAY,  { "HDMI", "UI Theme", "UI Direction" } },
+		{ RG_UI,       { "Theme", "Direction" } },
 		{ RG_ACCOUNTS, { "RetroAchievements", "ScreenScraper" } },
 		{ RG_LIBRARY,  { "Box Art", "Play Time" } },
-		{ RG_SETTINGS, { "Date & Time", "Auto Off" } },
+		{ RG_SETTINGS, { "Date & Time", "Auto Off", "HDMI" } },
 		{ RG_ABOUT,    { "About TortOS", "Button Guide" } },
 	};
 	sys_ui u;
@@ -1147,7 +1147,7 @@ static void grouped_menu(void)
 	ck(!strcmp(rows[0].label, "Down To The Wire"), "cable in: Down To The Wire");
 	u.cable_xfer = false;
 
-	/* No radio and no HDMI choice: Accounts goes, Display keeps two rows */
+	/* No radio and no HDMI choice: Accounts goes, Settings loses HDMI */
 	u.no_wifi = true;
 	u.hdmi = NULL;
 	rg_menu_page = 0;
@@ -1155,9 +1155,9 @@ static void grouped_menu(void)
 	for (k = 0; k < n; k++)
 		ck(strcmp(rows[k].label, "Accounts") && strcmp(rows[k].label, "Wi-Fi"),
 		   "no Accounts or Wi-Fi without a radio");
-	rg_menu_page = RG_DISPLAY;
+	rg_menu_page = RG_SETTINGS;
 	n = sys_menu_build(&u, rows, &b, &heading);
-	ck(n == 2 && !strcmp(heading, "Display"), "Display without HDMI");
+	ck(n == 2 && !strcmp(heading, "Settings"), "Settings without HDMI");
 	rg_menu_page = 0;
 	rg_menu_on = false;
 }

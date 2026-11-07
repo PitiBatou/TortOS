@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "rikugame_cards.h"   /* RikuGame: our card sets */
+
 /* Which art the shelf wears.
  *
  * A set is a directory under res/cards/ holding files named by column 6 of
@@ -68,6 +70,7 @@ typedef struct {
 static const card_set CARD_SETS[] = {
 	{ "classic", "classic", "Plain Jane",  true,  0.00f },
 	{ "fancy",   "fancy",   "Fancy Pants", false, 0.21f },   /* about 50px */
+	RG_CARD_SETS   /* RikuGame: our sets (src/rikugame_cards.h) */
 };
 #define CARD_SET_COUNT ((int)(sizeof CARD_SETS / sizeof CARD_SETS[0]))
 

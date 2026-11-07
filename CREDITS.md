@@ -145,6 +145,10 @@ The libretro cores, and their authors as their projects credit them:
   **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
   from its arcade dat file at the same commit.
+- **Dan Patrick**, platform logos (Professionally Redrawn + Official Versions,
+  v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/):
+  every logo on the Console Logos card sets (JP, EU, US), `res/cards/logos-*`,
+  made by `tools/genlogocards.py`. The logos are their owners' trademarks.
 - **NextUI** (https://github.com/LoveRetro/NextUI): the `map.txt` form for a
   game's display name (a file, a tab, the name; a leading dot hides it),
   read the same way here. Its format only, no code.
