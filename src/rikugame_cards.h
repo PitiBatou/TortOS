@@ -2,7 +2,7 @@
  *
  * Console Logos, in three regions: Plain Jane's frame with the system's logo
  * where its mark is, from Dan Patrick's platform logos, made by
- * tools/genlogocards.py into res/cards/logos-jp, -eu and -us (SOURCE.md in
+ * the workspace's shelf-art/cards/genlogocards.py into res/cards/logos-jp, -eu and -us (SOURCE.md in
  * each). Each names its system, so `labeled`; a system without a file in a
  * set (Favorites, Muse) borrows Plain Jane's card. */
 #ifndef RIKUGAME_CARDS_H

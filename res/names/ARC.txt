@@ -1,5 +1,5 @@
 # Arcade set names, from FinalBurn Neo's "FinalBurn Neo (ClrMame Pro XML,
-# Arcade only).dat", libretro/FBNeo 384609f; tools/arcade-names.py.
+# Arcade only).dat", libretro/FBNeo 384609f; the workspace's workbench/names/arcade-names.py.
 # One per line: the set's file, a tab, its name; a leading dot hides it.
 # A map.txt beside the games, in the same form, wins over this file.
 005.zip	005

@@ -6,7 +6,7 @@
  *
  * - map.txt in the system's Roms folder, written by the player;
  * - TortOS/res/names/<TAG>.txt, shipped: ARC.txt from FinalBurn Neo's dat
- *   (tools/arcade-names.py).
+ *   (the workspace's workbench/names/arcade-names.py).
  *
  * map.txt wins, line by line. Only the title changes: box art and saves
  * still go by the file's name. A named game sorts by its name.

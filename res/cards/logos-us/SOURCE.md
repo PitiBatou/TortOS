@@ -2,7 +2,7 @@
 
 Console Logos (North America): Plain Jane's card (640x820, its stock and corners) with
 each system's logo fitted 600 px wide where the mark is, and the system's
-accent as a short rule under it. Made by `tools/genlogocards.py`.
+accent as a short rule under it. Made by the workspace's `shelf-art/cards/genlogocards.py`.
 
   Logos:   Dan Patrick, "Platform Logos (Professionally Redrawn + Official
            Versions)", v2.1 Recommended Versions (Normal), Light - Color
