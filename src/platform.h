@@ -241,6 +241,11 @@ void plat_pause_sides(const char *path);
  * in-game Info; false when the device doesn't know. */
 bool plat_core_named(char *buf, size_t n);
 
+/* RikuGame: the core options about controllers (the 4-Player Adapter), for the
+ * Controllers page and the system menu's Controllers, as plat_options is for
+ * Display: none by default */
+const plat_opt *plat_pad_options(const char *tag, const char *core, int *count);
+
 /* RikuGame: local multiplayer's players (the in-game Controllers page): up to
  * `max` rows, "Player N" and what plays it, into rows[i][0] and rows[i][1];
  * how many. 0 when no controller but the device's own is there or claimed.
@@ -249,6 +254,10 @@ bool plat_core_named(char *buf, size_t n);
 int  plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max);
 /* The players whose controller is gone now, a bit each (player 1 the lowest) */
 int  plat_players_off(void);
+/* The controllers connected but given no player yet (a reboot forgets who was
+ * which; a pad joins when pressed in a game): up to `max` names; how many.
+ * None by default. */
+int  plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max);
 /* For Reassign, asking each player's controller in turn: the controller (not
  * the device's own) pressed since the last poll, its key and name, or false */
 #define PLAT_PLAYER_KEY 96

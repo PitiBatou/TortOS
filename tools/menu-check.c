@@ -1212,6 +1212,13 @@ static void grouped_menu(void)
 	n = sys_menu_build(&u, rows, &b, &heading);
 	ck(n == 5 && !strcmp(rows[4].label, "1 game  \xc2\xb7  something_new"),
 	   "one game; a core not listed by its id");
+	/* A system with controller options: Controllers > after Display */
+	u.game_count = 245; u.sys_core = "snes9x"; u.rg_pads = true;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(n == 6 && !strcmp(rows[2].label, "Controllers") && !strcmp(rows[2].value, ">")
+	   && rows[2].live, "Controllers > after Display where the system has options");
+	ck(n == 6 && !strcmp(rows[3].label, "Box Art"), "and Box Art after it");
+	u.rg_pads = false;
 	u.fav = true;
 	n = sys_menu_build(&u, rows, &b, &heading);
 	ck(n == SM_FAV_ROWS, "Favorites keeps upstream's two rows");

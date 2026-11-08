@@ -99,6 +99,15 @@ void plat_coreopts_changed(void)
 	ncoreopts = -1;
 }
 
+/* RikuGame: no controller options */
+__attribute__((weak)) const plat_opt *plat_pad_options(const char *tag, const char *core, int *count)
+{
+	(void)tag;
+	(void)core;
+	*count = 0;
+	return NULL;
+}
+
 __attribute__((weak)) const plat_opt *plat_options(const char *tag, const char *core, int *count)
 {
 	(void)tag;
@@ -201,6 +210,12 @@ __attribute__((weak)) bool plat_pad_pressed(char *key, size_t kn, char *name, si
 }
 __attribute__((weak)) int plat_pads_connected(void) { return 0; }
 __attribute__((weak)) int plat_players_off(void) { return 0; }
+/* RikuGame: none, on a device without external pads */
+__attribute__((weak)) int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
+{
+	(void)names; (void)max;
+	return 0;
+}
 __attribute__((weak)) int plat_players_lost(void) { return 0; }
 __attribute__((weak)) void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 {

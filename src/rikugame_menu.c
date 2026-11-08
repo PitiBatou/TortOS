@@ -140,17 +140,21 @@ const char *rg_menu_heading(void)
 
 int rg_system_rows(const sys_ui *u, sm_row *ids, int n)
 {
-	static const sm_row order[] = { SM_SORT, SM_DISPLAY, SM_BOXART, SM_RESCAN, SM_GAMES };
+	static const sm_row order[] = { SM_SORT, SM_DISPLAY, RG_SM_PADS, SM_BOXART, SM_RESCAN, SM_GAMES };
 	sm_row in[SM_ROWS];
 	int i, k, m = 0;
 
-	(void)u;
 	for (i = 0; i < n && i < SM_ROWS; i++) in[i] = ids[i];
-	/* Upstream's rows the device has, in this order; Core goes, into the
-	 * quiet line */
-	for (k = 0; k < (int)(sizeof order / sizeof order[0]); k++)
+	/* Upstream's rows the device has, in this order, ours after Display where
+	 * the system has it; Core goes, into the quiet line */
+	for (k = 0; k < (int)(sizeof order / sizeof order[0]); k++) {
+		if (order[k] == RG_SM_PADS) {
+			if (u->rg_pads) ids[m++] = RG_SM_PADS;
+			continue;
+		}
 		for (i = 0; i < n; i++)
 			if (in[i] == order[k]) { ids[m++] = order[k]; break; }
+	}
 	return m;
 }
 
@@ -176,6 +180,8 @@ void rg_system_row(const sys_ui *u, int id, menu_row *r, menu_bufs *b)
 {
 	if (id == SM_DISPLAY) {
 		*r = (menu_row){ "Display", ">", true };
+	} else if (id == (int)RG_SM_PADS) {
+		*r = (menu_row){ "Controllers", ">", true };
 	} else if (id == SM_GAMES) {
 		snprintf(b->d, sizeof b->d, "%d %s  \xc2\xb7  %s", u->game_count,
 		         u->game_count == 1 ? "game" : "games", rg_core_name(u->sys_core));

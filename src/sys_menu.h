@@ -180,6 +180,7 @@ typedef struct {
 	/* The system menu */
 	const char *sys_name;
 	const char *sys_core;
+	bool        rg_pads;     /* RikuGame: the system has controller options (Controllers >) */
 	int         game_count;
 	const char *dmode;
 	/* The label of the shelf's sort order. A label rather than an index for

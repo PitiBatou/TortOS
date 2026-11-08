@@ -873,6 +873,47 @@ static const plat_opt opts_gpgx[] = {
 	{ "genesis_plus_gx_left_border", "Hide Side Borders", "disabled", N(ov_sms_border), ov_sms_border },
 };
 
+/* RikuGame: the 4-Player Adapter (Bap, 2026-11-08), on the Controllers page and the
+ * system menu's Controllers: each core's own, from its source at the commit shipped.
+ * Nestopia and PCSX ReARMed have it as an option, Beetle SuperGrafx's on by default;
+ * Snes9x and Genesis Plus GX as a device on a port, sent as `rikugame_port<N>` with
+ * the core's libretro device id (diatom's src/rikugame_ports.h): Snes9x's Multitap,
+ * (1 << 8) | JOYPAD on port 1, players 2 to 5 on ports 1 to 4; Genesis Plus GX's
+ * 3-button Team Player, RETRO_DEVICE_SUBCLASS(JOYPAD, 5), on port 0, players 1 to 4
+ * on ports 0 to 3, and EA 4-Way Play, SUBCLASS(JOYPAD, 3), on both. Not the 32X: no
+ * game of its 40 plays four (Bap). */
+#define V(v, l) { v, l, NULL }
+static const plat_opt_value pv_nes[]  = { V("auto", "Auto"), V("ntsc", "Four Score"),
+                                          V("famicom", "Famicom") };
+static const plat_opt_value pv_snes[] = { { "off", "Off",      "rikugame_port1=1" },
+                                          { "on",  "Multitap", "rikugame_port1=257" } };
+static const plat_opt_value pv_md[]   = {
+	{ "off",  "Off",           "rikugame_port0=1;rikugame_port1=1" },
+	{ "team", "Team Player",   "rikugame_port0=1537;rikugame_port1=1" },
+	{ "ea",   "EA 4-Way Play", "rikugame_port0=1025;rikugame_port1=1025" },
+};
+static const plat_opt_value pv_pce[]  = { V("enabled", "On"), V("disabled", "Off") };
+static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On") };
+#undef V
+static const plat_opt pads_nes[]  = { { "nestopia_select_adapter", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
+static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter", "off", N(pv_snes), pv_snes } };
+static const plat_opt pads_md[]   = { { "rikugame_md_tap", "4-Player Adapter", "off", N(pv_md), pv_md } };
+static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce } };
+static const plat_opt pads_ps[]   = { { "pcsx_rearmed_multitap", "4-Player Adapter", "disabled", N(pv_ps), pv_ps } };
+
+const plat_opt *plat_pad_options(const char *tag, const char *core, int *count)
+{
+	*count = 1;
+	if (!strcmp(core, "nestopia"))                         return pads_nes;
+	if (!strcmp(core, "snes9x"))                           return pads_snes;
+	if (!strcmp(core, "genesis_plus_gx") &&
+	    (!strcmp(tag, "MD") || !strcmp(tag, "SCD")))        return pads_md;
+	if (!strcmp(core, "mednafen_supergrafx"))              return pads_pce;
+	if (!strcmp(core, "pcsx_rearmed"))                     return pads_ps;
+	*count = 0;
+	return NULL;
+}
+
 const plat_opt *plat_options(const char *tag, const char *core, int *count)
 {
 	*count = 0;
@@ -951,6 +992,38 @@ int plat_players_off(void)
 
 	players_read(NULL, 0, &off);
 	return off;
+}
+
+/* RikuGame: the pads connected whose key no player holds in PADS_FILE: after
+ * a reboot all of them, until each is pressed in a game */
+int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
+{
+	char held[4][PLAT_PLAYER_KEY], line[192];
+	int h = 0, k, i, n = 0;
+	FILE *f = fopen(PADS_FILE, "r");
+
+	while (f && h < 4 && fgets(line, sizeof line, f)) {
+		char *key = strchr(line, '\t');
+
+		if (!key || !(key = strchr(key + 1, '\t'))) continue;
+		key++;
+		key[strcspn(key, "\n")] = '\0';
+		snprintf(held[h++], PLAT_PLAYER_KEY, "%s", key);
+	}
+	if (f) fclose(f);
+	for (k = 0; k < PADS_MAX; k++) {
+		const char *nm;
+
+		if (!g_pads.pad[k]) continue;
+		for (i = 0; i < h && strcmp(held[i], g_pads.key[k]); i++) { }
+		if (i < h) continue;
+		if (names && n < max) {
+			nm = strchr(g_pads.key[k], ' ');
+			snprintf(names[n], PLAT_PLAYER_TEXT, "%s", nm ? nm + 1 : g_pads.key[k]);
+		}
+		n++;
+	}
+	return n;
 }
 
 bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn)

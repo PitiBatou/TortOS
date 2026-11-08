@@ -159,7 +159,11 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 			sm_row ids[SM_ROWS];
 			int k, n = sys_menu_system_rows(u, ids);
 
-			for (k = 0; k < n; k++) out[k] = full[ids[k]];
+			for (k = 0; k < n; k++) {
+				/* RikuGame: our own rows are past upstream's (src/rikugame_menu.h) */
+				if ((int)ids[k] >= SM_ROWS) rg_system_row(u, ids[k], &out[k], b);
+				else out[k] = full[ids[k]];
+			}
 			return n;
 		}
 	}

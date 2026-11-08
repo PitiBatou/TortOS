@@ -4731,6 +4731,11 @@ static int menu_build(app *a, screen_id screen, int sys,
 
 		u.sys_name   = sc->name;
 		u.sys_core   = sc->core;
+		{                                       /* RikuGame: Controllers > */
+			int np = 0;
+
+			u.rg_pads = sc->core && plat_pad_options(sc->tag, sc->core, &np) && np > 0;
+		}
 		/* By what it HAS, not by its name or its position: a shelf with no
 		 * core and no folder is the built one, and a check can hand that
 		 * over without inventing a flag day. */
@@ -7244,6 +7249,7 @@ static int sysmenu_build(void *ctx, menu_row *rows, int max,
  * row leads to. Everything else the runner has already dealt with. */
 static menu_exit tortos_menu_for(app *a, int screen);   /* RikuGame: groups */
 static void display_screen(app *a, SDL_Texture *bg);    /* RikuGame: the system menu's Display */
+static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf);   /* RikuGame */
 
 static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 {
@@ -7296,9 +7302,19 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		else if (!is_muse(&a->sys.systems[a->sys_cursor])) {
 			sys_ui dev = { .no_wifi = !plat_has_wifi() };
 			sm_row ids[SM_ROWS];
-			int n = sys_menu_system_rows(&dev, ids);
+			int n, np = 0;
+			const system_cfg *sc = &a->sys.systems[a->sys_cursor];
 
+			/* RikuGame: Controllers >, as the build had it */
+			dev.rg_pads = plat_pad_options(sc->tag, sc->core, &np) && np > 0;
+			n = sys_menu_system_rows(&dev, ids);
 			sel = sel >= 0 && sel < n ? (int)ids[sel] : SM_ROWS;
+		}
+		/* RikuGame: Controllers opens the 4-Player Adapter, over the shelf,
+		 * saving for the next game (src/rikugame_menu.h) */
+		if (rg_menu_on && sel == (int)RG_SM_PADS) {
+			if (key == IN_ACCEPT || d > 0) controllers_screen(a, NULL, 0, true);
+			return MENU_STAY;
 		}
 		/* RikuGame: Display opens the in-game Display screen, over the
 		 * shelf, saving for the next game (src/rikugame_menu.h) */
@@ -9584,6 +9600,54 @@ static void synopsis_screen(app *a, const char *title, const char *text,
  * paused game at once, some of which a core reads only as a game loads (Reset Game then
  * shows them); and HDMI's mode while on a TV. Left, right or A steps a row. Seen once the
  * game is back on: the backdrop is the screen as it was paused. */
+/* RikuGame: a core option row's value now: this system's choice, else a global one,
+ * else the core's default (the Display screen's, and the Controllers page's) */
+static int opt_current(const system_cfg *s, const plat_opt *o)
+{
+	char key[96], val[64] = "";
+	int k, at = 0;
+
+	snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o->key);
+	if (!db_get_str(db_lib(), key, val, sizeof val, NULL)) {
+		snprintf(key, sizeof key, "coreopt..%s", o->key);
+		if (!db_get_str(db_lib(), key, val, sizeof val, NULL))
+			snprintf(val, sizeof val, "%s", o->dflt);
+	}
+	for (k = 0; k < o->nvalues; k++)
+		if (!strcmp(o->values[k].value, val)) at = k;
+	return at;
+}
+
+/* RikuGame: step a core option row by d, keep it for the system, with the options
+ * its value sets beside it (plat_opt_value's more), and tell the game when one is
+ * paused under this (live); a launch sends them all anyway */
+static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, bool live)
+{
+	char key[96];
+	const char *v;
+
+	*at = (*at + d + o->nvalues) % o->nvalues;
+	v = o->values[*at].value;
+	snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o->key);
+	db_set_str(db_lib(), key, v);
+	if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", o->key, v);
+	if (o->values[*at].more) {
+		char more[256], *pair, *save = NULL;
+
+		snprintf(more, sizeof more, "%s", o->values[*at].more);
+		for (pair = strtok_r(more, ";", &save); pair; pair = strtok_r(NULL, ";", &save)) {
+			char *eq = strchr(pair, '=');
+
+			if (!eq) continue;
+			*eq = '\0';
+			snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, pair);
+			db_set_str(db_lib(), key, eq + 1);
+			if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
+		}
+	}
+	plat_coreopts_changed();
+}
+
 enum { DS_OVERLAY, DS_SCALING, DS_FILTER, DS_OPTION, DS_HDMI };
 
 static void display_screen(app *a, SDL_Texture *bg)
@@ -9599,21 +9663,7 @@ static void display_screen(app *a, SDL_Texture *bg)
 	 * next game, nothing sent */
 	g_ds_live = bg != NULL;
 	if (no > 16) no = 16;
-	for (i = 0; i < no; i++) {
-		char key[96], val[64] = "";
-		int k;
-
-		/* This system's choice, else a global one, else the core's default */
-		snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, opt[i].key);
-		if (!db_get_str(db_lib(), key, val, sizeof val, NULL)) {
-			snprintf(key, sizeof key, "coreopt..%s", opt[i].key);
-			if (!db_get_str(db_lib(), key, val, sizeof val, NULL))
-				snprintf(val, sizeof val, "%s", opt[i].dflt);
-		}
-		at[i] = 0;
-		for (k = 0; k < opt[i].nvalues; k++)
-			if (!strcmp(opt[i].values[k].value, val)) at[i] = k;
-	}
+	for (i = 0; i < no; i++) at[i] = opt_current(s, &opt[i]);   /* RikuGame: shared */
 
 	while (!done && !want_quit && a->running) {
 		menu_row rows[24];
@@ -9649,38 +9699,9 @@ static void display_screen(app *a, SDL_Texture *bg)
 			case DS_SCALING: gm_cycle_display(a, d); break;
 			case DS_FILTER:  gm_cycle_look(a, d); break;
 			case DS_HDMI:    plat_hdmi_mode_step(); break;
-			case DS_OPTION: {
-				char key[96];
-				const char *v;
-
-				i = which[sel];
-				at[i] = (at[i] + d + opt[i].nvalues) % opt[i].nvalues;
-				v = opt[i].values[at[i]].value;
-				snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, opt[i].key);
-				db_set_str(db_lib(), key, v);
-				if (g_ds_live)       /* RikuGame: a game to tell */
-					plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v);
-				/* RikuGame: the core options this value sets with it
-				 * (plat_opt_value's more) */
-				if (opt[i].values[at[i]].more) {
-					char more[256], *pair, *save = NULL;
-
-					snprintf(more, sizeof more, "%s", opt[i].values[at[i]].more);
-					for (pair = strtok_r(more, ";", &save); pair;
-					     pair = strtok_r(NULL, ";", &save)) {
-						char *eq = strchr(pair, '=');
-
-						if (!eq) continue;
-						*eq = '\0';
-						snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, pair);
-						db_set_str(db_lib(), key, eq + 1);
-						if (g_ds_live)
-							plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
-					}
-				}
-				plat_coreopts_changed();
+			case DS_OPTION:          /* RikuGame: shared with the Controllers page */
+				opt_step(s, &opt[which[sel]], &at[which[sel]], d, g_ds_live);
 				break;
-			}
 			}
 		}
 
@@ -9710,20 +9731,36 @@ static void display_screen(app *a, SDL_Texture *bg)
  * that controller is back (it keeps its player), then "is back"; Continue,
  * first and chosen, and Reassign after it. Every one back, or Reassign done,
  * the page counts down, "Resuming in 3", 2, 1, and the game goes on by itself:
- * true, the game is to resume. */
-static bool controllers_screen(app *a, SDL_Texture *bg, int lost)
+ * true, the game is to resume.
+ *
+ * The 4-Player Adapter where the system has one (plat_pad_options), kept per
+ * system and told to the paused game at once. `shelf`: from the system menu,
+ * the adapter alone, over the shelf, kept for the next game. */
+static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 {
+	int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor);
+	const system_cfg *sys = &a->sys.systems[o];
+	int nopt = 0, oat[4];
+	const plat_opt *opt = plat_pad_options(sys->tag, sys->core, &nopt);
 	char text[4][2][PLAT_PLAYER_TEXT], notes[4][PLAT_PLAYER_TEXT];
 	char keys[4][PLAT_PLAYER_KEY], names[4][PLAT_PLAYER_TEXT];
 	char key[PLAT_PLAYER_KEY], name[PLAT_PLAYER_TEXT];
+	char unjoined[4][PLAT_PLAYER_TEXT];   /* RikuGame: connected, no player yet */
 	bool done = false;
 	int step = -1;              /* the player asked for, or -1: not reassigning */
-	int act = 0;                /* the action chosen: 0 Continue (lost only), 1 Reassign */
+	int act = 0;                /* the row chosen, of the ones that do something */
 	unsigned shown_at = 0;      /* finished: when, for the moment before the game */
+	int i0;
+
+	if (nopt > 4) nopt = 4;
+	for (i0 = 0; i0 < nopt; i0++) oat[i0] = opt_current(sys, &opt[i0]);
 
 	while (!done && !want_quit && a->running) {
-		menu_row rows[12];
-		unsigned colors[12] = { 0 };
+		menu_row rows[24];   /* RikuGame: notes, players, unjoined, actions */
+		unsigned colors[24] = { 0 };
+		/* The rows that do something, in order: Continue (lost only), the
+		 * adapter options, Reassign (not on the shelf); -1, -2, or an option */
+		int acts[8], nacts = 0, actrow[8];
 		char val[4][PLAT_PLAYER_TEXT], count[32];
 		int n, i, k = 0, sel = -1, off;
 		bool pad;
@@ -9745,14 +9782,27 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost)
 			if (plat_now_ms() - shown_at >= 3000) return true;
 			memset(&a->in.pressed, 0, sizeof a->in.pressed);
 		} else if (step < 0) {
-			if (lost && in_repeat(&a->in, IN_UP))   act = 0;
-			if (lost && in_repeat(&a->in, IN_DOWN)) act = 1;
+			int what, d = 0;
+
+			if (lost)   acts[nacts++] = -1;              /* Continue */
+			for (i = 0; i < nopt; i++) acts[nacts++] = i;
+			if (!shelf) acts[nacts++] = -2;              /* Reassign */
+			if (act >= nacts) act = nacts - 1;
+			if (in_repeat(&a->in, IN_UP)   && act > 0)         act--;
+			if (in_repeat(&a->in, IN_DOWN) && act < nacts - 1) act++;
+			what = nacts ? acts[act] : -3;
+			if (in_repeat(&a->in, IN_LEFT))  d = -1;
+			if (in_repeat(&a->in, IN_RIGHT)) d = 1;
 			if (menu_leaving(a)) done = true;
-			else if (a->in.pressed[IN_ACCEPT]) {
-				if (lost && act == 0) return true;      /* Continue */
-				memset(keys, 0, sizeof keys);
-				memset(names, 0, sizeof names);
-				step = 0;
+			else if (what >= 0 && (d || a->in.pressed[IN_ACCEPT])) {
+				opt_step(sys, &opt[what], &oat[what], d ? d : 1, !shelf);
+			} else if (a->in.pressed[IN_ACCEPT]) {
+				if (what == -1) return true;            /* Continue */
+				if (what == -2) {                       /* Reassign */
+					memset(keys, 0, sizeof keys);
+					memset(names, 0, sizeof names);
+					step = 0;
+				}
 			}
 		} else {
 			bool finish = false;
@@ -9801,20 +9851,38 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost)
 			rows[k++] = (menu_row){ notes[i], NULL, false };
 		}
 		if (step < 0) {
-			n = plat_players(text, 4);
+			n = shelf ? 0 : plat_players(text, 4);
 			for (i = 0; i < n; i++) rows[k++] = (menu_row){ text[i][0], text[i][1], false };
+			/* RikuGame: the controllers connected but in no player's hands
+			 * yet, so a fresh boot doesn't look like they went unseen */
+			if (!shelf && !shown_at) {
+				int u = plat_pads_unjoined(unjoined, 4);
+
+				for (i = 0; i < u && i < 4; i++)
+					rows[k++] = (menu_row){ unjoined[i], "Not joined", false };
+				if (u) rows[k++] = (menu_row){ "Press a button in game to join", NULL, false };
+			}
 			if (shown_at) {
 				snprintf(count, sizeof count, "Resuming in %u",
 				         3 - (plat_now_ms() - shown_at) / 1000);
 				if (!lost) rows[k++] = (menu_row){ "Players assigned", NULL, false };
 				rows[k++] = (menu_row){ count, NULL, false };
 			} else {
+				int m = 0;
+
 				if (lost) {
+					actrow[m++] = k;
 					rows[k++] = (menu_row){ "Continue", NULL, true };
-					if (act == 0) sel = k - 1;
 				}
-				rows[k++] = (menu_row){ "Reassign", NULL, true };
-				if (!lost || act == 1) sel = k - 1;
+				for (i = 0; i < nopt; i++) {
+					actrow[m++] = k;
+					rows[k++] = (menu_row){ opt[i].label, opt[i].values[oat[i]].label, true };
+				}
+				if (!shelf) {
+					actrow[m++] = k;
+					rows[k++] = (menu_row){ "Reassign", NULL, true };
+				}
+				if (m) sel = actrow[act < m ? act : m - 1];
 			}
 		} else {
 			for (i = 0; i < 4; i++) {
@@ -9836,7 +9904,7 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost)
 		if (in_repeat(&a->in, IN_BRIGHTUP)) plat_brightness_nudge(+1);
 		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
 
-		chv_backdrop(a, bg, false);
+		chv_backdrop(a, bg, shelf);
 		menu_draw_ex(a, "Controllers", rows, k, sel, menu_std_width(a), MENU_ACCENT,
 		             colors, false, 0);
 		plat_draw_osd(a->r);
@@ -10070,7 +10138,7 @@ static menu_result gm_frame(app *a, void *ctx)
 	/* Back ones are forgotten, so a later drop is news again */
 	c->off_seen = off;
 	if (!fresh) return MENU_STAY;
-	if (controllers_screen(a, c->bg, off)) {
+	if (controllers_screen(a, c->bg, off, false)) {
 		c->resume = true;
 		return MENU_DONE;
 	}
@@ -10135,7 +10203,7 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		info_screen(a, c->bg);
 		break;
 	case GM_PADS:                          /* RikuGame: local multiplayer */
-		if (controllers_screen(a, c->bg, 0)) {      /* reassigned: back to it */
+		if (controllers_screen(a, c->bg, 0, false)) {   /* reassigned: back to it */
 			c->resume = true;
 			return MENU_DONE;
 		}
@@ -10203,7 +10271,7 @@ static void game_menu(app *a)
 		{
 			int lost = plat_players_lost();
 
-			if (lost && controllers_screen(a, c.bg, lost))
+			if (lost && controllers_screen(a, c.bg, lost, false))
 				c.resume = true;          /* back, or reassigned: the game */
 			c.off_seen = plat_players_off();   /* already said, or seen */
 		}

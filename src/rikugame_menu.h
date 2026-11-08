@@ -60,6 +60,10 @@ bool rg_menu_placed(pm_row r);
  * The hooks: sys_menu_system_rows hands its list to rg_system_rows,
  * sys_menu_build asks rg_system_row for the two rows it changes, sysmenu_key
  * opens Display, and menu_shelf_width finds Sort By with rg_system_sort_row. */
+/* Our own row in the system menu: Controllers >, after Display, where the system
+ * has controller options (sys_ui's rg_pads); past upstream's sm_row values */
+#define RG_SM_PADS ((sm_row)(SM_ROWS + 1))
+
 int  rg_system_rows(const sys_ui *u, sm_row *ids, int n);
 void rg_system_row(const sys_ui *u, int id, menu_row *r, menu_bufs *b);
 int  rg_system_sort_row(void);
