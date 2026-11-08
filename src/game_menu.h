@@ -101,7 +101,9 @@ int gi_rows(menu_row *out, const game_info *gi, bool net);
 /* ---------- the in-game menu ---------------------------------------------- */
 
 typedef enum {
-	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY, GM_CHEEVOS, GM_INFO, GM_RESET, GM_QUIT,
+	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY, GM_CHEEVOS, GM_INFO,
+	GM_PADS,          /* RikuGame: Controllers, the players (plat_players) */
+	GM_RESET, GM_QUIT,
 	GM_ROWS
 } gm_row;
 
@@ -111,11 +113,13 @@ typedef enum {
 typedef struct {
 	int         earned;
 	int         total;    /* 0: this game has no achievement set */
+	int         players;  /* RikuGame: players with a controller; 0: none outside */
+	int         players_off;  /* RikuGame: the first whose controller is gone, or 0 */
 } gm_ui;
 
 /* Where the Achievements row's text lives; the caller owns it, because a row holds
  * a pointer rather than a copy. */
-typedef struct { char cheevos[32]; } gm_bufs;
+typedef struct { char cheevos[32]; char pads[40]; } gm_bufs;
 
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b);
 

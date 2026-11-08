@@ -90,7 +90,7 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
 		"Continue", "Save State", "Load State", "Display", "Achievements", "Info",
-		"Reset Game", "Quit Game"
+		"Controllers", "Reset Game", "Quit Game"
 	};
 	int i;
 
@@ -109,5 +109,18 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 		out[GM_CHEEVOS].live = false;
 	}
 	out[GM_CHEEVOS].value = b->cheevos;
+
+	/* RikuGame: who plays with what (local multiplayer), quiet like
+	 * Achievements when there is no controller but the device's own */
+	if (u->players > 0 && u->players_off > 0) {
+		snprintf(b->pads, sizeof b->pads, "Player %d off  >", u->players_off);
+	} else if (u->players > 0) {
+		snprintf(b->pads, sizeof b->pads, "%d %s  >", u->players,
+		         u->players == 1 ? "player" : "players");
+	} else {
+		snprintf(b->pads, sizeof b->pads, "none");
+		out[GM_PADS].live = false;
+	}
+	out[GM_PADS].value = b->pads;
 	return GM_ROWS;
 }

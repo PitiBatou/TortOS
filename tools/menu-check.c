@@ -903,11 +903,14 @@ static void ingame_rows(void)
 	menu_row rows[GM_ROWS];
 	int got[GM_ROWS], n, k;
 
-	u.earned = 12; u.total = 40;
+	u.earned = 12; u.total = 40; u.players = 2; u.players_off = 0;
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
-	ck(n == GM_ROWS && n == 8, "eight rows: every picture setting is one level down");
+	ck(n == GM_ROWS && n == 9, "nine rows: every picture setting is one level down");
+	/* RikuGame: Controllers, local multiplayer */
+	ck(!strcmp(rows[GM_PADS].label, "Controllers") && !strcmp(val(&rows[GM_PADS]), "2 players  >")
+	   && rows[GM_PADS].live, "Controllers counts the players and opens their page");
 	ck(!strcmp(rows[GM_CONTINUE].label, "Continue"), "Continue leads");
 	ck(!strcmp(rows[GM_SAVE].label, "Save State") && !strcmp(rows[GM_LOAD].label, "Load State"),
 	   "saving says what it saves");
@@ -922,7 +925,7 @@ static void ingame_rows(void)
 	k = reachable(rows, n, got, GM_ROWS);
 	ck(k == GM_ROWS, "every row is a stop");
 
-	u.earned = 0; u.total = 0;
+	u.earned = 0; u.total = 0; u.players = 2; u.players_off = 0;
 	n = gm_rows(&u, rows, &b);
 	printf("in-game menu, a game with no set:\n");
 	ck(!strcmp(val(&rows[GM_CHEEVOS]), "none"), "Achievements says none");
@@ -932,6 +935,20 @@ static void ingame_rows(void)
 	ck(!holds(got, k, GM_CHEEVOS), "and never rests on it");
 	ck(holds(got, k, GM_QUIT) && holds(got, k, GM_CONTINUE),
 	   "the rows either side of it still work");
+
+	/* RikuGame: a player's controller gone, said on the row */
+	u.earned = 12; u.total = 40; u.players = 2; u.players_off = 2;
+	n = gm_rows(&u, rows, &b);
+	ck(!strcmp(val(&rows[GM_PADS]), "Player 2 off  >") && rows[GM_PADS].live,
+	   "Controllers says whose controller is gone");
+
+	/* RikuGame: no controller but the device's own */
+	u.earned = 12; u.total = 40; u.players = 0; u.players_off = 0;
+	n = gm_rows(&u, rows, &b);
+	printf("in-game menu, no controller outside:\n");
+	ck(!strcmp(val(&rows[GM_PADS]), "none") && !rows[GM_PADS].live,
+	   "Controllers says none and does nothing");
+	ck(reachable(rows, n, got, GM_ROWS) == GM_ROWS - 1, "so the cursor steps over it");
 }
 
 /* The save slots, and the one constant that survived a rename by being written

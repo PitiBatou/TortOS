@@ -240,6 +240,28 @@ void plat_pause_sides(const char *path);
 /* The running core's name and version, as the emulator gave them, for the
  * in-game Info; false when the device doesn't know. */
 bool plat_core_named(char *buf, size_t n);
+
+/* RikuGame: local multiplayer's players (the in-game Controllers page): up to
+ * `max` rows, "Player N" and what plays it, into rows[i][0] and rows[i][1];
+ * how many. 0 when no controller but the device's own is there or claimed.
+ * rows may be NULL to count. None by default. */
+#define PLAT_PLAYER_TEXT 64
+int  plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max);
+/* The players whose controller is gone now, a bit each (player 1 the lowest) */
+int  plat_players_off(void);
+/* For Reassign, asking each player's controller in turn: the controller (not
+ * the device's own) pressed since the last poll, its key and name, or false */
+#define PLAT_PLAYER_KEY 96
+bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn);
+/* How many controllers are connected, the device's own not counted */
+int  plat_pads_connected(void);
+/* Who is which player now: keys[0] the controller joining the device's own as
+ * player 1 ("" for none), keys[1] to [n-1] players 2 on; the game takes it
+ * when it runs again */
+void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n);
+/* Whose controller went in the game that just stopped for it, a bit each
+ * (player 1 the lowest), once; 0 when nobody's */
+int  plat_players_lost(void);
 /* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
  * when there is nothing to offer: none in its folder, or not on the panel. */
 /* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to

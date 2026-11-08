@@ -548,6 +548,7 @@ static const struct { int code; in_button b; } keymap[] = {
 static void input_scan(void)
 {
 	unsigned long keys[NLONGS(KEY_MAX)], sw[NLONGS(SW_MAX)];
+	char name[64];
 	char path[32];
 	int i, fd;
 
@@ -560,10 +561,20 @@ static void input_scan(void)
 		memset(sw, 0, sizeof sw);
 		ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys);
 		ioctl(fd, EVIOCGBIT(EV_SW, sizeof sw), sw);
-		if      (fd_pad < 0   && BIT_IS_SET(keys, BTN_SOUTH))           fd_pad = fd;
-		else if (fd_keys < 0  && BIT_IS_SET(keys, KEY_VOLUMEUP))        fd_keys = fd;
-		else if (fd_power < 0 && BIT_IS_SET(keys, KEY_POWER))           fd_power = fd;
-		else if (jack_fd < 0  && BIT_IS_SET(sw, SW_HEADPHONE_INSERT))   jack_fd = fd;
+		/* RikuGame: the device's own by name as well: an external pad has a
+		 * South button and its keyboard half volume and power keys, and one
+		 * plugged in at boot can come first (2026-11-08, a GameSir took the
+		 * pad's and the volume keys' places) */
+		memset(name, 0, sizeof name);
+		ioctl(fd, EVIOCGNAME(sizeof name - 1), name);
+		if      (fd_pad < 0   && BIT_IS_SET(keys, BTN_SOUTH) &&
+		         !strcmp(name, "rg_arc_joypad"))                       fd_pad = fd;
+		else if (fd_keys < 0  && BIT_IS_SET(keys, KEY_VOLUMEUP) &&
+		         !strcmp(name, "gpio-keys-vol"))                       fd_keys = fd;
+		else if (fd_power < 0 && BIT_IS_SET(keys, KEY_POWER) &&
+		         !strcmp(name, "rk805 pwrkey"))                        fd_power = fd;
+		else if (jack_fd < 0  && BIT_IS_SET(sw, SW_HEADPHONE_INSERT) &&
+		         !strcmp(name, "rk817_ext Headphones"))   jack_fd = fd;
 		else kept = false;
 		if (!kept) close(fd);
 	}
@@ -877,6 +888,112 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count)
 	return NULL;
 }
 #undef N
+
+/* RikuGame: local multiplayer's players, from what diatom's port wrote
+ * (arcs_pads.h, PADS_FILE: a line a claimed player, "N<tab>connected<tab>key",
+ * the key a GUID, a space and the name). Whether each pad is there is this
+ * side's own look (pads_has_key): while the game is paused, diatom's port
+ * looks at nothing. Player 1 is always the device's own controls, with the pad
+ * that joined them. off, if not NULL, takes the players whose pad is gone, a
+ * bit each (player 1 the lowest). Nothing when no controller is connected and none claimed. */
+static int players_read(char (*rows)[2][PLAT_PLAYER_TEXT], int max, int *off)
+{
+	char name[4][PLAT_PLAYER_TEXT] = { "" };
+	bool there[4] = { false };
+	char line[192];
+	int p, n = 0, claimed = 0;
+	FILE *f = fopen(PADS_FILE, "r");
+
+	if (off) *off = 0;
+	while (f && fgets(line, sizeof line, f)) {
+		int c;
+		char *key = strchr(line, '\t'), *nm;
+
+		if (sscanf(line, "%d\t%d", &p, &c) != 2 || p < 1 || p > 4 || !key) continue;
+		key = strchr(key + 1, '\t');
+		if (!key) continue;
+		key++;
+		key[strcspn(key, "\n")] = '\0';
+		nm = strchr(key, ' ');
+		snprintf(name[p - 1], PLAT_PLAYER_TEXT, "%s", nm ? nm + 1 : key);
+		there[p - 1] = pads_has_key(key);
+		if (!there[p - 1] && off) *off |= 1 << (p - 1);
+		claimed++;
+	}
+	if (f) fclose(f);
+	if (!pads_connected() && !claimed) return 0;
+	for (p = 0; p < 4; p++) {
+		char what[PLAT_PLAYER_TEXT];
+
+		if (p > 0 && !name[p][0]) continue;
+		if (p == 0)
+			snprintf(what, sizeof what, "Built-in%s%.40s%s", name[0][0] ? " + " : "",
+			         name[0], name[0][0] && !there[0] ? " (off)" : "");
+		else
+			snprintf(what, sizeof what, "%.50s%s", name[p], there[p] ? "" : " (off)");
+		if (rows && n < max) {
+			snprintf(rows[n][0], PLAT_PLAYER_TEXT, "Player %d", p + 1);
+			snprintf(rows[n][1], PLAT_PLAYER_TEXT, "%s", what);
+		}
+		n++;
+	}
+	return n;
+}
+
+int plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max)
+{
+	return players_read(rows, max, NULL);
+}
+
+int plat_players_off(void)
+{
+	int off;
+
+	players_read(NULL, 0, &off);
+	return off;
+}
+
+bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn)
+{
+	return pads_take_pressed(key, kn, name, nn);
+}
+
+int plat_pads_connected(void) { return pads_connected(); }
+
+/* What diatom's port wrote when a player's pad went (PADS_LOST): the players,
+ * a bit each, once */
+int plat_players_lost(void)
+{
+	FILE *f = fopen(PADS_LOST, "r");
+	int p, mask = 0;
+
+	if (!f) return 0;
+	while (fscanf(f, "%d", &p) == 1)
+		if (p >= 1 && p <= 4) mask |= 1 << (p - 1);
+	fclose(f);
+	remove(PADS_LOST);
+	return mask;
+}
+
+/* For diatom's port (arcs_pads.h, PADS_ASSIGN), which takes it within a second
+ * of the game running again; PADS_FILE written now too, so the page and the
+ * menu's count say so at once */
+void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
+{
+	FILE *f = fopen(PADS_ASSIGN ".new", "w"), *g;
+	int p;
+
+	if (!f) return;
+	for (p = 0; p < n; p++)
+		if (keys[p][0]) fprintf(f, "%d\t%s\n", p + 1, keys[p]);
+	fclose(f);
+	rename(PADS_ASSIGN ".new", PADS_ASSIGN);
+	if (!(g = fopen(PADS_FILE ".new", "w"))) return;
+	for (p = 0; p < n; p++)
+		if (keys[p][0]) fprintf(g, "%d\t1\t%s\n", p + 1, keys[p]);
+	fclose(g);
+	rename(PADS_FILE ".new", PADS_FILE);
+}
 
 /* diatom's port/arcs.c names the core it opened. */
 bool plat_core_named(char *buf, size_t n)

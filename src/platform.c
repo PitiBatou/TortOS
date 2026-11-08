@@ -187,6 +187,26 @@ __attribute__((weak)) const char *plat_pause_screen(void)
 
 /* Where the screen is wider than what TortOS draws on (see platform.h): nothing */
 /* The running core as the emulator named it (see platform.h): unknown */
+/* RikuGame: one player, the device, and nothing to reassign */
+__attribute__((weak)) int plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max)
+{
+	(void)rows;
+	(void)max;
+	return 0;
+}
+__attribute__((weak)) bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn)
+{
+	(void)key; (void)kn; (void)name; (void)nn;
+	return false;
+}
+__attribute__((weak)) int plat_pads_connected(void) { return 0; }
+__attribute__((weak)) int plat_players_off(void) { return 0; }
+__attribute__((weak)) int plat_players_lost(void) { return 0; }
+__attribute__((weak)) void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
+{
+	(void)keys; (void)n;
+}
+
 __attribute__((weak)) bool plat_core_named(char *buf, size_t n)
 {
 	(void)buf;

@@ -4427,6 +4427,11 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			     : col_mix(UI_TEXT_DIM, UI_TEXT_SOFT, w);
 			sel_w = w;
 		}
+		/* RikuGame: a row with no value takes its colour on the label (the
+		 * Controllers page's "lost connection" and "is back") */
+		if (vcolors && vcolors[i] && !rows[i].value)
+			lc = (SDL_Color){ (Uint8)(vcolors[i] >> 16), (Uint8)(vcolors[i] >> 8),
+			                  (Uint8)vcolors[i], 255 };
 		/* The panel's own accent, not a->tint. These were the same value for
 		 * as long as Display mode was the only live row, because that row is
 		 * in the SYSTEM menu where the accent IS the system tint. The first
@@ -4950,6 +4955,10 @@ typedef struct {
 	 * going anywhere, and the wait loop below it has to be told, or it goes
 	 * straight back to waiting on a game nobody is running. */
 	menu_result (*on_power)(app *a, void *ctx);
+	/* RikuGame: called every frame; MENU_DONE leaves the menu as the power
+	 * button's does. NULL nothing. The in-game menu watches for a player's
+	 * controller going (local multiplayer) */
+	menu_result (*on_frame)(app *a, void *ctx);
 } menu_style;
 
 /* SELECT: Muse, over whatever is on screen. Declared here, after menu_style,
@@ -5030,6 +5039,8 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 			if (!st->on_power) { power_off(a); return MENU_LEFT_GONE; }
 			if (st->on_power(a, ctx) == MENU_DONE) return MENU_LEFT_GONE;
 		}
+		/* RikuGame: see menu_style's on_frame */
+		if (st->on_frame && st->on_frame(a, ctx) == MENU_DONE) return MENU_LEFT_GONE;
 		if (menu_leaving(a))
 			return MENU_LEFT_BACK;
 		/* The in-game menu too: its game is paused underneath, and Muse
@@ -7881,6 +7892,13 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 
 	u.earned  = chv_earned();
 	u.total   = chv_count();
+	u.players = plat_players(NULL, 0);    /* RikuGame: Controllers */
+	{
+		int off = u.players ? plat_players_off() : 0, p;
+
+		for (p = 0; p < 4 && !(off & (1 << p)); p++) { }
+		u.players_off = p < 4 ? p + 1 : 0;   /* the first whose controller is gone */
+	}
 	return gm_rows(&u, out, b);
 }
 
@@ -9679,6 +9697,155 @@ static void display_screen(app *a, SDL_Texture *bg)
 	}
 }
 
+/* RikuGame: the in-game Controllers page (local multiplayer, RECORDS.md): each
+ * player and what plays it, over the paused frame, and Reassign, which asks
+ * each player's controller for Start in turn, showing each as it comes:
+ * player 1's first (Start on the device's own keeps player 1 to them alone),
+ * then 2 to 4. Start, the one button every controller has where the person
+ * holding it looks; the rest are passed over. It ends after player 4, when
+ * every controller has a player, or on Start again from one that has.
+ *
+ * `lost`, players whose controller went (a bit each, player 1 the lowest),
+ * when the page opened for that: a line each on top, "lost connection" until
+ * that controller is back (it keeps its player), then "is back"; Continue,
+ * first and chosen, and Reassign after it. Every one back, or Reassign done,
+ * the page counts down, "Resuming in 3", 2, 1, and the game goes on by itself:
+ * true, the game is to resume. */
+static bool controllers_screen(app *a, SDL_Texture *bg, int lost)
+{
+	char text[4][2][PLAT_PLAYER_TEXT], notes[4][PLAT_PLAYER_TEXT];
+	char keys[4][PLAT_PLAYER_KEY], names[4][PLAT_PLAYER_TEXT];
+	char key[PLAT_PLAYER_KEY], name[PLAT_PLAYER_TEXT];
+	bool done = false;
+	int step = -1;              /* the player asked for, or -1: not reassigning */
+	int act = 0;                /* the action chosen: 0 Continue (lost only), 1 Reassign */
+	unsigned shown_at = 0;      /* finished: when, for the moment before the game */
+
+	while (!done && !want_quit && a->running) {
+		menu_row rows[12];
+		unsigned colors[12] = { 0 };
+		char val[4][PLAT_PLAYER_TEXT], count[32];
+		int n, i, k = 0, sel = -1, off;
+		bool pad;
+
+		plat_input_poll(&a->in);
+		if (a->in.quit_requested) { a->running = false; return false; }
+		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return false; }
+		pad = plat_pad_pressed(key, sizeof key, name, sizeof name);
+		off = plat_players_off();
+
+		/* Every controller that went is back: a moment, then the game */
+		if (lost && !(lost & off) && !shown_at && step < 0) {
+			shown_at = plat_now_ms();
+			if (!shown_at) shown_at = 1;
+		}
+
+		if (shown_at) {
+			/* Resuming in 3, 2, 1 */
+			if (plat_now_ms() - shown_at >= 3000) return true;
+			memset(&a->in.pressed, 0, sizeof a->in.pressed);
+		} else if (step < 0) {
+			if (lost && in_repeat(&a->in, IN_UP))   act = 0;
+			if (lost && in_repeat(&a->in, IN_DOWN)) act = 1;
+			if (menu_leaving(a)) done = true;
+			else if (a->in.pressed[IN_ACCEPT]) {
+				if (lost && act == 0) return true;      /* Continue */
+				memset(keys, 0, sizeof keys);
+				memset(names, 0, sizeof names);
+				step = 0;
+			}
+		} else {
+			bool finish = false;
+
+			if (pad) {
+				/* Start on a controller already given a player: done */
+				for (i = 0; i < step && strcmp(keys[i], key); i++) { }
+				if (i < step) {
+					finish = true;
+				} else {
+					snprintf(keys[step], PLAT_PLAYER_KEY, "%s", key);
+					snprintf(names[step], PLAT_PLAYER_TEXT, "%s", name);
+					step++;
+				}
+			} else if (a->in.pressed[IN_START]) {
+				/* The device's own: player 1 alone, or done after it */
+				if (step == 0) step++;
+				else           finish = true;
+			}
+			/* Every controller has a player, or all four are given */
+			{
+				int given = 0;
+
+				for (i = 0; i < step; i++) if (keys[i][0]) given++;
+				if (step >= 4 || (step > 0 && given >= plat_pads_connected()))
+					finish = true;
+			}
+			if (finish) {
+				plat_players_assign(keys, step > 0 ? step : 1);
+				step = -1;
+				lost = 0;            /* reassigned: whoever went is beside the point */
+				shown_at = plat_now_ms();
+				if (!shown_at) shown_at = 1;
+			}
+			memset(&a->in.pressed, 0, sizeof a->in.pressed);
+		}
+
+		/* Whose controller went, and whose is back */
+		for (i = 0; i < 4; i++) {
+			if (!(lost & (1 << i))) continue;
+			snprintf(notes[i], sizeof notes[i], "Player %d's controller %s", i + 1,
+			         off & (1 << i) ? "lost connection" : "is back");
+			/* Red while it is gone, bright green once back: light enough to
+			 * read on the panel's dark grey over the dimmed game */
+			colors[k] = off & (1 << i) ? 0xFF6060u : 0x50E678u;
+			rows[k++] = (menu_row){ notes[i], NULL, false };
+		}
+		if (step < 0) {
+			n = plat_players(text, 4);
+			for (i = 0; i < n; i++) rows[k++] = (menu_row){ text[i][0], text[i][1], false };
+			if (shown_at) {
+				snprintf(count, sizeof count, "Resuming in %u",
+				         3 - (plat_now_ms() - shown_at) / 1000);
+				if (!lost) rows[k++] = (menu_row){ "Players assigned", NULL, false };
+				rows[k++] = (menu_row){ count, NULL, false };
+			} else {
+				if (lost) {
+					rows[k++] = (menu_row){ "Continue", NULL, true };
+					if (act == 0) sel = k - 1;
+				}
+				rows[k++] = (menu_row){ "Reassign", NULL, true };
+				if (!lost || act == 1) sel = k - 1;
+			}
+		} else {
+			for (i = 0; i < 4; i++) {
+				if (i < step)
+					snprintf(val[i], sizeof val[i], "%s%.48s", i == 0 ? (names[0][0] ? "Built-in + " : "Built-in") : "",
+					         names[i]);
+				else if (i == step)
+					snprintf(val[i], sizeof val[i], "press Start");
+				else
+					snprintf(val[i], sizeof val[i], "-");
+				snprintf(text[i][0], PLAT_PLAYER_TEXT, "Player %d", i + 1);
+				rows[k++] = (menu_row){ text[i][0], val[i], i == step };
+				if (i == step) sel = k - 1;
+			}
+		}
+
+		if (in_repeat(&a->in, IN_VOLUP))    plat_volume_nudge(+1);
+		if (in_repeat(&a->in, IN_VOLDN))    plat_volume_nudge(-1);
+		if (in_repeat(&a->in, IN_BRIGHTUP)) plat_brightness_nudge(+1);
+		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
+
+		chv_backdrop(a, bg, false);
+		menu_draw_ex(a, "Controllers", rows, k, sel, menu_std_width(a), MENU_ACCENT,
+		             colors, false, 0);
+		plat_draw_osd(a->r);
+		plat_present();
+		SDL_Delay(8);
+	}
+	return false;
+}
+
 #ifndef TORTOS_COMMIT
 #define TORTOS_COMMIT ""
 #endif
@@ -9857,6 +10024,7 @@ typedef struct {
 	gm_bufs      bufs;
 	menu_style   st;
 	bool         resume;
+	int          off_seen;  /* RikuGame: players whose controller is known gone, a bit each */
 } gm_ctx;
 
 static int gm_menu_build(void *ctx, menu_row *rows, int max,
@@ -9890,6 +10058,25 @@ static void gm_backdrop(app *a, void *ctx)
 /* Power here stops the GAME. The device is not going anywhere, and the wait
  * loop under this menu has to be told or it goes straight back to waiting on
  * a game nobody is running. */
+/* RikuGame: a player's controller going while the menu is up (a DualShock 4
+ * switched off by holding PS lets go of it first, which opens the menu, and
+ * goes a moment later): the Controllers page, saying whose. Reassigned there,
+ * the game goes on. */
+static menu_result gm_frame(app *a, void *ctx)
+{
+	gm_ctx *c = ctx;
+	int off = plat_players_off(), fresh = off & ~c->off_seen;
+
+	/* Back ones are forgotten, so a later drop is news again */
+	c->off_seen = off;
+	if (!fresh) return MENU_STAY;
+	if (controllers_screen(a, c->bg, off)) {
+		c->resume = true;
+		return MENU_DONE;
+	}
+	return MENU_STAY;
+}
+
 static menu_result gm_power(app *a, void *ctx)
 {
 	(void)a; (void)ctx;
@@ -9947,6 +10134,12 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 	case GM_INFO:
 		info_screen(a, c->bg);
 		break;
+	case GM_PADS:                          /* RikuGame: local multiplayer */
+		if (controllers_screen(a, c->bg, 0)) {      /* reassigned: back to it */
+			c->resume = true;
+			return MENU_DONE;
+		}
+		break;
 	case GM_RESET:
 		plat_resident_line("RESET");
 		c->resume = true;
@@ -9980,6 +10173,7 @@ static void game_menu(app *a)
 	c.st.follow_tint = true;
 	c.st.backdrop    = gm_backdrop;
 	c.st.on_power    = gm_power;
+	c.st.on_frame    = gm_frame;      /* RikuGame: a controller going */
 
 	/* B and MENU are the runner's, and both mean Continue here. The runner has
 	 * to be the one to say so: it flushes the input on its way out, so asking
@@ -10004,7 +10198,16 @@ static void game_menu(app *a)
 		}
 		g_menu_closing = false;
 		g_in_game_menu = true;
-		if (menu_run(a, &c.st, gm_menu_build, gm_key, &c) == MENU_LEFT_BACK)
+		/* RikuGame: the game stopped because a player's controller went: the
+		 * Controllers page first, saying whose (local multiplayer) */
+		{
+			int lost = plat_players_lost();
+
+			if (lost && controllers_screen(a, c.bg, lost))
+				c.resume = true;          /* back, or reassigned: the game */
+			c.off_seen = plat_players_off();   /* already said, or seen */
+		}
+		if (!c.resume && menu_run(a, &c.st, gm_menu_build, gm_key, &c) == MENU_LEFT_BACK)
 			c.resume = true;
 		g_in_game_menu = false;
 		g_menu_closing = false;
