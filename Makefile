@@ -17,7 +17,7 @@ all: check
 # of good intentions is a plan. A check nobody runs is a check that does not
 # exist, and check-menus was about to join eight others in that state.
 CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
-         check-raset check-xfer check-menus check-names check-artscrape check-artrun check-audioout \
+         check-raset check-xfer check-menus check-names check-coreopts check-artscrape check-artrun check-audioout \
          check-db check-stats check-sort check-bt check-ss \
          check-muselib check-musequeue check-museart check-controls check-logpack \
          check-clock
@@ -107,6 +107,17 @@ check-menus: build-native/menu-check
 	@./build-native/menu-check
 
 # RikuGame: game names from map.txt and the shipped lists (src/rikugame_names.h)
+# RikuGame: every core option library.db holds reaches the launch list, in
+# order, however many systems have some (src/platform.c's cache); the real
+# platform.c against a stand-in database, SDL's headers from pkg-config
+check-coreopts: build-native/coreopts-check
+	@./build-native/coreopts-check
+
+build-native/coreopts-check: tools/coreopts-check.c src/platform.c src/platform.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g $$(pkg-config --cflags sdl2) -Isrc -o $@ \
+	      tools/coreopts-check.c src/platform.c $$(pkg-config --libs sdl2)
+
 check-names: build-native/names-check
 	@./build-native/names-check
 

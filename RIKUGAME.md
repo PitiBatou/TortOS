@@ -60,6 +60,7 @@ v2.1.1 --stat` lists these, with the three above):
 | `src/sys_menu.c`, `src/sys_menu.h`, `src/main.c`, `tools/menu-check.c` | the shelf's `Display Mode` row is `Scaling` too; an `HDMI` row in the TortOS menu under `Audio Channels`, there only when `plat_hdmi_mode_label` offers a choice |
 | `src/main.c` (more) | `look.<tag>` in library.db, `send_display`, `gm_cycle_look`, the row's width, the in-game `Overlay` and `HDMI` rows (`plat_overlay_*`, `plat_hdmi_mode_*`), `plat_overlay_apply` in `send_display`, `dmode_step`, `Set by overlay` in `gm_build` and the width |
 | `src/resident.c` | sends `plat_input_map(tag, core)` to Diatom in place of `turbo.<TAG>` |
+| `src/platform.c` | the core option cache grows with library.db instead of stopping at 48 entries for every system together (an option past them never reached the core while the menu showed it set); `make check-coreopts` |
 | `src/bt_menu.h`, `src/bt_menu.c` | the optional hook `plat_bt_on_needs_reboot` (the "at the next boot" wording; likely wrong on the Brick too, and if upstream changes the string the hook goes) |
 | `src/audioout.h`, `src/audioout.c`, `tools/audioout-check.c` | the `AOUT_HDMI` destination, below Bluetooth and above the speaker, and its checks |
 | `src/keyboard.c` | one block: when the device's screen changes, cancel (MENU), as B deletes here |

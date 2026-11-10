@@ -42,9 +42,33 @@
  * so a DMG cartridge comes out colorized and framed in a border, on a shelf
  * that says Game Boy. Pinning the model globally would force GBC titles into
  * DMG mode too, and a 0xC0 cartridge would refuse to boot. */
-#define COREOPT_MAX 48
-static struct { char tag[8]; char kv[192]; } coreopts[COREOPT_MAX];
+/* RikuGame: as many as library.db holds. A fixed 48 for every system's
+ * together was silently cut short, and an option past it never reached the
+ * core while the menu, which reads the database, still showed it set; per-
+ * output defaults and the adapter's Auto add more. */
+typedef struct { char tag[8]; char kv[192]; } coreopt_t;
+static coreopt_t *coreopts;
 static int  ncoreopts = -1;   /* -1 = not read yet */
+static int  coreopts_cap;
+static bool coreopts_short;   /* memory ran out: the list is incomplete */
+
+/* RikuGame: room for one more, or false (said once) */
+static bool coreopt_room(void)
+{
+	coreopt_t *p;
+	int cap;
+
+	if (ncoreopts < coreopts_cap) return true;
+	cap = coreopts_cap ? coreopts_cap * 2 : 64;
+	if (!(p = realloc(coreopts, (size_t)cap * sizeof *p))) {
+		if (!coreopts_short) fprintf(stderr, "coreopts: out of memory at %d\n", ncoreopts);
+		coreopts_short = true;
+		return false;
+	}
+	coreopts = p;
+	coreopts_cap = cap;
+	return true;
+}
 
 static bool coreopt_row(const char *key, const char *value, void *ctx)
 {
@@ -53,7 +77,7 @@ static bool coreopt_row(const char *key, const char *value, void *ctx)
 	char kv[192];
 
 	(void)ctx;
-	if (!dot || ncoreopts >= COREOPT_MAX) return ncoreopts < COREOPT_MAX;
+	if (!dot) return true;
 	/* RikuGame: one the current output sets on its own, added below */
 	{
 		char k[160];
@@ -70,6 +94,7 @@ static bool coreopt_row(const char *key, const char *value, void *ctx)
 		fprintf(stderr, "coreopts: entry too long, ignoring: %.40s\n", key);
 		return true;
 	}
+	if (!coreopt_room()) return false;
 	snprintf(coreopts[ncoreopts].tag, sizeof coreopts[0].tag, "%.*s",
 	         (int)(dot - rest), rest);
 	snprintf(coreopts[ncoreopts].kv, sizeof coreopts[0].kv, "%s", kv);
@@ -84,8 +109,8 @@ static bool coreopt_row(const char *key, const char *value, void *ctx)
 /* RikuGame: one of the current output's own core options */
 static void coreopt_add(const char *tag, const char *kv)
 {
-	if (ncoreopts >= COREOPT_MAX || strlen(tag) >= sizeof coreopts[0].tag ||
-	    strlen(kv) >= sizeof coreopts[0].kv) return;
+	if (strlen(tag) >= sizeof coreopts[0].tag || strlen(kv) >= sizeof coreopts[0].kv ||
+	    !coreopt_room()) return;
 	snprintf(coreopts[ncoreopts].tag, sizeof coreopts[0].tag, "%s", tag);
 	snprintf(coreopts[ncoreopts].kv, sizeof coreopts[0].kv, "%s", kv);
 	ncoreopts++;
@@ -94,6 +119,7 @@ static void coreopt_add(const char *tag, const char *kv)
 static void coreopts_load(void)
 {
 	ncoreopts = 0;
+	coreopts_short = false;
 	db_each_prefix(db_lib(), "coreopt.", coreopt_row, NULL);
 	plat_output_coreopts(coreopt_add);   /* RikuGame: per output */
 }
