@@ -10422,8 +10422,23 @@ static void respawn_resident(app *a)
 /* The screen torn down and built again, by the game run without a resident
  * below, and by the main loop and the menus when the device's screen changes
  * (plat_display_changed). Moved here as they were. */
+/* RikuGame: what a rebuild of the screen frees, the contract for anything
+ * kept across screens (RIKUGAME.md, "Rebuilding the screen"). Here: the
+ * shelves' art and covers still being decoded (free_all_textures), Muse's
+ * Now Playing cover (np_forget), the decoders' fonts, ui's caches and fonts,
+ * and the device's own textures (plat_video_quit). A texture kept past one
+ * screen is freed here too, or it points into a renderer that is gone.
+ *
+ * Who rebuilds: the shelf's loop and the menu runner, after the cable moves
+ * (screen_moved), and launch() around a game without the resident. Any other
+ * screen leaves on the B the device sends while the screen has changed. Not
+ * under a screen holding textures of its own: g_own_textures counts Muse's
+ * (menus over it close instead), and the in-game menu holds the paused frame
+ * (g_in_game_menu; a menu under it sets g_screen_moved, and it drops the
+ * frame, rebuilds and opens again). */
 static void video_down(app *a)
 {
+	np_forget();   /* RikuGame: every rebuild, not only the cable's */
 	free_all_textures(a);
 	texload_fonts(false);   /* the workers' fonts go before TTF_Quit */
 	ui_quit();
@@ -10477,8 +10492,7 @@ static void output_resend(app *a)
 
 static bool screen_moved(app *a)
 {
-	np_forget();
-	video_down(a);
+	video_down(a);   /* RikuGame: which forgets Muse's cover now */
 	if (!video_up(a)) return false;
 	/* RikuGame: the new output's own display settings (src/rikugame_output.h) */
 	display_load(a);

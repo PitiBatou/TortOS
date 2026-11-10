@@ -88,6 +88,26 @@ Following the cable in `src/main.c`:
   are the indent and `return` becoming `return false` in `video_up()`. An
   upstream change to either block belongs in those functions now.
 
+## Rebuilding the screen
+
+An HDMI cable in or out, or a game run without the resident diatom, tears the
+renderer down and builds it again (`video_down` and `video_up` in `src/main.c`).
+Anything kept from one screen to the next must be freed in `video_down`, or it
+points into a renderer that is gone (the rule, beside `video_down`, is the
+reference):
+
+| Kept across screens | Freed by |
+|---|---|
+| Shelf covers, system cards, the cube's faces; covers being decoded | `free_all_textures`, `texload_bump` |
+| Muse's Now Playing cover | `np_forget`, in `video_down` (it was only in the cable's path, so a game without the resident left it pointing at the old renderer) |
+| Text cache, glyphs, digits, glow, fonts | `ui_quit` |
+| The device's screen texture and the HDMI border around the in-game menu | `plat_video_quit` (`src/device/arcs.c`; the border wasn't freed there before 2026-11-11) |
+
+Only the shelf's loop and the menu runner rebuild; other screens leave on the B
+the device sends while the screen has changed. Not under a screen holding textures: Muse (`g_own_textures`) closes
+the menus over it, and the in-game menu (`g_in_game_menu`, `g_screen_moved`)
+drops its paused frame, rebuilds and opens again.
+
 ## About this project
 
 RikuGame was built with AI assistance throughout: the code, kernel and build

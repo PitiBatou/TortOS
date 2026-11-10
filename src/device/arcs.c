@@ -499,6 +499,9 @@ bool plat_video_init(void)
 void plat_video_quit(void)
 {
 	if (screen_tex) { SDL_DestroyTexture(screen_tex); screen_tex = NULL; }
+	/* RikuGame: and the HDMI border around the in-game menu, a texture of this
+	 * renderer like the screen's */
+	if (pause_sides) { SDL_DestroyTexture(pause_sides); pause_sides = NULL; }
 	if (ren) { SDL_DestroyRenderer(ren); ren = NULL; }
 	if (win) { SDL_DestroyWindow(win); win = NULL; }
 	drm_fd = -1;
