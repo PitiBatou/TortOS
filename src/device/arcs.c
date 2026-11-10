@@ -47,6 +47,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/ioctl.h>
 #include <time.h>
 #include <unistd.h>
@@ -898,9 +899,16 @@ static const plat_opt opts_gpgx[] = {
 #define V(v, l) { v, l, NULL }
 static const plat_opt_value pv_nes[]  = { V("auto", "Auto"), V("ntsc", "Four Score"),
                                           V("famicom", "Famicom") };
-static const plat_opt_value pv_snes[] = { { "off", "Off",      "rikugame_port1=1" },
+/* Auto: the adapter a listed game uses (res/multitap, plat_game_starting),
+ * else none. What Auto sets is the running game's, so stepping onto it in a
+ * game gives that game's adapter (a fixed "none" turned it off) */
+static char mt_more_snes[48] = "rikugame_port1=1";
+static char mt_more_md[48]   = "rikugame_port0=1;rikugame_port1=1";
+static const plat_opt_value pv_snes[] = { { "auto", "Auto",    mt_more_snes },
+                                          { "off", "Off",      "rikugame_port1=1" },
                                           { "on",  "Multitap", "rikugame_port1=257" } };
 static const plat_opt_value pv_md[]   = {
+	{ "auto", "Auto",          mt_more_md },
 	{ "off",  "Off",           "rikugame_port0=1;rikugame_port1=1" },
 	{ "team", "Team Player",   "rikugame_port0=1537;rikugame_port1=1" },
 	{ "ea",   "EA 4-Way Play", "rikugame_port0=1025;rikugame_port1=1025" },
@@ -909,8 +917,10 @@ static const plat_opt_value pv_pce[]  = { V("enabled", "On"), V("disabled", "Off
 static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On") };
 #undef V
 static const plat_opt pads_nes[]  = { { "nestopia_select_adapter", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
-static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter", "off", N(pv_snes), pv_snes } };
-static const plat_opt pads_md[]   = { { "rikugame_md_tap", "4-Player Adapter", "off", N(pv_md), pv_md } };
+static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter", "auto", N(pv_snes), pv_snes } };
+static const plat_opt pads_md[]   = { { "rikugame_md_tap", "4-Player Adapter", "auto", N(pv_md), pv_md } };
+/* The Sega CD has no list (Bap, 2026-11-10): no Auto */
+static const plat_opt pads_scd[]  = { { "rikugame_md_tap", "4-Player Adapter", "off", N(pv_md) - 1, pv_md + 1 } };
 static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce } };
 static const plat_opt pads_ps[]   = { { "pcsx_rearmed_multitap", "4-Player Adapter", "disabled", N(pv_ps), pv_ps } };
 
@@ -920,7 +930,8 @@ const plat_opt *plat_pad_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "nestopia"))                         return pads_nes;
 	if (!strcmp(core, "snes9x"))                           return pads_snes;
 	if (!strcmp(core, "genesis_plus_gx") &&
-	    (!strcmp(tag, "MD") || !strcmp(tag, "SCD")))        return pads_md;
+	    !strcmp(tag, "MD"))                                 return pads_md;
+	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SCD")) return pads_scd;
 	if (!strcmp(core, "mednafen_supergrafx"))              return pads_pce;
 	if (!strcmp(core, "pcsx_rearmed"))                     return pads_ps;
 	*count = 0;
@@ -1067,11 +1078,151 @@ static bool out_row(const char *key, const char *value, void *ctx)
 	return true;
 }
 
+/* RikuGame: the 4-Player Adapter's Auto. A game's CRC32 looked up in
+ * res/multitap/<TAG>.txt (CRC, tab, adapter, tab, name), as the game starts.
+ * Zipped, the CRC is the zip's own for its first file; loose, it is computed,
+ * past a 512-byte copier header (a size 512 over a whole KB). */
+static char mt_tag[8];
+static char mt_adapter[8];   /* "on", "team", "ea", or "": not listed */
+
+static uint32_t mt_crc32(uint32_t c, const unsigned char *p, size_t n)
+{
+	static uint32_t t[256];
+	size_t i;
+	int k;
+
+	if (!t[1])
+		for (i = 0; i < 256; i++) {
+			uint32_t r = (uint32_t)i;
+
+			for (k = 0; k < 8; k++) r = r & 1 ? 0xEDB88320u ^ (r >> 1) : r >> 1;
+			t[i] = r;
+		}
+	c = ~c;
+	for (i = 0; i < n; i++) c = t[(c ^ p[i]) & 0xFF] ^ (c >> 8);
+	return ~c;
+}
+
+static unsigned rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
+static uint32_t rd32(const unsigned char *p)
+{
+	return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+static bool mt_rom_crc(const char *rom, uint32_t *crc)
+{
+	size_t len = strlen(rom);
+	unsigned char buf[65536];
+	FILE *f = fopen(rom, "rb");
+	long size;
+	bool ok = false;
+
+	if (!f) return false;
+	fseek(f, 0, SEEK_END);
+	size = ftell(f);
+	if (len > 4 && !strcasecmp(rom + len - 4, ".zip")) {
+		/* The end of central directory record, in the last 64 KB, then the
+		 * first file's entry in the central directory */
+		long tail = size < (long)sizeof buf ? size : (long)sizeof buf, i;
+
+		fseek(f, size - tail, SEEK_SET);
+		if (fread(buf, 1, (size_t)tail, f) == (size_t)tail)
+			for (i = tail - 22; i >= 0; i--)
+				if (rd32(buf + i) == 0x06054b50u) {
+					long cd = (long)rd32(buf + i + 16);
+					unsigned ents = rd16(buf + i + 10), e;
+
+					for (e = 0; e < ents && fseek(f, cd, SEEK_SET) == 0 &&
+					     fread(buf, 1, 46, f) == 46 && rd32(buf) == 0x02014b50u; e++) {
+						unsigned nl = rd16(buf + 28), xl = rd16(buf + 30), cl = rd16(buf + 32);
+						char name[256];
+						uint32_t c = rd32(buf + 16);
+
+						if (nl < sizeof name && fread(name, 1, nl, f) == nl && nl &&
+						    name[nl - 1] != '/') {
+							*crc = c;
+							ok = true;
+							break;
+						}
+						cd += 46 + nl + xl + cl;
+					}
+					break;
+				}
+	} else {
+		uint32_t c = 0;
+		size_t n;
+
+		fseek(f, size % 1024 == 512 ? 512 : 0, SEEK_SET);
+		while ((n = fread(buf, 1, sizeof buf, f)) > 0) c = mt_crc32(c, buf, n);
+		*crc = c;
+		ok = true;
+	}
+	fclose(f);
+	return ok;
+}
+
+void plat_game_starting(const char *tag, const char *rom)
+{
+	char path[160], line[192];
+	uint32_t crc;
+	FILE *f;
+
+	mt_tag[0] = mt_adapter[0] = '\0';
+	snprintf(mt_more_snes, sizeof mt_more_snes, "rikugame_port1=1");
+	snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=1;rikugame_port1=1");
+	if (strcmp(tag, "SFC") && strcmp(tag, "MD")) return;
+	snprintf(mt_tag, sizeof mt_tag, "%s", tag);
+	if (!mt_rom_crc(rom, &crc)) return;
+	snprintf(path, sizeof path, "%s/res/multitap/%s.txt", P_ROOT, tag);
+	if (!(f = fopen(path, "r"))) return;
+	while (fgets(line, sizeof line, f)) {
+		char *tab = strchr(line, '\t');
+
+		if (line[0] == '#' || !tab || strtoul(line, NULL, 16) != crc) continue;
+		snprintf(mt_adapter, sizeof mt_adapter, "%.*s", (int)strcspn(tab + 1, "\t\n"), tab + 1);
+		break;
+	}
+	fclose(f);
+	if (!strcmp(mt_adapter, "on"))
+		snprintf(mt_more_snes, sizeof mt_more_snes, "rikugame_port1=257");
+	else if (!strcmp(mt_adapter, "team"))
+		snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=1537;rikugame_port1=1");
+	else if (!strcmp(mt_adapter, "ea"))
+		snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=1025;rikugame_port1=1025");
+	fprintf(stderr, "multitap: %08X %s\n", crc, mt_adapter[0] ? mt_adapter : "not listed");
+}
+
+/* After the stored options, so these win: the adapter for a listed game, plain
+ * pads for any other, when the system's 4-Player Adapter is on Auto */
+static void mt_coreopts(void (*add)(const char *tag, const char *kv))
+{
+	char key[64], val[16] = "auto";
+	bool snes = !strcmp(mt_tag, "SFC");
+
+	if (!mt_tag[0]) return;
+	snprintf(key, sizeof key, "coreopt.%s.%s", mt_tag, snes ? "rikugame_snes_tap" : "rikugame_md_tap");
+	db_get_str(db_lib(), key, val, sizeof val, NULL);
+	if (strcmp(val, "auto")) return;
+	if (snes) {
+		add(mt_tag, !strcmp(mt_adapter, "on") ? "rikugame_port1=257" : "rikugame_port1=1");
+	} else if (!strcmp(mt_adapter, "team")) {
+		add(mt_tag, "rikugame_port0=1537");
+		add(mt_tag, "rikugame_port1=1");
+	} else if (!strcmp(mt_adapter, "ea")) {
+		add(mt_tag, "rikugame_port0=1025");
+		add(mt_tag, "rikugame_port1=1025");
+	} else {
+		add(mt_tag, "rikugame_port0=1");
+		add(mt_tag, "rikugame_port1=1");
+	}
+}
+
 void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 {
 	char key[160], val[64], kv[192];
 	int i, t, j, k;
 
+	mt_coreopts(add);   /* RikuGame: the adapter's Auto, on every output */
 	if (!on_hdmi) return;
 	out_add = add;
 	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, NULL);

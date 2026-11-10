@@ -80,6 +80,10 @@ cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose 
 # (src/rikugame_names.h)
 mkdir -p "$P/res/names"
 cp "$ROOT/res/names/"*.txt "$P/res/names/"
+# RikuGame: the games that use a 4-player adapter, for its Auto setting
+# (src/device/arcs.c, plat_game_starting)
+mkdir -p "$P/res/multitap"
+cp "$ROOT/res/multitap/"*.txt "$P/res/multitap/"
 # RikuGame: SDL's controller layouts for external pads, with their license
 # (src/device/arcs_pads.h)
 mkdir -p "$P/res/controllers"

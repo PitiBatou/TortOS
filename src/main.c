@@ -10520,6 +10520,10 @@ static void launch(app *a)
 	const char *romfile = v->list.items[v->cursor].file;
 
 	snprintf(rom, sizeof rom, "%s/%s/%s", P_ROMS, s->folder, romfile);
+	/* RikuGame: the game about to start, for options that depend on it (the
+	 * 4-Player Adapter's Auto); the option list is made again with it */
+	plat_game_starting(s->tag, rom);
+	plat_coreopts_changed();
 	snprintf(save, sizeof save, "%s/Saves", P_CARD);
 	snprintf(bios, sizeof bios, "%s/Bios", P_CARD);
 

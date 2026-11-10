@@ -157,6 +157,12 @@ The libretro cores, and their authors as their projects credit them:
   its many contributors: the button layouts for external controllers SDL
   doesn't know itself, `res/controllers/gamecontrollerdb.txt` (its Linux
   lines, zlib license).
+- **The 4-player adapter lists**, `res/multitap/`: the Nintendo Wiki's
+  "SNES Multi-Player Adapter" page (https://nintendo.fandom.com, CC BY-SA) and
+  Z3RO SoE's SNES multitap list on GameFAQs for the SNES; Sega Retro's
+  "Team Player" and "4 Way Play" pages (https://segaretro.org, GNU FDL 1.2) for
+  the Mega Drive; libretro-database (https://github.com/libretro/libretro-database,
+  CC BY-SA 4.0) for each game's No-Intro CRCs and player counts.
 - **libretro** (https://www.libretro.com), whose API and buildbot the cores
   come through.
 

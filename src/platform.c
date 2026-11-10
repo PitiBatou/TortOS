@@ -117,6 +117,13 @@ void plat_coreopts_changed(void)
 	ncoreopts = -1;
 }
 
+/* RikuGame: no options that depend on the game */
+__attribute__((weak)) void plat_game_starting(const char *tag, const char *rom)
+{
+	(void)tag;
+	(void)rom;
+}
+
 /* RikuGame: no external controllers to lose */
 __attribute__((weak)) bool plat_pad_gone_note(char *msg, size_t n)
 {

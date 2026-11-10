@@ -266,6 +266,10 @@ bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn);
  * shelf ("Player 2's controller lost connection"); false if none. None by
  * default. */
 bool plat_pad_gone_note(char *msg, size_t n);
+/* RikuGame: a game is about to start, its system's tag and its file: for core
+ * options that depend on the game, added through plat_output_coreopts (the
+ * 4-Player Adapter's Auto, by the ROM's CRC32). Nothing by default. */
+void plat_game_starting(const char *tag, const char *rom);
 /* How many controllers are connected, the device's own not counted */
 int  plat_pads_connected(void);
 /* Who is which player now: keys[0] the controller joining the device's own as

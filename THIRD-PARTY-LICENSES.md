@@ -112,6 +112,15 @@ glibc. Their versions and licenses are in plastron's package list,
   07af1d5 (2026-11-02), zlib license; full text in `res/controllers/LICENSE`.
   The button layouts of external controllers SDL doesn't know itself
   (RikuGame, `src/device/arcs_pads.h`).
+- `res/multitap/SFC.txt` and `res/multitap/MD.txt` - the games that use a
+  4-player adapter, by ROM CRC32, for the adapter's Auto setting (RikuGame,
+  `src/device/arcs.c`). SFC.txt, CC BY-SA 4.0, from the **Nintendo Wiki**
+  (https://nintendo.fandom.com/wiki/SNES_Multi-Player_Adapter, CC BY-SA) and
+  **Z3RO SoE**'s list on GameFAQs (used with his credit, as the list asks);
+  MD.txt, GNU FDL 1.2, from **Sega Retro** (https://segaretro.org, "Team
+  Player" and "4 Way Play"). The CRCs and player counts in both are
+  **libretro-database**'s (https://github.com/libretro/libretro-database,
+  No-Intro and maxusers dats), CC BY-SA 4.0.
 
 ---
 
