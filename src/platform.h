@@ -262,6 +262,10 @@ int  plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max);
  * the device's own) pressed since the last poll, its key and name, or false */
 #define PLAT_PLAYER_KEY 96
 bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn);
+/* RikuGame: a controller that just went, once, as a line to show on the
+ * shelf ("Player 2's controller lost connection"); false if none. None by
+ * default. */
+bool plat_pad_gone_note(char *msg, size_t n);
 /* How many controllers are connected, the device's own not counted */
 int  plat_pads_connected(void);
 /* Who is which player now: keys[0] the controller joining the device's own as

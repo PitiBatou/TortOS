@@ -117,6 +117,14 @@ void plat_coreopts_changed(void)
 	ncoreopts = -1;
 }
 
+/* RikuGame: no external controllers to lose */
+__attribute__((weak)) bool plat_pad_gone_note(char *msg, size_t n)
+{
+	(void)msg;
+	(void)n;
+	return false;
+}
+
 /* RikuGame: every setting the same on every output */
 __attribute__((weak)) bool plat_output_key(char *key, size_t n)
 {

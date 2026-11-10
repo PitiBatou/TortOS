@@ -4856,6 +4856,31 @@ static bool menu_leaving(app *a)
 	return a->in.pressed[IN_BACK] || g_menu_closing;
 }
 
+/* RikuGame: a controller went while on the shelf: said as the in-game
+ * Controllers page says it, in red, for two seconds or until a button */
+static void pad_gone_panel(app *a, const char *msg)
+{
+	menu_row row = { msg, NULL, false };
+	unsigned color = 0xFF6060u;
+	Uint32 t0 = SDL_GetTicks();
+
+	while (a->running && SDL_GetTicks() - t0 < 2000) {
+		plat_input_poll(&a->in);
+		if (a->in.quit_requested) { a->running = false; return; }
+		if (a->in.pressed[IN_POWER]) { power_off(a); return; }
+		if (a->in.pressed[IN_ACCEPT] || a->in.pressed[IN_BACK] || a->in.pressed[IN_MENU]) break;
+		draw_shelf(a);
+		SDL_SetRenderDrawBlendMode(a->r, SDL_BLENDMODE_BLEND);
+		SDL_SetRenderDrawColor(a->r, 0, 0, 0, 120);
+		SDL_RenderFillRect(a->r, NULL);
+		menu_draw_ex(a, "Controllers", &row, 1, -1, 0, MENU_ACCENT, &color, false, 0);
+		plat_draw_osd(a->r);
+		plat_present();
+		SDL_Delay(8);
+	}
+	memset(&a->in.pressed, 0, sizeof a->in.pressed);
+}
+
 /* A yes/no panel, drawn like wait_panel but answerable.
  *
  * Defaults to "no": the selection starts on the safe row, so a stray press of
@@ -13092,6 +13117,16 @@ int main(int argc, char *argv[])
 		}
 		plat_input_poll(&a.in);
 		if (a.in.quit_requested || want_quit) break;
+		/* RikuGame: a controller went: say whose (plat_pad_gone_note) */
+		{
+			char gone[96];
+
+			if (plat_pad_gone_note(gone, sizeof gone)) {
+				pad_gone_panel(&a, gone);
+				redraw_now();
+				continue;
+			}
+		}
 
 		/* Followed here as well as during a game. Diatom is resident and takes
 		 * SETAUDIO while idle, so a cable plugged in at the shelf moves the

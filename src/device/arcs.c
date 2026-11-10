@@ -1199,6 +1199,34 @@ int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
 	return n;
 }
 
+/* RikuGame: the pad that just went, once, as the in-game page says it: the
+ * player it played as (PADS_FILE), or its name for one with no player */
+bool plat_pad_gone_note(char *msg, size_t n)
+{
+	char line[192];
+	const char *nm;
+	FILE *f;
+	int p = 0;
+
+	if (!g_pads.gone[0]) return false;
+	if ((f = fopen(PADS_FILE, "r"))) {
+		while (!p && fgets(line, sizeof line, f)) {
+			char *key = strchr(line, '\t');
+
+			if (!key || !(key = strchr(key + 1, '\t'))) continue;
+			key++;
+			key[strcspn(key, "\n")] = '\0';
+			if (!strcmp(key, g_pads.gone)) p = atoi(line);
+		}
+		fclose(f);
+	}
+	nm = strchr(g_pads.gone, ' ');
+	if (p >= 1 && p <= 4) snprintf(msg, n, "Player %d's controller lost connection", p);
+	else                  snprintf(msg, n, "%s disconnected", nm ? nm + 1 : "Controller");
+	g_pads.gone[0] = '\0';
+	return true;
+}
+
 bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn)
 {
 	return pads_take_pressed(key, kn, name, nn);
@@ -1570,8 +1598,19 @@ void plat_input_poll(in_state *st)
 			begun = true;
 			pads_init(NULL);
 		}
+		static long home_down;   /* when a pad's Home went down */
+
 		np = pads_poll(pe, P_N);
-		for (j = 0; j < np; j++) key_event(st, &pe[j]);
+		for (j = 0; j < np; j++) {
+			/* RikuGame: a pad's Home let go as the pad switches off (held
+			 * 10 s on a DualShock 4, 3 s on an 8BitDo) or as it goes isn't
+			 * a press of MENU: the menu stays shut, and the shelf says
+			 * whose went (plat_pad_gone_note) */
+			if (pe[j].code == CODE_FUNCTION && pe[j].value == 1) home_down = pads_now_ms();
+			if (pe[j].code == CODE_FUNCTION && pe[j].value == 0 &&
+			    (g_pads.went || pads_now_ms() - home_down > 1500)) fn_chorded = true;
+			key_event(st, &pe[j]);
+		}
 	}
 	/* The screen changed (an HDMI cable in or out): B, every poll until it is
 	 * built again. The shelf and the menus look first and build it again,
