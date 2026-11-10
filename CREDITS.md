@@ -91,7 +91,8 @@ that RikuGame's battery reporting relies on.
   (https://github.com/Watomsk/Overlays), 1080p. The Neo Geo Pockets' are mugwomp93's frames
   (https://github.com/mugwomp93/1024x768_overlays), scaled up. The panel's Game Gear
   overlays carry 1playerinsertcoin's Perfect GG LCD mask (Reddit r/MiyooMini, 2024) in
-  drkhrse's frames. No license stated: permission to be asked
+  drkhrse's frames. The HDMI Game Gear overlays are ours, with Watomsk's power LED from his
+  GBC overlay. No license stated: permission to be asked
   before anything is published.
 - **Sharp-Shimmerless-Shader** by zadpos (Woohyun-Kang), public domain / CC0
   (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's
