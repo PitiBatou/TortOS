@@ -940,6 +940,166 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "genesis_plus_gx") && strcmp(tag, "GG")) { *count = N(opts_gpgx) - 1; return opts_gpgx; }
 	return NULL;
 }
+
+/* RikuGame: display settings kept per output (src/rikugame_output.h). On
+ * HDMI, Scaling, Shader and the Display screen's core options have values
+ * of their own, under "hdmi.<key>"; the panel's stay as they were. */
+static const struct { const plat_opt *o; int n; } out_tables[] = {
+	{ opts_mgba, N(opts_mgba) }, { opts_nestopia, N(opts_nestopia) }, { opts_gb, N(opts_gb) },
+	{ opts_snes9x, N(opts_snes9x) }, { opts_gpgx, N(opts_gpgx) },
+};
+
+/* An option of the Display screen, or one a value there sets with it */
+static bool out_option(const char *name)
+{
+	size_t ln = strlen(name);
+	int t, i, k;
+
+	for (t = 0; t < (int)N(out_tables); t++)
+		for (i = 0; i < out_tables[t].n; i++) {
+			const plat_opt *o = &out_tables[t].o[i];
+
+			if (!strcmp(o->key, name)) return true;
+			for (k = 0; k < o->nvalues; k++) {
+				const char *m = o->values[k].more;
+
+				while (m && *m) {
+					if (!strncmp(m, name, ln) && m[ln] == '=') return true;
+					m = strchr(m, ';');
+					if (m) m++;
+				}
+			}
+		}
+	return false;
+}
+
+bool plat_output_key(char *key, size_t n)
+{
+	const char *dot;
+	char k[160];
+
+	if (!on_hdmi) return false;
+	if (strncmp(key, "display.", 8) && strncmp(key, "look.", 5)) {
+		/* coreopt.<TAG>.<option>, not a global (coreopt..<option>) */
+		if (strncmp(key, "coreopt.", 8) || key[8] == '.' ||
+		    !(dot = strchr(key + 8, '.')) || !out_option(dot + 1)) return false;
+	}
+	if (snprintf(k, sizeof k, "hdmi.%s", key) >= (int)sizeof k || strlen(k) >= n) return false;
+	snprintf(key, n, "%s", k);
+	return true;
+}
+
+/* What HDMI starts from (Bap, 2026-11-09): no overlay; consoles and arcade
+ * at Aspect with Scanlines, handhelds at Integer with LCD Grid; and these
+ * core options. Values as in the option tables above. */
+static const char *const out_handheld[] = { "GB", "GBC", "GBA", "GG", "NGP", "NGPC" };
+static const struct { const char *tag, *key, *value; } out_presets[] = {
+	{ "NES", "nestopia_palette", "royaltea" },
+	{ "NES", "nestopia_blargg_ntsc_filter", "composite" },
+	{ "NES", "rikugame_nestopia_crop", "tb" },
+	{ "FDS", "nestopia_palette", "royaltea" },
+	{ "FDS", "nestopia_blargg_ntsc_filter", "composite" },
+	{ "FDS", "rikugame_nestopia_crop", "tb" },
+	{ "SMS", "genesis_plus_gx_blargg_ntsc_filter", "composite" },
+	{ "SMS", "genesis_plus_gx_left_border", "left border" },
+	{ "SFC", "snes9x_blargg", "s-video" },
+	{ "SFC", "snes9x_overscan", "auto" },
+	{ "MD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
+	{ "SCD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
+	{ "GB", "rikugame_gb_palette", "bgb" },
+	{ "GB", "gambatte_gbc_color_correction", "disabled" },
+	{ "GB", "gambatte_mix_frames", "disabled" },
+	{ "GBC", "rikugame_gb_palette", "off" },
+	{ "GBC", "gambatte_gbc_color_correction", "GBC only" },
+	{ "GBC", "gambatte_mix_frames", "disabled" },
+	{ "GBA", "mgba_color_correction", "OFF" },
+	{ "GBA", "mgba_interframe_blending", "OFF" },
+};
+
+static bool out_is_handheld(const char *tag)
+{
+	int i;
+
+	for (i = 0; i < (int)N(out_handheld); i++)
+		if (!strcmp(tag, out_handheld[i])) return true;
+	return false;
+}
+
+bool plat_output_default(const char *key, char *out, size_t n)
+{
+	const char *dot;
+	int i;
+
+	if (!on_hdmi) return false;
+	if (!strncmp(key, "display.", 8)) {
+		snprintf(out, n, "%s", out_is_handheld(key + 8) ? "integer" : "aspect");
+		return true;
+	}
+	if (!strncmp(key, "look.", 5)) {
+		snprintf(out, n, "%s", out_is_handheld(key + 5) ? "file:LCD Grid" : "file:Scanlines");
+		return true;
+	}
+	if (strncmp(key, "coreopt.", 8) || !(dot = strchr(key + 8, '.'))) return false;
+	for (i = 0; i < (int)N(out_presets); i++)
+		if (strlen(out_presets[i].tag) == (size_t)(dot - (key + 8)) &&
+		    !strncmp(out_presets[i].tag, key + 8, (size_t)(dot - (key + 8))) &&
+		    !strcmp(out_presets[i].key, dot + 1)) {
+			snprintf(out, n, "%s", out_presets[i].value);
+			return true;
+		}
+	return false;
+}
+
+/* The list sent at launch, on HDMI: the TV's own choices, then the presets
+ * not yet changed there, each with the options its value sets beside it */
+static void (*out_add)(const char *tag, const char *kv);
+
+static bool out_row(const char *key, const char *value, void *ctx)
+{
+	const char *rest = key + strlen("hdmi.coreopt."), *dot = strchr(rest, '.');
+	char tag[8], kv[192];
+
+	(void)ctx;
+	if (!dot || dot == rest || (size_t)(dot - rest) >= sizeof tag) return true;
+	snprintf(tag, sizeof tag, "%.*s", (int)(dot - rest), rest);
+	if (snprintf(kv, sizeof kv, "%s=%s", dot + 1, value) < (int)sizeof kv) out_add(tag, kv);
+	return true;
+}
+
+void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
+{
+	char key[160], val[64], kv[192];
+	int i, t, j, k;
+
+	if (!on_hdmi) return;
+	out_add = add;
+	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, NULL);
+	for (i = 0; i < (int)N(out_presets); i++) {
+		const char *m = NULL;
+
+		snprintf(key, sizeof key, "hdmi.coreopt.%s.%s", out_presets[i].tag, out_presets[i].key);
+		if (db_get_str(db_lib(), key, val, sizeof val, NULL)) continue;
+		snprintf(kv, sizeof kv, "%s=%s", out_presets[i].key, out_presets[i].value);
+		add(out_presets[i].tag, kv);
+		/* and what that value sets with it */
+		for (t = 0; t < (int)N(out_tables) && !m; t++)
+			for (j = 0; j < out_tables[t].n && !m; j++)
+				if (!strcmp(out_tables[t].o[j].key, out_presets[i].key))
+					for (k = 0; k < out_tables[t].o[j].nvalues; k++)
+						if (!strcmp(out_tables[t].o[j].values[k].value, out_presets[i].value))
+							m = out_tables[t].o[j].values[k].more;
+		while (m && *m) {
+			const char *end = strchr(m, ';');
+			size_t len = end ? (size_t)(end - m) : strlen(m);
+
+			if (len < sizeof kv) {
+				snprintf(kv, sizeof kv, "%.*s", (int)len, m);
+				add(out_presets[i].tag, kv);
+			}
+			m = end ? end + 1 : NULL;
+		}
+	}
+}
 #undef N
 
 /* RikuGame: local multiplayer's players, from what diatom's port wrote
@@ -1177,6 +1337,8 @@ static void overlays_read(const char *tag, int out)
 			if (!strcmp(l->names[i], name)) l->at = i;
 		return;
 	}
+	/* RikuGame: never chosen on HDMI: none (Bap, 2026-11-09) */
+	if (out) return;
 	/* Never chosen: an overlay is on by default (Bap, 2026-11-07), the first by name
 	 * that is none of Int. (whole-number scale), Glow or Dark Grey: DMG, GBC, GBA,
 	 * GG (Full), NGP, NGPC, CRT on the panel. Off, once chosen, is saved as "" and

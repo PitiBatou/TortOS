@@ -48,6 +48,7 @@
 #include "sys_menu.h"
 #include "rikugame_menu.h"   /* RikuGame: the menu in groups */
 #include "rikugame_names.h"  /* RikuGame: names from a list */
+#include "rikugame_output.h" /* RikuGame: settings per output */
 #include "controls.h"
 #include "cards.h"
 #include "game_menu.h"
@@ -269,7 +270,9 @@ static void display_load(app *a)
 
 	for (i = 0; i < a->sys.count; i++) {
 		snprintf(key, sizeof key, "display.%s", a->sys.systems[i].tag);
-		if (!db_get_str(db_dev(), key, name, sizeof name, NULL)) continue;
+		/* RikuGame: this output's, and from the start on a reload */
+		a->view[i].dmode = 0;
+		if (!rg_setting_get(db_dev(), key, name, sizeof name)) continue;
 		for (k = 0; k < DMODE_COUNT; k++)
 			if (!strcmp(DMODES[k].name, name)) { a->view[i].dmode = k; break; }
 	}
@@ -280,7 +283,8 @@ static void display_load(app *a)
 		for (i = 0; i < a->sys.count; i++) {
 			snprintf(key, sizeof key, "look.%s", a->sys.systems[i].tag);
 			a->view[i].look = plat_look_default(a->sys.systems[i].tag);
-			if (!nl || !db_get_str(db_lib(), key, name, sizeof name, NULL)) continue;
+			/* RikuGame: this output's */
+			if (!nl || !rg_setting_get(db_lib(), key, name, sizeof name)) continue;
 			for (k = 0; k < nl; k++)
 				if (!strcmp(l[k].name, name)) { a->view[i].look = k; break; }
 		}
@@ -306,6 +310,7 @@ static void display_save(app *a)
 
 	for (i = 0; i < a->sys.count; i++) {
 		snprintf(key, sizeof key, "display.%s", a->sys.systems[i].tag);
+		rg_setting_key(key, sizeof key);   /* RikuGame: this output's */
 		db_set_str(db_dev(), key, DMODES[a->view[i].dmode].name);
 	}
 }
@@ -4972,6 +4977,7 @@ static bool muse_open(app *a, const menu_style *over, void *ctx);
 static void video_down(app *a);
 static bool video_up(app *a);
 static bool screen_moved(app *a);
+static void output_resend(app *a);   /* RikuGame */
 /* Screens open that hold textures of their own, which a rebuild of the screen
  * would free under them: Muse's (its covers). The menus rebuild only while
  * there are none; over Muse they close, and Muse walks out (plat_display_changed).
@@ -7894,6 +7900,7 @@ static void gm_cycle_look(app *a, int d)
 	if (!nl) return;
 	a->view[o].look = (a->view[o].look + d + nl) % nl;
 	snprintf(key, sizeof key, "look.%s", a->sys.systems[o].tag);
+	rg_setting_key(key, sizeof key);   /* RikuGame: this output's */
 	db_set_str(db_lib(), key, l[a->view[o].look].name);
 	if (!g_ds_live) return;      /* RikuGame: the shelf's Display */
 	send_display(a, o);
@@ -9608,7 +9615,7 @@ static int opt_current(const system_cfg *s, const plat_opt *o)
 	int k, at = 0;
 
 	snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o->key);
-	if (!db_get_str(db_lib(), key, val, sizeof val, NULL)) {
+	if (!rg_setting_get(db_lib(), key, val, sizeof val)) {   /* RikuGame: per output */
 		snprintf(key, sizeof key, "coreopt..%s", o->key);
 		if (!db_get_str(db_lib(), key, val, sizeof val, NULL))
 			snprintf(val, sizeof val, "%s", o->dflt);
@@ -9629,6 +9636,7 @@ static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, boo
 	*at = (*at + d + o->nvalues) % o->nvalues;
 	v = o->values[*at].value;
 	snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, o->key);
+	rg_setting_key(key, sizeof key);   /* RikuGame: this output's */
 	db_set_str(db_lib(), key, v);
 	if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", o->key, v);
 	if (o->values[*at].more) {
@@ -9641,6 +9649,7 @@ static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, boo
 			if (!eq) continue;
 			*eq = '\0';
 			snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, pair);
+			rg_setting_key(key, sizeof key);   /* RikuGame */
 			db_set_str(db_lib(), key, eq + 1);
 			if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
 		}
@@ -10287,6 +10296,7 @@ static void game_menu(app *a)
 		g_screen_moved = false;
 		c.resume = false;
 		if (!screen_moved(a)) break;
+		output_resend(a);   /* RikuGame: settings per output */
 	}
 
 	/* Asked to quit with the menu open. Leaving here without saying anything
@@ -10413,11 +10423,42 @@ static bool video_up(app *a)
  * which no teardown frees, so after a rebuild it pointed at a texture of the
  * renderer gone (the in-game menu misbehaved after Muse, 2026-11-02). Never
  * while a Muse screen is open: the callers see to that (g_own_textures). */
+/* RikuGame: the cable moved under a paused game: the game takes the new
+ * output's display settings and core options (src/rikugame_output.h) */
+static void output_resend(app *a)
+{
+	int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor), no = 0, i;
+	const system_cfg *s = &a->sys.systems[o];
+	const plat_opt *opt = plat_options(s->tag, s->core, &no);
+
+	send_display(a, o);
+	for (i = 0; i < no; i++) {
+		const plat_opt_value *v = &opt[i].values[opt_current(s, &opt[i])];
+		char more[256], *pair, *save = NULL;
+
+		plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v->value);
+		if (!v->more) continue;
+		snprintf(more, sizeof more, "%s", v->more);
+		for (pair = strtok_r(more, ";", &save); pair; pair = strtok_r(NULL, ";", &save)) {
+			char *eq = strchr(pair, '=');
+
+			if (!eq) continue;
+			*eq = '\0';
+			plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
+		}
+	}
+	plat_resident_sync_rect(150);
+}
+
 static bool screen_moved(app *a)
 {
 	np_forget();
 	video_down(a);
-	return video_up(a);
+	if (!video_up(a)) return false;
+	/* RikuGame: the new output's own display settings (src/rikugame_output.h) */
+	display_load(a);
+	plat_coreopts_changed();
+	return true;
 }
 
 static void launch(app *a)
@@ -10660,8 +10701,10 @@ static void launch(app *a)
 				if (r == RES_PAUSED) {
 					/* The cable moved during the game, which Diatom
 					 * followed: the menu goes where the game went. */
-					if (plat_display_changed() && !screen_moved(a))
-						return;
+					if (plat_display_changed()) {
+						if (!screen_moved(a)) return;
+						output_resend(a);   /* RikuGame */
+					}
 					game_menu(a);
 					continue;
 				}
@@ -12882,6 +12925,9 @@ int main(int argc, char *argv[])
 
 	if (!plat_video_init()) { fprintf(stderr, "video init failed\n"); return 1; }
 	t_mark("video");
+	/* RikuGame: again, now that the output is known: a boot on HDMI takes the
+	 * TV's display settings (src/rikugame_output.h) */
+	display_load(&a);
 	a.r = plat_renderer();
 	t_mark("renderer");
 	plat_input_init();

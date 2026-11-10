@@ -278,6 +278,18 @@ int  plat_players_lost(void);
  * the next and asks for the screen to be built again (plat_display_changed). */
 /* A display mode this device doesn't offer, by DMODES' name: left out of the cycle. */
 bool plat_dmode_hidden(const char *name);
+/* RikuGame: display settings kept per output (src/rikugame_output.h). On
+ * the output whose settings are its own (HDMI), turn a plain key such as
+ * "look.SFC" into that output's key, in place, and say so; false for a key
+ * the device keeps the same everywhere. None by default. */
+bool plat_output_key(char *key, size_t n);
+/* RikuGame: what that output starts from for a plain key never set there;
+ * false for none. None by default. */
+bool plat_output_default(const char *key, char *out, size_t n);
+/* RikuGame: the core options the current output sets on its own, each
+ * through add(tag, "option=value"), for the list sent at launch; the
+ * device's others come from library.db as before. None by default. */
+void plat_output_coreopts(void (*add)(const char *tag, const char *kv));
 const char *plat_overlay_label(const char *tag);
 /* The longest label this system's row can show, for the menu's width. */
 const char *plat_overlay_widest(const char *tag);

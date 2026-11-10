@@ -54,6 +54,13 @@ static bool coreopt_row(const char *key, const char *value, void *ctx)
 
 	(void)ctx;
 	if (!dot || ncoreopts >= COREOPT_MAX) return ncoreopts < COREOPT_MAX;
+	/* RikuGame: one the current output sets on its own, added below */
+	{
+		char k[160];
+
+		snprintf(k, sizeof k, "%s", key);
+		if (plat_output_key(k, sizeof k)) return true;
+	}
 
 	/* Refused, not stored short. Half a key=value pair is still a
 	 * valid-looking one, and it would be sent to a core as though someone
@@ -74,10 +81,21 @@ static bool coreopt_row(const char *key, const char *value, void *ctx)
  * "coreopt..mgba_sgb_borders" is global and "coreopt.GB.mgba_gb_model" is not.
  * The empty segment looks odd and is the point: one prefix scan brings back
  * both kinds, and coreopt_nth below still decides precedence. */
+/* RikuGame: one of the current output's own core options */
+static void coreopt_add(const char *tag, const char *kv)
+{
+	if (ncoreopts >= COREOPT_MAX || strlen(tag) >= sizeof coreopts[0].tag ||
+	    strlen(kv) >= sizeof coreopts[0].kv) return;
+	snprintf(coreopts[ncoreopts].tag, sizeof coreopts[0].tag, "%s", tag);
+	snprintf(coreopts[ncoreopts].kv, sizeof coreopts[0].kv, "%s", kv);
+	ncoreopts++;
+}
+
 static void coreopts_load(void)
 {
 	ncoreopts = 0;
 	db_each_prefix(db_lib(), "coreopt.", coreopt_row, NULL);
+	plat_output_coreopts(coreopt_add);   /* RikuGame: per output */
 }
 
 /* Global entries first, then this tag's, so a system can override a global. */
@@ -97,6 +115,27 @@ static int coreopt_nth(const char *tag, int want, const char **out)
 void plat_coreopts_changed(void)
 {
 	ncoreopts = -1;
+}
+
+/* RikuGame: every setting the same on every output */
+__attribute__((weak)) bool plat_output_key(char *key, size_t n)
+{
+	(void)key;
+	(void)n;
+	return false;
+}
+
+__attribute__((weak)) bool plat_output_default(const char *key, char *out, size_t n)
+{
+	(void)key;
+	(void)out;
+	(void)n;
+	return false;
+}
+
+__attribute__((weak)) void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
+{
+	(void)add;
 }
 
 /* RikuGame: no controller options */
