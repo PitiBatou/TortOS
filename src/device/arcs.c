@@ -450,6 +450,18 @@ bool plat_video_init(void)
 		fprintf(stderr, "window: %s\n", SDL_GetError());
 		return false;
 	}
+	/* RikuGame: on HDMI, the size at 60 Hz. Given only a size, SDL took the
+	 * first mode of that size at or above the rate already lit, and a TV
+	 * offers several (1080p at 24 to 120 Hz): 1080p30 and 720p50 were lit,
+	 * and the TV showed every other frame. diatom keeps this mode. */
+	if (on_hdmi) {
+		SDL_DisplayMode want = { 0, hdmi_w, hdmi_h, 60, NULL };
+
+		if (SDL_SetWindowDisplayMode(win, &want) != 0)
+			fprintf(stderr, "video: HDMI mode: %s\n", SDL_GetError());
+		if (SDL_GetWindowDisplayMode(win, &want) == 0)
+			fprintf(stderr, "video: HDMI %dx%d at %d Hz\n", want.w, want.h, want.refresh_rate);
+	}
 	/* On HDMI the panel goes dark; the brightness is kept for its return. */
 	if (on_hdmi) plat_backlight(false);
 	/* KMS draws a pointer unless told not to. */
