@@ -34,6 +34,7 @@
 #include "platform.h"
 #include "arcs_pads.h"      /* RikuGame: external controllers */
 
+#include <ctype.h>
 #include <SDL_syswm.h>
 #include <SDL_image.h>
 
@@ -1250,6 +1251,19 @@ bool plat_core_named(char *buf, size_t n)
 	ok = fgets(buf, (int)n, f) != NULL;
 	fclose(f);
 	if (ok) buf[strcspn(buf, "\n")] = '\0';
+	/* The core's commit in brackets, as TortOS's version shows its own:
+	 * "Snes9x 1.63 fae2fea" reads "Snes9x 1.63 (fae2fea)" */
+	if (ok) {
+		char *w = strrchr(buf, ' ');
+		size_t len = w ? strlen(w + 1) : 0, i;
+
+		for (i = 0; i < len && isxdigit((unsigned char)w[1 + i]); i++) { }
+		if (w && len >= 7 && i == len && strlen(buf) + 2 < n) {
+			memmove(w + 2, w + 1, len + 1);
+			w[1] = '(';
+			strcat(buf, ")");
+		}
+	}
 	return ok && buf[0];
 }
 
