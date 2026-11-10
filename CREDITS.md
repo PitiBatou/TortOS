@@ -157,6 +157,11 @@ The libretro cores, and their authors as their projects credit them:
   its many contributors: the button layouts for external controllers SDL
   doesn't know itself, `res/controllers/gamecontrollerdb.txt` (its Linux
   lines, zlib license).
+- **blargg's NTSC filters** by Shay Green (http://www.slack.net/~ant/), LGPL 2.1:
+  `md_ntsc`, `sms_ntsc` and `snes_ntsc`, in diatom's `vendor/blargg` (from Genesis
+  Plus GX, with EkeEke's changes, and from Snes9x), the 32X's and PC Engine's
+  Video Signal. Mesen2 (https://github.com/SourMesen/Mesen2) for the idea of
+  using `snes_ntsc` on every PC Engine mode; no code from it.
 - **The 4-player adapter lists**, `res/multitap/`: the Nintendo Wiki's
   "SNES Multi-Player Adapter" page (https://nintendo.fandom.com, CC BY-SA) and
   Z3RO SoE's SNES multitap list on GameFAQs for the SNES; Sega Retro's

@@ -877,6 +877,15 @@ static const plat_opt opts_gb[] = {
 	{ "gambatte_gbc_color_correction", "GBC Color Correction", "GBC only", N(ov_gb_cc), ov_gb_cc },
 	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
 };
+/* RikuGame: diatom's own NTSC look, for PicoDrive and Beetle SuperGrafx, which
+ * have none (diatom's src/rikugame_ntsc.h): blargg's signals by name */
+static const plat_opt_value ov_rg_ntsc[]   = { { "disabled", "Off", NULL },
+                                                 { "composite", "Composite", NULL },
+                                                 { "svideo", "S-Video", NULL }, { "rgb", "RGB", NULL },
+                                                 { "monochrome", "Monochrome", NULL } };
+static const plat_opt opts_rg_ntsc[] = {
+	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
+};
 static const plat_opt opts_snes9x[] = {
 	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
 	{ "snes9x_overscan", "Crop Overscan", "enabled", N(ov_snes_crop), ov_snes_crop },
@@ -947,6 +956,11 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
 	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
 	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
+	/* RikuGame: diatom's NTSC look (32X, PC Engine) */
+	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx")) {
+		*count = N(opts_rg_ntsc);
+		return opts_rg_ntsc;
+	}
 	/* Not the Game Gear: a handheld's LCD had no NTSC */
 	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SMS")) { *count = N(opts_gpgx); return opts_gpgx; }
 	if (!strcmp(core, "genesis_plus_gx") && strcmp(tag, "GG")) { *count = N(opts_gpgx) - 1; return opts_gpgx; }
@@ -959,6 +973,7 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count)
 static const struct { const plat_opt *o; int n; } out_tables[] = {
 	{ opts_mgba, N(opts_mgba) }, { opts_nestopia, N(opts_nestopia) }, { opts_gb, N(opts_gb) },
 	{ opts_snes9x, N(opts_snes9x) }, { opts_gpgx, N(opts_gpgx) },
+	{ opts_rg_ntsc, N(opts_rg_ntsc) },
 };
 
 /* An option of the Display screen, or one a value there sets with it */
@@ -1017,6 +1032,9 @@ static const struct { const char *tag, *key, *value; } out_presets[] = {
 	{ "SFC", "snes9x_blargg", "s-video" },
 	{ "SFC", "snes9x_overscan", "auto" },
 	{ "MD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
+	{ "32X", "rikugame_ntsc", "svideo" },
+	{ "PCE", "rikugame_ntsc", "composite" },
+	{ "PCECD", "rikugame_ntsc", "composite" },
 	{ "SCD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
 	{ "GB", "rikugame_gb_palette", "bgb" },
 	{ "GB", "gambatte_gbc_color_correction", "disabled" },
