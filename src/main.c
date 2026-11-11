@@ -9631,8 +9631,8 @@ static void synopsis_screen(app *a, const char *title, const char *text,
  * in the order it is decided. The overlay first, as it sets the space; Scaling, hidden
  * while an overlay sets the size; the Filter; then the core's own picture options
  * (plat_options), each saved as coreopt.<tag>.<key> like any core option and sent to the
- * paused game at once, some of which a core reads only as a game loads (Reset Game then
- * shows them); and HDMI's mode while on a TV. Left, right or A steps a row. Seen once the
+ * paused game at once; a core may read some only as a game loads, so those show from the
+ * game's next start; and HDMI's mode while on a TV. Left, right or A steps a row. Seen once the
  * game is back on: the backdrop is the screen as it was paused. */
 /* RikuGame: a core option row's value now: this system's choice, else a global one,
  * else the core's default (the Display screen's, and the Controllers page's) */

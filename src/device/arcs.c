@@ -8,8 +8,8 @@
  *
  * What differs from the Pixel 2 is marked where it is: the turn
  * (show_screen), the buttons (keymap, MODE as FUNCTION), the sound card,
- * found by name (mixer_open), the speaker and the headphones each keeping a
- * volume of their own, no USB DAC, the battery shown on screen rather than on
+ * found by name (mixer_open), a volume each for the speaker, headphones, HDMI
+ * and a USB DAC, the battery shown on screen rather than on
  * lights (plastron's batleds owns those), and the cable. Measurements quoted
  * from the Pixel 2 are marked as its; the ARC-S's volume windows and backlight
  * rungs are still the Pixel's.
@@ -1581,13 +1581,12 @@ struct px_ctl_elem_info {
  * so 0 is the cut. Speaker or headphones is, on the ARC-S, the "Internal
  * Speakers Switch", which the system's jackswitch daemon drives.
  *
- * What follows is the Pixel 2's, kept as a starting guess: the ARC-S's
- * windows are still to be set by ear, the speaker's above all, as its
- * amplifier is fed from the headphone outputs. Diatom's port/arcs.c holds
- * the same numbers.
+ * The windows below are the Pixel 2's, a starting guess: the ARC-S's are
+ * still to be set by ear, the speaker's above all, as its amplifier is fed
+ * from the headphone outputs. Diatom's port/arcs.c holds the same numbers.
  *
- * The windows were set by ear on 2026-10-02, the way the Brick's were: a game
- * playing, the register stepped over SSH until Eric called each end.
+ * On the Pixel 2 they were set by ear, as the Brick's were: a game playing,
+ * the register stepped over SSH until Eric called each end.
  *
  * Speaker: full volume is comfortable and does not distort, so position 20 is
  * raw 255. The floor was walked up from the old guess (raw 140, too quiet):
@@ -1617,10 +1616,7 @@ struct px_ctl_elem_info {
 #define HP_ATT_BOTTOM 188
 #define VOL_MAX       PLAT_VOL_MAX
 
-/* No USB DAC's volume yet (the Pixel 2 has one, "USB Playback Volume"): the
- * ARC-S's USB host port comes later.
- *
- * HDMI's volume: a software one, "HDMI Playback Volume", which plastron's ALSA
+/* HDMI's volume: a software one, "HDMI Playback Volume", which plastron's ALSA
  * config puts in front of the HDMI output (its pcm.hdmi), as the Pixel 2's
  * puts "USB Playback Volume" in front of a DAC; the HDMI card has no mixer of
  * its own. The control is on the RK817's card, which both this and Diatom
@@ -1750,10 +1746,11 @@ static void ctl_write(const char *name, long raw)
 }
 
 
-/* The speaker, the headphones and HDMI each keep their own level. The one in
- * use is in its control (the codec's, or HDMI's), which Diatom reads at each
- * handover, as on the Pixel 2; all three are in LEVELS_FILE, in RAM, which
- * this writes with every change and Diatom's port/arcs.c keeps up to date
+/* The speaker, headphones, HDMI and a USB DAC each keep their own level. The
+ * one in use is in its control (the codec's, HDMI's or the DAC's), which
+ * Diatom reads at each handover, as on the Pixel 2; all four are in
+ * LEVELS_FILE, in RAM, which this writes with every change and Diatom's
+ * port/arcs.c keeps up to date
  * while a game has the keys, so a plug going in or out mid-game brings back
  * that output's level there too. One line, "spk=N hp=N hdmi=N usb=N", -1 for a
  * level not known yet. Change one, change the other. */

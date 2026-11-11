@@ -223,8 +223,8 @@ const char *plat_turbo_map(const char *tag);
  * a device file without one gets platform.c's, which says NULL. */
 const char *plat_input_map(const char *tag, const char *core);
 
-/* The Looks this device's Diatom draws, the first the default, for the in-game
- * menu's Look row: each one's name in SETDISPLAY's filter field and its label.
+/* The Looks this device's Diatom draws, for the in-game menu's Look row (each
+ * system's default is plat_look_default's): each one's name in SETDISPLAY's filter field and its label.
  * Optional, with a weak default in platform.c: none, and no row. */
 typedef struct { const char *name, *label; } plat_look;
 const plat_look *plat_looks(int *count);
@@ -285,11 +285,6 @@ void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n);
 /* Whose controller went in the game that just stopped for it, a bit each
  * (player 1 the lowest), once; 0 when nobody's */
 int  plat_players_lost(void);
-/* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
- * when there is nothing to offer: none in its folder, or not on the panel. */
-/* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to
- * offer: not on HDMI, or the screen has only one of the modes. Stepping takes
- * the next and asks for the screen to be built again (plat_display_changed). */
 /* A display mode this device doesn't offer, by DMODES' name: left out of the cycle. */
 bool plat_dmode_hidden(const char *name);
 /* RikuGame: display settings kept per output (src/rikugame_output.h). On
@@ -304,6 +299,8 @@ bool plat_output_default(const char *key, char *out, size_t n);
  * through add(tag, "option=value"), for the list sent at launch; the
  * device's others come from library.db as before. None by default. */
 void plat_output_coreopts(void (*add)(const char *tag, const char *kv));
+/* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
+ * when there is nothing to offer: none in its folder for this output. */
 const char *plat_overlay_label(const char *tag);
 /* The longest label this system's row can show, for the menu's width. */
 const char *plat_overlay_widest(const char *tag);
@@ -316,6 +313,9 @@ void plat_overlay_apply(const char *tag);
  * sent the new screen's settings, resumes it without the menu. False by
  * default, and when a controller went too (the menu says whose). */
 bool plat_output_paused(void);
+/* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to
+ * offer: not on HDMI, or the screen has only one of the modes. Stepping takes
+ * the next and asks for the screen to be built again (plat_display_changed). */
 const char *plat_hdmi_mode_label(void);
 void plat_hdmi_mode_step(void);
 

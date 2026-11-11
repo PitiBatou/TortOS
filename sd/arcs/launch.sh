@@ -78,8 +78,8 @@ BLUETOOTH=0
 BOOT_ENV=$USERDATA_PATH/boot.env
 [ -f "$BOOT_ENV" ] && . "$BOOT_ENV"
 
-# Wi-Fi on, as the Brick does at boot, when it was left on and an adapter is
-# in (wifi_follow, below): the supplicant rejoins a saved network by itself,
+# Wi-Fi on, as the Brick does at boot, when it was left on and wlan0 is there
+# (wifi_follow, below): the supplicant rejoins a saved network by itself,
 # and once it has, the DHCP client, started exactly as src/wifi.c starts it
 # (the same PID file, no -q, so it stays and renews the lease), so TortOS
 # finds it running rather than starting a second. /etc/init.d/wpa_supplicant
@@ -341,17 +341,17 @@ now_s() {
 	NOW=${up%%.*}
 }
 
-# BEFORE start_resident, and that order is the whole point: alsa-lib caches
-# its config at the first PCM open, so a definition written afterwards is
-# invisible to that process for as long as it lives. Only when bt-alsa.sh
-# was there to source.
+# Before start_resident, so the emulator's first PCM open already finds the
+# headsets' PCMs. Later writes reach a running process at its next open:
+# alsa-lib re-reads a changed file on ALSA_CONFIG_PATH (above). Only when
+# bt-alsa.sh was there to source.
 command -v bt_write_asoundrc > /dev/null && bt_write_asoundrc
 start_resident
 [ -e /tmp/tortos_poweroff ] && rm -f /tmp/tortos_poweroff
 
-# Wi-Fi follows the adapter as it comes and goes: it isn't the Pixel's own, so
-# it can be plugged in or pulled at any time, a game included. Looked for every
-# 2 seconds with the shell's own test, no process started for it. When it
+# Wi-Fi follows wlan0, with the Brick's loop; the ARC-S's Wi-Fi is on the
+# board, so wlan0 is there from boot. Looked for every 2 seconds with the
+# shell's own test, no process started for it. When it
 # appears, and Wi-Fi was left on (boot.env, read again, as TortOS rewrites it
 # when the setting changes), the same as at boot; when it goes, the
 # supplicant and the DHCP client stop, so the next one starts clean. From when
