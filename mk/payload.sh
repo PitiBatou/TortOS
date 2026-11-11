@@ -67,9 +67,8 @@ fi
 # database exists.
 cp "$SYSTEMS" "$P/systems.cfg"
 cp -R "$ROOT/res/cards/." "$P/cards/"     # the classic/ and fancy/ sets
-# RikuGame: Console Logos only (src/rikugame_cards.h): Plain Jane's Favorites and
-# Muse cards into each of its sets, which have no logo for them, and upstream's
-# two sets left out
+# RikuGame: package logo themes only, adding Plain Jane's Favorites and Muse
+# cards to each set.
 for s in "$P/cards/logos-"*; do
 	cp "$P/cards/classic/FAVORITES.png" "$P/cards/classic/MUSE.png" "$s/"
 done

@@ -110,8 +110,8 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	}
 	out[GM_CHEEVOS].value = b->cheevos;
 
-	/* RikuGame: who plays with what (local multiplayer), quiet like
-	 * Achievements when there is no controller but the device's own */
+	/* RikuGame: show player/controller status; disable the row without
+	 * external controllers or claims. */
 	if (u->players > 0 && u->players_off > 0) {
 		snprintf(b->pads, sizeof b->pads, "Player %d off  >", u->players_off);
 	} else if (u->players > 0) {

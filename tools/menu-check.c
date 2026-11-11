@@ -1110,9 +1110,8 @@ static void card_sets(void)
 	ck(ok, "a step always lands on a different, real set");
 }
 
-/* RikuGame: the grouped TortOS menu (src/rikugame_menu.h). Every upstream row
- * is placed, each page holds what it should, and a device without a radio
- * loses the groups that would be empty. */
+/* RikuGame: verify all upstream rows are assigned, grouped pages contain
+ * expected rows and unavailable radios leave no empty groups. */
 static void grouped_menu(void)
 {
 	static const char *const top[] = {

@@ -72,8 +72,8 @@ static const db_default library_defaults[] = {
 	 * Donkey Kong Country 1.55x to 1.63x and Sonic 2.05x at 3x and 4x. */
 	{ "coreopt..snes9x_2010_frameskip",     "auto" },
 	{ "coreopt..genesis_plus_gx_frameskip", "auto" },
-	/* RikuGame: plain NES pixels, not Nestopia's composite filter: the CRT look
-	 * is the overlay's on the panel and the CRT shader's on a TV. */
+	/* RikuGame: disable Nestopia composite filtering; overlays/shaders
+	 * provide the CRT effect. */
 	{ "coreopt.NES.nestopia_blargg_ntsc_filter", "disabled" },
 	{ "coreopt.FDS.nestopia_blargg_ntsc_filter", "disabled" },
 };

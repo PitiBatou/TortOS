@@ -276,7 +276,7 @@ __attribute__((weak)) const char *plat_pause_screen(void)
 
 /* Where the screen is wider than what TortOS draws on (see platform.h): nothing */
 /* The running core as the emulator named it (see platform.h): unknown */
-/* RikuGame: one player, the device, and nothing to reassign */
+/* RikuGame: default has no external-player rows or reassignment. */
 __attribute__((weak)) int plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max)
 {
 	(void)rows;

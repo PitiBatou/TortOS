@@ -1,21 +1,6 @@
-/* RikuGame: the TortOS menu in groups.
- *
- * Upstream's TortOS menu is one flat list (src/sys_menu.h says why each row
- * sits where it does). RikuGame shows it as a short top level - Transfer,
- * Wi-Fi, Bluetooth - and groups: Sound, User Interface, Accounts, Library, Settings,
- * About. Eric's design differs on purpose, so this lives here rather than in
- * his files: which row goes where, the group rows' labels and the few renamed
- * rows. What a row DOES is still upstream's, in main.c's sysmenu_key.
- *
- * The hooks in upstream's files, each marked "RikuGame" (RIKUGAME.md):
- * - sys_menu_tortos_rows hands its list to rg_menu_rows;
- * - sys_menu_build asks rg_menu_row for each row and rg_menu_heading;
- * - sysmenu_key opens a group's page with the same menu.
- *
- * A row upstream adds that this table doesn't place lands at the end of
- * Settings, and make check-menus fails until it is placed.
- *
- * No SDL here: tools/menu-check.c links this file. */
+/* RikuGame menu grouping and labels; actions remain in upstream sysmenu_key.
+ * Unclassified upstream rows appear in Settings and fail check-menus until
+ * assigned. SDL-free; see RIKUGAME.md for hook locations. */
 #ifndef RIKUGAME_MENU_H
 #define RIKUGAME_MENU_H
 
@@ -51,15 +36,9 @@ const char *rg_menu_heading(void);
 /* Whether the table places this upstream row; for check-menus. */
 bool rg_menu_placed(pm_row r);
 
-/* The system menu (a console's shelf; not Favorites' or Muse's, which keep
- * upstream's): Sort By, Display >, Box Art, Rescan Folder, then Games and
- * Core as one quiet line under them, "245 games · Nestopia", which nothing
- * selects. Display opens the in-game Display screen, saving for the system's
- * next game (main.c's display_screen, over the shelf).
- *
- * The hooks: sys_menu_system_rows hands its list to rg_system_rows,
- * sys_menu_build asks rg_system_row for the two rows it changes, sysmenu_key
- * opens Display, and menu_shelf_width finds Sort By with rg_system_sort_row. */
+/* Customize console shelf rows, including optional Controllers, and combine
+ * game count/core into a non-selectable footer. Display and Controllers save
+ * next-launch settings. Favorites and Muse retain their existing menus. */
 /* Our own row in the system menu: Controllers >, after Display, where the system
  * has controller options (sys_ui's rg_pads); past upstream's sm_row values */
 #define RG_SM_PADS ((sm_row)(SM_ROWS + 1))

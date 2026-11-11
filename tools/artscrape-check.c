@@ -95,8 +95,8 @@ static void check_scoring(void)
 	 * Europe and the USA. */
 	BEATS("Contra (EU)", "Contra (Europe)", "Contra (USA)");
 
-	/* RikuGame: arcade names, FBNeo's against libretro's older ones. The
-	 * region shares a bracket with a date, and Euro is Europe. */
+	/* RikuGame: cover compound arcade region/date tags and the Euro
+	 * alias. */
 	BEATS("1944_ The Loop Master (Europe 000620)",
 	      "1944 - the loop master (000620 Euro)", "1944 - the loop master (000620 Japan)");
 	BEATS("1944_ The Loop Master (Europe 000620)",

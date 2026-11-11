@@ -37,7 +37,7 @@ int sys_menu_tortos_rows(const sys_ui *u, pm_row *out)
 		if (!u->hdmi && r == PM_HDMI) continue;
 		out[n++] = (pm_row)r;
 	}
-	/* RikuGame: the open page of the grouped menu (src/rikugame_menu.h) */
+	/* RikuGame: select rows for the current grouped page. */
 	if (rg_menu_on) n = rg_menu_rows(u, out, n);
 	return n;
 }
@@ -50,7 +50,7 @@ int sys_menu_system_rows(const sys_ui *u, sm_row *out)
 		if (u->no_wifi && r == SM_BOXART) continue;
 		out[n++] = (sm_row)r;
 	}
-	/* RikuGame: our order, Games and Core as a quiet line (src/rikugame_menu.h) */
+	/* RikuGame: reorder shelf rows and combine the game/core footer. */
 	if (rg_menu_on) n = rg_system_rows(u, out, n);
 	return n;
 }
@@ -150,7 +150,7 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 		 * is the one you came here to refresh, so the name still describes
 		 * what you asked for. */
 		full[SM_RESCAN]  = (menu_row){ "Rescan Folder", NULL,        true  };
-		/* RikuGame: Display >, and the quiet line (src/rikugame_menu.h) */
+		/* RikuGame: customize Display and the informational footer. */
 		if (rg_menu_on) {
 			rg_system_row(u, SM_DISPLAY, &full[SM_DISPLAY], b);
 			rg_system_row(u, SM_GAMES, &full[SM_GAMES], b);
@@ -160,7 +160,8 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 			int k, n = sys_menu_system_rows(u, ids);
 
 			for (k = 0; k < n; k++) {
-				/* RikuGame: our own rows are past upstream's (src/rikugame_menu.h) */
+				/* RikuGame: handle extension row IDs before
+				 * upstream rows. */
 				if ((int)ids[k] >= SM_ROWS) rg_system_row(u, ids[k], &out[k], b);
 				else out[k] = full[ids[k]];
 			}
@@ -253,7 +254,7 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 		int k, n = sys_menu_tortos_rows(u, ids);
 
 		for (k = 0; k < n; k++) {
-			/* RikuGame: group rows and renamed rows (src/rikugame_menu.h) */
+			/* RikuGame: apply group labels and row renames. */
 			out[k] = (int)ids[k] < PM_ROWS ? full[ids[k]] : (menu_row){ 0 };
 			if (rg_menu_on) rg_menu_row(u, ids[k], &out[k]);
 		}

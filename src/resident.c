@@ -238,7 +238,7 @@ static void (*d_on_speed)(int x);
 
 void plat_resident_on_speed(void (*fn)(int x)) { d_on_speed = fn; }
 
-/* RikuGame: Diatom's rewind speed, when rewind starts or its speed changes */
+/* RikuGame: rewind-speed callback. */
 static void (*d_on_rewind)(int x);
 
 void plat_resident_on_rewind(void (*fn)(int x)) { d_on_rewind = fn; }
@@ -638,7 +638,8 @@ static int diatom_wait(void)
 			else if (strncmp(l, "SPEED\tx=", 8) == 0) {
 				if (d_on_speed) d_on_speed(atoi(l + 8));
 			}
-			/* RikuGame: rewind's notice, as fast forward's */
+			/* RikuGame: dispatch rewind speed to the notice
+			 * callback. */
 			else if (strncmp(l, "REWIND\tx=", 9) == 0) {
 				if (d_on_rewind) d_on_rewind(atoi(l + 9));
 			}

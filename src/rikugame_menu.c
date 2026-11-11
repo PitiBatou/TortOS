@@ -68,9 +68,8 @@ static bool has(const pm_row *avail, int n, int r)
 	return false;
 }
 
-/* A page's rows that the device has. A group with one row shows that row in
- * its place, and none, nothing. Settings also takes any upstream row the
- * table doesn't place, so a new row is never lost. */
+/* Filter unavailable rows, omit empty groups and inline single-row groups.
+ * Put unclassified upstream rows in Settings. */
 static int page_rows(const sys_ui *u, int page, const pm_row *avail, int na,
                      pm_row *out)
 {

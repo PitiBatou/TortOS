@@ -1,5 +1,5 @@
-/* RikuGame: what src/rikugame_names.c makes of the lists. Writes two small
- * lists under build-native/names-check.d and reads them as a shelf would. */
+/* RikuGame: exercise title mappings using temporary fixtures under build-
+ * native/names-check.d. */
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>

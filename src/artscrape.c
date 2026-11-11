@@ -197,11 +197,8 @@ static const struct { const char *from, *to; } TAG_ALIAS[] = {
 	{ "euro",   "europe" },     /* RikuGame: FBNeo's older names, libretro's arcade covers */
 };
 
-/* RikuGame: regions that share a bracket with a date or a version, as arcade
- * names have them: "(Europe 940520)", "(000620 Euro)", "(US, rev. D)". Each
- * such word, aliased, is a tag of its own besides the whole, so two dumps
- * of one region share it however their dates differ. Words that are a
- * region on their own only: a No-Intro tag is one word and gains nothing. */
+/* RikuGame: extract region words from compound tags such as Europe 940520.
+ * Normalize aliases so differing dates do not prevent regional matching. */
 static const char *REGION_WORD[] = {
 	"usa", "europe", "japan", "asia", "korea", "brazil", "hispanic", "china",
 	"taiwan", "world", "us", "euro", "jp", "eu",
@@ -523,11 +520,9 @@ static char g_roms[ENTRIES_MAX][NAME_MAX_];
 static char g_rext[ENTRIES_MAX][12];
 static int  g_nroms;
 
-/* RikuGame: what a game's cover is looked up by. Its listed name where the
- * shelf has one (src/rikugame_names.h): libretro files arcade covers by title
- * ("1944_ The Loop Master (USA 000620)"), not by set ("1944"). Else its own
- * name, as upstream. The cover is still saved under the file's name. One
- * buffer: each caller uses it before asking again. */
+/* RikuGame: use sanitized mapped titles for cover lookup, otherwise
+ * filenames. Storage remains filename-based. The returned buffer is reused on
+ * the next call. */
 static const char *want(int i)
 {
 	static char b[NAME_MAX_];
@@ -647,8 +642,8 @@ static void read_roms(const char *dir, const char *exts)
 			snprintf(g_rext[g_nroms], sizeof g_rext[0], "%s", dot);
 			*dot = '\0';
 		}
-		/* RikuGame: a set the names lists hide is not on the shelf and has
-		 * no cover to fetch (src/rikugame_names.h); the caller loads them */
+		/* RikuGame: skip hidden sets; the caller must load this
+		 * shelf's mappings first. */
 		if (rg_names_hidden(g_roms[g_nroms])) continue;
 		g_nroms++;
 	}

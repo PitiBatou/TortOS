@@ -84,10 +84,8 @@ SDL_Renderer *plat_renderer(void) { return ren; }
 #define PX_DRM_IOCTL_SET_MASTER  _IO('d', 0x1e)
 #define PX_DRM_IOCTL_DROP_MASTER _IO('d', 0x1f)
 
-/* The boot animation is plastron's splash, which holds the display while it
- * plays. TortOS starts alongside it and never waits for it: SDL builds
- * everything without the display (SDL_KMSDRM_REQUIRE_DRM_MASTER off), and the
- * first present tells the splash to stop and takes over from it. */
+/* Initialize SDL without DRM master while the splash owns the display; take
+ * over on the first present. */
 static void signal_splash(int sig)
 {
 	DIR *proc = opendir("/proc");
@@ -107,10 +105,8 @@ static void signal_splash(int sig)
 	if (proc) closedir(proc);
 }
 
-/* The splash stops on the frame it is showing and lets go of the display;
- * master being free again is the answer, so this tries until it is. A frame
- * and a flip at most, and bounded, so a stuck splash costs a log line and not
- * the launcher. */
+/* Wait a bounded interval for the splash to release DRM master; log failure
+ * instead of blocking startup. */
 static void take_from_splash(void)
 {
 	Uint32 t0 = SDL_GetTicks();
@@ -138,11 +134,8 @@ static void take_from_splash(void)
 	}
 }
 
-/* The HDMI connector's state as the kernel last found it: its interrupt
- * re-detects the connector on a plug or unplug (dw-hdmi, through
- * drm_helper_hpd_irq_event), and sysfs reads that, without probing the TV:
- * 1000 reads took 70 ms on the device, 2026-11-01. 1 connected, 0 not, -1
- * no such connector. */
+/* Read cached HDMI connector state without probing the monitor: 1 connected,
+ * 0 disconnected, -1 unavailable. */
 static int hdmi_status(void)
 {
 	char buf[16] = { 0 };
@@ -156,13 +149,8 @@ static int hdmi_status(void)
 	return !strncmp(buf, "connected", 9);
 }
 
-/* The cable once it has held a reading for a second: a plug bounces as it
- * goes in, and both the picture (plat_display_changed) and the sound
- * (plat_hdmi_audio_present) moved back and forth with it, the sound a few
- * times at every change (2026-11-01). The first reading is taken as it is,
- * and so is one after a second or more without any, as Diatom's port does:
- * the cable has had time to settle, and the in-game menu, the first to ask
- * after a game that moved, stayed on the old screen (2026-11-02). */
+/* Debounce cable changes for one second. Accept the initial reading, or one
+ * after a polling gap of at least a second, immediately. */
 static int hdmi_cable(void)
 {
 	static int stable = -2, cand = -2;
@@ -184,11 +172,8 @@ static int hdmi_cable(void)
 	return stable;
 }
 
-/* Black around the picture, then the picture. On the panel, 1024x768 down to
- * 640x480 and a quarter turn CLOCKWISE: the ARC-S's panel is mounted the other
- * way round from the Pixel 2's (its device tree says rotation = <90>, the
- * Pixel's <270>), so the Pixel's -90 becomes +90. Diatom's port/arcs.c turns
- * the same way. On HDMI, unturned, to the 4:3 frame hdmi_frame worked out. */
+/* Scale to 640x480 and rotate clockwise on the panel. On HDMI, draw unrotated
+ * inside hdmi_frame's 4:3 rectangle. */
 /* The paused screen, on HDMI with a border, drawn whole under TortOS's 4:3 picture
  * and dimmed as the in-game menu dims (185 of 255), so the border shows beside it. */
 static SDL_Texture *pause_sides;
@@ -221,19 +206,9 @@ static void show_screen(void)
 	SDL_SetRenderTarget(ren, screen_tex);
 }
 
-/* The draw color is put back, because TortOS sets it and expects it to stay.
- *
- * The first present after taking the display from the splash shows TWICE.
- * SDL's first frame on a display it did not own when it started never reaches
- * the panel: filmed on 2026-10-01, the logo went to black for exactly one
- * second, which is the shelf loop's heartbeat redraw - TortOS draws only when
- * something changes, so a lost first frame stayed lost until then. The frame
- * is still in screen_tex, so the second showing costs one copy, and when it
- * returns TortOS's picture is on glass.
- *
- * Then the splash is ended. Its logo is off the screen by then, so nothing
- * shows; and gone, it leaves SDL nothing to restore when TortOS exits, which
- * had put the logo back up at power-off. */
+/* Restore the caller's draw color. Present the first frame twice because SDL
+ * can lose the first splash-handover frame. Stop the splash afterward so SDL
+ * cannot restore its logo at exit. */
 void plat_present(void)
 {
 	static bool shown;
@@ -257,11 +232,9 @@ void plat_present(void)
 	SDL_SetRenderDrawColor(ren, r, g, b, a);
 }
 
-/* An HDMI cable put in or taken out since plat_video_init (hdmi_cable, so
- * steady for a second), compared with what plat_video_init found rather than
- * with on_hdmi, so a cable it could not use asks once and not every pass.
- * True until the screen is built again: a menu that cannot rebuild leaves it
- * for the shelf. */
+/* Report cable changes relative to the last initialized display, including an
+ * unusable HDMI connection. Keep the request pending until display
+ * initialization records the new state. */
 bool plat_display_changed(void)
 {
 	int st = hdmi_cable();
@@ -284,18 +257,11 @@ bool plat_display_changed(void)
 
 void plat_draw_to_screen(void) { SDL_SetRenderTarget(ren, screen_tex); }
 
-/* ---- HDMI ------------------------------------------------------------------
- *
- * Used when a cable is in as the screen is built: at start, and again each
- * time a cable goes in or comes out (plat_display_changed). The mode is set by the file hdmi-mode in the
- * device's userdata, one line such as 1920x1080; without it, 1280x720. Which
- * of the TV's modes that means is decided by hdmi_pick, and Diatom's
- * port/arcs.c (hdmi_pick there too) decides it the same way: the two must
- * agree, or a game's frames would not fit the mode the shelf left lit. */
+/* Read the preferred size from userdata/hdmi-mode, defaulting to 1280x720.
+ * Keep mode selection consistent with diatom/port/arcs.c. */
 
-/* The size asked for, then 1280x720, then 1920x1080, then the TV's preferred
- * mode, then its first; progressive only, and of several at a size the one
- * closest to 60 Hz (TVs list 50 and 59.94 beside 60). */
+/* Choose requested size, 720p, 1080p, preferred, then first available mode;
+ * require progressive scan and prefer the refresh closest to 60 Hz. */
 static int hdmi_pick(const struct drm_mode_modeinfo *m, int n, int want_w, int want_h)
 {
 	const int sizes[3][2] = { { want_w, want_h }, { 1280, 720 }, { 1920, 1080 } };
@@ -317,12 +283,9 @@ static int hdmi_pick(const struct drm_mode_modeinfo *m, int n, int want_w, int w
 	return best < 0 ? 0 : best;
 }
 
-/* Whether HDMI is connected, and if so the SDL display it is and the size of
- * the mode hdmi_pick chose; -1 if not. SDL's KMSDRM driver makes a display of
- * each connected connector with modes, in the kernel's order, so counting
- * them the same way gives its index. The two ioctls from drm_mode.h, as for
- * master above: no library for so little. Opening the device does not need
- * master and does not disturb the splash. */
+/* Return the connected HDMI display index and selected size, or -1. Count DRM
+ * connectors with modes in SDL KMSDRM order; querying does not require DRM
+ * master. */
 static int hdmi_find(int *w, int *h)
 {
 	struct drm_mode_card_res res = { 0 };
@@ -535,14 +498,8 @@ static int fd_power = -1;   /* "rk805 pwrkey" */
 static int jack_fd = -1;    /* "rk817_ext Headphones": the jack switch, for the settings */
 static int dbg_input;
 
-/* Kernel code -> TortOS button, by what is printed on the key. Measured on
- * the ARC-S 2026-10-30 with evtest: the A, B, X and Y caps send EAST, SOUTH,
- * NORTH and WEST (305, 304, 307, 308; the device tree's own node labels have
- * A and B the other way round). Mapped by the cap, as on the Pixel 2, so A
- * accepts. C and Z (306, 309), L2 and R2 exist and TortOS has no use for
- * them. The device's function key, MODE (BTN_MODE: adc-keys reads it and
- * plastron's patch hands it to the joypad's device), is FUNCTION here,
- * handled apart below. */
+/* Map measured kernel codes to printed button labels: A/B/X/Y =
+ * 305/304/307/308. MODE acts as FUNCTION; unused game-only keys are omitted. */
 static const struct { int code; in_button b; } keymap[] = {
 	{ BTN_DPAD_UP, IN_UP },       { BTN_DPAD_DOWN, IN_DOWN },
 	{ BTN_DPAD_LEFT, IN_LEFT },   { BTN_DPAD_RIGHT, IN_RIGHT },
@@ -553,16 +510,8 @@ static const struct { int code; in_button b; } keymap[] = {
 };
 #define CODE_FUNCTION BTN_MODE
 
-/* Every input device this file wants, found by what each reports, not by
- * number: there is no udev here, and enumeration order is not a promise.
- *
- * In one pass, keeping every node it wants and closing only the ones it does
- * not. Closing an evdev descriptor waits out an RCU grace period in the kernel
- * (evdev_detach_client), 10 to 50 ms each on this device while the boot is
- * busy, and the scan this replaced - one per device, closing every node it
- * passed over - spent about 190 ms of the boot in close(), measured
- * 2026-10-02. On this device every node is one of the four, so none is
- * closed at all. */
+/* Scan input nodes once and retain matching descriptors. Discover by
+ * identity, not event number; repeated evdev closes add startup latency. */
 static void input_scan(void)
 {
 	unsigned long keys[NLONGS(KEY_MAX)], sw[NLONGS(SW_MAX)];
@@ -579,10 +528,8 @@ static void input_scan(void)
 		memset(sw, 0, sizeof sw);
 		ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys);
 		ioctl(fd, EVIOCGBIT(EV_SW, sizeof sw), sw);
-		/* RikuGame: the device's own by name as well: an external pad has a
-		 * South button and its keyboard half volume and power keys, and one
-		 * plugged in at boot can come first (2026-11-08, a GameSir took the
-		 * pad's and the volume keys' places) */
+		/* RikuGame: match built-in devices by name so an external
+		 * controller cannot take their slots at boot. */
 		memset(name, 0, sizeof name);
 		ioctl(fd, EVIOCGNAME(sizeof name - 1), name);
 		if      (fd_pad < 0   && BIT_IS_SET(keys, BTN_SOUTH) &&
@@ -631,11 +578,8 @@ void plat_input_flush(void)
 	pads_flush();       /* RikuGame: and the external pads' */
 }
 
-/* No wait here, unlike the Brick: the keys are read straight from the kernel,
- * with no daemon or joystick layer coming up in bursts, so whatever the boot
- * produced is already queued and emptying the queues is enough. Measured
- * 2026-10-02: the Brick's 350 ms caught nothing here, power-button boots
- * included. */
+/* Drain existing kernel events without a startup delay; no intermediary input
+ * daemon needs settling. */
 void plat_input_settle(in_state *st)
 {
 	plat_input_flush();
@@ -645,17 +589,9 @@ void plat_input_settle(in_state *st)
 /* The descriptors stay open: they are display-independent. */
 void plat_input_quit(void) { }
 
-/* FUNCTION is MENU, and also the modifier that makes the volume keys
- * brightness: this device has no brightness keys, and MENU plus volume is
- * brightness in games too, so the same chord does the same thing on both
- * sides of a launch.
- *
- * A key that is both cannot report MENU when it goes down, because nothing yet
- * says whether a volume key will follow. So MENU is reported when FUNCTION
- * comes UP, unless a volume key came in between. That costs a tap's length
- * before a menu opens, accepted on 2026-10-01; in games MENU has always worked
- * this way. Holding both volume keys with FUNCTION is holding both brightness
- * keys, which is the Brick's pocket lock, so Muse's lock works unchanged. */
+/* FUNCTION opens MENU on release unless used with a volume key. While held,
+ * volume keys control brightness; both brightness keys retain the existing
+ * pocket-lock behavior. */
 static bool fn_down;            /* FUNCTION is held */
 static bool fn_chorded;         /* and a volume key was used under it */
 static bool menu_release_next;  /* a MENU tap reported last poll ends this one */
@@ -680,9 +616,8 @@ static int look_cmp(const void *a, const void *b)
 	return strcmp(x, y);
 }
 
-/* Handhelds start on Sharp, as nearest at a fractional scale gives pixels of different
- * sizes; consoles on Smooth, which suits the CRT overlays. Smooth too if the card has no
- * Sharp.glsl. A choice saved for a system still wins. */
+/* Default handhelds to Sharp and consoles to Smooth. Fall back to Smooth if
+ * Sharp.glsl is missing; saved choices win. */
 int plat_look_default(const char *tag)
 {
 	static const char *const handheld[] = { "GB", "GBC", "GBA", "GG", "NGP", "NGPC" };
@@ -1060,8 +995,7 @@ int plat_players_off(void)
 	return off;
 }
 
-/* RikuGame: the pads connected whose key no player holds in PADS_FILE: after
- * a reboot all of them, until each is pressed in a game */
+/* RikuGame: list connected pads whose keys have no PADS_FILE claim. */
 int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
 {
 	char held[4][PADS_KEY], line[192];
@@ -1181,18 +1115,11 @@ const char *plat_pause_screen(void)
 	return access("/tmp/arcs-pause-screen.bmp", R_OK) == 0 ? "/tmp/arcs-pause-screen.bmp" : NULL;
 }
 
-/* The in-game menu's Overlay row: Off, then Overlays/<folder>/<name>.png by name on the
- * panel, Overlays/HDMI/<folder>/ on HDMI, each output with its own list and choice in
- * library.db (overlay.<tag>, overlay.hdmi.<tag>). <name>.txt beside a PNG holds what
- * the overlay's own instructions ask of the game: "rect=x y w h", on the 640x480 panel
- * or, for HDMI, in the 1920x1080 picture's pixels whatever the mode; "rect=lines" for a
- * CRT overlay on the panel (Diatom scales the game by whole lines); "opacity=0.75", 1 if
- * not given; "scale=integer", the game at the largest whole-number scale inside the
- * window rather than filling it (a pixel grid shader stays even). Diatom hears them
- * through /tmp/arcs-bezel and /tmp/arcs-bezel-hdmi (its port/arcs.c), one line each,
- * "x y w h opacity integer path", w 0 for no rect of its own, w -1 for lines, integer
- * 0 or 1; no file means no overlay. Both are written, so a cable plugged or pulled
- * mid-game finds its output's overlay waiting. */
+/* Panel and HDMI overlays have separate folders and per-tag settings.
+ * Sidecars define rect, opacity (default 1) and integer scaling; panel rects
+ * use 640x480, HDMI rects use 1920x1080 coordinates. Publish both files as: x
+ * y w h opacity integer path. Width 0 keeps the default rect; -1 requests
+ * whole-line scaling. No file disables the overlay. */
 #define OVERLAYS_DIR "/mnt/SDCARD/Overlays"
 #define OVERLAYS_MAX 128
 
@@ -1204,10 +1131,8 @@ static struct ov_list {
 
 static int ov_cmp(const void *a, const void *b) { return strcmp(a, b); }
 
-/* The add-on and newer home shelves have no overlays of their own on the panel: they
- * take their console's, the same CRT set every home console has. A shelf with its own
- * folder takes that. The choice is still saved under the shelf's own tag. Arcade too,
- * by Bap's choice (2026-11-07), though many of its games are vertical. */
+/* Use the shelf's own overlay folder when present, otherwise its console's.
+ * Persist the choice under the shelf's tag. */
 static const char *overlays_folder(const char *tag, int out)
 {
 	static const struct { const char *tag, *folder; } share[] = {
@@ -1261,10 +1186,8 @@ static void overlays_read(const char *tag, int out)
 	}
 	/* RikuGame: never chosen on HDMI: none (Bap, 2026-11-09) */
 	if (out) return;
-	/* Never chosen: an overlay is on by default (Bap, 2026-11-07), the first by name
-	 * that is none of Int. (whole-number scale), Glow or Dark Grey: DMG, GBC, GBA,
-	 * GG (Full), NGP, NGPC, CRT on the panel. Off, once chosen, is saved as "" and
-	 * stays off. */
+	/* Default unset systems to the first standard overlay, excluding
+	 * Int., Glow and Dark Grey variants. A saved empty value means Off. */
 	for (i = 0; i < l->n; i++)
 		if (!strstr(l->names[i], "Int.") && !strstr(l->names[i], "Glow") &&
 		    !strstr(l->names[i], "Dark Grey")) {
@@ -1367,9 +1290,8 @@ void plat_overlay_step(const char *tag, int d)
 	overlay_write(tag, out);
 }
 
-/* The in-game menu's HDMI row: panel_h is the mode lit, and hdmi-mode is what
- * both this file and Diatom's port read when they light one. Diatom, paused under
- * the menu, hears of it by /tmp/arcs-hdmi-moved. */
+/* Both processes read hdmi-mode; notify paused diatom through /tmp/arcs-hdmi-
+ * moved when the menu changes it. */
 const char *plat_hdmi_mode_label(void)
 {
 	if (!on_hdmi || !hdmi_both) return NULL;
@@ -1481,10 +1403,8 @@ void plat_input_poll(in_state *st)
 	poll_fd(fd_pad, st);
 	poll_fd(fd_keys, st);
 	poll_fd(fd_power, st);
-	/* RikuGame: external pads, as the built-in pad's keys (arcs_pads.h).
-	 * Begun at the first poll, after the first frame: SDL's look at every
-	 * input node costs a close each, 10 to 50 ms while the boot is busy
-	 * (input_scan) */
+	/* RikuGame: initialize external pads after the first frame to keep
+	 * SDL input discovery off the boot-critical path. */
 	{
 		static bool begun;
 		struct input_event pe[P_N];
@@ -1508,12 +1428,9 @@ void plat_input_poll(in_state *st)
 			key_event(st, &pe[j]);
 		}
 	}
-	/* The screen changed (an HDMI cable in or out): B, every poll until it is
-	 * built again. The shelf and the menus look first and build it again,
-	 * so they never see this; every other screen, which cannot build it under
-	 * itself, leaves on it, and so does each under it, down to one that can
-	 * (main.c's menu_run_body and main loop, and game_menu). The keyboard,
-	 * where B deletes, cancels on its own (keyboard.c). */
+	/* Until the renderer is rebuilt, synthesize B so nested screens
+	 * unwind. Rebuilding loops check the display first; the keyboard
+	 * handles cancellation separately because B deletes text. */
 	if (plat_display_changed()) st->pressed[IN_BACK] = true;
 }
 
@@ -1530,9 +1447,8 @@ bool device_power_pressed(void)
 
 /* ---- volume and brightness ------------------------------------------------- */
 
-/* The codec's controls by ioctl on its control device, the kernel's struct
- * vendored as the Brick's file does it (see there for why). The RK817 is card
- * 1 on the ARC-S, as the HDMI output is card 0: found by name (mixer_open). */
+/* Access RK817 mixer controls by ioctl and discover the card by name; HDMI
+ * may occupy card 0. */
 struct px_ctl_elem_id {
 	unsigned int  numid;
 	int           iface;
@@ -1633,26 +1549,16 @@ struct px_ctl_elem_info {
 #define HDMI_ATT_TOP    0
 #define HDMI_ATT_BOTTOM 107
 
-/* A USB-C DAC's volume (OTG host support, 2026-11-07): as the Pixel 2's, a
- * software one, "USB Playback Volume" on the RK817's card, in front of the
- * DAC in plastron's ALSA config (its pcm.usb), and the DAC's own control set
- * to full when it appears (dac_full). The headphones' window, as on the
- * Pixel 2, since a DAC drives headphones. Diatom's port/arcs.c holds the
- * same numbers; change one, change the other. */
+/* USB uses USB Playback Volume ahead of pcm.usb and the headphone attenuation
+ * window. Set the DAC's own playback controls to full; keep diatom's window
+ * identical. */
 #define USB_CTL         "USB Playback Volume"
 #define USB_ATT_TOP     11
 #define USB_ATT_BOTTOM  188
 
-/* sysfs, 0-255, 0 dark. The device tree's brightness-levels table sends 1 to 17
- * all to the same output (a PWM duty of 1666 of 25000 ns) and is one-to-one
- * above that, so the Brick's ladder (2, 4, 8, 16, ...) spent its bottom four
- * rungs on one brightness - reported 2026-10-02 as the bottom of the scale
- * sitting still. Driving the PWM directly the same day, 1000 ns was black, so
- * 17 is the floor and stays: Eric wanted dimmer, but not black. The rungs are
- * equal ratios from 17 to 255, about 28% a step, since brightness reads in
- * ratios. Diatom's port holds the same rungs; change one, change the other.
- * (The Pixel 2's. On the ARC-S, whose levels are linear - ROCKNIX's patch
- * 0015 - the floor and rungs are still to be checked by eye.) */
+/* Backlight range is 0-255; 0 is off. Use Pixel 2's geometric ladder from 17
+ * to 255 provisionally. ARC-S has linear kernel levels, so verify the floor
+ * and steps on this panel; match diatom. */
 #define BACKLIGHT       "/sys/class/backlight/backlight/brightness"
 #define BACKLIGHT_POWER "/sys/class/backlight/backlight/bl_power"
 static const unsigned char bright_ladder[] = {
@@ -1663,9 +1569,8 @@ _Static_assert(BRIGHT_MAX == PLAT_BRIGHT_MAX, "bright_ladder vs PLAT_BRIGHT_MAX"
 
 static int mixer_fd = -1;
 static int cur_vol = -1, cur_bright = -1;
-/* The output whose level is in use: the headphones when a plug is in, else
- * HDMI when it has the sound (plat_hdmi_audio_present), else the speaker.
- * out_was is the one at the last write, -1 when not known (after a game). */
+/* Select USB DAC, wired headphones, capable HDMI, then speaker. out_was
+ * records the last applied output; -1 forces refresh after a game. */
 enum { OUT_SPK, OUT_HP, OUT_HDMI, OUT_USB };
 static int out_was = -1;
 /* The speaker's, the headphones' and HDMI's own levels, -1 if not known yet;
@@ -1820,10 +1725,8 @@ static void apply_volume(int v)
 	levels_file_write();
 }
 
-/* alsa-lib makes HDMI's control itself the first time something plays
- * through it, at 0 dB, the loudest there is. Made here first, before Muse or
- * a game can play, it is kept as it is, at the player's level: the Pixel 2's
- * usb_volume_create (src/device/pixel2.c, which says why each step). */
+/* Create HDMI's software-volume control before audio opens, avoiding ALSA's
+ * full-volume default and preserving the user's level. */
 static void soft_volume_create(const char *name, long start)
 {
 	struct px_ctl_elem_info info;
@@ -1857,7 +1760,7 @@ static void soft_volume_create(const char *name, long start)
 }
 
 static void hdmi_volume_create(void) { soft_volume_create(HDMI_CTL, hdmi_raw(VOL_MAX / 2)); }
-/* RikuGame: the DAC's, made at start as HDMI's, whether or not one is in */
+/* RikuGame: create USB software volume at startup, even without a DAC. */
 static void usb_volume_create(void)  { soft_volume_create(USB_CTL, usb_raw(VOL_MAX / 2)); }
 
 /* A card's control device by the card's name: rk817ext, the RK817, is card
@@ -1910,10 +1813,9 @@ void plat_settings_init(void)
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");
 	jack_open();
 
-	/* The player's last choice wins, as on the Brick, each output's its own;
-	 * one never set starts at the other's, or at the database's one volume.
-	 * The brightness, failing that, is whatever the panel is already at, to
-	 * the nearest rung. */
+	/* Restore saved per-output levels; an unset output inherits the
+	 * available fallback. Without saved brightness, use the nearest rung
+	 * to the current panel level. */
 	v = db_get_int(db_dev(), "volume", -1);
 	vol_spk = db_get_int(db_dev(), "volume_spk", -1);
 	vol_hp  = db_get_int(db_dev(), "volume_hp", -1);
@@ -1955,10 +1857,8 @@ void plat_backlight(bool on)
 	write_file(BACKLIGHT_POWER, on && !on_hdmi ? "0\n" : "4\n");
 }
 
-/* A plug going in or out, or the sound going to HDMI or leaving it, brings
- * back that output's own level (one never set takes the level in use), in its
- * own window. Re-applied too after a game, when out_was is forgotten, as on
- * the Brick. */
+/* On output changes or game handover, save the old level and restore the new
+ * output's level in its own window; unset outputs inherit the current level. */
 void plat_audio_jack_poll(void)
 {
 	int out = out_now(), v;
@@ -1971,17 +1871,12 @@ void plat_audio_jack_poll(void)
 
 bool plat_headphones_present(void) { return jack_present() != 0; }
 
-/* A USB-C DAC on the OTG port (2026-11-07): a sound card with a USB id.
- * HDMI is card 0 and the RK817 card 1, so it is card 2, which plastron's ALSA
- * config names in its pcm.usb. Asked several times a frame (aout_now): the
- * file's presence only, and the DAC's own volume turned to full once each
- * time one appears. */
+/* Detect the ALSA USB device on card 2 by its USB ID and normalize its
+ * hardware playback volume once per attachment. */
 static void dac_full(int card);
 
-/* Not at once: a DAC just enumerated refuses to start a stream for a moment
- * ("unable to start PCM stream", 2026-11-07, plugged in mid-game), and a game
- * sent to it then falls back to the speaker and waits 5 s for its retry. So
- * a card only counts once it has been there DAC_SETTLE_MS. */
+/* Require the DAC to remain present for DAC_SETTLE_MS before routing audio;
+ * newly enumerated devices may reject their first stream. */
 #define DAC_SETTLE_MS 1000
 
 bool plat_usb_audio_present(void)
@@ -2000,10 +1895,9 @@ bool plat_usb_audio_present(void)
 	return ready;
 }
 
-/* A DAC's own playback volumes to their top and its switches on, so the
- * software volume in front of it is the only one that moves: plastron's
- * usbrole does this on the Pixel 2 (package/usbrole/src/usbrole.c, dac_full,
- * where it says why). Not a headset's microphone, monitor or sidetone. */
+/* Set DAC playback volumes to maximum and enable playback switches so
+ * software gain is authoritative. Leave microphone, monitor and sidetone
+ * controls alone. */
 /* The kernel's list request, in this file's own copies of its structs */
 struct px_ctl_elem_list {
 	unsigned int offset, space, used, count;
@@ -2053,24 +1947,9 @@ static void dac_full(int card)
 	fprintf(stderr, "settings: USB DAC on card %d, its own playback at full\n", card);
 }
 
-/* HDMI connected (hdmi_cable), to a sink that takes sound, by its EDID as
- * the kernel keeps it (sysfs, the last one read, no probe of the TV): the
- * kernel's own test, drm_detect_monitor_audio, a CTA-861 extension block
- * (tag 2) with its basic-audio bit (byte 3, 0x40) or an audio data block
- * (tag 1) in its data block collection, bytes 4 to byte 2's offset. A DVI
- * monitor, or an HDMI one without sound, has neither, and the sound stays on
- * the device. The Acer XB271HU here: basic audio set (byte 3 is 0xc1).
- *
- * Not the HDMI card's "ELD" control, as at first: that is a copy, made when
- * the cable goes in and when the HDMI sound device opens, and the one made
- * at the plug is empty, as dw-hdmi gives an ELD only while the output is lit.
- * So after an unplug it read no sound until something opened the device,
- * which nothing did, as it read no sound: the music moved to the TV at the
- * first plug and never again (2026-11-01).
- *
- * The cable as it is, not the screen the launcher is on: during a game
- * Diatom follows the cable itself, and the sound has to move with it, as an
- * unplugged HDMI output goes on taking sound without an error. */
+/* Use debounced cable state and cached EDID audio capability (CTA basic-audio
+ * bit or audio block). ELD may be empty before audio opens, creating a
+ * routing deadlock. Follow the cable even while diatom owns the display. */
 static bool edid_has_audio(void)
 {
 	unsigned char e[1024];
@@ -2108,17 +1987,9 @@ bool plat_hdmi_audio_present(void)
 	return has;
 }
 
-/* Files over the USB cable while a computer is on it, Over The Hare otherwise,
- * as on the Brick, the other device with both: the link is up (usb0's carrier)
- * and the cable has power. plastron gives usb0 this address and hands the
- * computer one of its own (S40usbgadget), and its cable_watch lets go of the
- * bus when the cable goes, which is what brings the carrier down. Not by
- * whether Wi-Fi has an address: turning Wi-Fi off leaves one on wlan0, so Down
- * To The Wire never came (2026-11-02). Two small reads, asked as menus are built.
- *
- * Still true for a moment after plat_cable_reconnect, whose own drop of the link
- * isn't the cable going: Down To The Wire asks as it opens, straight after
- * one, and would say it had gone. */
+/* Detect wired transfer using usb0 carrier and cable power. Ignore the brief
+ * self-induced link drop after plat_cable_reconnect; a retained Wi-Fi address
+ * does not imply an active wireless connection. */
 #define CABLE_ADDR "10.42.0.1"
 #define CABLE_RECONNECT_MS 5000u
 
@@ -2146,11 +2017,8 @@ bool plat_cable_link(char *addr, size_t n)
 	return true;
 }
 
-/* The USB controller lets go of the cable and takes it again, so the computer
- * sees a new device plugged in. Seen 2026-10-08: the Mac dropped the Pixel as
- * if unplugged while the controller here went on saying "configured" and never
- * offered itself again; a restart was the only way back. A third of a second
- * apart, long enough for the computer to notice it went. */
+/* Detach and reattach the USB controller 333 ms apart so the host re-
+ * enumerates a connection whose configured state has become stale. */
 void plat_cable_reconnect(void)
 {
 	static const struct timespec gap = { 0, 300 * 1000000L };
@@ -2222,27 +2090,13 @@ void plat_brightness_set(int level)
 	levels_save();
 }
 
-/* Wi-Fi and Bluetooth are on the board, the two halves of an RTL8821CS, both
- * built into plastron's kernel (rtw88, and the H5 UART driver). wlan0 is
- * there from boot, asked for as the Pixel 2 asks for it; one access() as
- * menus are built.
- *
- * Bluetooth is the hardware, always there, as on the Brick (brick.c says
- * true too), and never hci0: hci0 is Bluetooth ON. plastron's
- * /etc/init.d/bluetooth stop takes it away (the chip unbound from its
- * driver, as the Brick's has none while off), and a test for it hid the menu
- * once Bluetooth was off, so it couldn't be turned on again (2026-11-01).
- * Whether it is on is bt.c's to ask (bt_status). The Bluetooth menu and the
- * headsets are TortOS's own, as on the Brick (src/bt.c, src/btvol.c), with
- * the Brick's part of launch.sh. */
+/* ARC-S has onboard RTL8821CS Wi-Fi/Bluetooth. Report Bluetooth hardware
+ * capability even when hci0 is absent; bt_status owns the enabled state. */
 bool plat_has_wifi(void)      { return access("/sys/class/net/wlan0", F_OK) == 0; }
 bool plat_has_bluetooth(void) { return true; }
 
-/* No: with Bluetooth off there is no adapter (hci0 goes with it, above), and
- * A on the Bluetooth screen brings it up at once (bt_up, plastron's
- * /etc/init.d/bluetooth start, under a second), so the screen says "A: turn
- * on" and reads "off" rather than its "at the next boot" and "no adapter"
- * (bt_menu.h). */
+/* Bluetooth starts immediately on ARC-S, so use off/turn-on labels rather
+ * than reboot-required or missing-adapter labels. */
 bool plat_bt_on_needs_reboot(void) { return false; }
 
 /* FUNCTION with volume up or down (key_event). */
@@ -2254,9 +2108,8 @@ bool plat_battery_lights(void) { return false; }
 
 /* ---- battery ---- */
 
-/* A level written to /tmp/tortos_fake_batt stands in for the gauge, off the
- * charger, for testing the low and empty battery: written from a shell, so it
- * can change while a game runs, and gone at power-off. */
+/* For battery tests, /tmp/tortos_fake_batt overrides the gauge as an
+ * unplugged device; the RAM file can change during gameplay. */
 bool plat_battery(int *pct, bool *charging)
 {
 	int fake = read_int("/tmp/tortos_fake_batt");

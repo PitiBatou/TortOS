@@ -139,8 +139,7 @@ void plat_resident_on_unlock(void (*fn)(int id));
  * callback for the unlock's reason. NULL to stop. */
 void plat_resident_on_speed(void (*fn)(int x));
 
-/* RikuGame: Diatom's rewind speed, 0 (off) to 4, on every change: MENU+L1,
- * and rewind turning itself off. NULL to stop. */
+/* RikuGame: rewind-speed callback, 0 off or 1-4. NULL unregisters it. */
 void plat_resident_on_rewind(void (*fn)(int x));
 
 /* Called from inside plat_resident_wait roughly ten times a second, which is
@@ -198,13 +197,10 @@ const char *plat_resident_last_preview(void);
 int         plat_coreopt_count(const char *tag);
 /* After a coreopt.* row changed: read them again before the next launch */
 void        plat_coreopts_changed(void);
-/* The core options a device offers in the in-game Options, for a system and its core:
- * each a key, a label, the core's default and the values offered with their labels.
- * None by default, and then there is no row. */
-/* `more`, or NULL: other core options this value sets with it, "key=value;key=value"
- * (Nestopia's crop, four options under one row). The row's own key is then one only
- * the launcher reads, so the menu knows which value is chosen; the core is told the
- * rest, at once while paused and from the database at each launch. */
+/* Device-selected Display options for a tag/core: key, label, default and
+ * labeled values. Default: none. */
+/* Optional semicolon-separated companion key=value settings. Persist the
+ * preset key for the menu; apply companions live and before each launch. */
 typedef struct { const char *value, *label, *more; } plat_opt_value;
 typedef struct {
 	const char *key, *label, *dflt;
@@ -215,12 +211,8 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count);
 const char *plat_coreopt(const char *tag, int i);
 /* The turbo map for this system, or NULL. */
 const char *plat_turbo_map(const char *tag);
-/* The device's own map for a system and the core running it (the core's
- * short name, "fceumm"), sent to Diatom in place of the turbo map, or NULL
- * for none. For a device whose buttons sit unlike the pads the systems had,
- * so a game gets its own pad's layout; per core as well as per system, as
- * each core puts a console's buttons on different RetroPad buttons. Optional:
- * a device file without one gets platform.c's, which says NULL. */
+/* Optional tag/core-specific input map replacing the turbo map. Return NULL
+ * to use the existing fallback. */
 const char *plat_input_map(const char *tag, const char *core);
 
 /* The Looks this device's Diatom draws, for the in-game menu's Look row (each
@@ -230,36 +222,31 @@ typedef struct { const char *name, *label; } plat_look;
 const plat_look *plat_looks(int *count);
 /* Which of them a system starts on until the player chooses one. */
 int plat_look_default(const char *tag);
-/* The paused screen as the player saw it, overlay and Look included, as a BMP the
- * size of the picture, or NULL: then the core's frame is drawn in the game's rect. */
+/* Optional BMP of the composed paused output, including shader and overlay.
+ * NULL uses the core-frame fallback. */
 const char *plat_pause_screen(void);
-/* That screen again, for the device to draw what lies outside TortOS's own picture
- * (a 16:9 TV around its 4:3), dimmed as the in-game menu dims; NULL when the menu
- * is gone. */
+/* Draw and dim the paused image outside TortOS's 4:3 frame; NULL clears it
+ * when the menu closes. */
 void plat_pause_sides(const char *path);
 /* The running core's name and version, as the emulator gave them, for the
  * in-game Info; false when the device doesn't know. */
 bool plat_core_named(char *buf, size_t n);
 
-/* RikuGame: the core options about controllers (the 4-Player Adapter), for the
- * Controllers page and the system menu's Controllers, as plat_options is for
- * Display: none by default */
+/* RikuGame: controller-option descriptors for shelf/game Controllers screens.
+ * Default: none. */
 const plat_opt *plat_pad_options(const char *tag, const char *core, int *count);
 
-/* RikuGame: local multiplayer's players (the in-game Controllers page): up to
- * `max` rows, "Player N" and what plays it, into rows[i][0] and rows[i][1];
- * how many. 0 when no controller but the device's own is there or claimed.
- * rows may be NULL to count. None by default. */
+/* RikuGame: fill up to max player label/device rows and return the count.
+ * NULL rows counts only; return 0 with no external controllers or claims. */
 #define PLAT_PLAYER_TEXT 64
 int  plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max);
-/* The players whose controller is gone now, a bit each (player 1 the lowest) */
+/* Disconnected-player bitmask; bit 0 is player 1. */
 int  plat_players_off(void);
-/* The controllers connected but given no player yet (a reboot forgets who was
- * which; a pad joins when pressed in a game): up to `max` names; how many.
- * None by default. */
+/* List up to max connected, unclaimed controller names and return the count.
+ * Claims begin on an in-game press; default: none. */
 int  plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max);
-/* For Reassign, asking each player's controller in turn: the controller (not
- * the device's own) pressed since the last poll, its key and name, or false */
+/* Return a newly pressed external controller's key/name for reassignment, or
+ * false. */
 #define PLAT_PLAYER_KEY 96
 bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn);
 /* RikuGame: a controller that just went, once, as a line to show on the
@@ -270,7 +257,7 @@ bool plat_pad_gone_note(char *msg, size_t n);
  * options that depend on the game, added through plat_output_coreopts (the
  * 4-Player Adapter's Auto, by the ROM's CRC32). Nothing by default. */
 void plat_game_starting(const char *tag, const char *rom);
-/* How many controllers are connected, the device's own not counted */
+/* Connected external-controller count, excluding built-in controls. */
 int  plat_pads_connected(void);
 /* RikuGame: the Controllers page's "Ext. Cont. Joins As": 1 (the
  * first external controller pressed joins player 1, beside the device's own)
@@ -278,12 +265,11 @@ int  plat_pads_connected(void);
  * row. Set: kept, and told to the game. None by default. */
 int  plat_pads_first(void);
 void plat_pads_first_set(int player);
-/* Who is which player now: keys[0] the controller joining the device's own as
- * player 1 ("" for none), keys[1] to [n-1] players 2 on; the game takes it
- * when it runs again */
+/* Assign controller keys to players; keys[0] supplements built-in player 1,
+ * with empty meaning local only. Apply when gameplay resumes. */
 void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n);
-/* Whose controller went in the game that just stopped for it, a bit each
- * (player 1 the lowest), once; 0 when nobody's */
+/* Consume the last controller-loss player bitmask; bit 0 is player 1, 0 means
+ * none. */
 int  plat_players_lost(void);
 /* A display mode this device doesn't offer, by DMODES' name: left out of the cycle. */
 bool plat_dmode_hidden(const char *name);

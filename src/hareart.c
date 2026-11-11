@@ -169,9 +169,8 @@ static void add_match(matching *m, const char *stem, const char *name)
 	hj_lit(m->o, "}");
 }
 
-/* RikuGame: what a game's cover is looked up by, as a Box Art run's want()
- * (src/artscrape.c): its listed name where its shelf has one, else its own.
- * The cover still goes to its own stem. */
+/* RikuGame: look up covers by mapped title when available; retain filename-
+ * based storage. */
 static const char *want(const char *stem)
 {
 	static char b[512];

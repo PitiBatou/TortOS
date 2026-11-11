@@ -442,9 +442,8 @@ bool bt_scan(int secs)
 	if (pid < 0) return false;
 	if (pid == 0) {
 		if (fork() == 0) {
-			/* RikuGame: classic Bluetooth only (bredr, not on): headsets
-			 * and nearly every controller, and none of a room's LE lamps,
-			 * candles and beacons. Xbox Series pads, LE, are left out */
+			/* RikuGame: discover classic Bluetooth only; omit LE-
+			 * only devices, including Xbox Series controllers. */
 			char *argv[] = { (char *)BLUETOOTHCTL, (char *)"--timeout",
 			                 timeout, (char *)"scan", (char *)"bredr", NULL };
 			int null = open("/dev/null", O_RDWR);

@@ -2464,8 +2464,7 @@ static void on_speed(int x)
 		plat_resident_line("OVERLAY\tpath=%s\tms=1500", p);
 }
 
-/* RikuGame: rewind's notice, as fast forward's above: on every MENU+L1, and
- * when rewind turns itself off at its oldest state or for fast forward */
+/* RikuGame: notify on rewind speed changes, including automatic stop. */
 static void on_rewind(int x)
 {
 	char p[CFG_STR * 2], body[16];
@@ -4433,8 +4432,8 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			     : col_mix(UI_TEXT_DIM, UI_TEXT_SOFT, w);
 			sel_w = w;
 		}
-		/* RikuGame: a row with no value takes its colour on the label (the
-		 * Controllers page's "lost connection" and "is back") */
+		/* RikuGame: apply value color to the label when a row has no
+		 * value. */
 		if (vcolors && vcolors[i] && !rows[i].value)
 			lc = (SDL_Color){ (Uint8)(vcolors[i] >> 16), (Uint8)(vcolors[i] >> 8),
 			                  (Uint8)vcolors[i], 255 };
@@ -4991,9 +4990,8 @@ typedef struct {
 	 * going anywhere, and the wait loop below it has to be told, or it goes
 	 * straight back to waiting on a game nobody is running. */
 	menu_result (*on_power)(app *a, void *ctx);
-	/* RikuGame: called every frame; MENU_DONE leaves the menu as the power
-	 * button's does. NULL nothing. The in-game menu watches for a player's
-	 * controller going (local multiplayer) */
+	/* RikuGame: optional per-frame callback; MENU_DONE exits. Used to
+	 * detect controller loss. */
 	menu_result (*on_frame)(app *a, void *ctx);
 } menu_style;
 
@@ -5005,12 +5003,9 @@ static bool video_up(app *a);
 static bool screen_moved(app *a);
 static void output_resend(app *a);   /* RikuGame */
 static void output_resume(void);     /* RikuGame */
-/* Screens open that hold textures of their own, which a rebuild of the screen
- * would free under them: Muse's (its covers). The menus rebuild only while
- * there are none; over Muse they close, and Muse walks out (plat_display_changed).
- * The in-game menu holds one too (the paused frame), but lets it go and
- * rebuilds itself: under it the menus close back to it (g_screen_moved), and
- * it opens again on the new screen. */
+/* Rebuild only after screens release their renderer-owned textures. Muse
+ * unwinds to its caller; the game menu releases and reloads its paused frame
+ * using g_screen_moved. */
 static int  g_own_textures;
 static bool g_in_game_menu, g_screen_moved;
 
@@ -5046,13 +5041,9 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		if (sel < 0) sel = 0;
 		if (!rows[sel].live) sel = menu_step_sel(rows, n, sel, +1);
 
-		/* The device's screen changed (an HDMI cable, on the RG ARC-S): built
-		 * again and this menu drawn there, unless a screen under it holds
-		 * textures of its own, which the rebuild would free under it
-		 * (g_own_textures): then this menu closes, and that screen walks out
-		 * on the B plat_input_poll sends while the screen has changed. Under
-		 * the in-game menu, every menu closes back to it, and it rebuilds
-		 * (game_menu). Before the poll, so this menu never gets that B. */
+		/* Handle display changes before polling to avoid synthetic B.
+		 * Unwind texture-owning screens; let game_menu rebuild its
+		 * paused frame, otherwise rebuild here. */
 		if (plat_display_changed()) {
 			if (g_own_textures) return MENU_LEFT_BACK;
 			if (g_in_game_menu) {
@@ -7078,8 +7069,8 @@ static int menu_shelf_width(app *a)
 		bool own  = muse || a->view[i].owner;
 		int  srow = own ? 1 : SM_SORT, show = -1;
 
-		/* RikuGame: Sort By's row in our order, and no Scaling values here
-		 * (src/rikugame_menu.h) */
+		/* RikuGame: locate Sort By in the custom order; shelf Display
+		 * has no Scaling value. */
 		if (rg_menu_on && !own) srow = rg_system_sort_row();
 
 		n = menu_build(a, SCREEN_GAMES, i, rows, &bufs, &heading);
@@ -7338,19 +7329,19 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 			int n, np = 0;
 			const system_cfg *sc = &a->sys.systems[a->sys_cursor];
 
-			/* RikuGame: Controllers >, as the build had it */
+			/* RikuGame: dispatch the custom Controllers row. */
 			dev.rg_pads = plat_pad_options(sc->tag, sc->core, &np) && np > 0;
 			n = sys_menu_system_rows(&dev, ids);
 			sel = sel >= 0 && sel < n ? (int)ids[sel] : SM_ROWS;
 		}
-		/* RikuGame: Controllers opens the 4-Player Adapter, over the shelf,
-		 * saving for the next game (src/rikugame_menu.h) */
+		/* RikuGame: open shelf adapter settings; save for the next
+		 * launch. */
 		if (rg_menu_on && sel == (int)RG_SM_PADS) {
 			if (key == IN_ACCEPT || d > 0) controllers_screen(a, NULL, 0, true);
 			return MENU_STAY;
 		}
-		/* RikuGame: Display opens the in-game Display screen, over the
-		 * shelf, saving for the next game (src/rikugame_menu.h) */
+		/* RikuGame: open Display over the shelf; save for the next
+		 * launch. */
 		if (rg_menu_on && sel == SM_DISPLAY) {
 			if (key == IN_ACCEPT || d > 0) display_screen(a, NULL);
 			return MENU_STAY;
@@ -7438,8 +7429,8 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
 	}
 
-	/* RikuGame: a group row opens its page in the same menu; leaving the menu
-	 * from there (a shelf, power) leaves this one too (src/rikugame_menu.h) */
+	/* RikuGame: open grouped pages in this menu; propagate navigation and
+	 * shutdown exits. */
 	if (sel > PM_ROWS) {
 		if (key == IN_ACCEPT) {
 			int was = rg_menu_page;
@@ -7897,8 +7888,8 @@ static void send_display(app *a, int o)
 
 /* Change the mode, keep it, tell the running game, and take back the rect so
  * the backdrop behind the menu redraws where the game is about to be. */
-/* RikuGame: whether the Display screen is over a paused game, which hears its
- * changes at once, or the shelf, where the next launch sends them */
+/* RikuGame: apply Display changes immediately over a paused game; defer shelf
+ * changes until launch. */
 static bool g_ds_live = true;
 
 static void gm_cycle_display(app *a, int d)
@@ -9634,8 +9625,8 @@ static void synopsis_screen(app *a, const char *title, const char *text,
  * paused game at once; a core may read some only as a game loads, so those show from the
  * game's next start; and HDMI's mode while on a TV. Left, right or A steps a row. Seen once the
  * game is back on: the backdrop is the screen as it was paused. */
-/* RikuGame: a core option row's value now: this system's choice, else a global one,
- * else the core's default (the Display screen's, and the Controllers page's) */
+/* RikuGame: resolve the system setting, then global setting, then descriptor
+ * default. */
 static int opt_current(const system_cfg *s, const plat_opt *o)
 {
 	char key[96], val[64] = "";
@@ -9652,9 +9643,8 @@ static int opt_current(const system_cfg *s, const plat_opt *o)
 	return at;
 }
 
-/* RikuGame: step a core option row by d, keep it for the system, with the options
- * its value sets beside it (plat_opt_value's more), and tell the game when one is
- * paused under this (live); a launch sends them all anyway */
+/* RikuGame: cycle and persist the preset plus companion options; send to
+ * diatom only in live mode. */
 static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, bool live)
 {
 	char key[96];
@@ -9695,8 +9685,8 @@ static void display_screen(app *a, SDL_Texture *bg)
 	int at[16];
 	bool done = false;
 
-	/* RikuGame: from the system menu, over the shelf (bg NULL): saved for the
-	 * next game, nothing sent */
+	/* RikuGame: a NULL background selects shelf mode; persist without
+	 * sending live commands. */
 	g_ds_live = bg != NULL;
 	if (no > 16) no = 16;
 	for (i = 0; i < no; i++) at[i] = opt_current(s, &opt[i]);   /* RikuGame: shared */
@@ -10026,7 +10016,7 @@ typedef struct {
 	gm_bufs      bufs;
 	menu_style   st;
 	bool         resume;
-	int          off_seen;  /* RikuGame: players whose controller is known gone, a bit each */
+	int          off_seen;  /* RikuGame: disconnected-player bitmask. */
 } gm_ctx;
 
 static int gm_menu_build(void *ctx, menu_row *rows, int max,
@@ -10060,10 +10050,8 @@ static void gm_backdrop(app *a, void *ctx)
 /* Power here stops the GAME. The device is not going anywhere, and the wait
  * loop under this menu has to be told or it goes straight back to waiting on
  * a game nobody is running. */
-/* RikuGame: a player's controller going while the menu is up (a DualShock 4
- * switched off by holding PS lets go of it first, which opens the menu, and
- * goes a moment later): the Controllers page, saying whose. Reassigned there,
- * the game goes on. */
+/* RikuGame: watch controller loss while menus are open; Guide release may
+ * open the menu before disconnection arrives. */
 static menu_result gm_frame(app *a, void *ctx)
 {
 	gm_ctx *c = ctx;
@@ -10200,8 +10188,8 @@ static void game_menu(app *a)
 		}
 		g_menu_closing = false;
 		g_in_game_menu = true;
-		/* RikuGame: the game stopped because a player's controller went: the
-		 * Controllers page first, saying whose (local multiplayer) */
+		/* RikuGame: show controller-loss details before the normal
+		 * paused menu. */
 		{
 			int lost = plat_players_lost();
 
@@ -10319,9 +10307,8 @@ static void respawn_resident(app *a)
 	plat_spawn_detached(argv, NULL, P_ROOT);
 }
 
-/* The screen torn down and built again, by the game run without a resident
- * below, and by the main loop and the menus when the device's screen changes
- * (plat_display_changed). Moved here as they were. */
+/* Shared display teardown/rebuild for non-resident games and output changes.
+ * Keep upstream teardown ordering. */
 /* RikuGame: what a rebuild of the screen frees, the contract for anything
  * kept across screens (RIKUGAME.md, "Rebuilding the screen"). Here: the
  * shelves' art and covers still being decoded (free_all_textures), Muse's
@@ -10358,11 +10345,8 @@ static bool video_up(app *a)
 	return true;
 }
 
-/* The device's screen changed (plat_display_changed): the rebuild above, and
- * Muse's Now Playing cover with it, which is kept between visits to Muse and
- * which no teardown frees, so after a rebuild it pointed at a texture of the
- * renderer gone (the in-game menu misbehaved after Muse, 2026-11-02). Never
- * while a Muse screen is open: the callers see to that (g_own_textures). */
+/* Invalidate Muse's retained cover before destroying its renderer. Call only
+ * after active texture-owning screens have unwound. */
 /* RikuGame: the game back after a pause only for the screen's settings
  * (plat_output_paused), as game_menu resumes one: the mute, RESUME, the volume */
 static void output_resume(void)
@@ -11881,7 +11865,7 @@ static void scan_all(app *a)
 {
 	for (int i = 0; i < a->sys.count; i++) {
 		sysview *v = &a->view[i];
-		/* RikuGame: this system's names lists (src/rikugame_names.h) */
+		/* RikuGame: load this system's title mappings. */
 		{
 			char nd[512];
 

@@ -1,24 +1,8 @@
-/* RikuGame: a game's name from a list, where its file name says nothing.
- *
- * Arcade sets are named for the emulator ("sf2.zip"), not for people. Two
- * lists give a shelf's games their names, in NextUI's map.txt form - the
- * file, a tab, the name; a name starting with a dot hides the file:
- *
- * - map.txt in the system's Roms folder, written by the player;
- * - TortOS/res/names/<TAG>.txt, shipped: ARC.txt from FinalBurn Neo's dat
- *   (the workspace's workbench/names/arcade-names.py).
- *
- * map.txt wins, line by line. Only the title changes: box art and saves
- * still go by the file's name. A named game sorts by its name.
- *
- * Hooks in upstream's files, each marked "RikuGame" (RIKUGAME.md): scan_all
- * loads a system's lists before lib_scan; lib_scan asks rg_names_apply for
- * each game; the name orders (library.c, sort.h) sort by rg_sort_key; the
- * generated card sets the part in brackets smaller (ui.c, rg_title_split);
- * the box art scraper looks a listed game's cover up by its name
- * (artscrape.c, rg_names_art), as libretro files arcade covers by title.
- *
- * No SDL here. */
+/* RikuGame title mappings: user map.txt overrides res/names/<TAG>.txt per
+ * entry; a leading dot hides a file. Sort/display by mapped title and look up
+ * covers by sanitized title, while saves and cover storage retain filename
+ * identity. SDL-free; hook locations and source provenance are in
+ * RIKUGAME.md. */
 #ifndef RIKUGAME_NAMES_H
 #define RIKUGAME_NAMES_H
 
@@ -37,10 +21,9 @@ void rg_names_load(const char *shipped_dir, const char *roms_root,
  * rg_names_load was given (scan_all runs before any scrape). */
 void rg_names_reload(const char *roms_root, const char *folder, const char *tag);
 
-/* The name libretro files a listed game's cover under: its listed name with
- * the characters a file name can't hold (& * / : ` < > ? \ | ") as '_', as
- * libretro-thumbnails does. False for a game the lists don't name or hide;
- * its own name is used then. `stem` is the file's name without extension. */
+/* Return the sanitized mapped title for cover lookup. stem excludes the
+ * extension. False means unmapped, hidden or truncated; callers handle
+ * fallback/skip. */
 bool rg_names_art(const char *stem, char *out, size_t n);
 
 /* Whether the lists hide this game (a BIOS set): it has no cover to fetch.
@@ -60,9 +43,8 @@ static inline const char *rg_sort_key(const game_entry *g)
 	return strncmp(g->title, g->name, n) ? g->title : g->name;
 }
 
-/* A title's name and its bracketed rest: "1941: Counter Attack (World
- * 900227)" puts "1941: Counter Attack" in `main` and returns "(World
- * 900227)"; NULL, and the whole title in `main`, when there is none. */
+/* Split trailing bracket metadata from the title. Copy the main title into
+ * main; return the suffix pointer, or NULL if absent. */
 const char *rg_title_split(const char *title, char *main, size_t n);
 
 /* The bracketed part's size on a generated card, in card pixels: about 0.7 of

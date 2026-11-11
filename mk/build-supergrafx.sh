@@ -1,10 +1,7 @@
 #!/bin/sh
-# Build the Beetle SuperGrafx core the RG ARC-S ships: libretro's tree at the
-# commit below, plus patches/mednafen_supergrafx, with plastron's toolchain, into
-# vendor/cores-arcs. The patch is why it isn't the buildbot's (see its header).
-#
-# Needs: docker, git, and plastron's builder image and its work volume with the
-# arcs toolchain built (make arcs in plastron).
+# Build pinned Beetle SuperGrafx plus patches/mednafen_supergrafx into
+# vendor/cores-arcs. Requires Docker, Git and plastron's built ARC-S
+# toolchain/image/volume.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 COMMIT=9c11dcd213
