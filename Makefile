@@ -17,7 +17,7 @@ all: check
 # of good intentions is a plan. A check nobody runs is a check that does not
 # exist, and check-menus was about to join eight others in that state.
 CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
-         check-raset check-xfer check-menus check-controllers check-names check-coreopts check-pads check-artscrape check-artrun check-audioout \
+         check-raset check-xfer check-menus check-controllers check-profiles check-names check-coreopts check-pads check-artscrape check-artrun check-audioout \
          check-db check-stats check-sort check-bt check-ss \
          check-muselib check-musequeue check-museart check-controls check-logpack \
          check-clock
@@ -175,6 +175,18 @@ build-native/menu-check: tools/menu-check.c src/wifi_menu.c src/wifi.c \
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -o $@ \
 	      tools/menu-check.c src/wifi_menu.c src/wifi.c src/sys_menu.c \
 	      src/menu.c src/game_menu.c src/audioout.c src/rikugame_menu.c
+
+# RikuGame: the cores' profiles hold together, against sd/arcs/systems.cfg
+# (src/rikugame_core_profiles.c)
+.PHONY: check-profiles
+check-profiles: build-native/profiles-check
+	@./build-native/profiles-check
+
+build-native/profiles-check: tools/profiles-check.c src/rikugame_core_profiles.c \
+                             src/rikugame_core_profiles.h sd/arcs/systems.cfg FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g $$(pkg-config --cflags sdl2) -Isrc \
+	      -fsanitize=address,undefined -o $@ tools/profiles-check.c src/rikugame_core_profiles.c
 
 # RikuGame: the Controllers page's decisions and rows (src/rikugame_controllers.c)
 .PHONY: check-controllers
