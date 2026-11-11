@@ -1,6 +1,4 @@
-/* RikuGame: see rikugame_controllers.h. Moved from main.c's
- * controllers_screen (2026-11-11, GPT 6.1 Sol review 3.2), each decision as
- * it was there. */
+/* RikuGame: see rikugame_controllers.h. */
 #include <stdio.h>
 #include <string.h>
 

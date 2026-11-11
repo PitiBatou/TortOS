@@ -11,27 +11,27 @@
 
 #include "platform.h"
 
-/* The in-game Options for a system and the core running it, or NULL */
+/* Return the in-game Options for a system and its core, or NULL */
 const plat_opt *rg_core_options(const char *tag, const char *core, int *count);
-/* Its 4-Player Adapter, one row, or NULL */
+/* Return the 4-Player Adapter row for a system and its core, or NULL */
 const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count);
-/* The game starting is listed (res/multitap) with this adapter: "on" (the
- * SNES's Multitap), "team" or "ea" (the Mega Drive's), or "" for none. What
- * the Auto value sets follows. */
+/* Set what Auto selects for the game starting, from its res/multitap listing:
+ * "on" (the SNES's Multitap), "team" or "ea" (the Mega Drive's), or "" for
+ * plain pads. */
 void rg_core_adapter_auto(const char *adapter);
 
-/* The ARC's buttons for a system and core (Diatom's SETMAP), or NULL */
+/* Return the button map for a system and core (Diatom's SETMAP), or NULL */
 const char *rg_core_input_map(const char *tag, const char *core);
 
-/* An option the Display screen shows, or one a value there sets with it:
- * kept per output */
+/* Whether an option is kept per output: one the Display screen shows, or one
+ * a value there sets with it */
 bool rg_core_output_option(const char *name);
-/* What a value of one of those sets with it ("key=value;..."), or NULL */
+/* Return what a value of one of those sets with it ("key=value;..."), or NULL */
 const char *rg_core_value_more(const char *key, const char *value);
-/* A handheld's tag: HDMI starts it at Integer with LCD Grid, not Aspect
- * with Scanlines */
+/* Whether a tag is a handheld's, which HDMI starts at Integer with LCD Grid
+ * rather than Aspect with Scanlines */
 bool rg_core_handheld(const char *tag);
-/* HDMI's starting core options, a system's tag, option and value each */
+/* HDMI's starting core options: a system's tag, option and value each */
 typedef struct { const char *tag, *key, *value; } rg_core_preset;
 int rg_core_hdmi_presets(const rg_core_preset **presets);
 

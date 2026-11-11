@@ -3,7 +3,7 @@
  * steps and ends, the countdown and a cable during it, a lost controller
  * coming back, the shelf's adapter alone, and the effectful reads (a held
  * direction, Back or MENU, the screen changed) asked only when the page
- * used to. No SDL. */
+ * needs them. No SDL. */
 #include <stdio.h>
 #include <string.h>
 

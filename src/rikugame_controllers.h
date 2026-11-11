@@ -1,22 +1,17 @@
-/* RikuGame: the Controllers page's decisions and rows (local multiplayer,
- * RECORDS.md), apart from the screen that draws it. main.c's
- * controllers_screen reads the input and the players, steps the adapter's
- * options and draws; this decides what a frame's input does and what the
- * page shows. No SDL and no app: tools/controllers-check.c (make check)
- * runs it on made-up frames.
+/* RikuGame: decide what each frame of the Controllers page does and what it
+ * shows, apart from main.c's controllers_screen, which reads input and draws.
+ * Without SDL or the app, tools/controllers-check.c can run it on made-up
+ * frames.
  *
- * The page: each player and what plays it, over the paused frame; the
- * controllers connected but not yet joined; the 4-Player Adapter where the
- * system has one; Reassign, which asks each player's controller for Start in
- * turn (player 1's first: Start on the device's own keeps player 1 to it
- * alone), ending after player 4, when every controller has a player, or on
- * Start again from one that has. Opened because a player's controller went
- * (`lost`, a bit each, player 1 the lowest): a line each on top, "lost
- * connection" until it is back, then "is back"; Continue first. Every one
- * back, or Reassign done, it counts down, "Resuming in 3", 2, 1, and the
- * game goes on. "Ext. Cont. Joins As", Player 1 or Player 2,
- * after the adapter, where the device has it: changed, the pads claim
- * afresh. On the shelf (`shelf`): the adapter and that row. */
+ * The page lists each player and their controller, unjoined pads, the
+ * 4-Player Adapter and Ext. Cont. Joins As where the device has them, and
+ * Reassign, which asks each player's controller for Start in turn: the
+ * device's own Start keeps player 1 to it alone, and a second Start from a
+ * controller already given a player ends it. Opened for a lost controller
+ * (`lost`, bit 0 for player 1), it shows a red line until the controller
+ * returns and Continue first. When every lost controller is back, or
+ * Reassign ends, it counts down 3 seconds and resumes. On the shelf
+ * (`shelf`) it shows only the next-launch settings. */
 #ifndef RIKUGAME_CONTROLLERS_H
 #define RIKUGAME_CONTROLLERS_H
 

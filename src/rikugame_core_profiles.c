@@ -1,11 +1,5 @@
-/* RikuGame: the cores' profiles on the RG ARC-S, apart from its hardware
- * (src/device/arcs.c, which hands them to the launcher through plat_options,
- * plat_pad_options, plat_input_map and the per-output hooks): each core's map
- * of the ARC's buttons, its in-game Options, its 4-Player Adapter, which of
- * those the Display screen keeps per output, and what HDMI starts from. Data
- * and lookups, no device: tools/profiles-check.c (make check-profiles) checks
- * the tables hold together. Moved from arcs.c, 2026-11-11 (GPT 6.1 Sol
- * review, 4), as it was. */
+/* RikuGame: see rikugame_core_profiles.h. Kept apart from arcs.c's hardware
+ * so tools/profiles-check.c can hold the tables to systems.cfg. */
 #include <stdio.h>
 #include <string.h>
 
