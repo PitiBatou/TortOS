@@ -9814,6 +9814,9 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 		if (shown_at) {
 			/* Resuming in 3, 2, 1 */
 			if (plat_now_ms() - shown_at >= 3000) return true;
+			/* RikuGame: the screen changed (a cable): resume now, as every
+			 * screen leaves on that B, rather than count on a screen gone */
+			if (a->in.pressed[IN_BACK] && plat_display_changed()) return true;
 			memset(&a->in.pressed, 0, sizeof a->in.pressed);
 		} else if (step < 0) {
 			int what, d = 0;

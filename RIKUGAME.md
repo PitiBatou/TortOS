@@ -104,7 +104,8 @@ reference):
 | The device's screen texture and the HDMI border around the in-game menu | `plat_video_quit` (`src/device/arcs.c`; the border wasn't freed there before 2026-11-11) |
 
 Only the shelf's loop and the menu runner rebuild; other screens leave on the B
-the device sends while the screen has changed. Not under a screen holding textures: Muse (`g_own_textures`) closes
+the device sends while the screen has changed, the Controllers page's 3-2-1
+resume countdown too (it resumes at once). Not under a screen holding textures: Muse (`g_own_textures`) closes
 the menus over it, and the in-game menu (`g_in_game_menu`, `g_screen_moved`)
 drops its paused frame, rebuilds and opens again.
 
