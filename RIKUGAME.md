@@ -7,6 +7,9 @@ cable and per-system button maps), `sd/arcs/launch.sh`, the `arcs` payload
 in `mk/payload.sh`, and a few small changes to shared code, listed below.
 Based on upstream's v2.1.1, and its libretro cores are v2.1.1's own.
 
+Why the ARC-S code is the way it is, with the measurements and sources behind
+each choice, is in [DECISIONS.md](DECISIONS.md).
+
 ## Our own design, where it differs from upstream's
 
 Eric has a clear vision for TortOS, and some of ours differ from it on

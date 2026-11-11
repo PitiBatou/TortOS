@@ -8,7 +8,7 @@
 /* Maps are per system and core: ARC source buttons map to RetroPad targets,
  * including turbo. A device-db map.<TAG>.<core> override wins; a supplied map
  * replaces turbo.<TAG>. Verify mappings against pinned core sources before
- * changing cores (the sources are listed in RIKUGAME.md). */
+ * changing cores (the sources are in DECISIONS.md). */
 static const struct { const char *tag, *core, *map; } input_maps[] = {
 	/* NES and its disk system: A, B -> B, A; turbo B, A */
 	{ "NES",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },

@@ -1,0 +1,143 @@
+# Decisions: TortOS on the RG ARC-S
+
+Why the ARC-S code is the way it is, with the measurement or source behind
+each choice. The code says what it does; this says why the numbers are what
+they are. RIKUGAME.md maps where we differ from upstream; RECORDS.md (outside
+the repos) keeps the full dated history.
+
+## Display
+
+- **The picture is turned on the GPU every frame.** A turned present holds
+  the panel's full 60 fps (measured on this GPU, 2026-10-01).
+- **The first present after the splash is shown twice.** SDL's first frame on
+  a display it did not own at start never reaches the panel: filmed on
+  2026-10-01, the logo went black for exactly one second, the shelf's
+  heartbeat redraw. The frame is still in the texture, so the second showing
+  costs one copy.
+- **HDMI asks for 60 Hz explicitly.** Given only a size, SDL took the first
+  mode of that size: 1080p30 and 720p50 were lit on an LG TV, so half the
+  frames never showed (2026-11-09).
+- **The HDMI cable is read from sysfs, not by probing the TV.** 1000 reads
+  took 70 ms on the device (2026-11-01).
+- **A cable reading must hold for a second.** A plug bounces: the picture and
+  the sound moved back and forth, the sound several times at every change
+  (2026-11-01). A reading after a second or more without one is taken at
+  once: the in-game menu, the first to ask after a game, opened on the old
+  screen otherwise (2026-11-02).
+- **HDMI sound follows the EDID, not the ELD control.** dw-hdmi fills the ELD
+  only while the output is lit, so the copy made at the plug is empty: the
+  sound moved to the TV at the first plug and never again (2026-11-01). The
+  EDID test is the kernel's own, drm_detect_monitor_audio.
+
+## Input
+
+- **Buttons are mapped by the codes each cap sends.** Measured with evtest on
+  2026-10-30: A, B, X, Y send EAST, SOUTH, NORTH, WEST (305, 304, 307, 308).
+  The device tree's own labels have A and B the other way round.
+- **Input nodes are found in one pass, closing none.** Closing an evdev node
+  waits out an RCU grace period, 10 to 50 ms each while the boot is busy; the
+  old scan spent about 190 ms of the boot in close() (2026-10-02).
+- **Built-in devices are matched by name too.** A GameSir pad plugged in at
+  boot took their places (2026-11-08).
+- **No settle wait before input.** The keys come straight from the kernel;
+  the Brick's 350 ms wait caught nothing here (2026-10-02).
+- **MENU is reported when FUNCTION comes up**, unless a volume key came in
+  between, as FUNCTION plus volume is brightness. It costs a tap's length
+  before a menu opens; accepted 2026-10-01.
+
+## Sound
+
+- **The RK817's volume is not inverted.** 0-255, 255 is 0 dB and 0 is -95 dB,
+  0.375 dB a step (read with amixer, 2026-10-01 and 2026-10-30). It has no
+  switch, so 0 is the cut.
+- **The speaker and headphone windows are the Pixel 2's, provisional.** On the
+  Pixel 2 they were set by ear with a game playing, the register stepped over
+  SSH until each end was called:
+  - speaker: full volume comfortable and undistorted, so position 20 is raw
+    255; the floor walked up from raw 140 (148 and 156 too quiet, 164 too
+    quiet beside 172), 172 called right for position 1: about 31 dB, 1.6 dB
+    a press;
+  - headphones (Apple EarPods): raw 244 the top, full volume a step too far;
+    the floor walked down from 172, 6 dB at a time, too loud until raw 76:
+    about 63 dB, 3.3 dB a press. A less sensitive pair will want another
+    floor.
+  As attenuation: speaker 0-87, headphones 11-188. The ARC-S's are still to be
+  set by ear, the speaker's above all, as its amplifier is fed from the
+  headphone outputs.
+- **HDMI's window is a guess to set on a TV:** level 20 at 0 dB, as a TV has
+  its own volume, level 1 at -40 dB.
+- **A USB DAC counts only after it has settled.** Opened at once after a
+  plug-in, it failed with "unable to start PCM stream" (2026-11-07, mid-game).
+
+## Backlight
+
+- **The floor is 17, and the rungs are equal ratios to 255** (about 28% a
+  step, as brightness is perceived in ratios). The device tree's
+  brightness-levels table sends 1 to 17 to the same output, so the Brick's
+  ladder spent four rungs on one brightness (reported 2026-10-02); driving
+  the PWM directly, 1000 ns was black. These are the Pixel 2's; the ARC-S's
+  levels are linear (ROCKNIX patch 0015), so its floor and rungs are still to
+  be checked by eye.
+
+## Button maps
+
+Each map is per system and core, read from the core's own source at the
+commit shipped, as each core puts a console's buttons on different RetroPad
+buttons:
+
+| Core | Buttons | Source |
+|---|---|---|
+| mgba | A = A, B = B | TortOS v2.1.1's |
+| genesis_plus_gx | 6-button: Y = A, B = B, A = C, L = X, X = Y, R = Z, SELECT = MODE; Master System and Game Gear: B = 1, A = 2 | b7e79b3, libretro.c; core/input_hw/input.h |
+| fbneo | columns: bottom B, A, R; top Y, X, L; then R2, L2 | libretro/FBNeo 72af9e23, retro_input.cpp |
+| picodrive | B = B, A = C, X = Y, Y = A, L = X, R = Z | libretro/picodrive 1890c29, platform/libretro/libretro.c |
+| mednafen_supergrafx | A = I, B = II, Y = III, X = IV, L = V, R = VI, L2 = Mode | beetle-supergrafx-libretro 9c11dcd, libretro.cpp |
+| nestopia | A = A, B = B, X and Y its own turbo | libretro/nestopia f1e02d1, libretro/libretro.cpp |
+| gambatte | A = A, B = B | gambatte-libretro 77f2567, libgambatte/libretro/libretro.cpp |
+| snes9x | the SNES's own names | libretro/snes9x fae2fea, libretro/libretro.cpp |
+| mednafen_ngp | B = A, A = B | TortOS v2.1.1's, a50d5ac, libretro.c |
+| pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
+
+## Controllers
+
+- **A pad's key includes its unique id.** Two DualShock 4s were one key and
+  shared a player without it.
+- **A pad seen twice keeps one player.** A Bluetooth pad reconnecting can be
+  open twice for a moment; a DualShock 4 ended on players 2 and 3
+  (2026-11-08).
+- **Sensor and touchpad halves are not pads.** SDL lists a DualShock 4's
+  motion sensors and touchpad as pads of their own, two entries each.
+- **A pad that went while paused is not reported on resume.** The menu
+  showed it already, and the report was stale for a pad since reassigned
+  (2026-11-08).
+- **No 4-player adapter on the 32X:** none of its 40 games plays four. No
+  Auto on the Sega CD: there is no list for it.
+
+## Defaults
+
+- **Overlays on the panel are on until chosen otherwise:** the first by name
+  that is not Int., Glow or Dark Grey. On HDMI, none until chosen.
+- **The add-on shelves and arcade share their console's CRT overlays**,
+  though many arcade games are vertical.
+- **HDMI starts consoles and arcade at Aspect with Scanlines, handhelds at
+  Integer with LCD Grid**, with the core options in rikugame_core_profiles.c.
+- **Console Logos replace Plain Jane and Fancy Pants**, EU first, so an
+  unknown or removed set's setting lands on it.
+
+## Wired transfer and Bluetooth
+
+- **Down To The Wire follows usb0's carrier and the cable's power.** Turning
+  Wi-Fi off leaves an address on wlan0, so going by it, Down To The Wire never
+  came (2026-11-02).
+- **Bluetooth is always reported as present; hci0 means on.** plastron's stop
+  removes hci0, and a test for it hid the menu once Bluetooth was off, so it
+  couldn't be turned on again (2026-11-01).
+
+## Start-up (sd/arcs/launch.sh)
+
+- **Few process starts before the launcher.** Each is 5 to 15 ms on this CPU
+  while the boot runs; they added up to 93 ms (2026-10-01).
+- **Old logs are shifted in the background.** In line, the renames took 260
+  ms of the boot on TrimUI's firmware (2026-10-02).
+- **Mesa's shader cache is on the card, capped at 64 MB** (its default limit
+  is 1 GB), as the root is read-only.
