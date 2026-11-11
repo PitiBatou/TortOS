@@ -11,45 +11,10 @@
 
 #include "rikugame_core_profiles.h"
 
-/* Each game gets its own console's pad, laid out where that pad had its
- * buttons, rather than the ARC's labels: TortOS's menus keep the labels. The
- * ARC's face buttons are A B C along the bottom and X Y Z above, so on a
- * two-button console A (left) is the pad's left button, B its right one, and
- * the turbo above each (X over A, Y over B) fires the button below it.
- *
- * A map is Diatom's (SETMAP): ARC button : RetroPad button, where the ARC's
- * buttons are Diatom's a b c x y z l1 r1 l2 r2 (its port/arcs.c) and the
- * targets are RetroPad names. Two sources on one target fire for either.
- * Which RetroPad button is which console button is each CORE's choice, so a
- * map is per system AND core, checked in the core's own source at the commit
- * shipped (TortOS v2.1.1's cores, 2026-10-31):
- *
- *   mgba                 A = A, B = B (TortOS v2.1.1's)
- *   genesis_plus_gx      6-button: Y = A, B = B, A = C, L = X, X = Y, R = Z,
- *                        SELECT = MODE (b7e79b3, libretro.c); the Master
- *                        System and Game Gear: B = button 1, A = button 2
- *                        (INPUT_B is INPUT_BUTTON1, core/input_hw/input.h)
- *   fbneo                columns: bottom row B, A, R, top row Y, X, L, then R2, L2
- *                        (libretro/FBNeo 72af9e23, retro_input.cpp, its classic pad)
- *   picodrive            B = B, A = C, X = Y, Y = A, L = X, R = Z (libretro/picodrive
- *                        1890c29, platform/libretro/libretro.c's descriptors)
- *   mednafen_supergrafx  A = I, B = II, Y = III, X = IV, L = V, R = VI, L2 = Mode
- *                        (libretro/beetle-supergrafx-libretro 9c11dcd, libretro.cpp)
- *   nestopia             A = A, B = B, X and Y its own turbo (libretro/nestopia
- *                        f1e02d1, libretro/libretro.cpp)
- *   gambatte             A = A, B = B (libretro/gambatte-libretro 77f2567,
- *                        libgambatte/libretro/libretro.cpp)
- *   snes9x               the SNES's own names (libretro/snes9x fae2fea,
- *                        libretro/libretro.cpp)
- *   mednafen_ngp         B = A, A = B (TortOS v2.1.1's, a50d5ac, libretro.c)
- *   pcsx_rearmed         B = Cross, A = Circle, X = Triangle, Y = Square
- *                        (libretro/pcsx_rearmed 7b0e8f8, frontend/libretro.c)
- *
- * A core added or swapped in needs its own line here, from its source: a
- * system's map is never assumed to suit another core. A player can override
- * one with "map.<TAG>.<core>" in the device's database. Where a map is
- * given, the system's turbo map (turbo.<TAG>, which assumes the Pixel 2's
- * buttons) is not sent: the turbo is in the map. */
+/* Maps are per system and core: ARC source buttons map to RetroPad targets,
+ * including turbo. A device-db map.<TAG>.<core> override wins; a supplied map
+ * replaces turbo.<TAG>. Verify mappings against pinned core sources before
+ * changing cores (the sources are listed in RIKUGAME.md). */
 static const struct { const char *tag, *core, *map; } input_maps[] = {
 	/* NES and its disk system: A, B -> B, A; turbo B, A */
 	{ "NES",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },
@@ -84,7 +49,7 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "ARC",  "fbneo",             "a:b,b:a,c:r1,x:y,y:x,z:l1" },
 };
 
-/* The in-game Options (Bap, 2026-11-07): a few of each core's options, keys and values
+/* The in-game Options: a few of each core's options, keys and values
  * from each core's libretro_core_options.h at the commit shipped. */
 #define V(v, l) { v, l, NULL }
 static const plat_opt_value ov_mgba_cc[]     = { V("OFF", "Off"), V("GBA", "On") };
@@ -101,10 +66,9 @@ static const plat_opt_value ov_gb_cc[]       = { V("GBC only", "On"), V("disable
 static const plat_opt_value ov_gb_blend[]    = { V("disabled", "Off"), V("mix", "Simple"),
                                                  V("lcd_ghosting", "LCD Ghosting"),
                                                  V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
-/* The Game Boy's Palette (Bap, 2026-11-07): Gambatte's colorization, and with
- * "internal" one of its own palettes, by its Internal Palette option, which for a
- * pack's palette names the pack and that pack's option the palette. One row under
- * a key of the launcher's own, each value setting the two or three it needs. */
+/* A palette preset expands into Gambatte colorization, internal-palette and
+ * optional palette-pack settings; persist the preset under a launcher-only
+ * key. */
 #define GB_COLOR(c) "gambatte_gb_colorization=" c
 #define GB_OWN(p)   GB_COLOR("internal") ";gambatte_gb_internal_palette=" p
 #define GB_PACK(p, k, v) GB_OWN(p) ";gambatte_gb_palette_" k "=" v
@@ -129,11 +93,8 @@ static const plat_opt_value ov_snes_ntsc[]   = { V("disabled", "Off"), V("compos
 static const plat_opt_value ov_gpgx_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
                                                  V("svideo", "S-Video"), V("rgb", "RGB"),
                                                  V("monochrome", "Monochrome") };
-/* Crops (Bap, 2026-11-07), from the same files: Snes9x's Crop Overscan (default ~8
- * pixels top and bottom; 12 and 16 left out), Genesis Plus GX's Hide Master System
- * Side Borders (the blank column many games leave on the left), and Nestopia's four
- * Mask Overscan options (0-15 each; default 8 top and bottom, 0 at the sides) as one
- * row of three, kept under a key of the launcher's own */
+/* Expose selected core crop options. Nestopia's preset expands to four edge-
+ * mask settings; preserve the shipped core defaults. */
 static const plat_opt_value ov_snes_crop[]   = { V("disabled", "Off"), V("enabled", "8 px"),
                                                  V("auto", "Auto") };
 static const plat_opt_value ov_sms_border[]  = { V("disabled", "Off"), V("left border", "Left"),
@@ -179,15 +140,10 @@ static const plat_opt opts_gpgx[] = {
 	{ "genesis_plus_gx_left_border", "Hide Side Borders", "disabled", N(ov_sms_border), ov_sms_border },
 };
 
-/* RikuGame: the 4-Player Adapter (Bap, 2026-11-08), on the Controllers page and the
- * system menu's Controllers: each core's own, from its source at the commit shipped.
- * Nestopia and PCSX ReARMed have it as an option, Beetle SuperGrafx's on by default;
- * Snes9x and Genesis Plus GX as a device on a port, sent as `rikugame_port<N>` with
- * the core's libretro device id (diatom's src/rikugame_ports.h): Snes9x's Multitap,
- * (1 << 8) | JOYPAD on port 1, players 2 to 5 on ports 1 to 4; Genesis Plus GX's
- * 3-button Team Player, RETRO_DEVICE_SUBCLASS(JOYPAD, 5), on port 0, players 1 to 4
- * on ports 0 to 3, and EA 4-Way Play, SUBCLASS(JOYPAD, 3), on both. Not the 32X: no
- * game of its 40 plays four (Bap). */
+/* RikuGame: adapter presets use core options or rikugame_port<N> device IDs,
+ * depending on the core. Device values must match the pinned core
+ * definitions; see diatom/src/rikugame_ports.h. No 32X: none of its games
+ * plays four. */
 #define V(v, l) { v, l, NULL }
 static const plat_opt_value pv_nes[]  = { V("auto", "Auto"), V("ntsc", "Four Score"),
                                           V("famicom", "Famicom") };
@@ -225,7 +181,7 @@ static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On"
 static const plat_opt pads_nes[]  = { { "nestopia_select_adapter", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
 static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter", "auto", N(pv_snes), pv_snes } };
 static const plat_opt pads_md[]   = { { "rikugame_md_tap", "4-Player Adapter", "auto", N(pv_md), pv_md } };
-/* The Sega CD has no list (Bap, 2026-11-10): no Auto */
+/* No Auto for the Sega CD: res/multitap has no list for it */
 static const plat_opt pads_scd[]  = { { "rikugame_md_tap", "4-Player Adapter", "off", N(pv_md) - 1, pv_md + 1 } };
 static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce } };
 static const plat_opt pads_ps[]   = { { "pcsx_rearmed_multitap", "4-Player Adapter", "disabled", N(pv_ps), pv_ps } };
@@ -298,7 +254,7 @@ bool rg_core_output_option(const char *name)
 	return false;
 }
 
-/* What HDMI starts from (Bap, 2026-11-09): no overlay; consoles and arcade
+/* What HDMI starts from: no overlay; consoles and arcade
  * at Aspect with Scanlines, handhelds at Integer with LCD Grid; and these
  * core options. Values as in the option tables above. */
 static const char *const out_handheld[] = { "GB", "GBC", "GBA", "GG", "NGP", "NGPC" };

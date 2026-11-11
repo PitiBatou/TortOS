@@ -285,8 +285,8 @@ bool plat_output_default(const char *key, char *out, size_t n);
  * through add(tag, "option=value"), for the list sent at launch; the
  * device's others come from library.db as before. None by default. */
 void plat_output_coreopts(void (*add)(const char *tag, const char *kv));
-/* The overlay chosen for a system, as the in-game menu shows it ("Off"), or NULL
- * when there is nothing to offer: none in its folder for this output. */
+/* Current overlay label, including Off; NULL when unavailable on this output
+ * or system. */
 const char *plat_overlay_label(const char *tag);
 /* The longest label this system's row can show, for the menu's width. */
 const char *plat_overlay_widest(const char *tag);
@@ -299,9 +299,8 @@ void plat_overlay_apply(const char *tag);
  * sent the new screen's settings, resumes it without the menu. False by
  * default, and when a controller went too (the menu says whose). */
 bool plat_output_paused(void);
-/* HDMI's mode as the in-game menu shows it, or NULL when there is no choice to
- * offer: not on HDMI, or the screen has only one of the modes. Stepping takes
- * the next and asks for the screen to be built again (plat_display_changed). */
+/* Current HDMI mode label, or NULL without a choice. Stepping requests
+ * display rebuild through plat_display_changed. */
 const char *plat_hdmi_mode_label(void);
 void plat_hdmi_mode_step(void);
 

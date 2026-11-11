@@ -9618,13 +9618,10 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 	free(rows);
 }
 
-/* Display, one level down from the in-game menu: everything about how the game looks,
- * in the order it is decided. The overlay first, as it sets the space; Scaling, hidden
- * while an overlay sets the size; the Filter; then the core's own picture options
- * (plat_options), each saved as coreopt.<tag>.<key> like any core option and sent to the
- * paused game at once; a core may read some only as a game loads, so those show from the
- * game's next start; and HDMI's mode while on a TV. Left, right or A steps a row. Seen once the
- * game is back on: the backdrop is the screen as it was paused. */
+/* Display orders overlay, scaling, shader, core options and HDMI mode. Hide
+ * scaling when the overlay owns the rect. Save per-tag core options; send
+ * live changes to the paused game. Some options take effect only on a later
+ * core load. */
 /* RikuGame: resolve the system setting, then global setting, then descriptor
  * default. */
 static int opt_current(const system_cfg *s, const plat_opt *o)
@@ -9744,13 +9741,11 @@ static void display_screen(app *a, SDL_Texture *bg)
 	}
 }
 
-/* RikuGame: the in-game Controllers page (local multiplayer, RECORDS.md).
- * What a frame's input does and what the page shows are
- * rikugame_controllers.c's (tested by make check); this reads the input and
- * the players, steps the adapter's options and draws. True: the game is to
- * resume. `lost`, players whose controller went (a bit each, player 1 the
- * lowest), when the page opened for that. `shelf`: from the system menu, the
- * adapter alone, over the shelf, kept for the next game. */
+/* RikuGame: run the in-game Controllers page: read input and players, step
+ * the adapter, draw. rikugame_controllers.c decides what each frame does.
+ * lost uses player bits with bit 0 for player 1. Returns true when the game
+ * should resume. shelf shows only the next-launch settings: the adapter and
+ * Ext. Cont. Joins As. */
 _Static_assert(RG_CTL_KEY == PLAT_PLAYER_KEY && RG_CTL_TEXT == PLAT_PLAYER_TEXT,
                "rikugame_controllers.h's sizes are platform.h's");
 

@@ -1,32 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The Anbernic RG ARC-S: src/device/pixel2.c made over, as the two are the
- * same system on the same kind of board. A 640x480 panel that is physically
- * 480x640 portrait and mounted turned - the other way round from the Pixel
- * 2's - buttons read straight from the kernel, the RK817 codec, a sysfs
- * backlight and battery, and Wi-Fi on the board. Its system is plastron:
- * mainline Linux, Panfrost, SDL2 drawing through KMS.
- *
- * What differs from the Pixel 2 is marked where it is: the turn
- * (show_screen), the buttons (keymap, MODE as FUNCTION), the sound card,
- * found by name (mixer_open), a volume each for the speaker, headphones, HDMI
- * and a USB DAC, the battery shown on screen rather than on
- * lights (plastron's batleds owns those), and the cable. Measurements quoted
- * from the Pixel 2 are marked as its; the ARC-S's volume windows and backlight
- * rungs are still the Pixel's.
- *
- * TortOS draws exactly as it does on the Brick, at 1024x768 landscape, into an
- * offscreen texture; plat_present scales that to 640x480 and turns it onto the
- * panel. Measured on this GPU 2026-10-01: a turned present holds the panel's
- * full 60 fps. With an HDMI cable in the picture goes there instead, unturned,
- * scaled to a 4:3 frame in the HDMI mode with black either side, and the panel
- * goes dark (hdmi_find); Diatom's port/arcs.c makes the same choice by the
- * same rule, so a game comes up on the screen the shelf is on. A cable put in
- * or taken out at the shelf builds the screen again on the other one
- * (plat_display_changed); during a game Diatom follows it itself.
- *
- * The display is shared with Diatom by passing DRM master:
- * device_display_release before a game presents, device_display_take when the
- * launcher has the screen back. */
+/* ARC-S backend for plastron: render TortOS at 1024x768, rotate clockwise
+ * onto the 640x480 panel, or scale unrotated into HDMI's 4:3 frame. Match
+ * diatom's output selection and exchange DRM master at handover. Input and
+ * RK817 controls are discovered by name; the speaker, headphones, HDMI and a
+ * USB DAC keep independent volumes. Volume and backlight calibration is
+ * inherited from the Pixel 2. */
 #include "audioout.h"
 #include "bt_menu.h"
 #include "db.h"
@@ -416,10 +394,8 @@ bool plat_video_init(void)
 		fprintf(stderr, "window: %s\n", SDL_GetError());
 		return false;
 	}
-	/* RikuGame: on HDMI, the size at 60 Hz. Given only a size, SDL took the
-	 * first mode of that size at or above the rate already lit, and a TV
-	 * offers several (1080p at 24 to 120 Hz): 1080p30 and 720p50 were lit,
-	 * and the TV showed every other frame. diatom keeps this mode. */
+	/* RikuGame: request 60 Hz explicitly; SDL's size-only selection can
+	 * choose a slower timing that diatom then inherits. */
 	if (on_hdmi) {
 		SDL_DisplayMode want = { 0, hdmi_w, hdmi_h, 60, NULL };
 
@@ -940,12 +916,10 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 }
 #undef N
 
-/* RikuGame: local multiplayer's players, from what diatom's port wrote
- * (PADS_FILE, its format in arcs_pads_rules.h). Whether each pad is there is this
- * side's own look (pads_has_key): while the game is paused, diatom's port
- * looks at nothing. Player 1 is always the device's own controls, with the pad
- * that joined them. off, if not NULL, takes the players whose pad is gone, a
- * bit each (player 1 the lowest). Nothing when no controller is connected and none claimed. */
+/* RikuGame: read claimed players from PADS_FILE and verify current
+ * connectivity locally while diatom is paused. Player 1 includes built-in
+ * controls. off uses bit 0 for player 1; no claims or controllers produces no
+ * rows. */
 static int players_read(char (*rows)[2][PLAT_PLAYER_TEXT], int max, int *off)
 {
 	char name[4][PLAT_PLAYER_TEXT] = { "" }, key[PADS_KEY];
@@ -1062,9 +1036,8 @@ int plat_players_lost(void)
 	return mask;
 }
 
-/* For diatom's port (PADS_ASSIGN, its format in arcs_pads_rules.h), which
- * takes it within a second of the game running again; PADS_FILE written now
- * too, so the page and the menu's count say so at once */
+/* Publish assignments for diatom to consume after resume, and update
+ * PADS_FILE immediately so menu state reflects the change. */
 void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 {
 	FILE *f = fopen(PADS_ASSIGN ".new", "w"), *g;
@@ -1184,7 +1157,7 @@ static void overlays_read(const char *tag, int out)
 			if (!strcmp(l->names[i], name)) l->at = i;
 		return;
 	}
-	/* RikuGame: never chosen on HDMI: none (Bap, 2026-11-09) */
+	/* RikuGame: no HDMI overlay until one is chosen */
 	if (out) return;
 	/* Default unset systems to the first standard overlay, excluding
 	 * Int., Glow and Dark Grey variants. A saved empty value means Off. */
@@ -1492,38 +1465,11 @@ struct px_ctl_elem_info {
 #define PX_CTL_ELEM_UNLOCK _IOW('U', 0x15, struct px_ctl_elem_id)
 
 
-/* The RK817's "Master Playback Volume": 0-255 on both channels, NOT inverted -
- * 255 is 0 dB and 0 is -95 dB, read with amixer 2026-10-01. It has no switch,
- * so 0 is the cut. Speaker or headphones is, on the ARC-S, the "Internal
- * Speakers Switch", which the system's jackswitch daemon drives.
- *
- * The windows below are the Pixel 2's, a starting guess: the ARC-S's are
- * still to be set by ear, the speaker's above all, as its amplifier is fed
- * from the headphone outputs. Diatom's port/arcs.c holds the same numbers.
- *
- * On the Pixel 2 they were set by ear, as the Brick's were: a game playing,
- * the register stepped over SSH until Eric called each end.
- *
- * Speaker: full volume is comfortable and does not distort, so position 20 is
- * raw 255. The floor was walked up from the old guess (raw 140, too quiet):
- * 148 and 156 too quiet, 164 too quiet beside 172, and 172 called right for
- * position 1. About 31 dB, so about 1.6 dB a press.
- *
- * Headphones (Apple EarPods): walked up from quiet to the most wanted - full
- * volume was a step too far, raw 244 is the top. The floor was walked down
- * from 172, 6 dB at a time, everything too loud until raw 76. About 63 dB,
- * 3.3 dB a press; EarPods are efficient, and a less sensitive pair will want
- * a different floor, as on the Brick.
- *
- * The constants are the windows that put positions 1 and 20 exactly on those
- * raw values with aout_level_to_raw's rounding: speaker 0-87, headphones
- * 11-188, in attenuation.
- *
- * Kept as ATTENUATION from 255, so the shared aout_level_to_raw - written for
- * the Brick's inverted register, loud end low - lays the positions out with
- * the same rounding. Diatom's Pixel port uses the same numbers and the same
- * arithmetic: a level that crosses the socket has to mean the same thing on
- * both sides. Change one, change the other. */
+/* RK817 volume is non-inverted: raw 255 is 0 dB; raw 0 is minimum gain and
+ * acts as mute. jackswitch selects speaker or headphones. The attenuation
+ * windows are the Pixel 2's, provisional on the ARC-S: speaker 0-87,
+ * headphones 11-188. Keep values and rounding identical to
+ * diatom/port/arcs.c. */
 #define GAIN_CTL      "Master Playback Volume"
 #define GAIN_RAW_MAX  255
 #define SPK_ATT_TOP   0      /* attenuation at position 20 */

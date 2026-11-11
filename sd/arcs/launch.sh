@@ -62,12 +62,8 @@ BLUETOOTH=0
 BOOT_ENV=$USERDATA_PATH/boot.env
 [ -f "$BOOT_ENV" ] && . "$BOOT_ENV"
 
-# Wi-Fi on, as the Brick does at boot, when it was left on and wlan0 is there
-# (wifi_follow, below): the supplicant rejoins a saved network by itself,
-# and once it has, the DHCP client, started exactly as src/wifi.c starts it
-# (the same PID file, no -q, so it stays and renews the lease), so TortOS
-# finds it running rather than starting a second. /etc/init.d/wpa_supplicant
-# stops it with Wi-Fi.
+# When Wi-Fi is enabled, rejoin saved networks and start a persistent
+# renewing DHCP client using src/wifi.c's PID file to prevent duplicates.
 WPA_SOCK=/var/run/wpa_supplicant
 DHCP_PID=/var/run/udhcpc.wlan0.pid
 wifi_on() {
