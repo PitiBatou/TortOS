@@ -1598,8 +1598,28 @@ static void overlay_write(const char *tag, int out)
 
 void plat_overlay_apply(const char *tag)
 {
+	FILE *f;
+
 	overlay_write(tag, 0);
 	overlay_write(tag, 1);
+	/* RikuGame: which screen the settings now sent (send_display, at each
+	 * launch and each resend) are for: Diatom's port, following a cable
+	 * during play, pauses for the other screen's only when it differs
+	 * (plat_output_paused) */
+	if ((f = fopen("/tmp/arcs-settings-output.new", "w"))) {
+		fprintf(f, "%d\n", on_hdmi ? 1 : 0);
+		fclose(f);
+		rename("/tmp/arcs-settings-output.new", "/tmp/arcs-settings-output");
+	}
+}
+
+/* RikuGame: Diatom's port paused the game for the cable (/tmp/arcs-output-moved,
+ * written before its MENU tap). Not when a player's controller went too: then
+ * the menu opens, saying whose. */
+bool plat_output_paused(void)
+{
+	if (unlink("/tmp/arcs-output-moved") != 0) return false;
+	return access(PADS_LOST, F_OK) != 0;
 }
 
 void plat_overlay_step(const char *tag, int d)

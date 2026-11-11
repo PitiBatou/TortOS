@@ -305,6 +305,11 @@ const char *plat_overlay_widest(const char *tag);
 void plat_overlay_step(const char *tag, int d);
 /* Tell the game this system's overlay: before each game and each change. */
 void plat_overlay_apply(const char *tag);
+/* RikuGame: the game paused only so the settings could follow the screen (a
+ * cable during play, on the RG ARC-S): true once, and the launcher, having
+ * sent the new screen's settings, resumes it without the menu. False by
+ * default, and when a controller went too (the menu says whose). */
+bool plat_output_paused(void);
 const char *plat_hdmi_mode_label(void);
 void plat_hdmi_mode_step(void);
 

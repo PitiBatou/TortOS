@@ -5004,6 +5004,7 @@ static void video_down(app *a);
 static bool video_up(app *a);
 static bool screen_moved(app *a);
 static void output_resend(app *a);   /* RikuGame */
+static void output_resume(void);     /* RikuGame */
 /* Screens open that hold textures of their own, which a rebuild of the screen
  * would free under them: Muse's (its covers). The menus rebuild only while
  * there are none; over Muse they close, and Muse walks out (plat_display_changed).
@@ -10361,6 +10362,19 @@ static bool video_up(app *a)
  * which no teardown frees, so after a rebuild it pointed at a texture of the
  * renderer gone (the in-game menu misbehaved after Muse, 2026-11-02). Never
  * while a Muse screen is open: the callers see to that (g_own_textures). */
+/* RikuGame: the game back after a pause only for the screen's settings
+ * (plat_output_paused), as game_menu resumes one: the mute, RESUME, the volume */
+static void output_resume(void)
+{
+	int vol = plat_volume_get();
+
+	plat_resident_quiet(musec_playing());
+	plat_resident_line("SETMUTE\ton=%d", plat_muted() ? 1 : 0);
+	plat_resident_line("RESUME");
+	if (vol >= 0)
+		plat_resident_line("SETLEVEL\tkind=volume\tindex=%d\tcount=%d", vol, PLAT_VOL_MAX + 1);
+}
+
 /* RikuGame: the cable moved under a paused game: the game takes the new
  * output's display settings and core options (src/rikugame_output.h) */
 static void output_resend(app *a)
@@ -10645,6 +10659,12 @@ static void launch(app *a)
 					if (plat_display_changed()) {
 						if (!screen_moved(a)) return;
 						output_resend(a);   /* RikuGame */
+					}
+					/* RikuGame: paused only for the new screen's
+					 * settings, just sent: back to the game */
+					if (plat_output_paused()) {
+						output_resume();
+						continue;
 					}
 					game_menu(a);
 					continue;

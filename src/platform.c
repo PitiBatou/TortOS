@@ -337,6 +337,8 @@ __attribute__((weak)) void plat_overlay_apply(const char *tag)
 	(void)tag;
 }
 
+__attribute__((weak)) bool plat_output_paused(void) { return false; }
+
 __attribute__((weak)) const char *plat_hdmi_mode_label(void)
 {
 	return NULL;
