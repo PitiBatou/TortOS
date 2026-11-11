@@ -9793,7 +9793,7 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 
 	if (nopt > RG_CTL_OPTS) nopt = RG_CTL_OPTS;
 	for (i0 = 0; i0 < nopt; i0++) oat[i0] = opt_current(sys, &opt[i0]);
-	rg_ctl_open(&c, lost, shelf, nopt);
+	rg_ctl_open(&c, lost, shelf, nopt, plat_pads_first());
 
 	while (!done && !want_quit && a->running) {
 		menu_row rows[RG_CTL_ROWS];
@@ -9821,6 +9821,7 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 		if (r.what == RG_CTL_LEAVE) done = true;
 		if (r.what == RG_CTL_OPTION) opt_step(sys, &opt[r.opt], &oat[r.opt], r.dir, !shelf);
 		if (r.what == RG_CTL_ASSIGN) plat_players_assign(c.keys, r.count);
+		if (r.what == RG_CTL_FIRST)  plat_pads_first_set(c.first);
 		if (r.clear_pressed) memset(&a->in.pressed, 0, sizeof a->in.pressed);
 
 		if (c.step < 0 && !shelf) n = plat_players(text, 4);

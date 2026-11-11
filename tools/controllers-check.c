@@ -54,13 +54,16 @@ static bool row(int i, const char *label, const char *value)
 	       (value ? rows[i].value && !strcmp(rows[i].value, value) : !rows[i].value);
 }
 
-static void fresh(int lost, bool shelf, int nopt)
+static void fresh_first(int lost, bool shelf, int nopt, int first)
 {
 	memset(&fx, 0, sizeof fx);
 	memset(&in, 0, sizeof in);
-	rg_ctl_open(&c, lost, shelf, nopt);
+	rg_ctl_open(&c, lost, shelf, nopt, first);
 	np = nu = 0;
 }
+
+/* Without "Ext. Cont. Joins As", as on a device without it */
+static void fresh(int lost, bool shelf, int nopt) { fresh_first(lost, shelf, nopt, 0); }
 
 int main(void)
 {
@@ -198,6 +201,34 @@ int main(void)
 	frame(10);
 	CHECK(row(0, "8BitDo Lite 2", "Not joined") && row(1, "Press a button in game to join", NULL) &&
 	      row(2, "Reassign", NULL) && sel == 2, "a pad not joined, and how to join");
+
+	/* Ext. Cont. Joins As: after the adapter, before Reassign */
+	fresh_first(0, false, 1, 1);
+	frame(10);
+	CHECK(k == 3 && row(1, "Ext. Cont. Joins As", "Player 1") && row(2, "Reassign", NULL),
+	      "the row after the adapter: %d rows", k);
+	fx.dir[RG_CTL_DOWN] = true;
+	frame(20);
+	CHECK(sel == 1, "Down: on it");
+	in.accept = true;
+	r = frame(30);
+	CHECK(r.what == RG_CTL_FIRST && c.first == 2 && row(1, "Ext. Cont. Joins As", "Player 2"),
+	      "A: Player 2");
+	fx.dir[RG_CTL_LEFT] = true;
+	r = frame(40);
+	CHECK(r.what == RG_CTL_FIRST && c.first == 1, "Left: back to Player 1");
+	fx.dir[RG_CTL_RIGHT] = true;
+	r = frame(50);
+	CHECK(r.what == RG_CTL_FIRST && c.first == 2, "Right: Player 2");
+	fresh_first(0, true, 1, 2);
+	frame(10);
+	CHECK(k == 2 && row(1, "Ext. Cont. Joins As", "Player 2") && !row(2, "Reassign", NULL),
+	      "on the shelf too, without Reassign");
+	fresh_first(1 << 1, false, 0, 1);
+	in.off = 1 << 1;
+	frame(10);
+	CHECK(row(k - 3, "Continue", NULL) && row(k - 2, "Ext. Cont. Joins As", "Player 1") &&
+	      sel == k - 3, "a lost controller: Continue first, still");
 
 	if (fails) { printf("%d Controllers page check(s) failed\n", fails); return 1; }
 	printf("ok: the Controllers page (choosing, Reassign, countdown, lost, shelf)\n");

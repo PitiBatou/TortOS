@@ -272,6 +272,12 @@ bool plat_pad_gone_note(char *msg, size_t n);
 void plat_game_starting(const char *tag, const char *rom);
 /* How many controllers are connected, the device's own not counted */
 int  plat_pads_connected(void);
+/* RikuGame: the Controllers page's "Ext. Cont. Joins As": 1 (the
+ * first external controller pressed joins player 1, beside the device's own)
+ * or 2 (player 2: the device alone is player 1); 0 where there is no such
+ * row. Set: kept, and told to the game. None by default. */
+int  plat_pads_first(void);
+void plat_pads_first_set(int player);
 /* Who is which player now: keys[0] the controller joining the device's own as
  * player 1 ("" for none), keys[1] to [n-1] players 2 on; the game takes it
  * when it runs again */

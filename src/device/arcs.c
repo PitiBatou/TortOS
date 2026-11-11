@@ -893,12 +893,40 @@ static bool mt_rom_crc(const char *rom, uint32_t *crc)
 	return ok;
 }
 
+/* RikuGame: "Ext. Cont. Joins As", kept on the device and told
+ * to diatom's port by PADS_FIRST (arcs_pads_rules.h), which it reads at its
+ * first game and once a second after */
+int plat_pads_first(void)
+{
+	char v[8] = "1";
+
+	db_get_str(db_dev(), "pads.first", v, sizeof v, NULL);
+	return pads_rule_first(v);
+}
+
+static void pads_first_tell(int player)
+{
+	FILE *f = fopen(PADS_FIRST ".new", "w");
+
+	if (!f) return;
+	fprintf(f, "%d\n", player);
+	fclose(f);
+	rename(PADS_FIRST ".new", PADS_FIRST);
+}
+
+void plat_pads_first_set(int player)
+{
+	db_set_str(db_dev(), "pads.first", player == 2 ? "2" : "1");
+	pads_first_tell(player == 2 ? 2 : 1);
+}
+
 void plat_game_starting(const char *tag, const char *rom)
 {
 	char path[160], line[192];
 	uint32_t crc;
 	FILE *f;
 
+	pads_first_tell(plat_pads_first());   /* RikuGame: before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';
 	rg_core_adapter_auto("");
 	if (strcmp(tag, "SFC") && strcmp(tag, "MD")) return;

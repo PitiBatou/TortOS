@@ -14,7 +14,9 @@
  * (`lost`, a bit each, player 1 the lowest): a line each on top, "lost
  * connection" until it is back, then "is back"; Continue first. Every one
  * back, or Reassign done, it counts down, "Resuming in 3", 2, 1, and the
- * game goes on. On the shelf (`shelf`): the adapter alone. */
+ * game goes on. "Ext. Cont. Joins As", Player 1 or Player 2,
+ * after the adapter, where the device has it: changed, the pads claim
+ * afresh. On the shelf (`shelf`): the adapter and that row. */
 #ifndef RIKUGAME_CONTROLLERS_H
 #define RIKUGAME_CONTROLLERS_H
 
@@ -32,12 +34,14 @@ typedef struct {
 	int lost;              /* players whose controller went, when it opened */
 	bool shelf;            /* from the system menu: the adapter alone */
 	int nopt;              /* the adapter's options, up to RG_CTL_OPTS */
+	int first;             /* Ext. Cont. Joins As: 1, 2, or 0: no row */
 	int step;              /* the player asked for, or -1: not reassigning */
 	int act;               /* the row chosen, of the ones that do something */
 	unsigned shown_at;     /* counting down since, or 0 */
 	char keys[4][RG_CTL_KEY], names[4][RG_CTL_TEXT];  /* Reassign's answers */
 	/* the rows' text, kept for as long as the rows point at it */
 	char notes[4][RG_CTL_TEXT], val[4][RG_CTL_TEXT], label[4][RG_CTL_TEXT], count[32];
+	char first_val[16];
 } rg_ctl;
 
 /* One frame's input, as the screen read it */
@@ -69,6 +73,7 @@ typedef enum {
 	RG_CTL_LEAVE,          /* back to the menu: the page closes */
 	RG_CTL_OPTION,         /* step adapter option `opt` by `dir` */
 	RG_CTL_ASSIGN,         /* hand keys[0..count-1] over as the players */
+	RG_CTL_FIRST,          /* Ext. Cont. Joins As is now `first` */
 } rg_ctl_do;
 
 typedef struct {
@@ -77,7 +82,7 @@ typedef struct {
 	bool clear_pressed;    /* this frame's presses consumed: clear them */
 } rg_ctl_result;
 
-void rg_ctl_open(rg_ctl *c, int lost, bool shelf, int nopt);
+void rg_ctl_open(rg_ctl *c, int lost, bool shelf, int nopt, int first);
 rg_ctl_result rg_ctl_update(rg_ctl *c, const rg_ctl_in *in, const rg_ctl_io *io);
 
 /* The page's rows into rows (RG_CTL_ROWS), their colours (0: the default)

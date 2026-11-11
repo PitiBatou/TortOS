@@ -6,12 +6,13 @@
 
 #include "rikugame_controllers.h"
 
-void rg_ctl_open(rg_ctl *c, int lost, bool shelf, int nopt)
+void rg_ctl_open(rg_ctl *c, int lost, bool shelf, int nopt, int first)
 {
 	memset(c, 0, sizeof *c);
 	c->lost = lost;
 	c->shelf = shelf;
 	c->nopt = nopt > RG_CTL_OPTS ? RG_CTL_OPTS : nopt;
+	c->first = first == 1 || first == 2 ? first : 0;
 	c->step = -1;
 }
 
@@ -20,15 +21,16 @@ static void count_down(rg_ctl *c, unsigned now)
 	c->shown_at = now ? now : 1;
 }
 
-/* Choosing a row: Continue (lost only), the adapter's options, Reassign
- * (not on the shelf) */
+/* Choosing a row: Continue (lost only), the adapter's options, Ext. Cont.
+ * Joins As (where there is one), Reassign (not on the shelf) */
 static rg_ctl_result choose(rg_ctl *c, const rg_ctl_in *in, const rg_ctl_io *io)
 {
 	rg_ctl_result r = { RG_CTL_STAY, 0, 0, 0, false };
-	int acts[RG_CTL_OPTS + 2], nacts = 0, what, d = 0, i;
+	int acts[RG_CTL_OPTS + 3], nacts = 0, what, d = 0, i;
 
 	if (c->lost) acts[nacts++] = -1;                 /* Continue */
 	for (i = 0; i < c->nopt; i++) acts[nacts++] = i;
+	if (c->first) acts[nacts++] = -4;                /* Ext. Cont. Joins As */
 	if (!c->shelf) acts[nacts++] = -2;               /* Reassign */
 	if (c->act >= nacts) c->act = nacts - 1;
 	if (io->repeat(io->ctx, RG_CTL_UP)   && c->act > 0)         c->act--;
@@ -38,6 +40,10 @@ static rg_ctl_result choose(rg_ctl *c, const rg_ctl_in *in, const rg_ctl_io *io)
 	if (io->repeat(io->ctx, RG_CTL_RIGHT)) d = 1;
 	if (io->leaving(io->ctx)) {
 		r.what = RG_CTL_LEAVE;
+	} else if (what == -4 && (d || in->accept)) {
+		/* Two values: either way, or A, turns it over */
+		c->first = c->first == 1 ? 2 : 1;
+		r.what = RG_CTL_FIRST;
 	} else if (what >= 0 && (d || in->accept)) {
 		r.what = RG_CTL_OPTION;
 		r.opt = what;
@@ -145,7 +151,7 @@ int rg_ctl_rows(rg_ctl *c, int off, unsigned now,
 			if (!c->lost) rows[k++] = (menu_row){ "Players assigned", NULL, false };
 			rows[k++] = (menu_row){ c->count, NULL, false };
 		} else {
-			int actrow[RG_CTL_OPTS + 2], m = 0;
+			int actrow[RG_CTL_OPTS + 3], m = 0;
 
 			if (c->lost) {
 				actrow[m++] = k;
@@ -154,6 +160,11 @@ int rg_ctl_rows(rg_ctl *c, int off, unsigned now,
 			for (i = 0; i < c->nopt; i++) {
 				actrow[m++] = k;
 				rows[k++] = (menu_row){ opt_label[i], opt_value[i], true };
+			}
+			if (c->first) {
+				snprintf(c->first_val, sizeof c->first_val, "Player %d", c->first);
+				actrow[m++] = k;
+				rows[k++] = (menu_row){ "Ext. Cont. Joins As", c->first_val, true };
 			}
 			if (!c->shelf) {
 				actrow[m++] = k;
