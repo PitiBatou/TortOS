@@ -1276,34 +1276,25 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 #undef N
 
 /* RikuGame: local multiplayer's players, from what diatom's port wrote
- * (arcs_pads.h, PADS_FILE: a line a claimed player, "N<tab>connected<tab>key",
- * the key a GUID, a space and the name). Whether each pad is there is this
+ * (PADS_FILE, its format in arcs_pads_rules.h). Whether each pad is there is this
  * side's own look (pads_has_key): while the game is paused, diatom's port
  * looks at nothing. Player 1 is always the device's own controls, with the pad
  * that joined them. off, if not NULL, takes the players whose pad is gone, a
  * bit each (player 1 the lowest). Nothing when no controller is connected and none claimed. */
 static int players_read(char (*rows)[2][PLAT_PLAYER_TEXT], int max, int *off)
 {
-	char name[4][PLAT_PLAYER_TEXT] = { "" };
-	bool there[4] = { false };
+	char name[4][PLAT_PLAYER_TEXT] = { "" }, key[PADS_KEY];
+	bool there[4] = { false }, was;
 	char line[192];
 	int p, n = 0, claimed = 0;
 	FILE *f = fopen(PADS_FILE, "r");
 
 	if (off) *off = 0;
 	while (f && fgets(line, sizeof line, f)) {
-		int c;
-		char *key = strchr(line, '\t'), *nm;
-
-		if (sscanf(line, "%d\t%d", &p, &c) != 2 || p < 1 || p > 4 || !key) continue;
-		key = strchr(key + 1, '\t');
-		if (!key) continue;
-		key++;
-		key[strcspn(key, "\n")] = '\0';
-		nm = strchr(key, ' ');
-		snprintf(name[p - 1], PLAT_PLAYER_TEXT, "%s", nm ? nm + 1 : key);
-		there[p - 1] = pads_has_key(key);
-		if (!there[p - 1] && off) *off |= 1 << (p - 1);
+		if (!pads_rule_status_parse(line, &p, &was, key, sizeof key)) continue;
+		snprintf(name[p], PLAT_PLAYER_TEXT, "%s", pads_rule_name(key));
+		there[p] = pads_has_key(key);
+		if (!there[p] && off) *off |= 1 << p;
 		claimed++;
 	}
 	if (f) fclose(f);
@@ -1343,29 +1334,20 @@ int plat_players_off(void)
  * a reboot all of them, until each is pressed in a game */
 int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
 {
-	char held[4][PLAT_PLAYER_KEY], line[192];
-	int h = 0, k, i, n = 0;
+	char held[4][PADS_KEY], line[192];
+	int h = 0, k, i, n = 0, p;
+	bool was;
 	FILE *f = fopen(PADS_FILE, "r");
 
-	while (f && h < 4 && fgets(line, sizeof line, f)) {
-		char *key = strchr(line, '\t');
-
-		if (!key || !(key = strchr(key + 1, '\t'))) continue;
-		key++;
-		key[strcspn(key, "\n")] = '\0';
-		snprintf(held[h++], PLAT_PLAYER_KEY, "%s", key);
-	}
+	while (f && h < 4 && fgets(line, sizeof line, f))
+		if (pads_rule_status_parse(line, &p, &was, held[h], sizeof held[h])) h++;
 	if (f) fclose(f);
 	for (k = 0; k < PADS_MAX; k++) {
-		const char *nm;
-
 		if (!g_pads.pad[k]) continue;
 		for (i = 0; i < h && strcmp(held[i], g_pads.key[k]); i++) { }
 		if (i < h) continue;
-		if (names && n < max) {
-			nm = strchr(g_pads.key[k], ' ');
-			snprintf(names[n], PLAT_PLAYER_TEXT, "%s", nm ? nm + 1 : g_pads.key[k]);
-		}
+		if (names && n < max)
+			snprintf(names[n], PLAT_PLAYER_TEXT, "%s", pads_rule_name(g_pads.key[k]));
 		n++;
 	}
 	return n;
@@ -1375,26 +1357,21 @@ int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
  * player it played as (PADS_FILE), or its name for one with no player */
 bool plat_pad_gone_note(char *msg, size_t n)
 {
-	char line[192];
-	const char *nm;
+	char line[192], key[PADS_KEY];
 	FILE *f;
-	int p = 0;
+	int p = -1, q;
+	bool was;
 
 	if (!g_pads.gone[0]) return false;
 	if ((f = fopen(PADS_FILE, "r"))) {
-		while (!p && fgets(line, sizeof line, f)) {
-			char *key = strchr(line, '\t');
-
-			if (!key || !(key = strchr(key + 1, '\t'))) continue;
-			key++;
-			key[strcspn(key, "\n")] = '\0';
-			if (!strcmp(key, g_pads.gone)) p = atoi(line);
-		}
+		while (p < 0 && fgets(line, sizeof line, f))
+			if (pads_rule_status_parse(line, &q, &was, key, sizeof key) &&
+			    !strcmp(key, g_pads.gone)) p = q;
 		fclose(f);
 	}
-	nm = strchr(g_pads.gone, ' ');
-	if (p >= 1 && p <= 4) snprintf(msg, n, "Player %d's controller lost connection", p);
-	else                  snprintf(msg, n, "%s disconnected", nm ? nm + 1 : "Controller");
+	if (p >= 0) snprintf(msg, n, "Player %d's controller lost connection", p + 1);
+	else        snprintf(msg, n, "%s disconnected",
+	                     strchr(g_pads.gone, ' ') ? pads_rule_name(g_pads.gone) : "Controller");
 	g_pads.gone[0] = '\0';
 	return true;
 }
@@ -1421,12 +1398,13 @@ int plat_players_lost(void)
 	return mask;
 }
 
-/* For diatom's port (arcs_pads.h, PADS_ASSIGN), which takes it within a second
- * of the game running again; PADS_FILE written now too, so the page and the
- * menu's count say so at once */
+/* For diatom's port (PADS_ASSIGN, its format in arcs_pads_rules.h), which
+ * takes it within a second of the game running again; PADS_FILE written now
+ * too, so the page and the menu's count say so at once */
 void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 {
 	FILE *f = fopen(PADS_ASSIGN ".new", "w"), *g;
+	char line[PADS_KEY + 16];
 	int p;
 
 	if (!f) return;
@@ -1435,8 +1413,8 @@ void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 	fclose(f);
 	rename(PADS_ASSIGN ".new", PADS_ASSIGN);
 	if (!(g = fopen(PADS_FILE ".new", "w"))) return;
-	for (p = 0; p < n; p++)
-		if (keys[p][0]) fprintf(g, "%d\t1\t%s\n", p + 1, keys[p]);
+	for (p = 0; p < n && p < PADS_PLAYERS; p++)
+		if (pads_rule_status_line(line, sizeof line, p, true, keys[p]) > 0) fputs(line, g);
 	fclose(g);
 	rename(PADS_FILE ".new", PADS_FILE);
 }

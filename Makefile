@@ -107,16 +107,19 @@ check-menus: build-native/menu-check
 	@./build-native/menu-check
 
 # RikuGame: game names from map.txt and the shipped lists (src/rikugame_names.h)
-# RikuGame: src/device/arcs_pads.h is one file with diatom's port/arcs_pads.h.
+# RikuGame: src/device/arcs_pads.h and arcs_pads_rules.h are one file each
+# with diatom's in port/.
 # Compared when diatom is beside this checkout (DIATOM_SRC); without it, said
 # so and skipped, so this repository still checks on its own.
 DIATOM_SRC ?= ../diatom
 .PHONY: check-pads
 check-pads:
 	@if [ -f $(DIATOM_SRC)/port/arcs_pads.h ]; then \
-		cmp src/device/arcs_pads.h $(DIATOM_SRC)/port/arcs_pads.h || { \
-			echo "check-pads: src/device/arcs_pads.h differs from $(DIATOM_SRC)/port/arcs_pads.h"; exit 1; }; \
-		echo "ok: arcs_pads.h is the same as diatom's"; \
+		for h in arcs_pads.h arcs_pads_rules.h; do \
+			cmp src/device/$$h $(DIATOM_SRC)/port/$$h || { \
+				echo "check-pads: src/device/$$h differs from $(DIATOM_SRC)/port/$$h"; exit 1; }; \
+		done; \
+		echo "ok: arcs_pads.h and arcs_pads_rules.h are the same as diatom's"; \
 	else echo "check-pads: skipped, no diatom at $(DIATOM_SRC)"; fi
 
 # RikuGame: every core option library.db holds reaches the launch list, in
