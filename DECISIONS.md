@@ -156,3 +156,15 @@ buttons:
   ms of the boot on TrimUI's firmware (2026-10-02).
 - **Mesa's shader cache is on the card, capped at 64 MB** (its default limit
   is 1 GB), as the root is read-only.
+
+## Our screens stay in main.c
+
+- **The Display, Info and Controllers screens, and the per-output helpers,
+  stay in main.c as self-contained `RikuGame:` blocks.** They read main.c's
+  `app` (defined in main.c, about 50 uses in 220 lines) and its static
+  helpers; moving them out means exporting `app` or a callback adapter
+  larger than the code moved, both editing more of Eric's code than they
+  remove. A trial merge of v2.2.0 (2026-11-12) conflicted in three small
+  hooks threaded through his functions (menu_build, sysmenu_key, gm_build),
+  never in these blocks: big blocks conflict only when he edits at their
+  edges. The review's B3 is closed on that evidence.
