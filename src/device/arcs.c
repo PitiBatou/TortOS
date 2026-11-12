@@ -778,12 +778,7 @@ int plat_pads_first(void)
 
 static void pads_first_tell(int player)
 {
-	FILE *f = fopen(PADS_FIRST ".new", "w");
-
-	if (!f) return;
-	fprintf(f, "%d\n", player);
-	fclose(f);
-	rename(PADS_FIRST ".new", PADS_FIRST);
+	arcs_write_whole(PADS_FIRST, player == 2 ? "2\n" : "1\n");
 }
 
 void plat_pads_first_set(int player)
@@ -1001,20 +996,18 @@ int plat_players_lost(void)
  * PADS_FILE immediately so menu state reflects the change. */
 void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 {
-	FILE *f = fopen(PADS_ASSIGN ".new", "w"), *g;
-	char line[PADS_KEY + 16];
+	char assign[PADS_PLAYERS * (PADS_KEY + 16)] = "", status[sizeof assign] = "";
+	size_t a = 0, s = 0;
 	int p;
 
-	if (!f) return;
-	for (p = 0; p < n; p++)
-		if (keys[p][0]) fprintf(f, "%d\t%s\n", p + 1, keys[p]);
-	fclose(f);
-	rename(PADS_ASSIGN ".new", PADS_ASSIGN);
-	if (!(g = fopen(PADS_FILE ".new", "w"))) return;
-	for (p = 0; p < n && p < PADS_PLAYERS; p++)
-		if (pads_rule_status_line(line, sizeof line, p, true, keys[p]) > 0) fputs(line, g);
-	fclose(g);
-	rename(PADS_FILE ".new", PADS_FILE);
+	for (p = 0; p < n && p < PADS_PLAYERS; p++) {
+		if (keys[p][0] && a < sizeof assign)
+			a += (size_t)snprintf(assign + a, sizeof assign - a, "%d\t%s\n", p + 1, keys[p]);
+		if (s < sizeof status)
+			s += (size_t)pads_rule_status_line(status + s, sizeof status - s, p, true, keys[p]);
+	}
+	arcs_write_whole(PADS_ASSIGN, assign);
+	arcs_write_whole(PADS_FILE, status);
 }
 
 /* diatom's port/arcs.c names the core it opened. */
@@ -1155,7 +1148,7 @@ static void overlay_write(const char *tag, int out)
 {
 	const char *file = out ? BEZEL_HDMI_FILE : BEZEL_FILE;
 	struct ov_list *l = &ov[out];
-	char dir[128], path[224], line[64], tmp[40];
+	char dir[128], path[224], line[64], text[512];
 	FILE *f;
 	int x = 0, y = 0, w = 0, h = 0, whole = 0;
 	float opacity = 1.0f;
@@ -1175,29 +1168,18 @@ static void overlay_write(const char *tag, int out)
 				sscanf(line, "opacity=%f", &opacity);
 		fclose(f);
 	}
-	snprintf(tmp, sizeof tmp, "%s.new", file);
-	if (!(f = fopen(tmp, "w"))) return;
-	fprintf(f, "%d %d %d %d %.3f %d %s/%s.png\n", x, y, w, h, (double)opacity, whole,
-	        dir, l->names[l->at]);
-	fclose(f);
-	rename(tmp, file);
+	snprintf(text, sizeof text, "%d %d %d %d %.3f %d %s/%s.png\n", x, y, w, h,
+	         (double)opacity, whole, dir, l->names[l->at]);
+	arcs_write_whole(file, text);
 }
 
 void plat_overlay_apply(const char *tag)
 {
-	FILE *f;
-
 	overlay_write(tag, 0);
 	overlay_write(tag, 1);
-	/* RikuGame: which screen the settings now sent (send_display, at each
-	 * launch and each resend) are for: Diatom's port, following a cable
-	 * during play, pauses for the other screen's only when it differs
-	 * (plat_output_paused) */
-	if ((f = fopen(SETTINGS_OUTPUT_FILE ".new", "w"))) {
-		fprintf(f, "%d\n", on_hdmi ? 1 : 0);
-		fclose(f);
-		rename(SETTINGS_OUTPUT_FILE ".new", SETTINGS_OUTPUT_FILE);
-	}
+	/* RikuGame: record which output the settings just sent are for, so
+	 * Diatom pauses for a resend only when the cable changes it */
+	arcs_write_whole(SETTINGS_OUTPUT_FILE, on_hdmi ? "1\n" : "0\n");
 }
 
 /* RikuGame: Diatom's port paused the game for the cable (/tmp/arcs-output-moved,
