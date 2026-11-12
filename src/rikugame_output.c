@@ -1,4 +1,4 @@
-/* RikuGame: display settings kept per output. See src/rikugame_output.h. */
+/* Display settings kept per output. See src/rikugame_output.h. */
 #include <stdio.h>
 
 #include "platform.h"

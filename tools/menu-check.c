@@ -11,7 +11,7 @@
  */
 #include "../src/wifi_menu.h"
 #include "../src/sys_menu.h"
-#include "../src/rikugame_menu.h"
+#include "../src/rikugame_menu.h"   /* RikuGame */
 #include "../src/cards.h"
 #include "../src/game_menu.h"
 
@@ -180,7 +180,7 @@ static void tortos_menu_offline(void)
 	int n;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.wifi = WIFI_OFF;
 	u.cards = "Plain Jane";
 	u.cards_dir = "Horizontal";
@@ -238,7 +238,7 @@ static void channels_row(void)
 	int c;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	printf("the Audio Channels row:\n");
 	u.audio_dest = AOUT_SPK;
 	for (c = 0; c < AOUT_CHANNELS_COUNT; c++) {
@@ -258,7 +258,7 @@ static void audio_row(void)
 	const char *heading;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	printf("the Audio Output row:\n");
 
 	u.audio_policy = AOUT_AUTO;
@@ -296,7 +296,7 @@ static void tortos_menu_online(void)
 	int n;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.wifi = WIFI_CONNECTED;
 	u.ssid = "kitchen";
 	u.ra_in = true;
@@ -402,7 +402,7 @@ static void wifi_row_wording(void)
 	const char *heading;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	printf("the Wi-Fi row's three off states:\n");
 
 	u.wifi = WIFI_CONNECTING;
@@ -432,7 +432,7 @@ static void system_menu(void)
 	int n;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.games = true;
 	u.wifi = WIFI_CONNECTED;
 	u.sys_name = "Game Boy";
@@ -479,6 +479,7 @@ static void system_menu(void)
 		ck(!strcmp(frows[1].label, "Sort By"), "and what order they are in");
 		for (k = 0; k < fn; k++) {
 			ck(strcmp(frows[k].label, "Core") != 0, "no Core: it has none");
+			/* RikuGame */
 			ck(strcmp(frows[k].label, "Scaling") != 0,
 			   "no Scaling: the owner's system decides that");
 			ck(strcmp(frows[k].label, "Box Art") != 0, "no Box Art: no folder");
@@ -531,7 +532,7 @@ static void system_menu(void)
 		   "and neither Sort By nor Rescan Folder needs one");
 		for (k = 0; k < mn; k++) {
 			ck(strcmp(mrows[k].label, "Core") != 0, "no Core: it has none");
-			ck(strcmp(mrows[k].label, "Scaling") != 0, "no Scaling");
+			ck(strcmp(mrows[k].label, "Scaling") != 0, "no Scaling");   /* RikuGame */
 		}
 
 		/* Music and books on one card: Show, between the count and the
@@ -623,7 +624,7 @@ static void cursor_reaches(void)
 	int got[MENU_MAX_ROWS], n, k;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.games = true;
 	u.wifi = WIFI_CONNECTED;
 	u.sys_name = "NES"; u.sys_core = "nestopia";
@@ -633,7 +634,7 @@ static void cursor_reaches(void)
 
 	printf("system menu, what the cursor can reach:\n");
 	ck(k == 4, "four rows, not seven");
-	ck(holds(got, k, SM_DISPLAY), "Scaling");
+	ck(holds(got, k, SM_DISPLAY), "Scaling");   /* RikuGame */
 	/* Live since sorting stopped being alphabetical-only. It was a
 	 * placeholder for long enough that this check counted three. */
 	ck(holds(got, k, SM_SORT), "Sort By");
@@ -643,7 +644,7 @@ static void cursor_reaches(void)
 	   "the reported facts are not stops");
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.wifi = WIFI_OFF;
 	n = sys_menu_build(&u, rows, &b, &heading);
 	k = reachable(rows, n, got, MENU_MAX_ROWS);
@@ -688,7 +689,7 @@ static void radio_less(void)
 	bool ok;
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.wifi = WIFI_OFF;
 	u.cards = "Plain Jane";
 	u.cards_dir = "Horizontal";
@@ -696,6 +697,7 @@ static void radio_less(void)
 	k = sys_menu_tortos_rows(&u, pm);
 	for (i = 0, ok = true; i < k; i++) if (pm[i] != (pm_row)i) ok = false;
 	ck(k == PM_ROWS && ok, "every TortOS row, in the enum's order");
+	/* RikuGame */
 	u.hdmi = NULL;
 	k = sys_menu_tortos_rows(&u, pm);
 	ck(k == PM_ROWS - 1 && pm[PM_HDMI] == PM_XFER, "no choice of HDMI mode: no row, and they close up");
@@ -737,7 +739,7 @@ static void radio_less(void)
 	ck(!has_label(rows, n, "Over The Hare"), "never under its Wi-Fi name");
 
 	memset(&u, 0, sizeof u);
-	u.hdmi = "720p";
+	u.hdmi = "720p";   /* RikuGame */
 	u.games = true;
 	u.no_wifi = true;
 	u.sys_name = "NES"; u.sys_core = "nestopia";
@@ -951,7 +953,7 @@ static void ingame_rows(void)
 	menu_row rows[GM_ROWS];
 	int got[GM_ROWS], n, k;
 
-	u.earned = 12; u.total = 40; u.players = 2; u.players_off = 0;
+	u.earned = 12; u.total = 40; u.players = 2; u.players_off = 0;   /* RikuGame */
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
@@ -1312,7 +1314,7 @@ int main(void)
 	ingame_rows();
 	audio_row();
 	channels_row();
-	grouped_menu();
+	grouped_menu();   /* RikuGame */
 	if (fails) { printf("\n%d menu check(s) failed\n", fails); return 1; }
 	printf("\nok: menus contain what they should\n");
 	return 0;

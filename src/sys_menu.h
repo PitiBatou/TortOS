@@ -37,7 +37,7 @@
  * sound reaches you, where it goes and which ears hear what. */
 typedef enum {
 	PM_STATS,
-	PM_WIFI, PM_BT, PM_AUDIO, PM_CHANNELS, PM_HDMI, PM_XFER, PM_CLOCK,
+	PM_WIFI, PM_BT, PM_AUDIO, PM_CHANNELS, PM_HDMI, PM_XFER, PM_CLOCK,   /* RikuGame */
 	PM_SLEEP, PM_THEME, PM_DIR, PM_SCRAPE, PM_ACHIEVEMENTS, PM_SS,
 	PM_CONTROLS, PM_UPDATE, PM_ABOUT, PM_ROWS
 } pm_row;
@@ -142,7 +142,7 @@ typedef struct {
 	/* Files move over the USB cable rather than Wi-Fi (plat_cable_link), so
 	 * the transfer row stays without a radio, under its cable name. */
 	bool        cable_xfer;
-	const char *hdmi;        /* HDMI's mode; NULL: no choice of one right now, no row */
+	const char *hdmi;        /* RikuGame: HDMI's mode; NULL: no choice of one right now, no row */
 
 	/* System Update, on a device with Wi-Fi: what the last check said. A
 	 * waiting update puts the row at the top of the menu, reading

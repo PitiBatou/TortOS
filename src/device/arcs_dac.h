@@ -1,4 +1,4 @@
-/* RikuGame: which sound card is the USB DAC, wired pads excluded,
+/* Which sound card is the USB DAC, wired pads excluded,
  * which register sound cards for their headset jacks. Pure for
  * tools/dac-check.c. */
 #ifndef ARCS_DAC_H

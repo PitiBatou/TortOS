@@ -1,4 +1,4 @@
-/* RikuGame: see rikugame_controllers.h. */
+/* See rikugame_controllers.h. */
 #include <stdio.h>
 #include <string.h>
 

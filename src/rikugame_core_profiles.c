@@ -1,4 +1,4 @@
-/* RikuGame: see rikugame_core_profiles.h. Kept apart from arcs.c's hardware
+/* See rikugame_core_profiles.h. Kept apart from arcs.c's hardware
  * so tools/profiles-check.c can hold the tables to systems.cfg. */
 #include <stdio.h>
 #include <string.h>
@@ -115,7 +115,7 @@ static const plat_opt opts_gb[] = {
 	{ "gambatte_gbc_color_correction", "GBC Color Correction", "GBC only", N(ov_gb_cc), ov_gb_cc },
 	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
 };
-/* RikuGame: diatom's own NTSC look, for PicoDrive and Beetle SuperGrafx, which
+/* Diatom's own NTSC look, for PicoDrive and Beetle SuperGrafx, which
  * have none (diatom's src/rikugame_ntsc.h): blargg's signals by name */
 static const plat_opt_value ov_rg_ntsc[]   = { { "disabled", "Off", NULL },
                                                  { "composite", "Composite", NULL },
@@ -134,7 +134,7 @@ static const plat_opt opts_gpgx[] = {
 	{ "genesis_plus_gx_left_border", "Hide Side Borders", "disabled", N(ov_sms_border), ov_sms_border },
 };
 
-/* RikuGame: adapter presets use core options or rikugame_port<N> device IDs,
+/* Adapter presets use core options or rikugame_port<N> device IDs,
  * depending on the core. Device values must match the pinned core
  * definitions; see diatom/src/rikugame_ports.h. No 32X: none of its games
  * plays four. */
@@ -203,7 +203,7 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
 	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
 	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
-	/* RikuGame: diatom's NTSC look (32X, PC Engine) */
+	/* Diatom's NTSC look (32X, PC Engine) */
 	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx")) {
 		*count = N(opts_rg_ntsc);
 		return opts_rg_ntsc;

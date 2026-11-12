@@ -11,7 +11,7 @@
 
 #include "artscrape.h"
 #include "artshrink.h"
-#include "rikugame_names.h"
+#include "rikugame_names.h"   /* RikuGame */
 
 static const systems_cfg *g_sys;
 static char g_roms[1024];
@@ -184,7 +184,7 @@ static void match_one(const char *stem, void *ctx)
 	matching *m = ctx;
 	char name[512];
 
-	if (art_match_list(want(stem), m->names, name, sizeof name)) add_match(m, stem, name);
+	if (art_match_list(want(stem), m->names, name, sizeof name)) add_match(m, stem, name);   /* RikuGame */
 	else m->left++;
 }
 
@@ -202,7 +202,7 @@ static void crc_one(const char *stem, void *ctx)
 	    art_match_list(dname, m->names, name, sizeof name)) {
 		fprintf(stderr, "art: %s is %s by checksum, cover %s\n", stem, dname, name);
 		add_match(m, stem, name);
-	} else if (art_match_loose(want(stem), m->names, name, sizeof name)) {
+	} else if (art_match_loose(want(stem), m->names, name, sizeof name)) {   /* RikuGame */
 		fprintf(stderr, "art: %s loosely, cover %s\n", stem, name);
 		add_match(m, stem, name);
 	} else if (art_match_subtitle(want(stem), m->names, name, sizeof name)) {

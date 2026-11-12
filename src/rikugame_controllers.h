@@ -1,4 +1,4 @@
-/* RikuGame: decide what each frame of the Controllers page does and what it
+/* Decide what each frame of the Controllers page does and what it
  * shows, apart from main.c's controllers_screen, which reads input and draws.
  * Without SDL or the app, tools/controllers-check.c can run it on made-up
  * frames.

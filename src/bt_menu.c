@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* A device without its own says what this screen always said (bt_menu.h) */
+/* RikuGame: A device without its own says what this screen always said (bt_menu.h) */
 __attribute__((weak)) bool plat_bt_on_needs_reboot(void)
 {
 	return true;
@@ -17,9 +17,9 @@ const char *bt_menu_footer(const bt_ui *u)
 	if (u->note[0]) return u->note;
 	/* No adapter means the stack was never started, which only launch.sh can
 	 * do and only at boot. A toggle is still worth offering - it saves the
-	 * preference - but it must not promise anything for right now. Unless
-	 * the device says turning it on needs no reboot (plat_bt_on_needs_reboot,
-	 * bt_menu.h), as the RG ARC-S's does. */
+	 * preference - but it must not promise anything for right now.
+	 * RikuGame: unless the device says turning it on needs no reboot
+	 * (plat_bt_on_needs_reboot, bt_menu.h), as the RG ARC-S's does. */
 	if (u->state == BT_NO_ADAPTER)
 		return plat_bt_on_needs_reboot() ? "A: turn on at the next boot" : "A: turn on";
 	if (u->state == BT_POWERED_OFF) return "A: turn on";
@@ -51,6 +51,7 @@ int bt_menu_build(const bt_ui *u, menu_row *out, int max, int visible)
 	 * only thing that can start the stack. Drawn quiet while the footer said
 	 * to press it would have been the screen contradicting itself. */
 	out[nrows++] = (menu_row){ "Bluetooth",
+	                           /* RikuGame */
 	                           u->state == BT_NO_ADAPTER && plat_bt_on_needs_reboot()
 	                           ? "no adapter"
 	                           : u->state == BT_READY ? "on" : "off",

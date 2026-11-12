@@ -1,4 +1,4 @@
-/* RikuGame: the cores' profiles (src/rikugame_core_profiles.c) hold
+/* The cores' profiles (src/rikugame_core_profiles.c) hold
  * together, against the ARC-S's systems (sd/arcs/systems.cfg): every system
  * has its core's button map; every option's default is one of its values;
  * the Options each system shows (the Game Boy's Palette, not the Game Boy

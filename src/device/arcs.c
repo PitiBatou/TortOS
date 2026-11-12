@@ -10,10 +10,10 @@
 #include "db.h"
 #include "device.h"
 #include "platform.h"
-#include "arcs_dac.h"        /* RikuGame: which USB sound card is a DAC */
-#include "arcs_shared.h"     /* RikuGame: what the launcher and Diatom share */
-#include "arcs_pads.h"      /* RikuGame: external controllers */
-#include "rikugame_core_profiles.h" /* RikuGame: the cores' maps, options, adapters */
+#include "arcs_dac.h"        /* Which USB sound card is a DAC */
+#include "arcs_shared.h"     /* What the launcher and Diatom share */
+#include "arcs_pads.h"      /* External controllers */
+#include "rikugame_core_profiles.h" /* The cores' maps, options, adapters */
 
 #include <alsa/asoundlib.h>
 #include <ctype.h>
@@ -353,7 +353,7 @@ bool plat_video_init(void)
 		fprintf(stderr, "window: %s\n", SDL_GetError());
 		return false;
 	}
-	/* RikuGame: request 60 Hz explicitly; SDL's size-only selection can
+	/* Request 60 Hz explicitly; SDL's size-only selection can
 	 * choose a slower timing that diatom then inherits. */
 	if (on_hdmi) {
 		SDL_DisplayMode want = { 0, hdmi_w, hdmi_h, 60, NULL };
@@ -398,7 +398,7 @@ bool plat_video_init(void)
 void plat_video_quit(void)
 {
 	if (screen_tex) { SDL_DestroyTexture(screen_tex); screen_tex = NULL; }
-	/* RikuGame: and the HDMI border around the in-game menu, a texture of this
+	/* And the HDMI border around the in-game menu, a texture of this
 	 * renderer like the screen's */
 	if (pause_sides) { SDL_DestroyTexture(pause_sides); pause_sides = NULL; }
 	if (ren) { SDL_DestroyRenderer(ren); ren = NULL; }
@@ -463,7 +463,7 @@ static void input_scan(void)
 		memset(sw, 0, sizeof sw);
 		ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys);
 		ioctl(fd, EVIOCGBIT(EV_SW, sizeof sw), sw);
-		/* RikuGame: built-in devices match by name, so an external
+		/* Built-in devices match by name, so an external
 		 * controller cannot take their slots at boot. */
 		memset(name, 0, sizeof name);
 		ioctl(fd, EVIOCGNAME(sizeof name - 1), name);
@@ -510,7 +510,7 @@ void plat_input_flush(void)
 	drain(fd_pad);
 	drain(fd_keys);
 	drain(fd_power);
-	pads_flush();       /* RikuGame: and the external pads' */
+	pads_flush();       /* And the external pads' */
 }
 
 /* Drains existing kernel events without a startup delay; no intermediary input
@@ -605,7 +605,7 @@ const plat_look *plat_looks(int *count)
 	return looks;
 }
 
-/* RikuGame: the in-game Options and the 4-Player Adapter, each core's, are in
+/* The in-game Options and the 4-Player Adapter, each core's, are in
  * src/rikugame_core_profiles.c: these hand its tables to the launcher. */
 const plat_opt *plat_pad_options(const char *tag, const char *core, int *count)
 {
@@ -617,7 +617,7 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count)
 	return rg_core_options(tag, core, count);
 }
 
-/* RikuGame: display settings kept per output (src/rikugame_output.h). On
+/* Display settings kept per output (src/rikugame_output.h). On
  * HDMI, Scaling, Shader and the Display screen's core options have values
  * of their own, under "hdmi.<key>"; the panel's stay as they were. Which
  * options those are, and HDMI's presets, are rikugame_core_profiles.c's. */
@@ -679,7 +679,7 @@ static bool out_row(const char *key, const char *value, void *ctx)
 	return true;
 }
 
-/* RikuGame: the 4-Player Adapter's Auto. A game's CRC32 looked up in
+/* The 4-Player Adapter's Auto. A game's CRC32 looked up in
  * res/multitap/<TAG>.txt (CRC, tab, adapter, tab, name), as the game starts.
  * Zipped, the CRC is the zip's own for its first file; loose, it is computed,
  * past a 512-byte copier header (a size 512 over a whole KB). */
@@ -762,11 +762,12 @@ static bool mt_rom_crc(const char *rom, uint32_t *crc)
 	return ok;
 }
 
-/* RikuGame: "Ext. Cont. Joins As", kept on the device and told
- * to diatom's port by PADS_FIRST (arcs_pads_rules.h), which it reads at its
- * first game and once a second after */
-/* RikuGame: the release feed has no ARC-S images */
+/* The release feed has no ARC-S images */
 bool plat_system_update(void) { return false; }
+
+/* "Ext. Cont. Joins As", kept on the device and told to diatom's port by
+ * PADS_FIRST (arcs_pads_rules.h), which it reads at its first game and once a
+ * second after */
 
 int plat_pads_first(void)
 {
@@ -793,7 +794,7 @@ void plat_game_starting(const char *tag, const char *rom)
 	uint32_t crc;
 	FILE *f;
 
-	pads_first_tell(plat_pads_first());   /* RikuGame: before diatom's first look */
+	pads_first_tell(plat_pads_first());   /* Before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';
 	rg_core_adapter_auto("");
 	if (strcmp(tag, "SFC") && strcmp(tag, "MD")) return;
@@ -844,7 +845,7 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 	const rg_core_preset *pr;
 	int i, np;
 
-	mt_coreopts(add);   /* RikuGame: the adapter's Auto, on every output */
+	mt_coreopts(add);   /* The adapter's Auto, on every output */
 	if (!on_hdmi) return;
 	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, (void *)add);
 	np = rg_core_hdmi_presets(&pr);
@@ -863,7 +864,7 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 	}
 }
 
-/* RikuGame: claimed players come from PADS_FILE, their connection checked
+/* Claimed players come from PADS_FILE, their connection checked
  * locally while diatom is paused. Player 1 includes built-in
  * controls. off uses bit 0 for player 1; no claims or controllers produces no
  * rows. */
@@ -916,7 +917,7 @@ int plat_players_off(void)
 	return off;
 }
 
-/* RikuGame: list connected pads whose keys have no PADS_FILE claim. */
+/* List connected pads whose keys have no PADS_FILE claim. */
 int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
 {
 	char held[PADS_PLAYERS][PADS_KEY], line[192];
@@ -938,7 +939,7 @@ int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
 	return n;
 }
 
-/* RikuGame: the pad that just went, once, as the in-game page says it: the
+/* The pad that just went, once, as the in-game page says it: the
  * player it played as (PADS_FILE), or its name for one with no player */
 bool plat_pad_gone_note(char *msg, size_t n)
 {
@@ -1102,7 +1103,7 @@ static void overlays_read(const char *tag, int out)
 			if (!strcmp(l->names[i], name)) l->at = i;
 		return;
 	}
-	/* RikuGame: no HDMI overlay until one is chosen */
+	/* No HDMI overlay until one is chosen */
 	if (out) return;
 	/* Default unset systems to the first standard overlay, excluding
 	 * Int., Glow and Dark Grey variants. A saved empty value means Off. */
@@ -1168,12 +1169,12 @@ void plat_overlay_apply(const char *tag)
 {
 	overlay_write(tag, 0);
 	overlay_write(tag, 1);
-	/* RikuGame: notes which output the settings just sent are for, so
+	/* Notes which output the settings just sent are for, so
 	 * Diatom pauses for a resend only when the cable changes it */
 	arcs_write_whole(SETTINGS_OUTPUT_FILE, on_hdmi ? "1\n" : "0\n");
 }
 
-/* RikuGame: Diatom's port paused the game for the cable (/tmp/arcs-output-moved,
+/* Diatom's port paused the game for the cable (/tmp/arcs-output-moved,
  * written before its MENU tap). Not when a player's controller went too: then
  * the menu opens, saying whose. */
 bool plat_output_paused(void)
@@ -1310,7 +1311,7 @@ void plat_input_poll(in_state *st)
 	poll_fd(fd_pad, st);
 	poll_fd(fd_keys, st);
 	poll_fd(fd_power, st);
-	/* RikuGame: external pads start after the first frame, keeping SDL
+	/* External pads start after the first frame, keeping SDL
 	 * input discovery off the boot-critical path. */
 	{
 		static bool begun;
@@ -1325,7 +1326,7 @@ void plat_input_poll(in_state *st)
 
 		np = pads_poll(pe, P_N);
 		for (j = 0; j < np; j++) {
-			/* RikuGame: a pad's Home let go as the pad switches off (held
+			/* A pad's Home let go as the pad switches off (held
 			 * 10 s on a DualShock 4, 3 s on an 8BitDo) or as it goes isn't
 			 * a press of MENU: the menu stays shut, and the shelf says
 			 * whose went (plat_pad_gone_note) */
@@ -1598,7 +1599,7 @@ static void soft_volume_create(const char *name, long start)
 }
 
 static void hdmi_volume_create(void) { soft_volume_create(HDMI_CTL, hdmi_raw(VOL_MAX / 2)); }
-/* RikuGame: the USB software volume is created at startup, even without a
+/* The USB software volume is created at startup, even without a
  * DAC. */
 static void usb_volume_create(void)  { soft_volume_create(USB_CTL, usb_raw(VOL_MAX / 2)); }
 
@@ -2015,7 +2016,7 @@ bool plat_battery_mv(int *mv)
 int plat_battery_critical_mv(void) { return 0; }
 int plat_battery_empty_mv(void)    { return 0; }
 
-/* RikuGame: the name the release feed would use; it has no ARC-S images, and
+/* The name the release feed would use; it has no ARC-S images, and
  * plat_system_update keeps the launcher from asking it */
 const char *plat_device_name(void) { return "arcs"; }
 

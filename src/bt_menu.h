@@ -36,7 +36,7 @@ int bt_menu_build(const bt_ui *u, menu_row *out, int max, int visible);
  * so a fixed legend would be wrong two rows out of three. */
 const char *bt_menu_footer(const bt_ui *u);
 
-/* Whether turning Bluetooth on with no adapter takes effect only at the next
+/* RikuGame: whether turning Bluetooth on with no adapter takes effect only at the next
  * boot, as this screen has always said ("A: turn on at the next boot", the
  * toggle reading "no adapter"). Optional, for the device file: the default,
  * in bt_menu.c, says yes, so a device without its own says what it always

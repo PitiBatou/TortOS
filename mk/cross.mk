@@ -10,6 +10,7 @@ SRC += tools/tortos-update/sha256.c
 CC ?= aarch64-linux-gnu-gcc
 
 VERSION ?= 0.0
+# RikuGame
 COMMIT ?=
 CFLAGS := -DTORTOS_VERSION='"$(VERSION)"' -DTORTOS_COMMIT='"$(COMMIT)"' -O2 -mcpu=cortex-a53 -Wall -Wextra -Wno-unused-parameter -std=gnu11 \
           -I$(SYSROOT)/usr/include/SDL2 -D_GNU_SOURCE

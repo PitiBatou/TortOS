@@ -277,7 +277,7 @@ kb_result kb_prompt(SDL_Renderer *r, in_state *in, const char *title,
 
 	for (;;) {
 		plat_input_poll(in);
-		/* The device's screen changed (an HDMI cable): cancelled, as with MENU,
+		/* RikuGame: the device's screen changed (an HDMI cable): cancelled, as with MENU,
 		 * so the screen under it is drawn on the new one. The poll sends B
 		 * then, which here deletes, so it is MENU here. */
 		if (plat_display_changed()) {

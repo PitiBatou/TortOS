@@ -94,7 +94,7 @@ static bool coreopt_row(const char *key, const char *value, void *ctx)
 		fprintf(stderr, "coreopts: entry too long, ignoring: %.40s\n", key);
 		return true;
 	}
-	if (!coreopt_room()) return false;
+	if (!coreopt_room()) return false;   /* RikuGame */
 	snprintf(coreopts[ncoreopts].tag, sizeof coreopts[0].tag, "%.*s",
 	         (int)(dot - rest), rest);
 	snprintf(coreopts[ncoreopts].kv, sizeof coreopts[0].kv, "%s", kv);

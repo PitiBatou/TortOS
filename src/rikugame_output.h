@@ -1,4 +1,4 @@
-/* RikuGame: Scaling (display.<TAG>), Shader (look.<TAG>) and the Display
+/* Scaling (display.<TAG>), Shader (look.<TAG>) and the Display
  * screen's core options (coreopt.<TAG>.<option>), kept per output. The device picks
  * which keys are per output and where the TV's are stored (plat_output_key),
  * and what the TV starts from (plat_output_default); without HDMI both are

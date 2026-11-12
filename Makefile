@@ -7,8 +7,10 @@
 
 .PHONY: all clean native vendor boot checkmark \
         check check-cheevos check-hare check-httpd check-idle check-rahash \
-        check-raset check-xfer check-menus check-names check-artscrape check-artrun check-audioout \
+        check-raset check-xfer check-menus check-artscrape check-artrun check-audioout \
         check-db check-stats check-sort check-bt check-ss check-update check-asan
+# RikuGame
+.PHONY: check-names
 
 all: check
 
@@ -17,10 +19,17 @@ all: check
 # of good intentions is a plan. A check nobody runs is a check that does not
 # exist, and check-menus was about to join eight others in that state.
 CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
-         check-raset check-xfer check-menus check-controllers check-profiles check-dac check-names check-coreopts check-pads check-artscrape check-artrun check-audioout \
+         check-raset check-xfer check-menus check-artscrape check-artrun check-audioout \
          check-db check-stats check-sort check-bt check-ss \
          check-muselib check-musequeue check-museart check-controls check-logpack \
          check-clock check-update check-release
+# RikuGame
+CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks
+
+# RikuGame: every change to an upstream file marked, none in ours
+.PHONY: check-marks
+check-marks:
+	@python3 tools/rikugame-marks.py
 
 check:
 	@fail=0; for c in $(CHECKS); do \
@@ -180,6 +189,7 @@ build-native/controls-check: tools/controls-check.c src/controls.c \
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
 	      -o $@ tools/controls-check.c src/controls.c
 
+# RikuGame: and the menu's grouping
 build-native/menu-check: tools/menu-check.c src/wifi_menu.c src/wifi.c \
                         src/sys_menu.c src/menu.c src/game_menu.c \
                         src/audioout.c src/wifi_menu.h src/sys_menu.h \
@@ -293,6 +303,7 @@ check-artscrape: build-native/artscrape-check
 	@ART_SCORING=1 ./build-native/artscrape-check
 	@python3 tools/artscrape-check.py
 
+# RikuGame
 build-native/artscrape-check: tools/artscrape-check.c src/artscrape.c src/artscrape.h src/urlenc.c src/rikugame_names.c
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -Isrc \
@@ -305,6 +316,7 @@ build-native/artscrape-check: tools/artscrape-check.c src/artscrape.c src/artscr
 check-artrun: build-native/artrun-check
 	@./build-native/artrun-check
 
+# RikuGame
 build-native/artrun-check: tools/artrun-check.c src/artscrape.c src/artscrape.h src/urlenc.c src/rikugame_names.c FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -Isrc -DSS_BUSY_WAIT=0 -DART_QUIET \

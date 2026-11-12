@@ -1,4 +1,4 @@
-/* RikuGame title mappings: user map.txt overrides res/names/<TAG>.txt per
+/* Title mappings: user map.txt overrides res/names/<TAG>.txt per
  * entry; a leading dot hides a file. Sorting and display use the mapped title and
  * cover lookup the sanitized one, while saves and cover storage keep the file
  * name. SDL-free; hook locations and source provenance are in

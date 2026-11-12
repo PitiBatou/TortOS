@@ -1,4 +1,4 @@
-/* RikuGame: the Controllers page's decisions and rows
+/* The Controllers page's decisions and rows
  * (src/rikugame_controllers.c) on made-up frames: choosing, Reassign's
  * steps and ends, the countdown and a cable during it, a lost controller
  * coming back, the shelf's adapter alone, and the effectful reads (a held

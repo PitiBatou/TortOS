@@ -24,7 +24,7 @@ static void ck(int cond, const char *what)
 static aout_state st(aout_policy p, bool wired, const char *bt)
 {
 	aout_state s;
-	s.policy = p; s.wired = wired; s.usb = false; s.hdmi = false; s.bt_sink = bt;
+	s.policy = p; s.wired = wired; s.usb = false; s.hdmi = false; s.bt_sink = bt;   /* RikuGame */
 	return s;
 }
 
@@ -60,7 +60,7 @@ static void usb_dac(void)
 	   "and the menu can tell it from the jack and the speaker");
 }
 
-/* HDMI showing the picture: the TV's speakers, below a cable in the jack and a
+/* RikuGame: HDMI showing the picture: the TV's speakers, below a cable in the jack and a
  * connected headset, above only the device's speaker, in either policy (pinned
  * to Speaker refuses Bluetooth, not the TV), and the system's mixed "hdmi"
  * device. Below a DAC, which beats everything. */
@@ -197,9 +197,10 @@ static void names(void)
 
 /* ---- which ears hear what ---------------------------------------------------
  *
- * Four choices and five destinations, twenty cases: every one, because the
+ * Four choices and four destinations, sixteen cases: every one, because the
  * point of the setting is a player who cannot hear one side, and the case
- * nobody thought of is the one that puts the sound there. */
+ * nobody thought of is the one that puts the sound there.
+ * RikuGame: five with HDMI, twenty cases. */
 static void channels(void)
 {
 	aout_state s;
@@ -207,7 +208,7 @@ static void channels(void)
 
 	printf("which ears hear what:\n");
 	for (c = 0; c < AOUT_CHANNELS_COUNT; c++)
-		for (d = AOUT_SPK; d <= AOUT_HDMI; d++) {
+		for (d = AOUT_SPK; d <= AOUT_HDMI; d++) {   /* RikuGame */
 			aout_channels got = aout_channels_for((aout_channels)c, (aout_dest)d);
 			aout_channels want = (aout_channels)c;
 
@@ -216,7 +217,7 @@ static void channels(void)
 			ck(got == want, "the mix for each choice and destination");
 			n++;
 		}
-	ck(n == 20, "twenty combinations were actually tried");
+	ck(n == 20, "twenty combinations were actually tried");   /* RikuGame */
 	ck(aout_channels_for(AOUT_MONO_LEFT, AOUT_SPK) == AOUT_MONO,
 	   "one side on the speaker is mono, never silence");
 	ck(aout_channels_for(AOUT_MONO_RIGHT, AOUT_WIRED) == AOUT_MONO_RIGHT,
@@ -347,7 +348,7 @@ int main(void)
 	names();
 	channels();
 	usb_dac();
-	hdmi();
+	hdmi();   /* RikuGame */
 	reapply_rule();
 	the_measured_case();
 	ladder();

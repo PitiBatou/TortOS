@@ -1,4 +1,4 @@
-/* RikuGame menu grouping and labels; actions remain in upstream sysmenu_key.
+/* Menu grouping and labels; actions remain in upstream sysmenu_key.
  * Unclassified upstream rows appear in Settings and fail check-menus until
  * assigned. SDL-free; see RIKUGAME.md for hook locations. */
 #ifndef RIKUGAME_MENU_H

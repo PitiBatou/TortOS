@@ -1,4 +1,4 @@
-/* RikuGame: the core options sent at launch (src/platform.c): every row the
+/* The core options sent at launch (src/platform.c): every row the
  * database holds reaches the list, however many systems have options (a
  * fixed 48 for all of them together cut the rest off), globals before a
  * system's own, and a change is read again after plat_coreopts_changed.

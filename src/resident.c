@@ -349,7 +349,7 @@ bool plat_resident_send(const char *tag, const char *core, const char *rom,
 		 * not press the button - which cost an hour on 2026-08-31. Diatom logs
 		 * the receiving half for the same reason. */
 		{
-			/* The device's map for the system and core if it has one (it
+			/* RikuGame: the device's map for the system and core if it has one (it
 			 * carries the turbo too), the system's turbo map otherwise. The
 			 * core by its short name: "fceumm" out of
 			 * .../cores/fceumm_libretro.so. */

@@ -1,4 +1,4 @@
-/* RikuGame: the cores' profiles on the RG ARC-S: each core's map of the ARC's
+/* The cores' profiles on the RG ARC-S: each core's map of the ARC's
  * buttons, in-game Options, 4-Player Adapter, which Options the Display
  * screen keeps per output, and what HDMI starts from. Data and lookups, no
  * device; src/device/arcs.c hands them to the launcher (plat_options,

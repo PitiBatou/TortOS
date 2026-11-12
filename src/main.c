@@ -107,7 +107,7 @@ typedef struct {
 	 * whatever sits at index 0 is what an untouched card plays at - see the
 	 * note on DMODES itself. */
 	int dmode;
-	int look;               /* index into plat_looks; per system, in library.db */
+	int look;               /* RikuGame: index into plat_looks; per system, in library.db */
 	/* Index into SORTS. Zero is by name, which is what every shelf was
 	 * before this existed and what an untouched one still is. On Muse's
 	 * shelf an ml_order instead, whose zero is by artist. */
@@ -155,7 +155,7 @@ static const struct { const char *name, *label; } DMODES[] = {
 };
 #define DMODE_COUNT ((int)(sizeof DMODES / sizeof DMODES[0]))
 
-/* The next mode a device offers, stepping over any it hides. */
+/* RikuGame: the next mode a device offers, stepping over any it hides. */
 static int dmode_step(int at, int d)
 {
 	int k;
@@ -1963,7 +1963,7 @@ static aout_state aout_now(void)
 	s.policy  = g_aout_policy;
 	s.wired   = plat_headphones_present();
 	s.usb     = plat_usb_audio_present();
-	s.hdmi    = plat_hdmi_audio_present();
+	s.hdmi    = plat_hdmi_audio_present();   /* RikuGame */
 	s.bt_sink = aout_bt_sink();
 	return s;
 }
@@ -1983,7 +1983,7 @@ static aout_dest aout_actual(const aout_state *s)
 	/* Muse holding the headset is where the sound is, whatever Diatom says:
 	 * Diatom was moved off it to let Muse have it. */
 	if (musec_heard() && muse[0] && strcmp(muse, "default"))
-		return aout_dest_of(s, muse);
+		return aout_dest_of(s, muse);   /* RikuGame */
 	if (!plat_resident_audio(at, sizeof at)) return aout_resolve(s);
 	return aout_dest_of(s, at);
 }
@@ -2168,7 +2168,8 @@ static void aout_apply(bool force)
 
 	/* A USB-C DAC is mixed (the system's "usb" device), so it is not handed
 	 * over: Diatom and Muse both have it at once, as both have the codec, and
-	 * the headset's volume has nothing to follow. HDMI's "hdmi" the same. */
+	 * the headset's volume has nothing to follow.
+	 * RikuGame: HDMI's "hdmi" the same. */
 	if (aout_resolve(&s) == AOUT_USB || aout_resolve(&s) == AOUT_HDMI) {
 		link_seen[0] = '\0';
 		aout_tell_diatom(&s, out, force, false);
@@ -4866,7 +4867,7 @@ static int menu_build(app *a, screen_id screen, int sys,
 	u.no_wifi = !plat_has_wifi();
 	u.no_bt   = !plat_has_bluetooth();
 	u.cable_xfer = plat_cable_link(NULL, 0);
-	u.hdmi = plat_hdmi_mode_label();
+	u.hdmi = plat_hdmi_mode_label();   /* RikuGame */
 	up_known();
 	u.update_waiting = g_up_state == UPDATE_WAITING;
 	u.update_value   = g_up_value[0] ? g_up_value : NULL;
@@ -5181,7 +5182,7 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		if (sel < 0) sel = 0;
 		if (!rows[sel].live) sel = menu_step_sel(rows, n, sel, +1);
 
-		/* Display changes come before polling, so no synthetic B.
+		/* RikuGame: Display changes come before polling, so no synthetic B.
 		 * Texture-owning screens unwind; game_menu rebuilds its paused
 		 * frame, anything else rebuilds here. */
 		if (plat_display_changed()) {
@@ -8092,13 +8093,13 @@ static int menu_shelf_width(app *a)
 				if (mw > w) w = mw;
 			}
 		}
-		for (k = 0; !own && !rg_menu_on && k < DMODE_COUNT; k++) {
+		for (k = 0; !own && !rg_menu_on && k < DMODE_COUNT; k++) {   /* RikuGame */
 			int mw;
 			rows[SM_DISPLAY].value = DMODES[k].label;
 			mw = menu_measure(rows, n, heading);
 			if (mw > w) w = mw;
 		}
-		if (!own && !rg_menu_on) rows[SM_DISPLAY].value = DMODES[0].label;
+		if (!own && !rg_menu_on) rows[SM_DISPLAY].value = DMODES[0].label;   /* RikuGame */
 		for (k = 0; k < (muse ? ML_ORDERS : SORT_COUNT); k++) {
 			int mw;
 			rows[srow].value = muse ? ml_order_label((ml_order)k, false) : SORTS[k].label;
@@ -8324,6 +8325,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		else if (!is_muse(&a->sys.systems[a->sys_cursor])) {
 			sys_ui dev = { .no_wifi = !plat_has_wifi() };
 			sm_row ids[SM_ROWS];
+			/* RikuGame */
 			int n, np = 0;
 			const system_cfg *sc = &a->sys.systems[a->sys_cursor];
 
@@ -8349,7 +8351,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		if (d && sel == SM_DISPLAY) {
 			sysview *v = &a->view[a->sys_cursor];
 
-			v->dmode = dmode_step(v->dmode, d);
+			v->dmode = dmode_step(v->dmode, d);   /* RikuGame */
 			display_save(a);
 			return MENU_STAY;
 		}
@@ -8420,6 +8422,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 	{
 		sys_ui dev = { .no_wifi = !plat_has_wifi(), .no_bt = !plat_has_bluetooth(),
 		               .update_waiting = (up_known(), g_up_state == UPDATE_WAITING),
+		               /* RikuGame */
 		               .cable_xfer = plat_cable_link(NULL, 0),
 		               .hdmi = plat_hdmi_mode_label() };
 		pm_row ids[PM_ROWS];
@@ -8540,7 +8543,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 	return MENU_STAY;
 }
 
-static menu_exit tortos_menu_for(app *a, int screen)
+static menu_exit tortos_menu_for(app *a, int screen)   /* RikuGame */
 {
 	sysmenu_ctx c;
 
@@ -8557,7 +8560,7 @@ static menu_exit tortos_menu_for(app *a, int screen)
 		.follow_tint = screen != SCREEN_SYSTEMS,
 	};
 
-	return menu_run(a, &st, sysmenu_build, sysmenu_key, &c);
+	return menu_run(a, &st, sysmenu_build, sysmenu_key, &c);   /* RikuGame */
 }
 
 static void tortos_menu(app *a)
@@ -8594,6 +8597,7 @@ static void tortos_menu(app *a)
  *
  * Falls back to filling the panel when Diatom has not said - the standalone
  * path, and the first moments of a launch. */
+/* RikuGame */
 static bool g_paused_whole;   /* the paused frame is the whole screen (plat_pause_screen) */
 
 static void draw_paused_frame(app *a, SDL_Texture *bg)
@@ -8601,6 +8605,7 @@ static void draw_paused_frame(app *a, SDL_Texture *bg)
 	SDL_Rect r;
 
 	if (!bg) return;
+	/* RikuGame */
 	if (g_paused_whole) {
 		/* Wider than 4:3 (HDMI with a border): its 4:3 middle is this screen, and
 		 * the device draws the sides around it (plat_pause_sides) */
@@ -8872,7 +8877,7 @@ static int slot_strip(app *a, SDL_Texture *bg, int saving)
 	return done == 1 ? chosen : 0;
 }
 
-/* Sends Diatom a system's mode, and its Look where the device has them */
+/* RikuGame: sends Diatom a system's mode, and its Look where the device has them */
 static void send_display(app *a, int o)
 {
 	int nl;
@@ -8900,7 +8905,7 @@ static void gm_cycle_display(app *a, int d)
 	 * by every game launched from there, whatever machine it came from. */
 	sysview *v = owner_view(a);
 
-	v->dmode = dmode_step(v->dmode, d);
+	v->dmode = dmode_step(v->dmode, d);   /* RikuGame */
 	display_save(a);
 	if (!g_ds_live) return;      /* RikuGame: the shelf's Display */
 	send_display(a, shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor));
@@ -10081,7 +10086,7 @@ static bool muse_open(app *a, const menu_style *over, void *ctx)
 	g_muse_over = over;
 	g_muse_over_ctx = ctx;
 	g_muse_gone = false;
-	g_own_textures++;
+	g_own_textures++;   /* RikuGame */
 	muse_shelf_screen(a, mn->state == MU_PLAYING || mn->state == MU_PAUSED);
 	g_own_textures--;
 	g_muse_over = NULL;
@@ -10996,7 +11001,7 @@ static int gm_width(app *a)
 {
 	menu_row rows[GM_ROWS];
 	gm_bufs b;
-	int n = gm_build(a, rows, &b);
+	int n = gm_build(a, rows, &b);   /* RikuGame */
 
 	return menu_measure(rows, n, NULL);
 }
@@ -11108,6 +11113,7 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 		memset(&a->in, 0, sizeof a->in);
 		break;
 	}
+	/* RikuGame */
 	case GM_DISPLAY:
 		display_screen(a, c->bg);
 		break;
@@ -11150,6 +11156,7 @@ static void game_menu(app *a)
 	const char *pv = plat_resident_last_preview();
 
 	c.a = a;
+	/* RikuGame */
 	/* Measured across every mode label, so cycling Display does not resize
 	 * the panel underneath the cursor. */
 	c.st.fixed_w     = gm_width(a);
@@ -11163,7 +11170,7 @@ static void game_menu(app *a)
 	 * a->in afterwards would always say no button was pressed. MENU from a
 	 * screen this menu opened - the save slots, Achievements - comes back as
 	 * MENU_LEFT_BACK too, so it is Continue from there as well. */
-	/* Round again, still paused, when the device's screen changed under the
+	/* RikuGame: round again, still paused, when the device's screen changed under the
 	 * menu (g_screen_moved): the paused frame is a texture of the screen
 	 * being replaced, so it goes first, and comes back on the new one. */
 	for (;;) {
@@ -11570,7 +11577,7 @@ static void launch(app *a)
 			 * a system that has never been set would otherwise inherit
 			 * whatever the previous one chose. Ordered on the same socket, so
 			 * it lands before the first frame. */
-			send_display(a, o);
+			send_display(a, o);   /* RikuGame */
 
 			/* Auto Off. Out here rather than inside the chv_load branch
 			 * above, which is where the first version put it and is the same
@@ -11713,7 +11720,7 @@ static void launch(app *a)
 		 * emulator and became the same one held differently. It has to take
 		 * the display, so this side tears its own down first. */
 		anim_launch(a, 190);
-		video_down(a);
+		video_down(a);   /* RikuGame */
 
 		argv[n++] = elf;
 		argv[n++] = (char *)"--core";            argv[n++] = core;
@@ -11753,7 +11760,7 @@ static void launch(app *a)
 		argv[n] = NULL;
 		fprintf(stderr, "diatom exited %d\n", plat_run(argv, NULL, P_ROOT));
 
-		if (!video_up(a)) return;
+		if (!video_up(a)) return;   /* RikuGame */
 		/* The display is ours again and no game is running: the safe moment
 		 * to put a resident emulator back, so the NEXT launch is fast. */
 		respawn_resident(a);
@@ -14196,7 +14203,7 @@ int main(int argc, char *argv[])
 	Uint32 last_pass = 0, last_render = 0;
 
 	while (a.running) {
-		/* The device's screen changed under the shelf (an HDMI cable in or
+		/* RikuGame: the device's screen changed under the shelf (an HDMI cable in or
 		 * out, on the RG ARC-S): built again on the new one, as after a game
 		 * without a resident. Before the poll, which sends B while it has
 		 * changed, for the screens that cannot build it themselves. */

@@ -1,4 +1,4 @@
-/* RikuGame regional Console Logos sets, generated from Dan Patrick's platform
+/* Regional Console Logos sets, generated from Dan Patrick's platform
  * logos; see each SOURCE.md for provenance. EU is the default and unknown-
  * setting fallback. Package shared Favorites/Muse cards from Plain Jane;
  * retain other upstream assets only in source. */

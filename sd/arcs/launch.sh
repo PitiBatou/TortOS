@@ -14,7 +14,7 @@ export SHARED_USERDATA_PATH=$SDCARD/.userdata/shared
 export LOGS_PATH=$USERDATA_PATH/logs
 export HOME=$USERDATA_PATH
 export TORTOS_DIATOM_SOCKET=/tmp/diatom.sock
-# RikuGame: external pads' layouts, read by SDL in TortOS and diatom alike
+# External pads' layouts, read by SDL in TortOS and diatom alike
 # (src/device/arcs_pads.h)
 export SDL_GAMECONTROLLERCONFIG_FILE=$TORTOS_DIR/res/controllers/gamecontrollerdb.txt
 # The shared Mesa shader cache, on writable storage, capped at 64 MB.
@@ -125,7 +125,7 @@ bt_reconnect() {
 			# A stored bond key is required: Trusted alone can survive
 			# an incomplete pairing and cause reconnect loops.
 			grep -q '^\[LinkKey\]' "$d/info" 2> /dev/null || continue
-			# RikuGame: reconnect audio sinks only. Polling
+			# Reconnect audio sinks only. Polling
 			# sleeping HID controllers monopolizes radio paging
 			# and interferes with discovery.
 			grep -q '^Services=.*00001124-' "$d/info" 2> /dev/null &&

@@ -25,7 +25,7 @@
 extern const char *P_ROOT;     /* /mnt/SDCARD/TortOS      */
 extern const char *P_CARD;     /* /mnt/SDCARD             */
 extern const char *P_ROMS;     /* /mnt/SDCARD/Roms        */
-extern const char *P_USERDATA; /* /mnt/SDCARD/.userdata/brick, pixel2 or arcs */
+extern const char *P_USERDATA; /* RikuGame: /mnt/SDCARD/.userdata/brick, pixel2 or arcs */
 extern const char *P_SHARED;   /* /mnt/SDCARD/.userdata/shared */
 extern const char *P_WEB;      /* /mnt/SDCARD/TortOS/res/web - Hare's page */
 extern const char *P_FONT;     /* the UI typeface          */
@@ -195,7 +195,7 @@ const char *plat_resident_last_preview(void);
  * Applied BEFORE the game loads, because options marked (Restart) are read at
  * retro_load_game and setting one afterwards does nothing until next launch. */
 int         plat_coreopt_count(const char *tag);
-/* After a coreopt.* row changed: they are read again before the next launch */
+/* RikuGame: after a coreopt.* row changed: they are read again before the next launch */
 void        plat_coreopts_changed(void);
 /* Device-selected Display options for a tag/core: key, label, default and
  * labeled values. Default: none. */
@@ -377,7 +377,7 @@ bool plat_headphones_present(void);
  * False on a device whose port can't be one safely (the Brick). */
 bool plat_usb_audio_present(void);
 
-/* The picture is on HDMI, to a TV or monitor that takes sound: the system's
+/* RikuGame: the picture is on HDMI, to a TV or monitor that takes sound: the system's
  * "hdmi" device reaches it (src/audioout.h, below Bluetooth, above the
  * speaker). Optional, with a weak default in platform.c that says no, for a
  * device with no HDMI output (the Brick, the GKD Pixel 2). */

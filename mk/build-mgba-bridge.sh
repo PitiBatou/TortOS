@@ -58,7 +58,7 @@ grep -q '^project(mGBA C)$' CMakeLists.txt || { echo "!! CMakeLists edit failed"
 # libretro target appends $ZLIB_LIBRARIES to OS_LIB, but the bundled-zlib path
 # sets ZLIB_LIBRARY, so zlib is compiled and never linked. The core then builds,
 # loads, and dies at dlopen with "undefined symbol: crc32".
-# GCC's own ar and ranlib (-gcc-ar, -gcc-ranlib), not binutils': mGBA's
+# RikuGame: GCC's own ar and ranlib (-gcc-ar, -gcc-ranlib), not binutils': mGBA's
 # Release build compiles with link-time optimisation, and the bundled zlib's
 # objects are then LTO objects, which binutils' ar can't read without GCC's
 # LTO plugin. Where Docker runs this image natively (an arm64 host) that
@@ -70,6 +70,7 @@ grep -q '^project(mGBA C)$' CMakeLists.txt || { echo "!! CMakeLists edit failed"
 docker run --rm -v "$SRC:/src" mgba-xbuild bash -lc '
 set -e
 HARD="-D_FORTIFY_SOURCE=2 -fstack-protector-strong -O2"
+# RikuGame: gcc-ar and gcc-ranlib, as above
 cmake -S /src -B /src/bl -DBUILD_LIBRETRO=ON -DSKIP_LIBRARY=ON \
   -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
   -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc -DCMAKE_BUILD_TYPE=Release \

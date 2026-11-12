@@ -16,7 +16,7 @@
 #include "artscrape.h"
 #include "artshrink.h"
 #include "config.h"
-#include "rikugame_names.h"
+#include "rikugame_names.h"   /* RikuGame */
 #include "library.h"
 #include "net.h"
 #include "ss.h"
@@ -93,7 +93,7 @@ static const struct { const char *folder, *remote, *remote2; } MAP[] = {
 	 * shelves rather than one mixed one. */
 	{ "Neo Geo Pocket",       "SNK - Neo Geo Pocket", NULL },
 	{ "Neo Geo Pocket Color", "SNK - Neo Geo Pocket Color", NULL },
-	/* The RG ARC-S's shelves (sd/arcs/systems.cfg) */
+	/* RikuGame: the RG ARC-S's shelves (sd/arcs/systems.cfg) */
 	{ "Famicom Disk System",  "Nintendo - Family Computer Disk System", NULL },
 	{ "TurboGrafx-CD",        "NEC - PC Engine CD - TurboGrafx-CD", NULL },
 	{ "Sega CD",              "Sega - Mega-CD - Sega CD", NULL },
@@ -1273,7 +1273,7 @@ void art_begin(const systems_cfg *sys, const char *roms_dir, const char *only)
 
 		snprintf(g_sys[g_nsys].folder, CFG_STR, "%s", sys->systems[i].folder);
 		snprintf(g_sys[g_nsys].exts,   CFG_STR, "%s", sys->systems[i].exts);
-		snprintf(g_sys[g_nsys].tag, sizeof g_sys[0].tag, "%s", sys->systems[i].tag);
+		snprintf(g_sys[g_nsys].tag, sizeof g_sys[0].tag, "%s", sys->systems[i].tag);   /* RikuGame */
 		g_nsys++;
 	}
 	g_st.systems = g_nsys;
@@ -1491,7 +1491,7 @@ int art_step(void)
 
 		snprintf(g_st.now, sizeof g_st.now, "%s", g_roms[g_ri]);
 		mkdir(media, 0777);
-		if (!start_image(remote_nth(g_sys[g_si].folder, 0), want(g_ri), dest)) {
+		if (!start_image(remote_nth(g_sys[g_si].folder, 0), want(g_ri), dest)) {   /* RikuGame */
 			g_retry[g_nretry++] = g_ri;
 			g_ri++;
 			return 1;
@@ -1580,7 +1580,7 @@ int art_step(void)
 			g_qi++;
 			return 1;
 		}
-		if (!match(want(g_retry[g_qi]), hitbuf, sizeof hitbuf)) {
+		if (!match(want(g_retry[g_qi]), hitbuf, sizeof hitbuf)) {   /* RikuGame */
 			g_left[g_nleft++] = g_retry[g_qi];
 			snprintf(g_st.now, sizeof g_st.now, "no art for %s",
 			         g_roms[g_retry[g_qi]]);
@@ -1653,7 +1653,7 @@ int art_step(void)
 		    dat_name(crc, dname, sizeof dname) && match(dname, hitbuf, sizeof hitbuf)) {
 			fprintf(stderr, "art: %s is %s by checksum, cover %s\n",
 			        g_roms[ri], dname, hitbuf);
-		} else if (match_loose(want(ri), hitbuf, sizeof hitbuf)) {
+		} else if (match_loose(want(ri), hitbuf, sizeof hitbuf)) {   /* RikuGame */
 			fprintf(stderr, "art: %s loosely, cover %s\n", g_roms[ri], hitbuf);
 		} else {
 			g_left[g_nleft++] = ri;

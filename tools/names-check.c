@@ -1,4 +1,4 @@
-/* RikuGame: exercise title mappings using temporary fixtures under build-
+/* Exercise title mappings using temporary fixtures under build-
  * native/names-check.d. */
 #include <stdio.h>
 #include <string.h>

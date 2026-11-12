@@ -89,6 +89,7 @@ int gi_rows(menu_row *out, const game_info *gi, bool net)
 int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
+		/* RikuGame */
 		"Continue", "Save State", "Load State", "Display", "Controllers",
 		"Achievements", "Info", "Reset Game", "Quit Game"
 	};
@@ -103,7 +104,7 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	 * the menu to ask. Drawn quiet, and does nothing when chosen - so the
 	 * cursor steps over it rather than resting on a row that ignores A. */
 	if (u->total > 0)
-		snprintf(b->cheevos, sizeof b->cheevos, "%d / %d  >", u->earned, u->total);
+		snprintf(b->cheevos, sizeof b->cheevos, "%d / %d  >", u->earned, u->total);   /* RikuGame */
 	else {
 		snprintf(b->cheevos, sizeof b->cheevos, "none");
 		out[GM_CHEEVOS].live = false;

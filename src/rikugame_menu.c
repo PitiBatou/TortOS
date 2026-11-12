@@ -1,4 +1,4 @@
-/* RikuGame: the TortOS menu in groups. See src/rikugame_menu.h. */
+/* The TortOS menu in groups. See src/rikugame_menu.h. */
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>

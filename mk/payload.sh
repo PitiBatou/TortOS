@@ -1,9 +1,9 @@
 #!/bin/sh
-# Assembles TortOS's card payload: under out/sd/ for the TrimUI Brick,
-# out/sd-pixel2/ with DEVICE=pixel2 for the GKD Pixel 2, or out/sd-arcs/ with
-# DEVICE=arcs for the Anbernic RG ARC-S. plastron, the system on all three,
-# builds it into its card image and copies it onto the card on first boot, so
-# its build sets where the binaries are and where the payload goes:
+# Assemble TortOS's card payload: under out/sd/ for the TrimUI Brick, or
+# out/sd-pixel2/ with DEVICE=pixel2 for the GKD Pixel 2. plastron, the system
+# on both, builds it into its card image and copies it onto the card on first
+# boot, so its build sets where the binaries are and where the payload goes:
+# RikuGame: and out/sd-arcs/ with DEVICE=arcs for the Anbernic RG ARC-S
 #
 #   DEVICE=brick TORTOS_ELF=... MUSE_ELF=... DIATOM_ELF=... VENDOR_DIR=... \
 #       BTPLAYER_ELF=... OUT=... mk/payload.sh
@@ -21,6 +21,7 @@ DEVICE=${DEVICE:-brick}
 case $DEVICE in
 brick)  OUT=${OUT:-$ROOT/out/sd};        LAUNCH=$ROOT/sd/brick/launch.sh ;;
 pixel2) OUT=${OUT:-$ROOT/out/sd-pixel2}; LAUNCH=$ROOT/sd/pixel2/launch.sh ;;
+# RikuGame
 arcs)   OUT=${OUT:-$ROOT/out/sd-arcs};   LAUNCH=$ROOT/sd/arcs/launch.sh ;;
 *) echo "payload: unknown DEVICE $DEVICE (brick, pixel2 or arcs)" >&2; exit 1 ;;
 esac
@@ -32,7 +33,7 @@ VENDOR_DIR=${VENDOR_DIR:-$ROOT/vendor}
 [ -f "$TORTOS_ELF" ] || { echo "run make first"; exit 1; }
 DIATOM_ELF=${DIATOM_ELF:-$ROOT/../diatom/build/$DEVICE/diatom}
 [ -f "$DIATOM_ELF" ] || { echo "no diatom at $DIATOM_ELF (set DIATOM_ELF)"; exit 1; }
-# The RG ARC-S has its own systems and cores (RIKUGAME.md), every other device
+# RikuGame: the RG ARC-S has its own systems and cores (RIKUGAME.md), every other device
 # upstream's
 SYSTEMS=$ROOT/config/systems.cfg
 CORES=$VENDOR_DIR/cores
@@ -65,7 +66,7 @@ fi
 # below reads it to refuse a card whose cores are missing, and the loop further
 # down reads it to create the ROM folders. Both run on the host, before any
 # database exists.
-cp "$SYSTEMS" "$P/systems.cfg"
+cp "$SYSTEMS" "$P/systems.cfg"   # RikuGame
 cp -R "$ROOT/res/cards/." "$P/cards/"     # the classic/ and fancy/ sets
 # RikuGame: package logo themes only, adding Plain Jane's Favorites and Muse
 # cards to each set.
@@ -111,7 +112,7 @@ cp "$ROOT/res/ssl/cacert.pem" "$P/"
 mkdir -p "$OUT/Licenses"
 cp "$ROOT/THIRD-PARTY-LICENSES.md" "$OUT/Licenses/TortOS.md"
 cp "$DIATOM_ELF" "$P/diatom"
-cp "$CORES/"*.so "$P/cores/"
+cp "$CORES/"*.so "$P/cores/"   # RikuGame
 
 # Every system on the shelf must have its core on the card.
 #
@@ -121,6 +122,7 @@ cp "$CORES/"*.so "$P/cores/"
 # vendor/ still held the original three, and nothing failed. A shelf whose
 # cards open onto nothing is a worse failure than a build that refuses.
 missing=
+# RikuGame: the device's own systems.cfg
 for core in $(awk -F'|' '$1=="sys"{gsub(/^[ \t]+|[ \t]+$/,"",$4); print $4}' \
               "$SYSTEMS" | sort -u); do
 	[ -f "$P/cores/${core}_libretro.so" ] || missing="$missing $core"
@@ -134,9 +136,9 @@ fi
 chmod +x "$P/launch.sh" "$P/tortos.elf" "$P/diatom" "$P/muse"
 [ -f "$P/btplayer" ] && chmod +x "$P/btplayer"
 
-# The headsets' ALSA config: the Brick's and the ARC-S's launch.sh source it
-# at boot, and TortOS runs it after a pair or a forget.
-case $DEVICE in brick|arcs) cp "$ROOT/sd/tortos/bt-alsa.sh" "$P/" ;; esac
+# The headsets' ALSA config: the Brick's launch.sh sources it at boot, and
+# TortOS runs it after a pair or a forget.
+case $DEVICE in brick|arcs) cp "$ROOT/sd/tortos/bt-alsa.sh" "$P/" ;; esac   # RikuGame: the ARC-S's too
 
 # One ROM folder per system, with the .media folder box art goes in. Read from
 # systems.cfg (awk, not sed: folder names contain spaces).

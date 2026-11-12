@@ -120,7 +120,7 @@ void ui_quit(void)
 	for (int i = 0; i < UI_F_COUNT; i++)
 		if (fonts[i]) { TTF_CloseFont(fonts[i]); fonts[i] = NULL; }
 	if (f_mark) { TTF_CloseFont(f_mark); f_mark = NULL; }
-	if (f_detail) { TTF_CloseFont(f_detail); f_detail = NULL; }
+	if (f_detail) { TTF_CloseFont(f_detail); f_detail = NULL; }   /* RikuGame */
 	TTF_Quit();
 }
 
@@ -871,7 +871,7 @@ static int draw_wrapped_n(SDL_Surface *dst, TTF_Font *f, const char *title,
 	int lines = 0;
 
 	line[0] = '\0';
-	while (*p && lines < max) {
+	while (*p && lines < max) {   /* RikuGame */
 		size_t n = 0, keep;
 		int w = 0;
 
@@ -903,7 +903,7 @@ static int draw_wrapped_n(SDL_Surface *dst, TTF_Font *f, const char *title,
 			len = n;
 		}
 	}
-	if (line[0] && lines < max) blit_line(dst, f, line, &y, x);
+	if (line[0] && lines < max) blit_line(dst, f, line, &y, x);   /* RikuGame */
 	return y;
 }
 
@@ -955,7 +955,7 @@ static void draw_watermark(SDL_Surface *dst, TTF_Font *mark, const char *title,
  * loader's workers can draw one with their own fonts (ui_card_surface) while
  * the main thread goes on drawing the shelf with its. */
 static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
-                                 TTF_Font *detail_font,
+                                 TTF_Font *detail_font,   /* RikuGame */
                                  const char *title, unsigned rgb,
                                  int cw, int ch, bool round)
 {
@@ -1018,6 +1018,7 @@ static SDL_Texture *make_card(SDL_Renderer *r, const char *title, unsigned rgb,
 
 	if (!f_mark && font_path_kept[0])
 		f_mark = TTF_OpenFont(font_path_kept, 560);
+	/* RikuGame */
 	if (!f_detail && font_path_kept[0])
 		f_detail = TTF_OpenFont(font_path_kept, RG_CARD_DETAIL_PT);
 	if (!(s = card_surface(fonts[UI_F_CARD], f_mark, round ? f_detail : NULL,
@@ -1062,7 +1063,7 @@ ui_card_fonts *ui_card_fonts_open(void)
 	f->title = TTF_OpenFont(font_path_kept,
 	                        (int)(FONT_BASE * font_mul[UI_F_CARD] + 0.5f));
 	f->mark = TTF_OpenFont(font_path_kept, 560);
-	f->detail = TTF_OpenFont(font_path_kept, RG_CARD_DETAIL_PT);
+	f->detail = TTF_OpenFont(font_path_kept, RG_CARD_DETAIL_PT);   /* RikuGame */
 	if (!f->title) {
 		ui_card_fonts_close(f);
 		return NULL;
@@ -1075,7 +1076,7 @@ void ui_card_fonts_close(ui_card_fonts *f)
 	if (!f) return;
 	if (f->title) TTF_CloseFont(f->title);
 	if (f->mark) TTF_CloseFont(f->mark);
-	if (f->detail) TTF_CloseFont(f->detail);
+	if (f->detail) TTF_CloseFont(f->detail);   /* RikuGame */
 	free(f);
 }
 
@@ -1083,6 +1084,7 @@ SDL_Surface *ui_card_surface(ui_card_fonts *f, const char *title, unsigned rgb,
                              bool album)
 {
 	if (!f) return NULL;
+	/* RikuGame */
 	return album ? card_surface(f->title, f->mark, NULL, title, rgb, CARD_W, CARD_W, false)
 	             : card_surface(f->title, f->mark, f->detail, title, rgb, CARD_W, CARD_H, true);
 }

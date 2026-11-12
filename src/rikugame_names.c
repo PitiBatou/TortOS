@@ -1,4 +1,4 @@
-/* RikuGame: a game's name from a list. See src/rikugame_names.h. */
+/* A game's name from a list. See src/rikugame_names.h. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
