@@ -6,6 +6,7 @@
 #include "rikugame_menu.h"
 
 bool rg_menu_on = true;
+bool rg_menu_no_update;
 int  rg_menu_page;
 
 #define END (-1)
@@ -20,7 +21,7 @@ static const int PAGE_UI[]       = { PM_THEME, PM_DIR, END };
 static const int PAGE_ACCOUNTS[] = { PM_ACHIEVEMENTS, PM_SS, END };
 static const int PAGE_LIBRARY[]  = { PM_SCRAPE, PM_STATS, END };
 static const int PAGE_SETTINGS[] = { PM_CLOCK, PM_SLEEP, PM_HDMI, END };
-static const int PAGE_ABOUT[]    = { PM_ABOUT, PM_CONTROLS, END };
+static const int PAGE_ABOUT[]    = { PM_ABOUT, PM_UPDATE, PM_CONTROLS, END };
 
 static const struct { int id; const char *name; const int *rows; } GROUPS[] = {
 	{ RG_SOUND,    "Sound",    PAGE_SOUND },
@@ -98,10 +99,11 @@ static int page_rows(const sys_ui *u, int page, const pm_row *avail, int na,
 int rg_menu_rows(const sys_ui *u, pm_row *ids, int n)
 {
 	pm_row avail[PM_ROWS];
-	int k;
+	int k, m = 0;
 
-	for (k = 0; k < n && k < PM_ROWS; k++) avail[k] = ids[k];
-	return page_rows(u, rg_menu_page, avail, k, ids);
+	for (k = 0; k < n && k < PM_ROWS; k++)
+		if (!(rg_menu_no_update && ids[k] == PM_UPDATE)) avail[m++] = ids[k];
+	return page_rows(u, rg_menu_page, avail, m, ids);
 }
 
 void rg_menu_row(const sys_ui *u, int id, menu_row *r)

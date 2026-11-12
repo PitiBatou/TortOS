@@ -290,6 +290,7 @@ __attribute__((weak)) bool plat_pad_pressed(char *key, size_t kn, char *name, si
 }
 __attribute__((weak)) int plat_pads_connected(void) { return 0; }
 __attribute__((weak)) int plat_pads_first(void) { return 0; }
+__attribute__((weak)) bool plat_system_update(void) { return true; }
 __attribute__((weak)) void plat_pads_first_set(int player) { (void)player; }
 __attribute__((weak)) int plat_players_off(void) { return 0; }
 /* RikuGame: none, on a device without external pads */

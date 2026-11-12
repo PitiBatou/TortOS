@@ -19,6 +19,10 @@ enum {
  * upstream's own checks. */
 extern bool rg_menu_on;
 
+/* Set where the device can't update itself (plat_system_update): System
+ * Update is left out of every page. */
+extern bool rg_menu_no_update;
+
 /* 0 for the top level, else the open group (RG_SOUND ...). */
 extern int rg_menu_page;
 

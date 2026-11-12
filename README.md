@@ -113,9 +113,15 @@ The Pixel 2 has no radio of its own. A USB Wi-Fi adapter in its USB-C port gives
 
 ### Updating
 
-Put the card in the computer and choose **Update** in the TortOS Installer. The new TortOS goes on, and the games, music, saves and settings stay. The first boot after takes a bit longer while it copies the new TortOS into place.
+From 2.2.0 on, TortOS can update itself. Any of these keeps the games, music, saves and settings:
 
-The installer is the only way that keeps them: writing the image by hand erases the card.
+- **On the device, over Wi-Fi.** **MENU > System Update** downloads the new release, checks it and writes it. A notice on the shelf says when one is out.
+- **Over the cable.** Open **MENU > Down To The Wire**, then its page in a browser on your computer. When a newer release is out the page offers it, and you confirm on the device.
+- **With the TortOS Installer.** Put the card in the computer and choose **Update**. Coming from a version before 2.2.0, this is the way.
+
+Updating on the device needs the charger, or more than 10% battery. The first boot after an update takes a bit longer while it copies the new TortOS into place.
+
+Writing the image by hand erases the card.
 
 ### Adding games over Wi-Fi
 
@@ -173,6 +179,8 @@ Check the folder name against the table above, spelled exactly, and that the fil
 **MENU > Box Art** fetches every missing cover over Wi-Fi. Sign in to a free [ScreenScraper](https://www.screenscraper.fr) account under **MENU > ScreenScraper** and it asks there first, and brings each game's year, genre and synopsis for its details screen. Without an account, or for a game ScreenScraper doesn't have, it uses [libretro's thumbnail collection](https://thumbnails.libretro.com), looking a game up by its file name and, for zipped games, by checksum.
 
 Some games aren't in either collection, like fan translations and homebrew. Add your own: a PNG named exactly like the game file, in `Roms/<console>/.media/`. `Black Castle.gb` wants `Black Castle.png`. Around 512 pixels on the long side is plenty.
+
+Over Down To The Wire or Over The Hare, covers go separately: a console's folder comes over without them. Drop the PNGs into its `.media` folder, or drag `.media` itself onto the console's folder (Finder shows it after Cmd-Shift-.).
 
 Don't like a cover? Press X on the game and choose **Replace Box Art**. It looks again, and if nothing turns up, you keep the one you had.
 

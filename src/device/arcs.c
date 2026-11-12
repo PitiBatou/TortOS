@@ -768,6 +768,9 @@ static bool mt_rom_crc(const char *rom, uint32_t *crc)
 /* RikuGame: "Ext. Cont. Joins As", kept on the device and told
  * to diatom's port by PADS_FIRST (arcs_pads_rules.h), which it reads at its
  * first game and once a second after */
+/* RikuGame: the release feed has no ARC-S images */
+bool plat_system_update(void) { return false; }
+
 int plat_pads_first(void)
 {
 	char v[8] = "1";
