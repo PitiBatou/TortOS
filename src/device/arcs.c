@@ -843,7 +843,7 @@ static void mt_coreopts(void (*add)(const char *tag, const char *kv))
 
 void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 {
-	char key[160], val[64], kv[192];
+	char key[160], val[64], kv[192], k[64], v[128];
 	const rg_core_preset *pr;
 	int i, np;
 
@@ -859,17 +859,10 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 		if (db_get_str(db_lib(), key, val, sizeof val, NULL)) continue;
 		snprintf(kv, sizeof kv, "%s=%s", pr[i].key, pr[i].value);
 		add(pr[i].tag, kv);
-		/* and what that value sets with it */
 		m = rg_core_value_more(pr[i].key, pr[i].value);
-		while (m && *m) {
-			const char *end = strchr(m, ';');
-			size_t len = end ? (size_t)(end - m) : strlen(m);
-
-			if (len < sizeof kv) {
-				snprintf(kv, sizeof kv, "%.*s", (int)len, m);
-				add(pr[i].tag, kv);
-			}
-			m = end ? end + 1 : NULL;
+		while ((m = rg_more_next(m, k, sizeof k, v, sizeof v))) {
+			snprintf(kv, sizeof kv, "%s=%s", k, v);
+			add(pr[i].tag, kv);
 		}
 	}
 }

@@ -225,9 +225,25 @@ static const struct { const plat_opt *o; int n; } out_tables[] = {
 };
 
 /* An option of the Display screen, or one a value there sets with it */
+const char *rg_more_next(const char *m, char *key, size_t kn, char *value, size_t vn)
+{
+	while (m && *m) {
+		const char *end = strchr(m, ';'), *eq;
+		size_t len = end ? (size_t)(end - m) : strlen(m);
+
+		eq = memchr(m, '=', len);
+		if (eq) {
+			snprintf(key, kn, "%.*s", (int)(eq - m), m);
+			snprintf(value, vn, "%.*s", (int)(len - (size_t)(eq - m) - 1), eq + 1);
+			return end ? end + 1 : m + len;
+		}
+		m = end ? end + 1 : NULL;
+	}
+	return NULL;
+}
+
 bool rg_core_output_option(const char *name)
 {
-	size_t ln = strlen(name);
 	int t, i, k;
 
 	for (t = 0; t < (int)N(out_tables); t++)
@@ -237,12 +253,10 @@ bool rg_core_output_option(const char *name)
 			if (!strcmp(o->key, name)) return true;
 			for (k = 0; k < o->nvalues; k++) {
 				const char *m = o->values[k].more;
+				char key[64], value[96];
 
-				while (m && *m) {
-					if (!strncmp(m, name, ln) && m[ln] == '=') return true;
-					m = strchr(m, ';');
-					if (m) m++;
-				}
+				while ((m = rg_more_next(m, key, sizeof key, value, sizeof value)))
+					if (!strcmp(key, name)) return true;
 			}
 		}
 	return false;

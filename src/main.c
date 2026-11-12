@@ -48,6 +48,7 @@
 #include "sys_menu.h"
 #include "rikugame_menu.h"   /* RikuGame: the menu in groups */
 #include "rikugame_controllers.h" /* RikuGame: the Controllers page's decisions */
+#include "rikugame_core_profiles.h" /* RikuGame: rg_more_next */
 #include "rikugame_names.h"  /* RikuGame: names from a list */
 #include "rikugame_output.h" /* RikuGame: settings per output */
 #include "controls.h"
@@ -10654,19 +10655,15 @@ static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, boo
 	rg_setting_key(key, sizeof key);   /* RikuGame: this output's */
 	db_set_str(db_lib(), key, v);
 	if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", o->key, v);
-	if (o->values[*at].more) {
-		char more[256], *pair, *save = NULL;
+	{
+		const char *m = o->values[*at].more;
+		char k[64], val[128];
 
-		snprintf(more, sizeof more, "%s", o->values[*at].more);
-		for (pair = strtok_r(more, ";", &save); pair; pair = strtok_r(NULL, ";", &save)) {
-			char *eq = strchr(pair, '=');
-
-			if (!eq) continue;
-			*eq = '\0';
-			snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, pair);
-			rg_setting_key(key, sizeof key);   /* RikuGame */
-			db_set_str(db_lib(), key, eq + 1);
-			if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
+		while ((m = rg_more_next(m, k, sizeof k, val, sizeof val))) {   /* RikuGame */
+			snprintf(key, sizeof key, "coreopt.%s.%s", s->tag, k);
+			rg_setting_key(key, sizeof key);
+			db_set_str(db_lib(), key, val);
+			if (live) plat_resident_line("SETOPT\tkey=%s\tvalue=%s", k, val);
 		}
 	}
 	plat_coreopts_changed();
@@ -11367,18 +11364,12 @@ static void output_resend(app *a)
 	send_display(a, o);
 	for (i = 0; i < no; i++) {
 		const plat_opt_value *v = &opt[i].values[opt_current(s, &opt[i])];
-		char more[256], *pair, *save = NULL;
+		const char *m = v->more;
+		char k[64], val[128];
 
 		plat_resident_line("SETOPT\tkey=%s\tvalue=%s", opt[i].key, v->value);
-		if (!v->more) continue;
-		snprintf(more, sizeof more, "%s", v->more);
-		for (pair = strtok_r(more, ";", &save); pair; pair = strtok_r(NULL, ";", &save)) {
-			char *eq = strchr(pair, '=');
-
-			if (!eq) continue;
-			*eq = '\0';
-			plat_resident_line("SETOPT\tkey=%s\tvalue=%s", pair, eq + 1);
-		}
+		while ((m = rg_more_next(m, k, sizeof k, val, sizeof val)))
+			plat_resident_line("SETOPT\tkey=%s\tvalue=%s", k, val);
 	}
 	plat_resident_sync_rect(150);
 }

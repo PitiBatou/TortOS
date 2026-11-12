@@ -149,6 +149,28 @@ int main(void)
 	o = rg_core_adapters("GB", "gambatte", &n);
 	CHECK(o == NULL && n == 0, "the Game Boy: no adapter");
 
+	/* rg_more_next over "key=value;key=value" */
+	{
+		char k[16], v[16];
+		const char *m = "a=1;b=two;noeq;c=;=x;d=4;";
+		const char *want[][2] = { { "a", "1" }, { "b", "two" }, { "c", "" }, { "", "x" }, { "d", "4" } };
+		int got = 0;
+
+		while ((m = rg_more_next(m, k, sizeof k, v, sizeof v)) && got < 5) {
+			CHECK(!strcmp(k, want[got][0]) && !strcmp(v, want[got][1]),
+			      "pair %d: %s=%s", got, k, v);
+			got++;
+		}
+		CHECK(got == 5 && m == NULL, "five pairs, a segment without '=' skipped (%d)", got);
+		CHECK(rg_more_next(NULL, k, sizeof k, v, sizeof v) == NULL &&
+		      rg_more_next("", k, sizeof k, v, sizeof v) == NULL, "nothing in NULL or empty");
+		m = rg_more_next("long_key_name_here=1", k, 8, v, sizeof v);
+		CHECK(m && !strcmp(k, "long_ke") && !strcmp(v, "1"), "a long key cut to its buffer");
+		m = rg_core_value_more("rikugame_gb_palette", "gold");
+		CHECK((m = rg_more_next(m, k, sizeof k, v, sizeof v)) && !strcmp(k, "gambatte_gb_col") ,
+		      "the first of a real value's pairs (cut): %s", k);
+	}
+
 	if (fails) { printf("%d core profile check(s) failed\n", fails); return 1; }
 	printf("ok: the cores' profiles hold together (%d systems, %d HDMI presets)\n", nsys, np);
 	return 0;

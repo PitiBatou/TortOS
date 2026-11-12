@@ -26,6 +26,11 @@ const char *rg_core_input_map(const char *tag, const char *core);
 /* Whether an option is kept per output: one the Display screen shows, or one
  * a value there sets with it */
 bool rg_core_output_option(const char *name);
+/* Step through a "key=value;key=value" list: copy the next pair into key and
+ * value and return the rest, or NULL when no pair is left. A segment without
+ * '=' is skipped; key and value are cut to their buffers. */
+const char *rg_more_next(const char *m, char *key, size_t kn, char *value, size_t vn);
+
 /* Return what a value of one of those sets with it ("key=value;..."), or NULL */
 const char *rg_core_value_more(const char *key, const char *value);
 /* Whether a tag is a handheld's, which HDMI starts at Integer with LCD Grid
