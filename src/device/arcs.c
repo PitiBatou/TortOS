@@ -65,8 +65,7 @@ SDL_Renderer *plat_renderer(void) { return ren; }
 #define PX_DRM_IOCTL_SET_MASTER  _IO('d', 0x1e)
 #define PX_DRM_IOCTL_DROP_MASTER _IO('d', 0x1f)
 
-/* Initialize SDL without DRM master while the splash owns the display; take
- * over on the first present. */
+/* Signal the splash process, found by name in /proc */
 static void signal_splash(int sig)
 {
 	DIR *proc = opendir("/proc");
@@ -122,8 +121,6 @@ static int hdmi_cable(void)
 	return arcs_cable_step(&cable, arcs_hdmi_status(), SDL_GetTicks());
 }
 
-/* Scale to 640x480 and rotate clockwise on the panel. On HDMI, draw unrotated
- * inside hdmi_frame's 4:3 rectangle. */
 /* The paused screen, on HDMI with a border, drawn whole under TortOS's 4:3 picture
  * and dimmed as the in-game menu dims (185 of 255), so the border shows beside it. */
 static SDL_Texture *pause_sides;
@@ -140,6 +137,8 @@ void plat_pause_sides(const char *path)
 	SDL_FreeSurface(sf);
 }
 
+/* Scale to 640x480 and rotate clockwise on the panel. On HDMI, draw unrotated
+ * inside hdmi_frame's 4:3 rectangle. */
 static void show_screen(void)
 {
 	SDL_SetRenderTarget(ren, NULL);
@@ -1711,8 +1710,6 @@ void plat_audio_jack_poll(void)
 
 bool plat_headphones_present(void) { return jack_present() != 0; }
 
-/* Detect the ALSA USB device on card 2 by its USB ID and normalize its
- * hardware playback volume once per attachment. */
 static void dac_full(int card);
 
 /* Wait DAC_SETTLE_MS before routing so a wired pad's sound card is known as
@@ -1768,9 +1765,6 @@ bool plat_usb_audio_present(void)
 	return ready;
 }
 
-/* Set DAC playback volumes to maximum and enable playback switches so
- * software gain is authoritative. Leave microphone, monitor and sidetone
- * controls alone. */
 /* The kernel's list request, in this file's own copies of its structs */
 struct px_ctl_elem_list {
 	unsigned int offset, space, used, count;
@@ -1797,6 +1791,9 @@ static void dac_prime(void)
 	fprintf(stderr, "settings: USB DAC %s\n", rc < 0 ? "would not start a stream" : "started once, ready");
 }
 
+/* Set DAC playback volumes to maximum and enable playback switches so
+ * software gain is authoritative. Leave microphone, monitor and sidetone
+ * controls alone. */
 static void dac_full(int card)
 {
 	struct px_ctl_elem_list list;
@@ -1839,9 +1836,8 @@ static void dac_full(int card)
 	dac_prime();
 }
 
-/* Use debounced cable state and cached EDID audio capability (CTA basic-audio
- * bit or audio block). ELD may be empty before audio opens, creating a
- * routing deadlock. Follow the cable even while diatom owns the display. */
+/* Whether the EDID declares audio: the CTA basic-audio bit or an audio
+ * block. Not the ELD, which stays empty until audio opens. */
 static bool edid_has_audio(void)
 {
 	unsigned char e[1024];
@@ -1864,7 +1860,8 @@ static bool edid_has_audio(void)
 }
 
 /* Asked several times a frame (aout_now): the EDID is read again once a
- * second at most, which also picks up the one a re-plug's probe brings. */
+ * second at most, which also picks up the one a re-plug's probe brings. The
+ * debounced cable decides, even while diatom owns the display. */
 bool plat_hdmi_audio_present(void)
 {
 	static Uint32 at;
@@ -1909,8 +1906,8 @@ bool plat_cable_link(char *addr, size_t n)
 	return true;
 }
 
-/* Detach and reattach the USB controller 333 ms apart so the host re-
- * enumerates a connection whose configured state has become stale. */
+/* Detach and reattach the USB controller 300 ms apart so the host
+ * re-enumerates a connection whose configured state has become stale. */
 void plat_cable_reconnect(void)
 {
 	static const struct timespec gap = { 0, 300 * 1000000L };

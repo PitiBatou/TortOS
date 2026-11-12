@@ -11043,6 +11043,14 @@ static void gm_backdrop(app *a, void *ctx)
 /* Power here stops the GAME. The device is not going anywhere, and the wait
  * loop under this menu has to be told or it goes straight back to waiting on
  * a game nobody is running. */
+static menu_result gm_power(app *a, void *ctx)
+{
+	(void)a; (void)ctx;
+	plat_note_power_pressed();
+	plat_resident_line("STOP");
+	return MENU_DONE;
+}
+
 /* RikuGame: watch controller loss while menus are open; Guide release may
  * open the menu before disconnection arrives. */
 static menu_result gm_frame(app *a, void *ctx)
@@ -11058,14 +11066,6 @@ static menu_result gm_frame(app *a, void *ctx)
 		return MENU_DONE;
 	}
 	return MENU_STAY;
-}
-
-static menu_result gm_power(app *a, void *ctx)
-{
-	(void)a; (void)ctx;
-	plat_note_power_pressed();
-	plat_resident_line("STOP");
-	return MENU_DONE;
 }
 
 static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
@@ -11300,8 +11300,6 @@ static void respawn_resident(app *a)
 	plat_spawn_detached(argv, NULL, P_ROOT);
 }
 
-/* Shared display teardown/rebuild for non-resident games and output changes.
- * Keep upstream teardown ordering. */
 /* RikuGame: what a rebuild of the screen frees, the contract for anything
  * kept across screens (RIKUGAME.md, "Rebuilding the screen"). Here: the
  * shelves' art and covers still being decoded (free_all_textures), Muse's
@@ -11338,8 +11336,6 @@ static bool video_up(app *a)
 	return true;
 }
 
-/* Invalidate Muse's retained cover before destroying its renderer. Call only
- * after active texture-owning screens have unwound. */
 /* RikuGame: the game back after a pause only for the screen's settings
  * (plat_output_paused), as game_menu resumes one: the mute, RESUME, the volume */
 static void output_resume(void)
