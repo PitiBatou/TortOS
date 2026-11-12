@@ -11,6 +11,7 @@
 #include "device.h"
 #include "platform.h"
 #include "arcs_dac.h"        /* RikuGame: which USB sound card is a DAC */
+#include "arcs_shared.h"     /* RikuGame: what the launcher and Diatom share */
 #include "arcs_pads.h"      /* RikuGame: external controllers */
 #include "rikugame_core_profiles.h" /* RikuGame: the cores' maps, options, adapters */
 
@@ -1061,7 +1062,7 @@ void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 /* diatom's port/arcs.c names the core it opened. */
 bool plat_core_named(char *buf, size_t n)
 {
-	FILE *f = fopen("/tmp/arcs-core", "r");
+	FILE *f = fopen(CORE_FILE, "r");
 	bool ok;
 
 	if (!f) return false;
@@ -1087,7 +1088,7 @@ bool plat_core_named(char *buf, size_t n)
 /* diatom's port/arcs.c keeps the screen at pause, overlay and Look included. */
 const char *plat_pause_screen(void)
 {
-	return access("/tmp/arcs-pause-screen.bmp", R_OK) == 0 ? "/tmp/arcs-pause-screen.bmp" : NULL;
+	return access(PAUSE_SCREEN, R_OK) == 0 ? PAUSE_SCREEN : NULL;
 }
 
 /* Panel and HDMI overlays have separate folders and per-tag settings.
@@ -1194,7 +1195,7 @@ const char *plat_overlay_widest(const char *tag)
 
 static void overlay_write(const char *tag, int out)
 {
-	const char *file = out ? "/tmp/arcs-bezel-hdmi" : "/tmp/arcs-bezel";
+	const char *file = out ? BEZEL_HDMI_FILE : BEZEL_FILE;
 	struct ov_list *l = &ov[out];
 	char dir[128], path[224], line[64], tmp[40];
 	FILE *f;
@@ -1234,10 +1235,10 @@ void plat_overlay_apply(const char *tag)
 	 * launch and each resend) are for: Diatom's port, following a cable
 	 * during play, pauses for the other screen's only when it differs
 	 * (plat_output_paused) */
-	if ((f = fopen("/tmp/arcs-settings-output.new", "w"))) {
+	if ((f = fopen(SETTINGS_OUTPUT_FILE ".new", "w"))) {
 		fprintf(f, "%d\n", on_hdmi ? 1 : 0);
 		fclose(f);
-		rename("/tmp/arcs-settings-output.new", "/tmp/arcs-settings-output");
+		rename(SETTINGS_OUTPUT_FILE ".new", SETTINGS_OUTPUT_FILE);
 	}
 }
 
@@ -1246,7 +1247,7 @@ void plat_overlay_apply(const char *tag)
  * the menu opens, saying whose. */
 bool plat_output_paused(void)
 {
-	if (unlink("/tmp/arcs-output-moved") != 0) return false;
+	if (unlink(OUTPUT_MOVED_FILE) != 0) return false;
 	return access(PADS_LOST, F_OK) != 0;
 }
 
@@ -1285,7 +1286,7 @@ void plat_hdmi_mode_step(void)
 	fflush(f);
 	fsync(fileno(f));
 	fclose(f);
-	if ((f = fopen("/tmp/arcs-hdmi-moved", "w"))) fclose(f);
+	if ((f = fopen(HDMI_MOVED_FILE, "w"))) fclose(f);
 	hdmi_mode_moved = true;
 }
 
@@ -1468,50 +1469,22 @@ struct px_ctl_elem_info {
 
 
 /* RK817 volume is non-inverted: raw 255 is 0 dB; raw 0 is minimum gain and
- * acts as mute. jackswitch selects speaker or headphones. The attenuation
- * windows are the Pixel 2's, provisional on the ARC-S: speaker 0-87,
- * headphones 11-188. Keep values and rounding identical to
- * diatom/port/arcs.c. */
+ * acts as mute. jackswitch selects speaker or headphones. The windows are in
+ * arcs_shared.h. */
 #define GAIN_CTL      "Master Playback Volume"
 #define GAIN_RAW_MAX  255
-#define SPK_ATT_TOP   0      /* attenuation at position 20 */
-#define SPK_ATT_BOTTOM 87    /* and at position 0, which the cut replaces */
-#define HP_ATT_TOP    11
-#define HP_ATT_BOTTOM 188
 #define VOL_MAX       PLAT_VOL_MAX
 
-/* HDMI's volume: a software one, "HDMI Playback Volume", which plastron's ALSA
- * config puts in front of the HDMI output (its pcm.hdmi), as the Pixel 2's
- * puts "USB Playback Volume" in front of a DAC; the HDMI card has no mixer of
- * its own. The control is on the RK817's card, which both this and Diatom
- * already have open. 0-255 over -95.625 to 0 dB, 0.375 dB a step, the codec's.
- *
- * The window is a starting guess, to be set by ear on a TV: level 20 at 0 dB,
- * as a TV has its own volume, and level 1 at -40 dB. Diatom's port/arcs.c
- * holds the same numbers; change one, change the other, and asound.conf's
- * min_dB with them. */
-#define HDMI_CTL        "HDMI Playback Volume"
+/* HDMI_CTL is a software volume on the RK817's card, ahead of pcm.hdmi, as the
+ * HDMI card has no mixer. Its range matches asound.conf's min_dB: -95.625 to
+ * 0 dB in 0.375 dB steps. */
 #define HDMI_RAW_MAX    255
 #define HDMI_DB_MIN     (-9562)  /* hundredths of a dB, as alsa-lib rounds -95.625 */
 #define HDMI_DB_STEP    37       /* and 0.375 */
-#define HDMI_ATT_TOP    0
-#define HDMI_ATT_BOTTOM 107
 
-/* USB uses USB Playback Volume ahead of pcm.usb and the headphone attenuation
- * window. Set the DAC's own playback controls to full; keep diatom's window
- * identical. */
-#define USB_CTL         "USB Playback Volume"
-#define USB_ATT_TOP     11
-#define USB_ATT_BOTTOM  188
-
-/* Backlight range is 0-255; 0 is off. Use Pixel 2's geometric ladder from 17
- * to 255 provisionally. ARC-S has linear kernel levels, so verify the floor
- * and steps on this panel; match diatom. */
+/* Backlight range is 0-255; 0 is off. The rungs are in arcs_shared.h. */
 #define BACKLIGHT       "/sys/class/backlight/backlight/brightness"
 #define BACKLIGHT_POWER "/sys/class/backlight/backlight/bl_power"
-static const unsigned char bright_ladder[] = {
-	17, 22, 28, 36, 46, 58, 74, 95, 122, 156, 199, 255
-};
 #define BRIGHT_MAX ((int)(sizeof bright_ladder / sizeof bright_ladder[0]) - 1)
 _Static_assert(BRIGHT_MAX == PLAT_BRIGHT_MAX, "bright_ladder vs PLAT_BRIGHT_MAX");
 
@@ -1607,7 +1580,6 @@ static void ctl_write(const char *name, long raw)
  * while a game has the keys, so a plug going in or out mid-game brings back
  * that output's level there too. One line, "spk=N hp=N hdmi=N usb=N", -1 for a
  * level not known yet. Change one, change the other. */
-#define LEVELS_FILE "/tmp/arcs-levels"
 
 static void levels_file_write(void)
 {

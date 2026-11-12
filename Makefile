@@ -115,11 +115,11 @@ DIATOM_SRC ?= ../diatom
 .PHONY: check-pads
 check-pads:
 	@if [ -f $(DIATOM_SRC)/port/arcs_pads.h ]; then \
-		for h in arcs_pads.h arcs_pads_rules.h; do \
+		for h in arcs_pads.h arcs_pads_rules.h arcs_shared.h; do \
 			cmp src/device/$$h $(DIATOM_SRC)/port/$$h || { \
 				echo "check-pads: src/device/$$h differs from $(DIATOM_SRC)/port/$$h"; exit 1; }; \
 		done; \
-		echo "ok: arcs_pads.h and arcs_pads_rules.h are the same as diatom's"; \
+		echo "ok: arcs_pads.h, arcs_pads_rules.h and arcs_shared.h are the same as diatom's"; \
 	else echo "check-pads: skipped, no diatom at $(DIATOM_SRC)"; fi
 
 # RikuGame: every core option library.db holds reaches the launch list, in
