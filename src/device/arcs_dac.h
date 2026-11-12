@@ -1,7 +1,6 @@
-/* RikuGame: pick the ARC-S's USB DAC among the sound cards. A USB sound card
- * is not always a DAC: a DualShock 4 or DualSense by cable is one too, for
- * its headset jack. Pure, so tools/dac-check.c can run it on made-up cards;
- * src/device/arcs.c reads /proc/asound and the connected pads into it. */
+/* RikuGame: pick the USB DAC among the sound cards, skipping wired pads,
+ * which register sound cards for their headset jacks. Pure for
+ * tools/dac-check.c. */
 #ifndef ARCS_DAC_H
 #define ARCS_DAC_H
 
