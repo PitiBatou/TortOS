@@ -1572,44 +1572,28 @@ static void ctl_write(const char *name, long raw)
 }
 
 
-/* The speaker, headphones, HDMI and a USB DAC each keep their own level. The
- * one in use is in its control (the codec's, HDMI's or the DAC's), which
- * Diatom reads at each handover, as on the Pixel 2; all four are in
- * LEVELS_FILE, in RAM, which this writes with every change and Diatom's
- * port/arcs.c keeps up to date
- * while a game has the keys, so a plug going in or out mid-game brings back
- * that output's level there too. One line, "spk=N hp=N hdmi=N usb=N", -1 for a
- * level not known yet. Change one, change the other. */
+/* Keep a level per output in LEVELS_FILE (arcs_shared.h), written on every
+ * change; Diatom keeps it while a game has the keys, so a plug mid-game
+ * brings back that output's level. The level in use is also in its control,
+ * read at each handover. */
 
 static void levels_file_write(void)
 {
-	char text[64];
-	int fd = open(LEVELS_FILE ".new", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
-	bool ok;
+	const int lv[ARCS_LV_N] = { vol_spk, vol_hp, vol_hdmi, vol_usb };
 
-	if (fd < 0) return;
-	snprintf(text, sizeof text, "spk=%d hp=%d hdmi=%d usb=%d\n",
-	         vol_spk, vol_hp, vol_hdmi, vol_usb);
-	ok = write(fd, text, strlen(text)) == (ssize_t)strlen(text);
-	close(fd);
-	/* Renamed whole, so Diatom never reads a half-written file */
-	if (ok) rename(LEVELS_FILE ".new", LEVELS_FILE);
+	arcs_levels_write(lv);
 }
 
 /* What a game left there: Diatom's last word on the levels */
 static void levels_file_read(void)
 {
-	FILE *f = fopen(LEVELS_FILE, "r");
-	int spk, hp, hdmi = -1, usb = -1;
+	int lv[ARCS_LV_N];
 
-	if (!f) return;
-	if (fscanf(f, "spk=%d hp=%d hdmi=%d usb=%d", &spk, &hp, &hdmi, &usb) >= 2) {
-		vol_spk  = spk  >= 0 ? clampi(spk,  0, VOL_MAX) : -1;
-		vol_hp   = hp   >= 0 ? clampi(hp,   0, VOL_MAX) : -1;
-		vol_hdmi = hdmi >= 0 ? clampi(hdmi, 0, VOL_MAX) : -1;
-		vol_usb  = usb  >= 0 ? clampi(usb,  0, VOL_MAX) : -1;
-	}
-	fclose(f);
+	if (!arcs_levels_read(lv)) return;
+	vol_spk  = lv[ARCS_LV_SPK]  >= 0 ? clampi(lv[ARCS_LV_SPK],  0, VOL_MAX) : -1;
+	vol_hp   = lv[ARCS_LV_HP]   >= 0 ? clampi(lv[ARCS_LV_HP],   0, VOL_MAX) : -1;
+	vol_hdmi = lv[ARCS_LV_HDMI] >= 0 ? clampi(lv[ARCS_LV_HDMI], 0, VOL_MAX) : -1;
+	vol_usb  = lv[ARCS_LV_USB]  >= 0 ? clampi(lv[ARCS_LV_USB],  0, VOL_MAX) : -1;
 }
 
 static long hdmi_raw(int v)
