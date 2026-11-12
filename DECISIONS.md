@@ -66,8 +66,23 @@ the repos) keeps the full dated history.
   headphone outputs.
 - **HDMI's window is a guess to set on a TV:** level 20 at 0 dB, as a TV has
   its own volume, level 1 at -40 dB.
-- **A USB DAC counts only after it has settled.** Opened at once after a
-  plug-in, it failed with "unable to start PCM stream" (2026-11-07, mid-game).
+- **A USB DAC is chosen by what it is, not by being card 2.** A DualShock 4
+  by cable is a USB sound card too (its headset jack): plugged in after boot it
+  took card 2, the sound moved to it and its controls were set to full
+  (2026-11-12). A DAC is now the first USB card from 2 up with a playback
+  device that isn't a connected pad's (vendor and product from SDL's GUID);
+  check-dac runs the rule. Playback is read from /dev/snd/pcmC<n>D0p: this
+  kernel has no verbose ALSA procfs, so /proc's pcm0p is absent.
+- **It counts only after 2 s.** A pad's sound card must be known as a pad
+  first, and the pads are looked for once a second. Opened at once after a
+  plug-in, the KTMicro failed with "unable to start PCM stream" (2026-11-07).
+- **Only card 2 is routed** (plastron's pcm.usb names hw:2,0). A DAC on
+  another number stays unused and is logged. With one OTG port that takes a
+  hub; a pad present at boot takes card 0 and moves HDMI and the codec down,
+  which are named, not numbered, so they still work.
+- **Plug the DAC before its headphones.** With headphones already in it, a
+  plug-in froze the device once (2026-11-12, log lost); likely the OTG port's
+  power or ground, not looked into.
 
 ## Backlight
 

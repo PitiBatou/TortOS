@@ -10,6 +10,7 @@
 #include "db.h"
 #include "device.h"
 #include "platform.h"
+#include "arcs_dac.h"        /* RikuGame: which USB sound card is a DAC */
 #include "arcs_pads.h"      /* RikuGame: external controllers */
 #include "rikugame_core_profiles.h" /* RikuGame: the cores' maps, options, adapters */
 
@@ -1821,21 +1822,59 @@ bool plat_headphones_present(void) { return jack_present() != 0; }
  * hardware playback volume once per attachment. */
 static void dac_full(int card);
 
-/* Require the DAC to remain present for DAC_SETTLE_MS before routing audio;
- * newly enumerated devices may reject their first stream. */
-#define DAC_SETTLE_MS 1000
+/* Route to a USB DAC only after it has been present for DAC_SETTLE_MS: a
+ * DAC refuses its first stream, and a controller's sound card (a DualShock 4
+ * by cable) must first be known as a pad, which the pads' once-a-second look
+ * takes up to a second to see. Only card 2 is routed: plastron's pcm.usb
+ * names hw:2,0. */
+#define DAC_SETTLE_MS 2000
+#define DAC_CARDS 8
+
+/* The first USB sound card from 2 up that plays back and isn't a connected
+ * pad's (arcs_dac.h), or -1 */
+static int dac_card(void)
+{
+	arcs_snd_card cards[DAC_CARDS];
+	arcs_usb_id pads[PADS_MAX];
+	int n = 0, np = 0, c, k;
+
+	for (c = 2; c < DAC_CARDS; c++) {
+		char path[48];
+		FILE *f;
+
+		snprintf(path, sizeof path, "/proc/asound/card%d/usbid", c);
+		if (!(f = fopen(path, "r"))) continue;
+		cards[n] = (arcs_snd_card){ c, 0, 0, false };
+		if (fscanf(f, "%x:%x", &cards[n].vendor, &cards[n].product) != 2)
+			cards[n].vendor = cards[n].product = 0;
+		fclose(f);
+		/* The device node, not /proc's pcm0p, which this kernel doesn't
+		 * create (no verbose ALSA procfs) */
+		snprintf(path, sizeof path, "/dev/snd/pcmC%dD0p", c);
+		cards[n].playback = access(path, F_OK) == 0;
+		n++;
+	}
+	for (k = 0; k < PADS_MAX; k++)
+		if (g_pads.pad[k] && arcs_guid_usb_id(g_pads.key[k], &pads[np])) np++;
+	return arcs_dac_pick(cards, n, pads, np);
+}
 
 bool plat_usb_audio_present(void)
 {
 	static bool was, ready;
 	static unsigned since;
-	bool now = access("/proc/asound/card2/usbid", F_OK) == 0;
+	static int told = -1;
+	int card = dac_card();
+	bool now = card == 2;
 
+	if (card > 2 && told != card)
+		fprintf(stderr, "settings: USB DAC on card %d; only card 2 is routed, sound stays here\n", card);
+	told = card;
 	if (!now) ready = false;
 	else if (!was) since = plat_now_ms();
 	else if (!ready && plat_now_ms() - since >= DAC_SETTLE_MS) {
 		ready = true;
-		dac_full(2);
+		dac_full(card);
 	}
 	was = now;
 	return ready;
