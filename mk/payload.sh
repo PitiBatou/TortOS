@@ -68,11 +68,7 @@ fi
 # database exists.
 cp "$SYSTEMS" "$P/systems.cfg"   # RikuGame
 cp -R "$ROOT/res/cards/." "$P/cards/"     # the classic/ and fancy/ sets
-# RikuGame: package logo themes only, adding Plain Jane's Favorites and Muse
-# cards to each set.
-for s in "$P/cards/logos-"*; do
-	cp "$P/cards/classic/FAVORITES.png" "$P/cards/classic/MUSE.png" "$s/"
-done
+# RikuGame: the logo themes only, each with its own Favorites and Muse cards
 rm -rf "$P/cards/classic" "$P/cards/fancy"
 cp "$ROOT/res/fonts/menu.ttf" "$P/"       # the UI face, and the in-game menu's
 cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose songs

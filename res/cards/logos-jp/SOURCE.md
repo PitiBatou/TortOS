@@ -11,3 +11,9 @@ accent as a short rule under it. Made by the workspace's `shelf-art/cards/genlog
 
 The logos are the trademarks of their owners and appear here to identify each
 platform. The pack itself is not in this repository.
+
+Favorites and Muse: Turan Kent's "Modern Web" icons (star, 120554; music note,
+120542; https://icon-icons.com/icon/star-favourite-bookmark/120554 and
+https://icon-icons.com/icon/music-note-musical/120542), Apache License 2.0,
+full text in `../LICENSE-Apache-2.0.txt`. Muse's is recoloured to its accent
+(#9CD345). Made by `shelf-art/cards/genlogocards.py --icons`.
