@@ -17,16 +17,16 @@
 #define DEV_MD_EA_4WAY     "1025"  /* Genesis Plus GX libretro.c: RETRO_DEVICE_MDPAD_3B_WAYPLAY */
 #define DEV_MD_TEAMPLAYER  "1537"  /* Genesis Plus GX libretro.c: RETRO_DEVICE_MDPAD_3B_TEAMPLAYER */
 
-/* Return the in-game Options for a system and its core, or NULL */
+/* The in-game Options for a system and its core, or NULL */
 const plat_opt *rg_core_options(const char *tag, const char *core, int *count);
-/* Return the 4-Player Adapter row for a system and its core, or NULL */
+/* The 4-Player Adapter row for a system and its core, or NULL */
 const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count);
-/* Set what Auto selects for the game starting, from its res/multitap listing:
+/* Sets what Auto selects for the game starting, from its res/multitap listing:
  * "on" (the SNES's Multitap), "team" or "ea" (the Mega Drive's), or "" for
  * plain pads. */
 void rg_core_adapter_auto(const char *adapter);
 
-/* Return the button map for a system and core (Diatom's SETMAP), or NULL */
+/* The button map for a system and core (Diatom's SETMAP), or NULL */
 const char *rg_core_input_map(const char *tag, const char *core);
 
 /* Whether an option is kept per output: one the Display screen shows, or one
@@ -37,7 +37,7 @@ bool rg_core_output_option(const char *name);
  * '=' is skipped; key and value are cut to their buffers. */
 const char *rg_more_next(const char *m, char *key, size_t kn, char *value, size_t vn);
 
-/* Return what a value of one of those sets with it ("key=value;..."), or NULL */
+/* What a value of one of those sets with it ("key=value;..."), or NULL */
 const char *rg_core_value_more(const char *key, const char *value);
 /* Whether a tag is a handheld's, which HDMI starts at Integer with LCD Grid
  * rather than Aspect with Scanlines */

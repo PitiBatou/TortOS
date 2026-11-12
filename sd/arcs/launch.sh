@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start TortOS after plastron mounts /mnt/SDCARD. Use ARC-S userdata/cache
+# Starts TortOS after plastron mounts /mnt/SDCARD, with ARC-S userdata/cache
 # paths and onboard Wi-Fi/Bluetooth.
 
 TORTOS_DIR=/mnt/SDCARD/TortOS
@@ -17,15 +17,15 @@ export TORTOS_DIATOM_SOCKET=/tmp/diatom.sock
 # RikuGame: external pads' layouts, read by SDL in TortOS and diatom alike
 # (src/device/arcs_pads.h)
 export SDL_GAMECONTROLLERCONFIG_FILE=$TORTOS_DIR/res/controllers/gamecontrollerdb.txt
-# Keep the shared Mesa shader cache on writable storage, capped at 64 MB.
+# The shared Mesa shader cache, on writable storage, capped at 64 MB.
 export MESA_SHADER_CACHE_DIR=$USERDATA_PATH/mesa-shader-cache
 export MESA_SHADER_CACHE_MAX_SIZE=64M
-# Include .asoundrc directly in ALSA_CONFIG_PATH so later headset PCM updates
-# are detected on the next open; hook-loaded files are not monitored.
+# .asoundrc is named directly in ALSA_CONFIG_PATH, so later headset PCM
+# updates are seen on the next open; hook-loaded files are not monitored.
 export ALSA_CONFIG_PATH=/usr/share/alsa/alsa.conf:$HOME/.asoundrc
 
-# Prefer shell built-ins before launcher startup; helper processes add
-# measurable boot latency.
+# Shell built-ins before launcher startup: helper processes add measurable
+# boot latency.
 
 # Only on a fresh card are any of these missing
 for d in "$BIOS_PATH" "$ROMS_PATH" "$SAVES_PATH" "$USERDATA_PATH" "$LOGS_PATH" \
@@ -41,8 +41,8 @@ for f in "$SDCARD/TortOS/looks/"*.glsl; do
 	mkdir -p "$USERDATA_PATH/looks" && cp "$f" "$USERDATA_PATH/looks/"
 done
 
-# Keep ten boot logs. Move the previous log synchronously and rotate older
-# logs in the background.
+# Ten boot logs: the previous one moves synchronously, older ones rotate in
+# the background.
 LOG=$LOGS_PATH/tortos.log
 [ -f "$LOG" ] && mv -f "$LOG" "$LOG.prev"
 : > "$LOG"
@@ -86,30 +86,30 @@ wifi_on() {
 	echo "wifi: no saved network joined after ${i}s" >> "$LOG"
 }
 
-# Start the Bluetooth stack when enabled, then refresh headset PCM
-# definitions. The startup wrapper handles the disabled case.
+# The Bluetooth stack starts when enabled, then headset PCM definitions are
+# refreshed. The startup wrapper handles the disabled case.
 bt_on() {
 	/etc/init.d/bluetooth start > /dev/null 2>&1 || {
 		echo "bt: Bluetooth did not come up" >> "$LOG"
 		return 1
 	}
-	# Refresh headset PCMs after Bluetooth mounts its persistent bonds;
+	# Headset PCMs refresh after Bluetooth mounts its persistent bonds;
 	# ALSA rereads the config on the next open.
 	command -v bt_write_asoundrc > /dev/null && bt_write_asoundrc
 	# The reconnect loop is bt_follow's (below), not started here: on the
 	# ARC-S the stack is as often started later, from TortOS's menu
 }
 
-# Publish a headset only after bluealsa lists an A2DP PCM beneath that device;
-# link connectivity alone is insufficient.
+# A headset is published only once bluealsa lists an A2DP PCM beneath that
+# device; a link alone isn't enough.
 bt_a2dp_ready() {
 	bluealsa-aplay -l 2> /dev/null |
 		awk -v m="$1" '/^hci/ { on = index($0, m) > 0 } on && /A2DP/ { f = 1 } END { exit !f }'
 }
 
-# Reconnect trusted, bonded audio devices and publish /tmp/tortos_btsink.
-# Verify connection through info, because connect may report failure after the
-# link succeeds.
+# Reconnects trusted, bonded audio devices and publishes /tmp/tortos_btsink.
+# The connection is checked through info, because connect may report failure
+# after the link succeeds.
 bt_reconnect() {
 	adapter=$(hciconfig hci0 2> /dev/null | sed -n 's/.*BD Address: \([0-9A-F:]*\).*/\1/p')
 	[ -n "$adapter" ] || return 0
@@ -122,7 +122,7 @@ bt_reconnect() {
 		for d in /var/lib/bluetooth/"$adapter"/*:*; do
 			[ -d "$d" ] || continue
 			grep -q '^Trusted=true' "$d/info" 2> /dev/null || continue
-			# Require a stored bond key; Trusted alone can survive
+			# A stored bond key is required: Trusted alone can survive
 			# an incomplete pairing and cause reconnect loops.
 			grep -q '^\[LinkKey\]' "$d/info" 2> /dev/null || continue
 			# RikuGame: reconnect audio sinks only. Polling
@@ -132,10 +132,10 @@ bt_reconnect() {
 				! grep -q '^Services=.*0000110b-' "$d/info" 2> /dev/null && continue
 			bonds="$bonds $(basename "$d")"
 		done
-		# Prefer connected headsets before dialing offline ones. When
-		# several are connected, choose the most recently
-		# connected/reconnected link; track transitions rather than
-		# handle magnitude.
+		# Connected headsets come before dialing offline ones. With
+		# several connected, the most recently connected or
+		# reconnected link wins, by transitions rather than handle
+		# magnitude.
 		cons=$(hcitool con 2> /dev/null)
 		links=
 		for mac in $bonds; do
@@ -150,13 +150,13 @@ bt_reconnect() {
 		*" $latest/"*) connected=$latest ;;
 		*) set -- $links; connected=${1%%/*} ;;
 		esac
-		# Publish the absence of a sink before slow reconnect attempts
-		# so clients can route audio promptly.
+		# No sink is published before slow reconnect attempts, so
+		# clients can route audio promptly.
 		[ -n "$connected" ] || rm -f /tmp/tortos_btsink
 		for mac in $bonds; do
 			[ -z "$connected" ] || break
 			bluetoothctl connect "$mac" > /dev/null 2>&1
-			# Verify connection with info; a misleading connect
+			# info confirms the connection: a misleading connect
 			# result can trigger repeated audio-device reopening.
 			sleep 1
 			bluetoothctl info "$mac" 2> /dev/null | grep -q 'Connected: yes' &&
@@ -171,9 +171,9 @@ bt_reconnect() {
 			soon=$((soon + 1))
 		elif [ -n "$connected" ]; then
 			soon=0
-			# Publish the .asoundrc PCM name and ACL handle.
-			# Handle changes identify reconnections even when the
-			# headset name is unchanged.
+			# The .asoundrc PCM name and ACL handle are published;
+			# a changed handle marks a reconnection even when the
+			# headset name is the same.
 			link=$(hcitool con 2> /dev/null |
 				sed -n "s/.*ACL $connected handle \([0-9]*\).*/\1/p" | head -1)
 			printf '%s\n%s\n' "$(bt_pcm_name "$connected")" "$link" \
@@ -182,9 +182,9 @@ bt_reconnect() {
 			soon=0
 			rm -f /tmp/tortos_btsink
 		fi
-		# Check link changes every two seconds and run a full
+		# Link changes are checked every two seconds, with a full
 		# reconnect pass every 20 seconds or when tortos_btpass is
-		# touched. Use a file trigger because this watcher has no
+		# touched: a file trigger, because this watcher has no
 		# safely addressable PID.
 		cons=$(hcitool con 2> /dev/null)
 		n=0
@@ -204,8 +204,8 @@ bt_reconnect() {
 # sourced file would terminate this shell.
 [ -f "$TORTOS_DIR/bt-alsa.sh" ] && . "$TORTOS_DIR/bt-alsa.sh"
 
-# Wait for bluetoothd, then run the headset reconnect watcher. Return to
-# waiting if no adapter was available, supporting Bluetooth enabled after
+# Waits for bluetoothd, then runs the headset reconnect watcher; back to
+# waiting if no adapter was available, so Bluetooth can be enabled after
 # boot.
 bt_follow() {
 	while :; do
@@ -219,8 +219,8 @@ bt_follow() {
 	done
 }
 
-# After the first frame, start Bluetooth if enabled or stop/unbind it if
-# disabled; always start the watcher. Bound the splash wait to 20 seconds.
+# After the first frame, Bluetooth starts if enabled or stops and unbinds if
+# disabled; the watcher always starts. The splash wait is bounded to 20 s.
 bt_after_splash() {
 	i=0
 	while [ $i -lt 200 ] && pidof splash > /dev/null; do
@@ -328,7 +328,7 @@ while : ; do
 		FAILS=0
 	fi
 	sleep 1
-	# Restart diatom after the launcher exits, avoiding the initial
+	# diatom restarts after the launcher exits, past the initial
 	# fork/exec window where its process still resembles this shell.
 	start_resident
 done

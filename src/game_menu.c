@@ -110,7 +110,7 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	}
 	out[GM_CHEEVOS].value = b->cheevos;
 
-	/* RikuGame: show player/controller status; disable the row without
+	/* RikuGame: player and controller status; the row is disabled without
 	 * external controllers or claims. */
 	if (u->players > 0 && u->players_off > 0) {
 		snprintf(b->pads, sizeof b->pads, "Player %d off  >", u->players_off);

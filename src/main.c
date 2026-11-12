@@ -4498,8 +4498,8 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			     : col_mix(UI_TEXT_DIM, UI_TEXT_SOFT, w);
 			sel_w = w;
 		}
-		/* RikuGame: apply value color to the label when a row has no
-		 * value. */
+		/* RikuGame: a row without a value takes the value color on its
+		 * label. */
 		if (vcolors && vcolors[i] && !rows[i].value)
 			lc = (SDL_Color){ (Uint8)(vcolors[i] >> 16), (Uint8)(vcolors[i] >> 8),
 			                  (Uint8)vcolors[i], 255 };
@@ -5143,9 +5143,9 @@ static bool video_up(app *a);
 static bool screen_moved(app *a);
 static void output_resend(app *a);   /* RikuGame */
 static void output_resume(void);     /* RikuGame */
-/* Rebuild only after screens release their renderer-owned textures. Muse
+/* A rebuild waits until screens release their renderer-owned textures. Muse
  * unwinds to its caller; the game menu releases and reloads its paused frame
- * using g_screen_moved. */
+ * through g_screen_moved. */
 static int  g_own_textures;
 static bool g_in_game_menu, g_screen_moved;
 
@@ -5181,9 +5181,9 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		if (sel < 0) sel = 0;
 		if (!rows[sel].live) sel = menu_step_sel(rows, n, sel, +1);
 
-		/* Handle display changes before polling to avoid synthetic B.
-		 * Unwind texture-owning screens; let game_menu rebuild its
-		 * paused frame, otherwise rebuild here. */
+		/* Display changes come before polling, so no synthetic B.
+		 * Texture-owning screens unwind; game_menu rebuilds its paused
+		 * frame, anything else rebuilds here. */
 		if (plat_display_changed()) {
 			if (g_own_textures) return MENU_LEFT_BACK;
 			if (g_in_game_menu) {
@@ -8332,13 +8332,13 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 			n = sys_menu_system_rows(&dev, ids);
 			sel = sel >= 0 && sel < n ? (int)ids[sel] : SM_ROWS;
 		}
-		/* RikuGame: open shelf adapter settings; save for the next
+		/* RikuGame: the shelf's adapter settings, saved for the next
 		 * launch. */
 		if (rg_menu_on && sel == (int)RG_SM_PADS) {
 			if (key == IN_ACCEPT || d > 0) controllers_screen(a, NULL, 0, true);
 			return MENU_STAY;
 		}
-		/* RikuGame: open Display over the shelf; save for the next
+		/* RikuGame: Display over the shelf, saved for the next
 		 * launch. */
 		if (rg_menu_on && sel == SM_DISPLAY) {
 			if (key == IN_ACCEPT || d > 0) display_screen(a, NULL);
@@ -8428,8 +8428,8 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
 	}
 
-	/* RikuGame: open grouped pages in this menu; propagate navigation and
-	 * shutdown exits. */
+	/* RikuGame: grouped pages open in this menu; navigation and shutdown
+	 * exits propagate. */
 	if (sel > PM_ROWS) {
 		if (key == IN_ACCEPT) {
 			int was = rg_menu_page;
@@ -8872,7 +8872,7 @@ static int slot_strip(app *a, SDL_Texture *bg, int saving)
 	return done == 1 ? chosen : 0;
 }
 
-/* Tell Diatom a system's mode, and its Look where the device has them. */
+/* Sends Diatom a system's mode, and its Look where the device has them */
 static void send_display(app *a, int o)
 {
 	int nl;
@@ -8888,8 +8888,8 @@ static void send_display(app *a, int o)
 
 /* Change the mode, keep it, tell the running game, and take back the rect so
  * the backdrop behind the menu redraws where the game is about to be. */
-/* RikuGame: apply Display changes immediately over a paused game; defer shelf
- * changes until launch. */
+/* RikuGame: Display changes apply at once over a paused game; shelf changes
+ * wait for launch. */
 static bool g_ds_live = true;
 
 static void gm_cycle_display(app *a, int d)
@@ -10620,11 +10620,11 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 	free(rows);
 }
 
-/* Display orders overlay, scaling, shader, core options and HDMI mode. Hide
- * scaling when the overlay owns the rect. Save per-tag core options; send
- * live changes to the paused game. Some options take effect only on a later
+/* Display orders overlay, scaling, shader, core options and HDMI mode.
+ * Scaling hides when the overlay owns the rect. Core options are saved per
+ * tag, and live changes go to the paused game. Some options take effect only on a later
  * core load. */
-/* RikuGame: resolve the system setting, then global setting, then descriptor
+/* RikuGame: the system setting, then the global one, then the descriptor's
  * default. */
 static int opt_current(const system_cfg *s, const plat_opt *o)
 {
@@ -10642,8 +10642,8 @@ static int opt_current(const system_cfg *s, const plat_opt *o)
 	return at;
 }
 
-/* RikuGame: cycle and persist the preset plus companion options; send to
- * diatom only in live mode. */
+/* RikuGame: cycles and keeps the preset and its companion options; diatom
+ * hears of it only in live mode. */
 static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, bool live)
 {
 	char key[96];
@@ -10739,8 +10739,8 @@ static void display_screen(app *a, SDL_Texture *bg)
 	}
 }
 
-/* RikuGame: run the in-game Controllers page: read input and players, step
- * the adapter, draw. rikugame_controllers.c decides what each frame does.
+/* RikuGame: the in-game Controllers page: reads input and players, steps
+ * the adapter, draws. rikugame_controllers.c decides what each frame does.
  * lost uses player bits with bit 0 for player 1. Returns true when the game
  * should resume. shelf shows only the next-launch settings: the adapter and
  * Ext. Cont. Joins As. */
@@ -11181,7 +11181,7 @@ static void game_menu(app *a)
 		}
 		g_menu_closing = false;
 		g_in_game_menu = true;
-		/* RikuGame: show controller-loss details before the normal
+		/* RikuGame: controller-loss details come before the normal
 		 * paused menu. */
 		{
 			int lost = plat_players_lost();
@@ -12851,7 +12851,7 @@ static void scan_all(app *a)
 {
 	for (int i = 0; i < a->sys.count; i++) {
 		sysview *v = &a->view[i];
-		/* RikuGame: load this system's title mappings. */
+		/* RikuGame: this system's title mappings */
 		{
 			char nd[512];
 

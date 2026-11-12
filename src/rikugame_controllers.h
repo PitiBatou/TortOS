@@ -74,7 +74,7 @@ typedef enum {
 typedef struct {
 	rg_ctl_do what;
 	int opt, dir, count;
-	bool clear_pressed;    /* this frame's presses consumed: clear them */
+	bool clear_pressed;    /* this frame's presses are consumed and cleared */
 } rg_ctl_result;
 
 void rg_ctl_open(rg_ctl *c, int lost, bool shelf, int nopt, int first);

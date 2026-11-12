@@ -197,8 +197,8 @@ static const struct { const char *from, *to; } TAG_ALIAS[] = {
 	{ "euro",   "europe" },     /* RikuGame: FBNeo's older names, libretro's arcade covers */
 };
 
-/* RikuGame: extract region words from compound tags such as Europe 940520.
- * Normalize aliases so differing dates do not prevent regional matching. */
+/* RikuGame: region words from compound tags such as Europe 940520, aliases
+ * normalized, so differing dates don't prevent a regional match. */
 static const char *REGION_WORD[] = {
 	"usa", "europe", "japan", "asia", "korea", "brazil", "hispanic", "china",
 	"taiwan", "world", "us", "euro", "jp", "eu",
@@ -520,7 +520,7 @@ static char g_roms[ENTRIES_MAX][NAME_MAX_];
 static char g_rext[ENTRIES_MAX][12];
 static int  g_nroms;
 
-/* RikuGame: use sanitized mapped titles for cover lookup, otherwise
+/* RikuGame: cover lookup uses sanitized mapped titles, otherwise
  * filenames. Storage remains filename-based. The returned buffer is reused on
  * the next call. */
 static const char *want(int i)
@@ -642,7 +642,7 @@ static void read_roms(const char *dir, const char *exts)
 			snprintf(g_rext[g_nroms], sizeof g_rext[0], "%s", dot);
 			*dot = '\0';
 		}
-		/* RikuGame: skip hidden sets; the caller must load this
+		/* RikuGame: hidden sets are skipped; the caller loads this
 		 * shelf's mappings first. */
 		if (rg_names_hidden(g_roms[g_nroms])) continue;
 		g_nroms++;

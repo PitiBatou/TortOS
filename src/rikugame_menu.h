@@ -19,7 +19,7 @@ enum {
  * upstream's own checks. */
 extern bool rg_menu_on;
 
-/* Set where the device can't update itself (plat_system_update): System
+/* True where the device can't update itself (plat_system_update): System
  * Update is left out of every page. */
 extern bool rg_menu_no_update;
 
@@ -40,8 +40,8 @@ const char *rg_menu_heading(void);
 /* Whether the table places this upstream row; for check-menus. */
 bool rg_menu_placed(pm_row r);
 
-/* Customize console shelf rows, including optional Controllers, and combine
- * game count/core into a non-selectable footer. Display and Controllers save
+/* Console shelf rows, optional Controllers included, with game count and core
+ * in a non-selectable footer. Display and Controllers save
  * next-launch settings. Favorites and Muse retain their existing menus. */
 /* Our own row in the system menu: Controllers >, after Display, where the system
  * has controller options (sys_ui's rg_pads); past upstream's sm_row values */

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Build pinned Beetle SuperGrafx plus patches/mednafen_supergrafx into
-# vendor/cores-arcs. Requires Docker, Git and plastron's built ARC-S
+# Builds pinned Beetle SuperGrafx plus patches/mednafen_supergrafx into
+# vendor/cores-arcs. Needs Docker, Git and plastron's built ARC-S
 # toolchain/image/volume.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

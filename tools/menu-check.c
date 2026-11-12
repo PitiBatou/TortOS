@@ -1158,8 +1158,8 @@ static void card_sets(void)
 	ck(ok, "a step always lands on a different, real set");
 }
 
-/* RikuGame: verify all upstream rows are assigned, grouped pages contain
- * expected rows and unavailable radios leave no empty groups. */
+/* RikuGame: every upstream row is assigned, grouped pages hold the expected
+ * rows, and unavailable radios leave no empty groups. */
 static void grouped_menu(void)
 {
 	static const char *const top[] = {

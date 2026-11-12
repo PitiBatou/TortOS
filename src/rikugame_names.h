@@ -1,7 +1,7 @@
 /* RikuGame title mappings: user map.txt overrides res/names/<TAG>.txt per
- * entry; a leading dot hides a file. Sort/display by mapped title and look up
- * covers by sanitized title, while saves and cover storage retain filename
- * identity. SDL-free; hook locations and source provenance are in
+ * entry; a leading dot hides a file. Sorting and display use the mapped title and
+ * cover lookup the sanitized one, while saves and cover storage keep the file
+ * name. SDL-free; hook locations and source provenance are in
  * RIKUGAME.md. */
 #ifndef RIKUGAME_NAMES_H
 #define RIKUGAME_NAMES_H
@@ -21,7 +21,7 @@ void rg_names_load(const char *shipped_dir, const char *roms_root,
  * rg_names_load was given (scan_all runs before any scrape). */
 void rg_names_reload(const char *roms_root, const char *folder, const char *tag);
 
-/* Return the sanitized mapped title for cover lookup. stem excludes the
+/* The sanitized mapped title for cover lookup. stem excludes the
  * extension. False means unmapped, hidden or truncated; callers handle
  * fallback/skip. */
 bool rg_names_art(const char *stem, char *out, size_t n);
@@ -30,7 +30,7 @@ bool rg_names_art(const char *stem, char *out, size_t n);
  * `stem` is the file's name without extension. */
 bool rg_names_hidden(const char *stem);
 
-/* Give a game its listed name, by its file in the folder (`sf2.zip`, or a
+/* A game's listed name, by its file in the folder (`sf2.zip`, or a
  * disc folder's name). False when the list hides it. */
 bool rg_names_apply(game_entry *g, const char *file);
 
@@ -43,8 +43,8 @@ static inline const char *rg_sort_key(const game_entry *g)
 	return strncmp(g->title, g->name, n) ? g->title : g->name;
 }
 
-/* Split trailing bracket metadata from the title. Copy the main title into
- * main; return the suffix pointer, or NULL if absent. */
+/* Splits trailing bracket metadata from the title: the main title is copied
+ * into main, and the suffix pointer returned, or NULL if absent. */
 const char *rg_title_split(const char *title, char *main, size_t n);
 
 /* The bracketed part's size on a generated card, in card pixels: about 0.7 of

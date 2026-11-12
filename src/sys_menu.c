@@ -42,7 +42,7 @@ int sys_menu_tortos_rows(const sys_ui *u, pm_row *out)
 		if (!u->hdmi && r == PM_HDMI) continue;
 		out[n++] = (pm_row)r;
 	}
-	/* RikuGame: select rows for the current grouped page. */
+	/* RikuGame: rows for the current grouped page */
 	if (rg_menu_on) n = rg_menu_rows(u, out, n);
 	return n;
 }
@@ -165,7 +165,7 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 			int k, n = sys_menu_system_rows(u, ids);
 
 			for (k = 0; k < n; k++) {
-				/* RikuGame: handle extension row IDs before
+				/* RikuGame: extension row IDs come before
 				 * upstream rows. */
 				if ((int)ids[k] >= SM_ROWS) rg_system_row(u, ids[k], &out[k], b);
 				else out[k] = full[ids[k]];
@@ -264,7 +264,7 @@ int sys_menu_build(const sys_ui *u, menu_row *out, menu_bufs *b,
 		int k, n = sys_menu_tortos_rows(u, ids);
 
 		for (k = 0; k < n; k++) {
-			/* RikuGame: apply group labels and row renames. */
+			/* RikuGame: group labels and row renames */
 			out[k] = (int)ids[k] < PM_ROWS ? full[ids[k]] : (menu_row){ 0 };
 			if (rg_menu_on) rg_menu_row(u, ids[k], &out[k]);
 		}

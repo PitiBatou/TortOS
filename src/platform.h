@@ -195,12 +195,12 @@ const char *plat_resident_last_preview(void);
  * Applied BEFORE the game loads, because options marked (Restart) are read at
  * retro_load_game and setting one afterwards does nothing until next launch. */
 int         plat_coreopt_count(const char *tag);
-/* After a coreopt.* row changed: read them again before the next launch */
+/* After a coreopt.* row changed: they are read again before the next launch */
 void        plat_coreopts_changed(void);
 /* Device-selected Display options for a tag/core: key, label, default and
  * labeled values. Default: none. */
-/* Optional semicolon-separated companion key=value settings. Persist the
- * preset key for the menu; apply companions live and before each launch. */
+/* Optional semicolon-separated companion key=value settings. The preset
+ * key is kept for the menu; companions apply live and before each launch. */
 typedef struct { const char *value, *label, *more; } plat_opt_value;
 typedef struct {
 	const char *key, *label, *dflt;
@@ -211,8 +211,8 @@ const plat_opt *plat_options(const char *tag, const char *core, int *count);
 const char *plat_coreopt(const char *tag, int i);
 /* The turbo map for this system, or NULL. */
 const char *plat_turbo_map(const char *tag);
-/* Optional tag/core-specific input map replacing the turbo map. Return NULL
- * to use the existing fallback. */
+/* Optional tag/core-specific input map replacing the turbo map; NULL keeps
+ * the existing fallback. */
 const char *plat_input_map(const char *tag, const char *core);
 
 /* The Looks this device's Diatom draws, for the in-game menu's Look row (each
@@ -225,7 +225,7 @@ int plat_look_default(const char *tag);
 /* Optional BMP of the composed paused output, including shader and overlay.
  * NULL uses the core-frame fallback. */
 const char *plat_pause_screen(void);
-/* Draw and dim the paused image outside TortOS's 4:3 frame; NULL clears it
+/* The paused image, drawn dimmed outside TortOS's 4:3 frame; NULL clears it
  * when the menu closes. */
 void plat_pause_sides(const char *path);
 /* The running core's name and version, as the emulator gave them, for the
@@ -242,10 +242,10 @@ const plat_opt *plat_pad_options(const char *tag, const char *core, int *count);
 int  plat_players(char (*rows)[2][PLAT_PLAYER_TEXT], int max);
 /* Disconnected-player bitmask; bit 0 is player 1. */
 int  plat_players_off(void);
-/* List up to max connected, unclaimed controller names and return the count.
+/* Up to max connected, unclaimed controller names, and their count.
  * Claims begin on an in-game press; default: none. */
 int  plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max);
-/* Return a newly pressed external controller's key/name for reassignment, or
+/* A newly pressed external controller's key/name for reassignment, or
  * false. */
 #define PLAT_PLAYER_KEY 96
 bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn);
@@ -268,10 +268,10 @@ int  plat_pads_first(void);
  * False hides System Update and stops the background check. True by default. */
 bool plat_system_update(void);
 void plat_pads_first_set(int player);
-/* Assign controller keys to players; keys[0] supplements built-in player 1,
- * with empty meaning local only. Apply when gameplay resumes. */
+/* Controller keys for players; keys[0] joins built-in player 1, empty meaning
+ * local only. They apply when gameplay resumes. */
 void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n);
-/* Consume the last controller-loss player bitmask; bit 0 is player 1, 0 means
+/* Takes the last controller-loss player bitmask; bit 0 is player 1, 0 means
  * none. */
 int  plat_players_lost(void);
 /* A display mode this device doesn't offer, by DMODES' name: left out of the cycle. */
@@ -295,7 +295,7 @@ const char *plat_overlay_label(const char *tag);
 const char *plat_overlay_widest(const char *tag);
 /* Next or previous for this system, kept, and told to the game. */
 void plat_overlay_step(const char *tag, int d);
-/* Tell the game this system's overlay: before each game and each change. */
+/* Sends the game this system's overlay, before each game and each change */
 void plat_overlay_apply(const char *tag);
 /* RikuGame: the game paused only so the settings could follow the screen (a
  * cable during play, on the RG ARC-S): true once, and the launcher, having

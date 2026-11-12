@@ -1,5 +1,5 @@
 #!/bin/sh
-# Assemble TortOS's card payload: under out/sd/ for the TrimUI Brick,
+# Assembles TortOS's card payload: under out/sd/ for the TrimUI Brick,
 # out/sd-pixel2/ with DEVICE=pixel2 for the GKD Pixel 2, or out/sd-arcs/ with
 # DEVICE=arcs for the Anbernic RG ARC-S. plastron, the system on all three,
 # builds it into its card image and copies it onto the card on first boot, so

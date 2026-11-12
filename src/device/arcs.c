@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* ARC-S backend for plastron: render TortOS at 1024x768, rotate clockwise
- * onto the 640x480 panel, or scale unrotated into HDMI's 4:3 frame. Match
- * diatom's output selection and exchange DRM master at handover. Input and
+/* ARC-S backend for plastron: TortOS renders at 1024x768, turned clockwise
+ * onto the 640x480 panel or scaled unturned into HDMI's 4:3 frame. Output
+ * selection matches diatom's, and DRM master changes hands at handover. Input and
  * RK817 controls are discovered by name; the speaker, headphones, HDMI and a
  * USB DAC keep independent volumes. Volume and backlight calibration is
  * inherited from the Pixel 2. */
@@ -65,7 +65,7 @@ SDL_Renderer *plat_renderer(void) { return ren; }
 #define PX_DRM_IOCTL_SET_MASTER  _IO('d', 0x1e)
 #define PX_DRM_IOCTL_DROP_MASTER _IO('d', 0x1f)
 
-/* Signal the splash process, found by name in /proc */
+/* Signals the splash process, found by name in /proc */
 static void signal_splash(int sig)
 {
 	DIR *proc = opendir("/proc");
@@ -85,8 +85,8 @@ static void signal_splash(int sig)
 	if (proc) closedir(proc);
 }
 
-/* Wait a bounded interval for the splash to release DRM master; log failure
- * instead of blocking startup. */
+/* Waits a bounded interval for the splash to release DRM master; a failure is
+ * logged rather than blocking startup. */
 static void take_from_splash(void)
 {
 	Uint32 t0 = SDL_GetTicks();
@@ -137,7 +137,7 @@ void plat_pause_sides(const char *path)
 	SDL_FreeSurface(sf);
 }
 
-/* Scale to 640x480 and rotate clockwise on the panel. On HDMI, draw unrotated
+/* Scaled to 640x480 and turned clockwise on the panel; on HDMI, drawn unturned
  * inside hdmi_frame's 4:3 rectangle. */
 static void show_screen(void)
 {
@@ -155,9 +155,9 @@ static void show_screen(void)
 	SDL_SetRenderTarget(ren, screen_tex);
 }
 
-/* Restore the caller's draw color. Present the first frame twice because SDL
- * can lose the first splash-handover frame. Stop the splash afterward so SDL
- * cannot restore its logo at exit. */
+/* The caller's draw color is restored. The first frame is presented twice
+ * because SDL can lose the first splash-handover frame; the splash stops
+ * afterward, so SDL cannot restore its logo at exit. */
 void plat_present(void)
 {
 	static bool shown;
@@ -181,9 +181,9 @@ void plat_present(void)
 	SDL_SetRenderDrawColor(ren, r, g, b, a);
 }
 
-/* Report cable changes relative to the last initialized display, including an
- * unusable HDMI connection. Keep the request pending until display
- * initialization records the new state. */
+/* Cable changes relative to the last initialized display, an unusable HDMI
+ * connection included. The request stays pending until display initialization
+ * records the new state. */
 bool plat_display_changed(void)
 {
 	int st = hdmi_cable();
@@ -206,7 +206,7 @@ bool plat_display_changed(void)
 
 void plat_draw_to_screen(void) { SDL_SetRenderTarget(ren, screen_tex); }
 
-/* Feed the connector's modes to arcs_hdmi_pick, shared with Diatom */
+/* The connector's modes, fed to arcs_hdmi_pick, shared with Diatom */
 static int hdmi_pick(const struct drm_mode_modeinfo *m, int n, int want_w, int want_h)
 {
 	arcs_mode list[128];
@@ -221,9 +221,8 @@ static int hdmi_pick(const struct drm_mode_modeinfo *m, int n, int want_w, int w
 	return arcs_hdmi_pick(list, n, want_w, want_h);
 }
 
-/* Return the connected HDMI display index and selected size, or -1. Count DRM
- * connectors with modes in SDL KMSDRM order; querying does not require DRM
- * master. */
+/* The connected HDMI display's index and selected size, or -1. DRM connectors
+ * with modes are counted in SDL KMSDRM order; querying needs no DRM master. */
 static int hdmi_find(int *w, int *h)
 {
 	struct drm_mode_card_res res = { 0 };
@@ -434,7 +433,7 @@ static int fd_power = -1;   /* "rk805 pwrkey" */
 static int jack_fd = -1;    /* "rk817_ext Headphones": the jack switch, for the settings */
 static int dbg_input;
 
-/* Map measured kernel codes to printed button labels: A/B/X/Y =
+/* Measured kernel codes for the printed button labels: A/B/X/Y =
  * 305/304/307/308. MODE acts as FUNCTION; unused game-only keys are omitted. */
 static const struct { int code; in_button b; } keymap[] = {
 	{ BTN_DPAD_UP, IN_UP },       { BTN_DPAD_DOWN, IN_DOWN },
@@ -446,7 +445,7 @@ static const struct { int code; in_button b; } keymap[] = {
 };
 #define CODE_FUNCTION BTN_MODE
 
-/* Scan input nodes once and retain matching descriptors. Discover by
+/* One scan of the input nodes keeps the matching descriptors, found by
  * identity, not event number; repeated evdev closes add startup latency. */
 static void input_scan(void)
 {
@@ -464,7 +463,7 @@ static void input_scan(void)
 		memset(sw, 0, sizeof sw);
 		ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys);
 		ioctl(fd, EVIOCGBIT(EV_SW, sizeof sw), sw);
-		/* RikuGame: match built-in devices by name so an external
+		/* RikuGame: built-in devices match by name, so an external
 		 * controller cannot take their slots at boot. */
 		memset(name, 0, sizeof name);
 		ioctl(fd, EVIOCGNAME(sizeof name - 1), name);
@@ -501,7 +500,7 @@ static void drain(int fd)
 	while (fd >= 0 && read(fd, &ev, sizeof ev) == (ssize_t)sizeof ev) { }
 }
 
-/* Throw away everything that queued up while a game owned the screen. */
+/* Discards everything that queued up while a game owned the screen */
 void plat_input_flush(void)
 {
 	SDL_Event e;
@@ -514,7 +513,7 @@ void plat_input_flush(void)
 	pads_flush();       /* RikuGame: and the external pads' */
 }
 
-/* Drain existing kernel events without a startup delay; no intermediary input
+/* Drains existing kernel events without a startup delay; no intermediary input
  * daemon needs settling. */
 void plat_input_settle(in_state *st)
 {
@@ -552,7 +551,7 @@ static int look_cmp(const void *a, const void *b)
 	return strcmp(x, y);
 }
 
-/* Default handhelds to Sharp and consoles to Smooth. Fall back to Smooth if
+/* Handhelds default to Sharp and consoles to Smooth, and to Smooth too when
  * Sharp.glsl is missing; saved choices win. */
 int plat_look_default(const char *tag)
 {
@@ -864,8 +863,8 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 	}
 }
 
-/* RikuGame: read claimed players from PADS_FILE and verify current
- * connectivity locally while diatom is paused. Player 1 includes built-in
+/* RikuGame: claimed players come from PADS_FILE, their connection checked
+ * locally while diatom is paused. Player 1 includes built-in
  * controls. off uses bit 0 for player 1; no claims or controllers produces no
  * rows. */
 static int players_read(char (*rows)[2][PLAT_PLAYER_TEXT], int max, int *off)
@@ -984,8 +983,8 @@ int plat_players_lost(void)
 	return mask;
 }
 
-/* Publish assignments for diatom to consume after resume, and update
- * PADS_FILE immediately so menu state reflects the change. */
+/* Assignments are published for diatom to take after resume, and PADS_FILE is
+ * updated at once so the menu shows the change. */
 void plat_players_assign(char (*keys)[PLAT_PLAYER_KEY], int n)
 {
 	char assign[PADS_PLAYERS * (PADS_KEY + 16)] = "", status[sizeof assign] = "";
@@ -1036,8 +1035,8 @@ const char *plat_pause_screen(void)
 
 /* Panel and HDMI overlays have separate folders and per-tag settings.
  * Sidecars define rect, opacity (default 1) and integer scaling; panel rects
- * use 640x480, HDMI rects use 1920x1080 coordinates. Publish both files as: x
- * y w h opacity integer path. Width 0 keeps the default rect; -1 requests
+ * use 640x480, HDMI rects use 1920x1080 coordinates. Both files hold: x y w
+ * h opacity integer path. Width 0 keeps the default rect; -1 requests
  * whole-line scaling. No file disables the overlay. */
 #define OVERLAYS_DIR "/mnt/SDCARD/Overlays"
 #define OVERLAYS_MAX 128
@@ -1050,8 +1049,8 @@ static struct ov_list {
 
 static int ov_cmp(const void *a, const void *b) { return strcmp(a, b); }
 
-/* Use the shelf's own overlay folder when present, otherwise its console's.
- * Persist the choice under the shelf's tag. */
+/* The shelf's own overlay folder when present, otherwise its console's; the
+ * choice is kept under the shelf's tag. */
 static const char *overlays_folder(const char *tag, int out)
 {
 	static const struct { const char *tag, *folder; } share[] = {
@@ -1169,7 +1168,7 @@ void plat_overlay_apply(const char *tag)
 {
 	overlay_write(tag, 0);
 	overlay_write(tag, 1);
-	/* RikuGame: record which output the settings just sent are for, so
+	/* RikuGame: notes which output the settings just sent are for, so
 	 * Diatom pauses for a resend only when the cable changes it */
 	arcs_write_whole(SETTINGS_OUTPUT_FILE, on_hdmi ? "1\n" : "0\n");
 }
@@ -1311,8 +1310,8 @@ void plat_input_poll(in_state *st)
 	poll_fd(fd_pad, st);
 	poll_fd(fd_keys, st);
 	poll_fd(fd_power, st);
-	/* RikuGame: initialize external pads after the first frame to keep
-	 * SDL input discovery off the boot-critical path. */
+	/* RikuGame: external pads start after the first frame, keeping SDL
+	 * input discovery off the boot-critical path. */
 	{
 		static bool begun;
 		struct input_event pe[P_N];
@@ -1422,7 +1421,7 @@ _Static_assert(BRIGHT_MAX == PLAT_BRIGHT_MAX, "bright_ladder vs PLAT_BRIGHT_MAX"
 
 static int mixer_fd = -1;
 static int cur_vol = -1, cur_bright = -1;
-/* Select USB DAC, wired headphones, capable HDMI, then speaker. out_was
+/* Output order: USB DAC, wired headphones, capable HDMI, then speaker. out_was
  * records the last applied output; -1 forces refresh after a game. */
 enum { OUT_SPK, OUT_HP, OUT_HDMI, OUT_USB };
 static int out_was = -1;
@@ -1504,7 +1503,7 @@ static void ctl_write(const char *name, long raw)
 }
 
 
-/* Keep a level per output in LEVELS_FILE (arcs_shared.h), written on every
+/* A level per output lives in LEVELS_FILE (arcs_shared.h), written on every
  * change; Diatom keeps it while a game has the keys, so a plug mid-game
  * brings back that output's level. The level in use is also in its control,
  * read at each handover. */
@@ -1564,8 +1563,8 @@ static void apply_volume(int v)
 	levels_file_write();
 }
 
-/* Create HDMI's software-volume control before audio opens, avoiding ALSA's
- * full-volume default and preserving the user's level. */
+/* HDMI's software-volume control is created before audio opens, so ALSA's
+ * full-volume default never plays and the user's level stays. */
 static void soft_volume_create(const char *name, long start)
 {
 	struct px_ctl_elem_info info;
@@ -1599,7 +1598,8 @@ static void soft_volume_create(const char *name, long start)
 }
 
 static void hdmi_volume_create(void) { soft_volume_create(HDMI_CTL, hdmi_raw(VOL_MAX / 2)); }
-/* RikuGame: create USB software volume at startup, even without a DAC. */
+/* RikuGame: the USB software volume is created at startup, even without a
+ * DAC. */
 static void usb_volume_create(void)  { soft_volume_create(USB_CTL, usb_raw(VOL_MAX / 2)); }
 
 /* A card's control device by the card's name: rk817ext, the RK817, is card
@@ -1652,9 +1652,9 @@ void plat_settings_init(void)
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");
 	jack_open();
 
-	/* Restore saved per-output levels; an unset output inherits the
-	 * available fallback. Without saved brightness, use the nearest rung
-	 * to the current panel level. */
+	/* Saved per-output levels come back; an unset output inherits the
+	 * available fallback. Without a saved brightness, the nearest rung to
+	 * the current panel level is used. */
 	v = db_get_int(db_dev(), "volume", -1);
 	vol_spk = db_get_int(db_dev(), "volume_spk", -1);
 	vol_hp  = db_get_int(db_dev(), "volume_hp", -1);
@@ -1712,12 +1712,12 @@ bool plat_headphones_present(void) { return jack_present() != 0; }
 
 static void dac_full(int card);
 
-/* Wait DAC_SETTLE_MS before routing so a wired pad's sound card is known as
- * a pad first. Route card 2 only: pcm.usb names hw:2,0. */
+/* Routing waits DAC_SETTLE_MS, so a wired pad's sound card is known as a pad
+ * first. Only card 2 is routed: pcm.usb names hw:2,0. */
 #define DAC_SETTLE_MS 2000
 #define DAC_CARDS 8
 
-/* Return the DAC's card number, or -1 */
+/* The DAC's card number, or -1 */
 static int dac_card(void)
 {
 	arcs_snd_card cards[DAC_CARDS];
@@ -1773,7 +1773,7 @@ struct px_ctl_elem_list {
 };
 #define PX_CTL_ELEM_LIST _IOWR('U', 0x10, struct px_ctl_elem_list)
 
-/* Absorb the DAC's refusal of its first stream after a plug-in, so Muse,
+/* One stream absorbs the DAC's refusal of its first after a plug-in, so Muse,
  * which doesn't retry, gets the second. */
 static void dac_prime(void)
 {
@@ -1791,9 +1791,8 @@ static void dac_prime(void)
 	fprintf(stderr, "settings: USB DAC %s\n", rc < 0 ? "would not start a stream" : "started once, ready");
 }
 
-/* Set DAC playback volumes to maximum and enable playback switches so
- * software gain is authoritative. Leave microphone, monitor and sidetone
- * controls alone. */
+/* DAC playback volumes go to maximum and playback switches on, so software
+ * gain decides; microphone, monitor and sidetone controls are left alone. */
 static void dac_full(int card)
 {
 	struct px_ctl_elem_list list;
@@ -1876,9 +1875,9 @@ bool plat_hdmi_audio_present(void)
 	return has;
 }
 
-/* Detect wired transfer using usb0 carrier and cable power. Ignore the brief
- * self-induced link drop after plat_cable_reconnect; a retained Wi-Fi address
- * does not imply an active wireless connection. */
+/* Wired transfer: usb0 carrier and cable power. The brief link drop after
+ * plat_cable_reconnect doesn't count; a retained Wi-Fi address does not mean
+ * an active wireless connection. */
 #define CABLE_ADDR "10.42.0.1"
 #define CABLE_RECONNECT_MS 5000u
 
@@ -1906,7 +1905,7 @@ bool plat_cable_link(char *addr, size_t n)
 	return true;
 }
 
-/* Detach and reattach the USB controller 300 ms apart so the host
+/* Detaches and reattaches the USB controller 300 ms apart, so the host
  * re-enumerates a connection whose configured state has become stale. */
 void plat_cable_reconnect(void)
 {
@@ -1979,8 +1978,8 @@ void plat_brightness_set(int level)
 	levels_save();
 }
 
-/* ARC-S has onboard RTL8821CS Wi-Fi/Bluetooth. Report Bluetooth hardware
- * capability even when hci0 is absent; bt_status owns the enabled state. */
+/* ARC-S has onboard RTL8821CS Wi-Fi/Bluetooth: Bluetooth hardware is reported
+ * even when hci0 is absent; bt_status owns the enabled state. */
 bool plat_has_wifi(void)      { return access("/sys/class/net/wlan0", F_OK) == 0; }
 bool plat_has_bluetooth(void) { return true; }
 

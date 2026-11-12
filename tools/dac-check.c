@@ -1,4 +1,4 @@
-/* RikuGame: check the USB DAC pick on made-up cards and pads. */
+/* RikuGame: checks the USB DAC pick on made-up cards and pads */
 #include <stdio.h>
 
 #include "../src/device/arcs_dac.h"

@@ -1,4 +1,4 @@
-/* RikuGame: pick the USB DAC among the sound cards, skipping wired pads,
+/* RikuGame: which sound card is the USB DAC, wired pads excluded,
  * which register sound cards for their headset jacks. Pure for
  * tools/dac-check.c. */
 #ifndef ARCS_DAC_H
@@ -14,7 +14,7 @@ typedef struct {
 
 typedef struct { unsigned vendor, product; } arcs_usb_id;
 
-/* Return the first card that is USB, plays back, and is not a connected
+/* The first card that is USB, plays back, and is not a connected
  * controller (matched by USB vendor and product), or -1. */
 static inline int arcs_dac_pick(const arcs_snd_card *cards, int n,
                                 const arcs_usb_id *pads, int npads)
@@ -33,7 +33,7 @@ static inline int arcs_dac_pick(const arcs_snd_card *cards, int n,
 	return -1;
 }
 
-/* Read a pad's USB vendor and product from its SDL GUID (32 hex digits,
+/* A pad's USB vendor and product, from its SDL GUID (32 hex digits,
  * little-endian 16-bit fields: bus, crc, vendor, 0, product, ...). False when
  * the GUID carries none. */
 static inline bool arcs_guid_usb_id(const char *guid, arcs_usb_id *out)

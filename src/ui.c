@@ -990,9 +990,9 @@ static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
 		 * card empty for the one-line titles that are most of a shelf, and the
 		 * bleed does not fill it - the face darkens toward the foot and takes
 		 * the letter's tail with it. Four lines still fit below this. */
-		/* RikuGame: render bracketed region/date metadata below the
-		 * rule in at most two smaller lines, moving the title up to
-		 * make room. */
+		/* RikuGame: bracketed region/date metadata goes below the rule
+		 * in at most two smaller lines, the title moved up to make
+		 * room. */
 		char name[256];
 		const char *detail = detail_font
 		                   ? rg_title_split(title, name, sizeof name) : NULL;

@@ -7,8 +7,8 @@
 
 /* Maps are per system and core: ARC source buttons map to RetroPad targets,
  * including turbo. A device-db map.<TAG>.<core> override wins; a supplied map
- * replaces turbo.<TAG>. Verify mappings against pinned core sources before
- * changing cores (the sources are in DECISIONS.md). */
+ * replaces turbo.<TAG>. Each map comes from its pinned core's source (listed
+ * in DECISIONS.md). */
 static const struct { const char *tag, *core, *map; } input_maps[] = {
 	/* NES and its disk system: A, B -> B, A; turbo B, A */
 	{ "NES",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },
@@ -87,8 +87,8 @@ static const plat_opt_value ov_snes_ntsc[]   = { V("disabled", "Off"), V("compos
 static const plat_opt_value ov_gpgx_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
                                                  V("svideo", "S-Video"), V("rgb", "RGB"),
                                                  V("monochrome", "Monochrome") };
-/* Expose selected core crop options. Nestopia's preset expands to four edge-
- * mask settings; preserve the shipped core defaults. */
+/* Selected core crop options. Nestopia's preset expands to four edge-mask
+ * settings; the shipped core defaults stay. */
 static const plat_opt_value ov_snes_crop[]   = { V("disabled", "Off"), V("enabled", "8 px"),
                                                  V("auto", "Auto") };
 static const plat_opt_value ov_sms_border[]  = { V("disabled", "Off"), V("left border", "Left"),

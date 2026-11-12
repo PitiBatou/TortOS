@@ -69,8 +69,8 @@ static bool has(const pm_row *avail, int n, int r)
 	return false;
 }
 
-/* Filter unavailable rows, omit empty groups and inline single-row groups.
- * Put unclassified upstream rows in Settings. */
+/* Unavailable rows and empty groups are left out, single-row groups inlined,
+ * and unclassified upstream rows go in Settings. */
 static int page_rows(const sys_ui *u, int page, const pm_row *avail, int na,
                      pm_row *out)
 {
