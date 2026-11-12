@@ -14,6 +14,7 @@
 #include "arcs_pads.h"      /* RikuGame: external controllers */
 #include "rikugame_core_profiles.h" /* RikuGame: the cores' maps, options, adapters */
 
+#include <alsa/asoundlib.h>
 #include <ctype.h>
 #include <SDL_syswm.h>
 #include <SDL_image.h>
@@ -1822,16 +1823,12 @@ bool plat_headphones_present(void) { return jack_present() != 0; }
  * hardware playback volume once per attachment. */
 static void dac_full(int card);
 
-/* Route to a USB DAC only after it has been present for DAC_SETTLE_MS: a
- * DAC refuses its first stream, and a controller's sound card (a DualShock 4
- * by cable) must first be known as a pad, which the pads' once-a-second look
- * takes up to a second to see. Only card 2 is routed: plastron's pcm.usb
- * names hw:2,0. */
+/* Wait DAC_SETTLE_MS before routing so a wired pad's sound card is known as
+ * a pad first. Route card 2 only: pcm.usb names hw:2,0. */
 #define DAC_SETTLE_MS 2000
 #define DAC_CARDS 8
 
-/* The first USB sound card from 2 up that plays back and isn't a connected
- * pad's (arcs_dac.h), or -1 */
+/* Return the DAC's card number, or -1 */
 static int dac_card(void)
 {
 	arcs_snd_card cards[DAC_CARDS];
@@ -1848,8 +1845,7 @@ static int dac_card(void)
 		if (fscanf(f, "%x:%x", &cards[n].vendor, &cards[n].product) != 2)
 			cards[n].vendor = cards[n].product = 0;
 		fclose(f);
-		/* The device node, not /proc's pcm0p, which this kernel doesn't
-		 * create (no verbose ALSA procfs) */
+		/* /proc's pcm0p needs verbose ALSA procfs, which this kernel lacks */
 		snprintf(path, sizeof path, "/dev/snd/pcmC%dD0p", c);
 		cards[n].playback = access(path, F_OK) == 0;
 		n++;
@@ -1891,6 +1887,24 @@ struct px_ctl_elem_list {
 };
 #define PX_CTL_ELEM_LIST _IOWR('U', 0x10, struct px_ctl_elem_list)
 
+/* Absorb the DAC's refusal of its first stream after a plug-in, so Muse,
+ * which doesn't retry, gets the second. */
+static void dac_prime(void)
+{
+	static const short silence[2 * 480];
+	snd_pcm_t *pcm;
+	int i, rc = -1;
+
+	for (i = 0; i < 2 && rc < 0; i++) {
+		if (snd_pcm_open(&pcm, "usb", SND_PCM_STREAM_PLAYBACK, 0) < 0) continue;
+		rc = snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE, SND_PCM_ACCESS_RW_INTERLEAVED,
+		                        2, 48000, 1, 100000);
+		if (rc >= 0) rc = snd_pcm_writei(pcm, silence, 480) < 0 ? -1 : 0;
+		snd_pcm_close(pcm);
+	}
+	fprintf(stderr, "settings: USB DAC %s\n", rc < 0 ? "would not start a stream" : "started once, ready");
+}
+
 static void dac_full(int card)
 {
 	struct px_ctl_elem_list list;
@@ -1930,6 +1944,7 @@ static void dac_full(int card)
 	}
 	close(fd);
 	fprintf(stderr, "settings: USB DAC on card %d, its own playback at full\n", card);
+	dac_prime();
 }
 
 /* Use debounced cable state and cached EDID audio capability (CTA basic-audio
