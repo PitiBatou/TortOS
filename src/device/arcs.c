@@ -2012,6 +2012,33 @@ bool plat_battery_lights(void) { return false; }
 
 /* For battery tests, /tmp/tortos_fake_batt overrides the gauge as an
  * unplugged device; the RAM file can change during gameplay. */
+bool plat_battery_mv(int *mv)
+{
+	int v = read_int("/tmp/tortos_fake_batt_mv");
+
+	if (v <= 0) {
+		/* The RK817's gauge has no voltage_now, only this */
+		if ((v = read_int("/sys/class/power_supply/battery/voltage_avg")) <= 0) return false;
+		v /= 1000;
+	}
+	if (mv) *mv = v;
+	return true;
+}
+
+/* By the gauge's level, as on the Pixel 2: the same RK817 */
+int plat_battery_critical_mv(void) { return 0; }
+int plat_battery_empty_mv(void)    { return 0; }
+
+/* RikuGame: the name the release feed would use; it has no ARC-S images, and
+ * plat_system_update keeps the launcher from asking it */
+const char *plat_device_name(void) { return "arcs"; }
+
+/* No updater on the ARC-S image (plastron's TORTOS_UPDATER) */
+bool plat_update_handoff(void) { return false; }
+
+/* The Brick's fix for data over a hard-charging cable; not needed here */
+void plat_cable_slow_charge(bool on) { (void)on; }
+
 bool plat_battery(int *pct, bool *charging)
 {
 	int fake = read_int("/tmp/tortos_fake_batt");
