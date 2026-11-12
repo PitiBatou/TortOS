@@ -1612,13 +1612,16 @@ static void ctl_write(const char *name, long raw)
 static void levels_file_write(void)
 {
 	char text[64];
-	int fd = open(LEVELS_FILE, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+	int fd = open(LEVELS_FILE ".new", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+	bool ok;
 
 	if (fd < 0) return;
 	snprintf(text, sizeof text, "spk=%d hp=%d hdmi=%d usb=%d\n",
 	         vol_spk, vol_hp, vol_hdmi, vol_usb);
-	if (write(fd, text, strlen(text)) < 0) { /* best effort */ }
+	ok = write(fd, text, strlen(text)) == (ssize_t)strlen(text);
 	close(fd);
+	/* Renamed whole, so Diatom never reads a half-written file */
+	if (ok) rename(LEVELS_FILE ".new", LEVELS_FILE);
 }
 
 /* What a game left there: Diatom's last word on the levels */
