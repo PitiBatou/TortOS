@@ -558,13 +558,13 @@ static int look_cmp(const void *a, const void *b)
 int plat_look_default(const char *tag)
 {
 	static const char *const handheld[] = { "GB", "GBC", "GBA", "GG", "NGP", "NGPC" };
-	int n, i;
+	int n, i, k;
 	const plat_look *l = plat_looks(&n);
 
 	for (i = 0; i < (int)(sizeof handheld / sizeof handheld[0]); i++) {
 		if (strcmp(tag, handheld[i])) continue;
-		for (i = 0; i < n; i++)
-			if (!strcmp(l[i].name, "file:Sharp")) return i;
+		for (k = 0; k < n; k++)
+			if (!strcmp(l[k].name, "file:Sharp")) return k;
 		break;
 	}
 	return 1;
@@ -668,8 +668,6 @@ bool plat_output_default(const char *key, char *out, size_t n)
 
 /* The list sent at launch, on HDMI: the TV's own choices, then the presets
  * not yet changed there, each with the options its value sets beside it */
-static void (*out_add)(const char *tag, const char *kv);
-
 static bool out_row(const char *key, const char *value, void *ctx)
 {
 	const char *rest = key + strlen("hdmi.coreopt."), *dot = strchr(rest, '.');
@@ -678,7 +676,8 @@ static bool out_row(const char *key, const char *value, void *ctx)
 	(void)ctx;
 	if (!dot || dot == rest || (size_t)(dot - rest) >= sizeof tag) return true;
 	snprintf(tag, sizeof tag, "%.*s", (int)(dot - rest), rest);
-	if (snprintf(kv, sizeof kv, "%s=%s", dot + 1, value) < (int)sizeof kv) out_add(tag, kv);
+	if (snprintf(kv, sizeof kv, "%s=%s", dot + 1, value) < (int)sizeof kv)
+		((void (*)(const char *, const char *))ctx)(tag, kv);
 	return true;
 }
 
@@ -828,16 +827,16 @@ static void mt_coreopts(void (*add)(const char *tag, const char *kv))
 	db_get_str(db_lib(), key, val, sizeof val, NULL);
 	if (strcmp(val, "auto")) return;
 	if (snes) {
-		add(mt_tag, !strcmp(mt_adapter, "on") ? "rikugame_port1=257" : "rikugame_port1=1");
+		add(mt_tag, !strcmp(mt_adapter, "on") ? "rikugame_port1=" DEV_SNES_MULTITAP : "rikugame_port1=" DEV_JOYPAD);
 	} else if (!strcmp(mt_adapter, "team")) {
-		add(mt_tag, "rikugame_port0=1537");
-		add(mt_tag, "rikugame_port1=1");
+		add(mt_tag, "rikugame_port0=" DEV_MD_TEAMPLAYER);
+		add(mt_tag, "rikugame_port1=" DEV_JOYPAD);
 	} else if (!strcmp(mt_adapter, "ea")) {
-		add(mt_tag, "rikugame_port0=1025");
-		add(mt_tag, "rikugame_port1=1025");
+		add(mt_tag, "rikugame_port0=" DEV_MD_EA_4WAY);
+		add(mt_tag, "rikugame_port1=" DEV_MD_EA_4WAY);
 	} else {
-		add(mt_tag, "rikugame_port0=1");
-		add(mt_tag, "rikugame_port1=1");
+		add(mt_tag, "rikugame_port0=" DEV_JOYPAD);
+		add(mt_tag, "rikugame_port1=" DEV_JOYPAD);
 	}
 }
 
@@ -849,8 +848,7 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 
 	mt_coreopts(add);   /* RikuGame: the adapter's Auto, on every output */
 	if (!on_hdmi) return;
-	out_add = add;
-	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, NULL);
+	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, (void *)add);
 	np = rg_core_hdmi_presets(&pr);
 	for (i = 0; i < np; i++) {
 		const char *m;
@@ -866,7 +864,6 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 		}
 	}
 }
-#undef N
 
 /* RikuGame: read claimed players from PADS_FILE and verify current
  * connectivity locally while diatom is paused. Player 1 includes built-in
@@ -874,8 +871,8 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
  * rows. */
 static int players_read(char (*rows)[2][PLAT_PLAYER_TEXT], int max, int *off)
 {
-	char name[4][PLAT_PLAYER_TEXT] = { "" }, key[PADS_KEY];
-	bool there[4] = { false }, was;
+	char name[PADS_PLAYERS][PLAT_PLAYER_TEXT] = { "" }, key[PADS_KEY];
+	bool there[PADS_PLAYERS] = { false }, was;
 	char line[192];
 	int p, n = 0, claimed = 0;
 	FILE *f = fopen(PADS_FILE, "r");
@@ -890,7 +887,7 @@ static int players_read(char (*rows)[2][PLAT_PLAYER_TEXT], int max, int *off)
 	}
 	if (f) fclose(f);
 	if (!pads_connected() && !claimed) return 0;
-	for (p = 0; p < 4; p++) {
+	for (p = 0; p < PADS_PLAYERS; p++) {
 		char what[PLAT_PLAYER_TEXT];
 
 		if (p > 0 && !name[p][0]) continue;
@@ -924,12 +921,12 @@ int plat_players_off(void)
 /* RikuGame: list connected pads whose keys have no PADS_FILE claim. */
 int plat_pads_unjoined(char (*names)[PLAT_PLAYER_TEXT], int max)
 {
-	char held[4][PADS_KEY], line[192];
+	char held[PADS_PLAYERS][PADS_KEY], line[192];
 	int h = 0, k, i, n = 0, p;
 	bool was;
 	FILE *f = fopen(PADS_FILE, "r");
 
-	while (f && h < 4 && fgets(line, sizeof line, f))
+	while (f && h < PADS_PLAYERS && fgets(line, sizeof line, f))
 		if (pads_rule_status_parse(line, &p, &was, held[h], sizeof held[h])) h++;
 	if (f) fclose(f);
 	for (k = 0; k < PADS_MAX; k++) {
@@ -982,7 +979,7 @@ int plat_players_lost(void)
 
 	if (!f) return 0;
 	while (fscanf(f, "%d", &p) == 1)
-		if (p >= 1 && p <= 4) mask |= 1 << (p - 1);
+		if (p >= 1 && p <= PADS_PLAYERS) mask |= 1 << (p - 1);
 	fclose(f);
 	remove(PADS_LOST);
 	return mask;

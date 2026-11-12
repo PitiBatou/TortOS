@@ -144,30 +144,30 @@ static const plat_opt_value pv_nes[]  = { V("auto", "Auto"), V("ntsc", "Four Sco
 /* Auto: the adapter a listed game uses (res/multitap, plat_game_starting),
  * else none. What Auto sets is the running game's, so stepping onto it in a
  * game gives that game's adapter (a fixed "none" turned it off) */
-static char mt_more_snes[48] = "rikugame_port1=1";
-static char mt_more_md[48]   = "rikugame_port0=1;rikugame_port1=1";
+static char mt_more_snes[48] = "rikugame_port1=" DEV_JOYPAD;
+static char mt_more_md[48]   = "rikugame_port0=" DEV_JOYPAD ";rikugame_port1=" DEV_JOYPAD;
 
 /* The game starting is listed with this adapter ("on", "team", "ea"), or
  * not (""): what Auto sets, for the SNES's and the Mega Drive's */
 void rg_core_adapter_auto(const char *adapter)
 {
-	snprintf(mt_more_snes, sizeof mt_more_snes, "rikugame_port1=1");
-	snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=1;rikugame_port1=1");
+	snprintf(mt_more_snes, sizeof mt_more_snes, "rikugame_port1=" DEV_JOYPAD);
+	snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=" DEV_JOYPAD ";rikugame_port1=" DEV_JOYPAD);
 	if (!strcmp(adapter, "on"))
-		snprintf(mt_more_snes, sizeof mt_more_snes, "rikugame_port1=257");
+		snprintf(mt_more_snes, sizeof mt_more_snes, "rikugame_port1=" DEV_SNES_MULTITAP);
 	else if (!strcmp(adapter, "team"))
-		snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=1537;rikugame_port1=1");
+		snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=" DEV_MD_TEAMPLAYER ";rikugame_port1=" DEV_JOYPAD);
 	else if (!strcmp(adapter, "ea"))
-		snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=1025;rikugame_port1=1025");
+		snprintf(mt_more_md, sizeof mt_more_md, "rikugame_port0=" DEV_MD_EA_4WAY ";rikugame_port1=" DEV_MD_EA_4WAY);
 }
 static const plat_opt_value pv_snes[] = { { "auto", "Auto",    mt_more_snes },
-                                          { "off", "Off",      "rikugame_port1=1" },
-                                          { "on",  "Multitap", "rikugame_port1=257" } };
+                                          { "off", "Off",      "rikugame_port1=" DEV_JOYPAD },
+                                          { "on",  "Multitap", "rikugame_port1=" DEV_SNES_MULTITAP } };
 static const plat_opt_value pv_md[]   = {
 	{ "auto", "Auto",          mt_more_md },
-	{ "off",  "Off",           "rikugame_port0=1;rikugame_port1=1" },
-	{ "team", "Team Player",   "rikugame_port0=1537;rikugame_port1=1" },
-	{ "ea",   "EA 4-Way Play", "rikugame_port0=1025;rikugame_port1=1025" },
+	{ "off",  "Off",           "rikugame_port0=" DEV_JOYPAD ";rikugame_port1=" DEV_JOYPAD },
+	{ "team", "Team Player",   "rikugame_port0=" DEV_MD_TEAMPLAYER ";rikugame_port1=" DEV_JOYPAD },
+	{ "ea",   "EA 4-Way Play", "rikugame_port0=" DEV_MD_EA_4WAY ";rikugame_port1=" DEV_MD_EA_4WAY },
 };
 static const plat_opt_value pv_pce[]  = { V("enabled", "On"), V("disabled", "Off") };
 static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On") };

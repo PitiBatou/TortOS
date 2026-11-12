@@ -11,6 +11,12 @@
 
 #include "platform.h"
 
+/* Libretro device ids sent as rikugame_port<N>, from the cores' sources */
+#define DEV_JOYPAD         "1"     /* RETRO_DEVICE_JOYPAD */
+#define DEV_SNES_MULTITAP  "257"   /* snes9x libretro.cpp: RETRO_DEVICE_JOYPAD_MULTITAP */
+#define DEV_MD_EA_4WAY     "1025"  /* Genesis Plus GX libretro.c: RETRO_DEVICE_MDPAD_3B_WAYPLAY */
+#define DEV_MD_TEAMPLAYER  "1537"  /* Genesis Plus GX libretro.c: RETRO_DEVICE_MDPAD_3B_TEAMPLAYER */
+
 /* Return the in-game Options for a system and its core, or NULL */
 const plat_opt *rg_core_options(const char *tag, const char *core, int *count);
 /* Return the 4-Player Adapter row for a system and its core, or NULL */
