@@ -44,6 +44,8 @@ UA = "TortOS/1.0 (+achievement id check)"
 def ra_body(tag, d):
     if tag == "NES":
         return d[16:] if d[:4] == b"NES\x1a" else d
+    if tag == "FDS":  # RikuGame
+        return d[16:] if len(d) > 16 and d[:4] == b"FDS\x1a" else d
     if tag == "SFC":
         return d[512:] if len(d) % 1024 == 512 else d
     if tag == "PCE":

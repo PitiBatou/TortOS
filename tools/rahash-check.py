@@ -29,8 +29,32 @@ def load(name, path):
     return m
 
 
+# RikuGame: the rules for shelves the test library doesn't have, on made-up
+# files: an FDS header skipped, and an arcade set hashed by its name
+def rikugame_cases():
+    import tempfile
+    bad = 0
+    with tempfile.TemporaryDirectory() as t:
+        body = bytes(range(256)) * 300
+        fds = os.path.join(t, "Zelda.fds")
+        open(fds, "wb").write(b"FDS\x1a" + bytes(12) + body)
+        os.mkdir(os.path.join(t, "Arcade"))
+        arc = os.path.join(t, "Arcade", "mslug.zip")
+        open(arc, "wb").write(b"not looked at")
+        for tag, path, want in (("FDS", fds, hashlib.md5(body).hexdigest()),
+                                ("ARC", arc, hashlib.md5(b"mslug").hexdigest())):
+            out = subprocess.run([BIN, tag, path], capture_output=True, text=True)
+            have = out.stdout.partition("\t")[0]
+            ok = have == want
+            bad += not ok
+            print(f"  {'ok  ' if ok else 'FAIL'} {tag}: {os.path.basename(path)}")
+    return bad
+
+
 def main():
     rac = load("ra_check", os.path.join(ROOT, "tools", "ra-check.py"))
+    if rikugame_cases():  # RikuGame
+        return 1
     roms = sys.argv[1] if len(sys.argv) > 1 else \
         os.path.join(ROOT, "TortOS-Test-Set", "Roms")
     if not os.path.isdir(roms):

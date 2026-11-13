@@ -231,11 +231,14 @@ fail:
  *   PCE         the same idea against a different block size
  *   MD/SMS/GG   an SMD-style header, likewise conditional
  *   GB/GBC/GBA  the whole file; there is no container to strip
+ *   FDS         RikuGame: an fwNES header is 16 bytes, likewise (rc_hash_nes)
  */
 static size_t ra_skip(const char *tag, const unsigned char *d, size_t n)
 {
 	if (!strcmp(tag, "NES"))
 		return (n >= 4 && !memcmp(d, "NES\x1a", 4)) ? 16 : 0;
+	if (!strcmp(tag, "FDS"))   /* RikuGame */
+		return (n > 16 && !memcmp(d, "FDS\x1a", 4)) ? 16 : 0;
 	if (!strcmp(tag, "SFC"))
 		return (n % 1024 == 512) ? 512 : 0;
 	if (!strcmp(tag, "PCE"))
@@ -254,6 +257,19 @@ void ra_md5_hex(const void *data, size_t len, char *out)
 	md5_hex(&m, out);
 }
 
+/* RikuGame: an arcade set is identified by its name, not its data: the MD5
+ * of the file name without its folder or extension, as rcheevos'
+ * rc_hash_arcade (FBNeo's console subfolders aside, which no shelf uses). */
+static bool ra_hash_name(const char *path, char *out)
+{
+	const char *name = strrchr(path, '/'), *dot;
+
+	name = name ? name + 1 : path;
+	dot = strrchr(name, '.');
+	ra_md5_hex(name, dot && dot != name ? (size_t)(dot - name) : strlen(name), out);
+	return true;
+}
+
 bool ra_hash_rom(const char *path, const char *tag, char *out)
 {
 	unsigned char *data = NULL;
@@ -262,6 +278,7 @@ bool ra_hash_rom(const char *path, const char *tag, char *out)
 
 	if (!path || !tag || !out) return false;
 	out[0] = '\0';
+	if (!strcmp(tag, "ARC")) return ra_hash_name(path, out);   /* RikuGame */
 
 	if (is_zip(path)) {
 		data = zip_largest(path, &len);
