@@ -72,6 +72,10 @@ static const db_default library_defaults[] = {
 	 * Donkey Kong Country 1.55x to 1.63x and Sonic 2.05x at 3x and 4x. */
 	{ "coreopt..snes9x_2010_frameskip",     "auto" },
 	{ "coreopt..genesis_plus_gx_frameskip", "auto" },
+	/* RikuGame: the same for PicoDrive (32X) and PCSX ReARMed (PlayStation);
+	 * Snes9x and FBNeo skip by GET_AUDIO_VIDEO_ENABLE instead (Diatom's env.c) */
+	{ "coreopt..picodrive_frameskip",         "auto" },
+	{ "coreopt..pcsx_rearmed_frameskip_type", "auto" },
 	/* RikuGame: Nestopia's composite filtering is off; overlays and
 	 * shaders provide the CRT effect. */
 	{ "coreopt.NES.nestopia_blargg_ntsc_filter", "disabled" },
