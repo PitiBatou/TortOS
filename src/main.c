@@ -10770,7 +10770,8 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 {
 	int o = shelf_owner(a, a->sys_cursor, a->view[a->sys_cursor].cursor);
 	const system_cfg *sys = &a->sys.systems[o];
-	int nopt = 0, oat[RG_CTL_OPTS];
+	int nopt = 0, oat[RG_CTL_OPTS], oat0[RG_CTL_OPTS];   /* RikuGame: and as opened */
+	char later[RG_CTL_OPTS][40];
 	const plat_opt *opt = plat_pad_options(sys->tag, sys->core, &nopt);
 	char text[4][2][PLAT_PLAYER_TEXT], unjoined[4][PLAT_PLAYER_TEXT];
 	char key[PLAT_PLAYER_KEY], name[PLAT_PLAYER_TEXT];
@@ -10780,7 +10781,7 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 	int i0;
 
 	if (nopt > RG_CTL_OPTS) nopt = RG_CTL_OPTS;
-	for (i0 = 0; i0 < nopt; i0++) oat[i0] = opt_current(sys, &opt[i0]);
+	for (i0 = 0; i0 < nopt; i0++) oat[i0] = oat0[i0] = opt_current(sys, &opt[i0]);
 	rg_ctl_open(&c, lost, shelf, nopt, plat_pads_first());
 
 	while (!done && !want_quit && a->running) {
@@ -10817,6 +10818,12 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 		for (i = 0; i < nopt; i++) {
 			olabel[i] = opt[i].label;
 			ovalue[i] = opt[i].values[oat[i]].label;
+			/* RikuGame: the core reads its pad type only as a game loads, so a
+			 * change in game is said to wait for the next start */
+			if (!shelf && oat[i] != oat0[i] && !strcmp(opt[i].key, "rikugame_pce_pad")) {
+				snprintf(later[i], sizeof later[i], "%s (next start)", ovalue[i]);
+				ovalue[i] = later[i];
+			}
 		}
 		k = rg_ctl_rows(&c, in.off, plat_now_ms(), text, n, unjoined, u, olabel, ovalue,
 		                rows, colors, &sel);

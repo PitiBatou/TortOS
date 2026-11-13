@@ -996,9 +996,9 @@ static void ingame_rows(void)
 	u.earned = 12; u.total = 40; u.players = 0; u.players_off = 0;
 	n = gm_rows(&u, rows, &b);
 	printf("in-game menu, no controller outside:\n");
-	ck(!strcmp(val(&rows[GM_PADS]), "none") && !rows[GM_PADS].live,
-	   "Controllers says none and does nothing");
-	ck(reachable(rows, n, got, GM_ROWS) == GM_ROWS - 1, "so the cursor steps over it");
+	ck(!strcmp(val(&rows[GM_PADS]), "Built-in  >") && rows[GM_PADS].live,
+	   "Controllers says Built-in and opens, as the shelf's page does");
+	ck(reachable(rows, n, got, GM_ROWS) == GM_ROWS, "every row is a stop");
 }
 
 /* The save slots, and the one constant that survived a rename by being written

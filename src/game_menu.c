@@ -111,16 +111,15 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	}
 	out[GM_CHEEVOS].value = b->cheevos;
 
-	/* RikuGame: player and controller status; the row is disabled without
-	 * external controllers or claims. */
+	/* RikuGame: player and controller status; with the device's own controls
+	 * alone it still opens, for the adapter rows the shelf's page has too. */
 	if (u->players > 0 && u->players_off > 0) {
 		snprintf(b->pads, sizeof b->pads, "Player %d off  >", u->players_off);
 	} else if (u->players > 0) {
 		snprintf(b->pads, sizeof b->pads, "%d %s  >", u->players,
 		         u->players == 1 ? "player" : "players");
 	} else {
-		snprintf(b->pads, sizeof b->pads, "none");
-		out[GM_PADS].live = false;
+		snprintf(b->pads, sizeof b->pads, "Built-in  >");
 	}
 	out[GM_PADS].value = b->pads;
 	return GM_ROWS;
