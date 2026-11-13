@@ -82,18 +82,20 @@ that RikuGame's battery reporting relies on.
   drivers among much else.
 - **U-Boot** (https://u-boot.org).
 - **Overlays** in plastron's `buildroot/board/arcs/overlays`: ourigen's Perfect Overlays
-  (https://github.com/ourigen/perfect_overlays), derived from 1playerinsertcoin's work, with
-  bezels from mugwomp93 and drkhrse; drkhrse's bezels (https://github.com/drkhrse/drkhrse_miyoo_bezels,
-  "Not for commercial use") with grids from Jeltr0n (https://github.com/Jeltr0n/Retro-Overlays) and
-  mugwomp93 (https://github.com/mugwomp93/muOS_Customization). None states a license: permission
-  to be asked of each author before anything is published.
+  (https://github.com/ourigen/perfect_overlays), after 1playerinsertcoin's grids, with bezels
+  by mugwomp93 and drkhrse; drkhrse's bezels (https://github.com/drkhrse/drkhrse_miyoo_bezels,
+  "Not for commercial use"); mugwomp93's NGPC grid (https://github.com/mugwomp93/muOS_Customization);
+  1playerinsertcoin's Perfect GG LCD mask
+  (https://www.reddit.com/r/MiyooMini/comments/199wwsw/i_made_a_sega_game_gear_overlay/).
+  None states a license: shipped with credit.
 - **HDMI borders** in plastron's `buildroot/board/arcs/overlays/HDMI`: Watomsk's Overlays
   (https://github.com/Watomsk/Overlays), 1080p. The Neo Geo Pockets' are mugwomp93's frames
-  (https://github.com/mugwomp93/1024x768_overlays), scaled up. The panel's Game Gear
-  overlays carry 1playerinsertcoin's Perfect GG LCD mask (Reddit r/MiyooMini, 2024) in
-  drkhrse's frames. The HDMI Game Gear overlays are ours, with Watomsk's power LED from his
-  GBC overlay. No license stated: permission to be asked
-  before anything is published.
+  (https://github.com/mugwomp93/1024x768_overlays), scaled up. The Game Gear's are ours, with
+  Wikimedia Commons' Game Gear and SEGA logos
+  (https://commons.wikimedia.org/wiki/File:Game_gear_us-jp_logo.svg,
+  https://commons.wikimedia.org/wiki/File:SEGA_logo_(no_R_mark).svg), Poppins
+  (https://github.com/google/fonts/tree/main/ofl/poppins, SIL OFL 1.1) and Watomsk's power LED
+  from his GBC overlay. No license stated by Watomsk or mugwomp93: shipped with credit.
 - **Sharp-Shimmerless-Shader** by zadpos (Woohyun-Kang), public domain / CC0
   (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's
   `buildroot/board/arcs/looks/Sharp.glsl`.
