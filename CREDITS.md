@@ -135,18 +135,21 @@ The libretro cores, and their authors as their projects credit them:
   Eke-Eke, from Charles MacDonald's Genesis Plus.
 - **Beetle PCE Fast** (https://github.com/libretro/beetle-pce-fast-libretro)
   and **Beetle NeoPop** (https://github.com/libretro/beetle-ngp-libretro):
-  the Mednafen team, and NeoPop's author for the Neo Geo Pocket.
+  the Mednafen team, and neopop_uk's NeoPop for the Neo Geo Pocket.
 - **mGBA** (https://mgba.io): Vicki Pfau and its contributors.
-- On the RG ARC-S, also: **Nestopia UE** (https://github.com/libretro/nestopia):
-  R. Belmont and R. Danbrook, from Martin Freij's Nestopia. **Snes9x**
+- On the RG ARC-S, also: **Nestopia** (https://github.com/libretro/nestopia):
+  Martin Freij's Nestopia, by way of the Nestopia JG fork
+  (https://gitlab.com/jgemu/nestopia). **Snes9x**
   (https://github.com/libretro/snes9x): the Snes9x team. **Gambatte**
   (https://github.com/libretro/gambatte-libretro): Sindre Aamås. **PicoDrive**
-  (https://github.com/libretro/picodrive): notaz. **Beetle SuperGrafx**
+  (https://github.com/libretro/picodrive): notaz and irixxxx, from fDave's
+  original. **Beetle SuperGrafx**
   (https://github.com/libretro/beetle-supergrafx-libretro): the Mednafen team,
   with a small RikuGame patch. **PCSX ReARMed**
-  (https://github.com/libretro/pcsx_rearmed): notaz, from PCSX and its authors.
+  (https://github.com/libretro/pcsx_rearmed): notaz and Exophase, from
+  PCSX-Reloaded and the PCSX and PCSX-df teams before it.
   **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
-  FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
+  FinalBurn and FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
   from its arcade dat file at the same commit.
 - **Dan Patrick**, platform logos (Professionally Redrawn + Official Versions,
   v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/):
