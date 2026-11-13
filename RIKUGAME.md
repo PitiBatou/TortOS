@@ -143,16 +143,16 @@ The picks are from benchmarks on the device, 2026-11-05 and 06.
 
 | sha256 | Core | Origin |
 |--------|------|--------|
-| `81dc337b0d55d62e6d20d1a592336cad1be5db5f74133de98af05e0f5473fa14` | nestopia | buildbot, 2026-11 |
-| `c8ce1ec5d5c15f238e4cc0e4bf154b6e2937b8b8fd1f498c4376cd81929630c6` | snes9x | buildbot, 2026-11 |
-| `2d01de2610d4f8c3245371758cd3781058066182439f9ae893b28088dc6d2680` | gambatte | buildbot, 2026-11 |
+| `81dc337b0d55d62e6d20d1a592336cad1be5db5f74133de98af05e0f5473fa14` | nestopia | buildbot, 2026-11, built from f1e02d1 |
+| `c8ce1ec5d5c15f238e4cc0e4bf154b6e2937b8b8fd1f498c4376cd81929630c6` | snes9x | buildbot, 2026-11, built from fae2fea |
+| `2d01de2610d4f8c3245371758cd3781058066182439f9ae893b28088dc6d2680` | gambatte | buildbot, 2026-11, built from 77f2567 |
 | `810f5afe5b91d486ae6129772eb6474f016dde0b486a25c21e98e5d7d45c8a22` | mgba | TortOS v2.1.1 |
 | `33b694f2240068565057f0f96fd1b7aaba05f5a5252e5d2e4f9804fb9f3cf73d` | genesis_plus_gx | TortOS v2.1.1 |
 | `b8fb0ae8ce8ae7677c6898d7e5adb484de6d1ebe014ea34e6183db552420327b` | mednafen_ngp | TortOS v2.1.1 (RACE dropped: its save states leave the sound CPU off) |
-| `d0956ac7138ba4f8e5e849d4bd8c544f27108c17a03ea4944e56cc04a9c8028e` | picodrive | buildbot, 2026-11 |
+| `d0956ac7138ba4f8e5e849d4bd8c544f27108c17a03ea4944e56cc04a9c8028e` | picodrive | buildbot, 2026-11, built from 1890c29 |
 | `410c80496d83f9fa22b2f4544af25f20e4e9e975ba13d1d8adb4b9c480a4493c` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh` |
-| `089165ed48fc0c210fd103d51d12b6927e8fcd87ce458fa87960fa7a93e44a24` | pcsx_rearmed | buildbot, 2026-11 |
-| `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, 2026-11 |
+| `089165ed48fc0c210fd103d51d12b6927e8fcd87ce458fa87960fa7a93e44a24` | pcsx_rearmed | buildbot, 2026-11, built from 7b0e8f8 |
+| `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, 2026-11, built from 384609f |
 
 ## Markers
 
