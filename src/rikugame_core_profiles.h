@@ -25,6 +25,13 @@ const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count);
  * "on" (the SNES's Multitap), "team" or "ea" (the Mega Drive's), or "" for
  * plain pads. */
 void rg_core_adapter_auto(const char *adapter);
+/* What the PC Engine's 6-Button Pad Auto selects for the game starting:
+ * 6 buttons when it is listed in res/pad6, else 2. */
+void rg_core_pad6_auto(bool listed);
+/* The core options for every player's pad, 6 buttons or 2 */
+const char *rg_core_pad6_options(bool six);
+/* The button map with the 6-button pad on (Diatom's SETMAP) */
+const char *rg_core_pad6_map(void);
 
 /* The button map for a system and core (Diatom's SETMAP), or NULL */
 const char *rg_core_input_map(const char *tag, const char *core);

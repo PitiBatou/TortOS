@@ -148,6 +148,18 @@ int main(void)
 	rg_core_adapter_auto("");
 	o = rg_core_adapters("GB", "gambatte", &n);
 	CHECK(o == NULL && n == 0, "the Game Boy: no adapter");
+	/* The PC Engine's 6-Button Pad: Auto following res/pad6, the map's
+	 * six buttons where the Avenue Pad 6 has them */
+	o = rg_core_adapters("PCE", "mednafen_supergrafx", &n);
+	CHECK(n == 2 && !strcmp(o[1].key, "rikugame_pce_pad") && !strcmp(o[1].dflt, "auto"),
+	      "the PC Engine: its multitap and its 6-Button Pad");
+	rg_core_pad6_auto(true);
+	CHECK(strstr(o[1].values[0].more, "p1=6 Buttons") && strstr(o[1].values[0].more, "p5=6 Buttons"),
+	      "a listed game: Auto is six buttons for every player");
+	rg_core_pad6_auto(false);
+	CHECK(strstr(o[1].values[0].more, "p1=2 Buttons") != NULL, "an unlisted one: two");
+	CHECK(!strcmp(rg_core_pad6_map(), "a:y,b:b,c:a,x:x,y:l1,z:r1,l2:none"),
+	      "III II I along the bottom, IV V VI above");
 
 	/* rg_more_next over "key=value;key=value" */
 	{

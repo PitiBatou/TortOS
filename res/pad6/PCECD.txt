@@ -1,0 +1,21 @@
+# PC Engine CD games that use a 6-button pad (Avenue Pad 6), by Redump name, for the 6-Button Pad's Auto setting.
+# One per line. A game matches when its file name, up to the first " (", is the name's title up to its first " (".
+# Source: "6 button and 3 button games", fickmichcommander, Neo-Geo Forums, 2018
+# (https://www.neo-geo.com/forums/index.php?threads/6-button-and-3-button-games.256946/);
+# Ys IV left out, asked about in the thread but never confirmed.
+# Names: libretro-database (github.com/libretro/libretro-database), CC BY-SA 4.0.
+# This file: CC BY-SA 4.0.
+Advanced V.G. (Japan)
+Garou Densetsu 2 - Aratanaru Tatakai (Japan) (FABT, FACT, FAET, FAFT)
+Garou Densetsu Special (Japan) (FABT)
+Kabuki Ittouryoudan (Japan) (FABT)
+Kakutou Haou Densetsu - Algunos (Japan)
+Linda^3 (Japan) (Rev 1)
+Mahjong Sword - Princess Quest Gaiden (Japan)
+Martial Champion (Japan)
+Princess Maker 2 (Japan)
+Ryuuko no Ken (Japan) (En,Ja,Es) (FAAT)
+Shin Nihon Pro Wrestling - '94 Battlefield in Tokyo Dome (Japan)
+Super Real Mahjong PII-III Custom (Japan)
+World Heroes 2 (Japan)
+Wrestling Universe - Fire Pro Joshi - Dome Choujo Taisen - Zenjo vs. JWP (Japan)

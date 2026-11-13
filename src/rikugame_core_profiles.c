@@ -170,6 +170,25 @@ static const plat_opt_value pv_md[]   = {
 	{ "ea",   "EA 4-Way Play", "rikugame_port0=" DEV_MD_EA_4WAY ";rikugame_port1=" DEV_MD_EA_4WAY },
 };
 static const plat_opt_value pv_pce[]  = { V("enabled", "On"), V("disabled", "Off") };
+/* The PC Engine's 6-button pad (the Avenue Pad 6), for every player: Auto is
+ * 6 buttons for a game listed in res/pad6, else 2 */
+#define PAD6_ALL(v) "sgx_default_joypad_type_p1=" v ";sgx_default_joypad_type_p2=" v \
+	";sgx_default_joypad_type_p3=" v ";sgx_default_joypad_type_p4=" v ";sgx_default_joypad_type_p5=" v
+#define PAD6_TWO PAD6_ALL("2 Buttons")
+#define PAD6_SIX PAD6_ALL("6 Buttons")
+static plat_opt_value pv_pce_pad[] = { { "auto", "Auto", PAD6_TWO },
+                                       { "2", "2 Buttons", PAD6_TWO },
+                                       { "6", "6 Buttons", PAD6_SIX } };
+
+void rg_core_pad6_auto(bool listed)
+{
+	pv_pce_pad[0].more = listed ? PAD6_SIX : PAD6_TWO;
+}
+
+const char *rg_core_pad6_options(bool six)
+{
+	return six ? PAD6_SIX : PAD6_TWO;
+}
 static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On") };
 #undef V
 static const plat_opt pads_nes[]  = { { "nestopia_select_adapter", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
@@ -177,7 +196,8 @@ static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter",
 static const plat_opt pads_md[]   = { { "rikugame_md_tap", "4-Player Adapter", "auto", N(pv_md), pv_md } };
 /* No Auto for the Sega CD: res/multitap has no list for it */
 static const plat_opt pads_scd[]  = { { "rikugame_md_tap", "4-Player Adapter", "off", N(pv_md) - 1, pv_md + 1 } };
-static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce } };
+static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce },
+                                      { "rikugame_pce_pad", "6-Button Pad", "auto", N(pv_pce_pad), pv_pce_pad } };
 static const plat_opt pads_ps[]   = { { "pcsx_rearmed_multitap", "4-Player Adapter", "disabled", N(pv_ps), pv_ps } };
 
 const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
@@ -188,7 +208,7 @@ const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "genesis_plus_gx") &&
 	    !strcmp(tag, "MD"))                                 return pads_md;
 	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SCD")) return pads_scd;
-	if (!strcmp(core, "mednafen_supergrafx"))              return pads_pce;
+	if (!strcmp(core, "mednafen_supergrafx"))              { *count = N(pads_pce); return pads_pce; }
 	if (!strcmp(core, "pcsx_rearmed"))                     return pads_ps;
 	*count = 0;
 	return NULL;
@@ -318,6 +338,14 @@ const char *rg_core_value_more(const char *key, const char *value)
 					if (!strcmp(out_tables[t].o[j].values[k].value, value))
 						return out_tables[t].o[j].values[k].more;
 	return NULL;
+}
+
+/* The Avenue Pad 6 as it is laid out: III II I along the bottom (the ARC's
+ * A B C), IV V VI above (X Y Z). Beetle SuperGrafx at 9c11dcd takes I on A,
+ * II on B, III on Y, IV on X, V on L, VI on R, and Mode Switch on L2 (off). */
+const char *rg_core_pad6_map(void)
+{
+	return "a:y,b:b,c:a,x:x,y:l1,z:r1,l2:none";
 }
 
 const char *rg_core_input_map(const char *tag, const char *core)

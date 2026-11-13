@@ -126,6 +126,13 @@ glibc. Their versions and licenses are in plastron's package list,
   Player" and "4 Way Play"). The CRCs and player counts in both are
   **libretro-database**'s (https://github.com/libretro/libretro-database,
   No-Intro and maxusers dats), CC BY-SA 4.0.
+- `res/pad6/PCE.txt` and `res/pad6/PCECD.txt` - the PC Engine games that use
+  a 6-button pad, HuCards by ROM CRC32 and CDs by name, for the 6-Button Pad's
+  Auto setting (RikuGame, `src/device/arcs.c`), CC BY-SA 4.0: the list from
+  **fickmichcommander**'s "6 button and 3 button games" on the Neo-Geo Forums
+  (https://www.neo-geo.com/forums/index.php?threads/6-button-and-3-button-games.256946/),
+  the CRCs and names **libretro-database**'s (No-Intro and Redump dats),
+  CC BY-SA 4.0.
 
 ---
 

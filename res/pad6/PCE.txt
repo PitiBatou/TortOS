@@ -1,0 +1,8 @@
+# PC Engine HuCards that use a 6-button pad (Avenue Pad 6), by ROM CRC32 (No-Intro), for the 6-Button Pad's Auto setting.
+# One per line: CRC32, a tab, the No-Intro name.
+# Source: "6 button and 3 button games", fickmichcommander, Neo-Geo Forums, 2018
+# (https://www.neo-geo.com/forums/index.php?threads/6-button-and-3-button-games.256946/).
+# CRCs and names: libretro-database (github.com/libretro/libretro-database), CC BY-SA 4.0.
+# This file: CC BY-SA 4.0.
+D15CB6BB	Street Fighter II' - Champion Edition (Japan)
+D6FC51CE	Strip Fighter II (Japan)

@@ -175,6 +175,10 @@ The libretro cores, and their authors as their projects credit them:
   "Team Player" and "4 Way Play" pages (https://segaretro.org, GNU FDL 1.2) for
   the Mega Drive; libretro-database (https://github.com/libretro/libretro-database,
   CC BY-SA 4.0) for each game's No-Intro CRCs and player counts.
+- **The 6-button pad list**, `res/pad6/`: fickmichcommander's "6 button and 3
+  button games" on the Neo-Geo Forums
+  (https://www.neo-geo.com/forums/index.php?threads/6-button-and-3-button-games.256946/);
+  libretro-database for the HuCards' No-Intro CRCs and the CDs' Redump names.
 - **libretro** (https://www.libretro.com), whose API and buildbot the cores
   come through.
 

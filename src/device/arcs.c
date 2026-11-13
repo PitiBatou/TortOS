@@ -788,6 +788,54 @@ void plat_pads_first_set(int player)
 	pads_first_tell(player == 2 ? 2 : 1);
 }
 
+/* The 6-Button Pad's Auto: a PC Engine HuCard by CRC32 in res/pad6/PCE.txt,
+ * a CD by name in res/pad6/PCECD.txt, both compared up to the first " ("
+ * so tags and renames don't matter there. */
+static char p6_tag[8];
+static bool p6_listed;
+
+static size_t title_len(const char *s)
+{
+	const char *p = strstr(s, " (");
+
+	return p ? (size_t)(p - s) : strcspn(s, "\n");
+}
+
+static bool p6_lookup(const char *tag, const char *rom)
+{
+	char path[160], line[192];
+	const char *name = strrchr(rom, '/');
+	bool cd = !strcmp(tag, "PCECD"), hit = false;
+	uint32_t crc = 0;
+	size_t n;
+	FILE *f;
+
+	name = name ? name + 1 : rom;
+	n = title_len(name);
+	if (!cd && !mt_rom_crc(rom, &crc)) return false;
+	snprintf(path, sizeof path, "%s/res/pad6/%s.txt", P_ROOT, cd ? "PCECD" : "PCE");
+	if (!(f = fopen(path, "r"))) return false;
+	while (!hit && fgets(line, sizeof line, f)) {
+		if (line[0] == '#' || line[0] == '\n') continue;
+		hit = cd ? title_len(line) == n && !strncmp(line, name, n)
+		         : strtoul(line, NULL, 16) == crc;
+	}
+	fclose(f);
+	return hit;
+}
+
+/* Whether the game starting gets the 6-button pad: the row's choice, or on
+ * Auto the listing */
+static bool p6_on(void)
+{
+	char key[64], val[8] = "auto";
+
+	if (!p6_tag[0]) return false;
+	snprintf(key, sizeof key, "coreopt.%s.rikugame_pce_pad", p6_tag);
+	db_get_str(db_lib(), key, val, sizeof val, "auto");   /* never set: Auto */
+	return !strcmp(val, "6") || (!strcmp(val, "auto") && p6_listed);
+}
+
 void plat_game_starting(const char *tag, const char *rom)
 {
 	char path[160], line[192];
@@ -797,6 +845,14 @@ void plat_game_starting(const char *tag, const char *rom)
 	pads_first_tell(plat_pads_first());   /* Before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';
 	rg_core_adapter_auto("");
+	p6_tag[0] = '\0';
+	p6_listed = false;
+	if (!strcmp(tag, "PCE") || !strcmp(tag, "PCECD")) {
+		snprintf(p6_tag, sizeof p6_tag, "%s", tag);
+		p6_listed = p6_lookup(tag, rom);
+		fprintf(stderr, "pad6: %s %s\n", tag, p6_listed ? "listed" : "not listed");
+	}
+	rg_core_pad6_auto(p6_listed);
 	if (strcmp(tag, "SFC") && strcmp(tag, "MD")) return;
 	snprintf(mt_tag, sizeof mt_tag, "%s", tag);
 	if (!mt_rom_crc(rom, &crc)) return;
@@ -823,7 +879,7 @@ static void mt_coreopts(void (*add)(const char *tag, const char *kv))
 
 	if (!mt_tag[0]) return;
 	snprintf(key, sizeof key, "coreopt.%s.%s", mt_tag, snes ? "rikugame_snes_tap" : "rikugame_md_tap");
-	db_get_str(db_lib(), key, val, sizeof val, NULL);
+	db_get_str(db_lib(), key, val, sizeof val, "auto");   /* never set: Auto */
 	if (strcmp(val, "auto")) return;
 	if (snes) {
 		add(mt_tag, !strcmp(mt_adapter, "on") ? "rikugame_port1=" DEV_SNES_MULTITAP : "rikugame_port1=" DEV_JOYPAD);
@@ -846,6 +902,16 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 	int i, np;
 
 	mt_coreopts(add);   /* The adapter's Auto, on every output */
+	/* And the PC Engine's pad: every player's, as the row or its Auto says */
+	if (p6_tag[0]) {
+		const char *m = rg_core_pad6_options(p6_on());
+		char k[64], v[32], kv[128];
+
+		while ((m = rg_more_next(m, k, sizeof k, v, sizeof v))) {
+			snprintf(kv, sizeof kv, "%s=%s", k, v);
+			add(p6_tag, kv);
+		}
+	}
 	if (!on_hdmi) return;
 	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, (void *)add);
 	np = rg_core_hdmi_presets(&pr);
@@ -1230,6 +1296,9 @@ const char *plat_input_map(const char *tag, const char *core)
 	if (!tag || !core) return NULL;
 	snprintf(key, sizeof key, "map.%s.%s", tag, core);
 	if (db_get_str(db_dev(), key, own, sizeof own, NULL) && own[0]) return own;
+	/* The Avenue Pad 6's layout when the game starting has it */
+	if (p6_tag[0] && !strcmp(tag, p6_tag) && !strcmp(core, "mednafen_supergrafx") && p6_on())
+		return rg_core_pad6_map();
 	return rg_core_input_map(tag, core);
 }
 
