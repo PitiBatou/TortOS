@@ -1,0 +1,56 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Keep the chosen pad type when a state is loaded
+
+A state carries AVPad6Enabled, so loading one saved with the 2-button pad
+switched a game started with the 6-button pad back to 2 buttons (and the other
+way round). The option the frontend set now wins after a state load.
+
+diff --git a/libretro.cpp b/libretro.cpp
+index f11cfd1..4c21b28 100644
+--- a/libretro.cpp
++++ b/libretro.cpp
+@@ -992,6 +992,7 @@ static void check_variables(bool loaded)
+                AVPad6Enabled[i] = false;
+             else if (strcmp(var.value, "6 Buttons") == 0)
+                AVPad6Enabled[i] = true;
++            AVPad6Setting[i] = AVPad6Enabled[i];
+          }
+       }
+    }
+diff --git a/mednafen/pce_fast/input.cpp b/mednafen/pce_fast/input.cpp
+index 4adb861..3a62c75 100644
+--- a/mednafen/pce_fast/input.cpp
++++ b/mednafen/pce_fast/input.cpp
+@@ -20,6 +20,7 @@
+ #include "../mednafen-endian.h"
+ 
+ bool AVPad6Enabled[5] = { 0 };
++bool AVPad6Setting[5] = { 0 };
+ 
+ static int InputTypes[5];
+ static uint8 *data_ptr[5];
+@@ -298,6 +299,11 @@ int INPUT_StateAction(StateMem *sm, int load, int data_only)
+    };
+    int ret = MDFNSS_StateAction(sm, load, data_only, StateRegs, "JOY", false);
+ 
++   /* The pad plugged in is the frontend's choice, not the state's: a state
++    * saved with the other pad type would otherwise switch it back. */
++   if (load)
++      memcpy(AVPad6Enabled, AVPad6Setting, sizeof(AVPad6Enabled));
++
+    return (ret);
+ }
+ 
+diff --git a/mednafen/pce_fast/input.h b/mednafen/pce_fast/input.h
+index ddde1ad..6d25fbf 100644
+--- a/mednafen/pce_fast/input.h
++++ b/mednafen/pce_fast/input.h
+@@ -11,6 +11,8 @@ void INPUT_Frame(void);
+ int INPUT_StateAction(StateMem *sm, int load, int data_only);
+ extern InputInfoStruct PCEInputInfo;
+ extern bool AVPad6Enabled[5];
++/* What the pad type option asks for; a loaded state yields to it */
++extern bool AVPad6Setting[5];
+ void INPUT_FixTS(void);
+ 
+ #endif

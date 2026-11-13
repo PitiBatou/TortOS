@@ -1,0 +1,24 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Don't touch MDFNGameInfo when settings change between games
+
+retro_unload_game sets MDFNGameInfo to NULL, and retro_load_game reads the
+options before loading the next game. When the multitap or soft-reset option
+has changed, that reading calls SyncSettings, which wrote the mouse sensitivity
+through the NULL MDFNGameInfo: a frontend keeping the core loaded crashed on
+the second game. The game's own load syncs the settings again.
+
+diff --git a/mednafen/pce_fast/input.cpp b/mednafen/pce_fast/input.cpp
+index 3a62c75..5bd6914 100644
+--- a/mednafen/pce_fast/input.cpp
++++ b/mednafen/pce_fast/input.cpp
+@@ -402,7 +402,9 @@ InputInfoStruct PCEInputInfo =
+ 
+ static void SyncSettings(void)
+ {
+-   MDFNGameInfo->mouse_sensitivity = MDFN_GetSettingF("pce_fast.mouse_sensitivity");
++   /* Between games MDFNGameInfo is NULL; the next game's load syncs again */
++   if (MDFNGameInfo)
++      MDFNGameInfo->mouse_sensitivity = MDFN_GetSettingF("pce_fast.mouse_sensitivity");
+    EnableMultitap = MDFN_GetSettingB("pce_fast.input.multitap");
+    DisableSR = MDFN_GetSettingB("pce_fast.disable_softreset");
+ }
