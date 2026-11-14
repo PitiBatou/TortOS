@@ -35,6 +35,8 @@ each opening its rows in the same menu. A group with one row shows that row.
 Renames: Cheevos is RetroAchievements, Controls is Button Guide, UI Theme and
 UI Direction are Theme and Direction. HDMI sits under Settings. System Update
 and its background check are hidden: the ARC-S image has no updater.
+ScreenScraper shows only in a build with its developer pair (`ss_have`);
+without it Accounts is RetroAchievements alone.
 
 - **Ours:** `src/rikugame_menu.c`.
 - **Hooks:** `sys_menu_tortos_rows` and `sys_menu_build` (`src/sys_menu.c`);

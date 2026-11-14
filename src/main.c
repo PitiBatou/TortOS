@@ -8424,7 +8424,8 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		               .update_waiting = (up_known(), g_up_state == UPDATE_WAITING),
 		               /* RikuGame */
 		               .cable_xfer = plat_cable_link(NULL, 0),
-		               .hdmi = plat_hdmi_mode_label() };
+		               .hdmi = plat_hdmi_mode_label(),
+		               .ss_have = ss_have_dev() };   /* RikuGame: the rows as built */
 		pm_row ids[PM_ROWS];
 		int n = sys_menu_tortos_rows(&dev, ids);
 

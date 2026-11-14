@@ -1197,6 +1197,7 @@ static void grouped_menu(void)
 	u.cards = "Plain Jane";
 	u.cards_dir = "Horizontal";
 	u.clock = "Oct 3, 6:12 AM";
+	u.ss_have = true;   /* a build with ScreenScraper's developer pair */
 	rg_menu_page = 0;
 	n = sys_menu_build(&u, rows, &b, &heading);
 	ck(!strcmp(heading, "TortOS"), "top level heading");
@@ -1212,6 +1213,15 @@ static void grouped_menu(void)
 			ck(k < n && !strcmp(rows[k].label, pages[p].rows[k]), pages[p].rows[k]);
 		ck(n == k, "and nothing else on that page");
 	}
+
+	/* A build without ScreenScraper's pair: no ScreenScraper, and Accounts,
+	 * down to RetroAchievements, stands at the top as that one row */
+	u.ss_have = false;
+	rg_menu_page = 0;
+	n = sys_menu_build(&u, rows, &b, &heading);
+	ck(!has_label(rows, n, "Accounts") && has_label(rows, n, "RetroAchievements") &&
+	   !has_label(rows, n, "ScreenScraper"), "no ScreenScraper without its key");
+	u.ss_have = true;
 
 	/* A device that can't update itself (the ARC-S): no System Update */
 	rg_menu_no_update = true;

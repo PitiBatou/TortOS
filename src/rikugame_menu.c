@@ -102,7 +102,9 @@ int rg_menu_rows(const sys_ui *u, pm_row *ids, int n)
 	int k, m = 0;
 
 	for (k = 0; k < n && k < PM_ROWS; k++)
-		if (!(rg_menu_no_update && ids[k] == PM_UPDATE)) avail[m++] = ids[k];
+		/* ScreenScraper only in a build with its developer pair */
+		if (!(rg_menu_no_update && ids[k] == PM_UPDATE) && !(ids[k] == PM_SS && !u->ss_have))
+			avail[m++] = ids[k];
 	return page_rows(u, rg_menu_page, avail, m, ids);
 }
 
