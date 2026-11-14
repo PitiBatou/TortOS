@@ -24,6 +24,7 @@
 #include <drm/drm.h>
 #include <drm/drm_mode.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <linux/input.h>
 #include <signal.h>
 #include <stdio.h>
@@ -1787,11 +1788,48 @@ static void dac_full(int card);
 #define DAC_SETTLE_MS 2000
 #define DAC_CARDS 8
 
+/* Whether a sound card's USB device also has a gamepad: an input device under
+ * it with BTN_GAMEPAD (0x130) in its key capabilities. Asked of the kernel,
+ * so it holds during a game, when the launcher's own pad list isn't read. */
+static bool card_is_pad(int card)
+{
+	char path[96], usb[PATH_MAX], in[PATH_MAX], caps[512];
+	size_t n;
+	DIR *d;
+	struct dirent *e;
+	bool pad = false;
+
+	snprintf(path, sizeof path, "/sys/class/sound/card%d/device", card);
+	if (!realpath(path, usb) || !strrchr(usb, '/')) return false;
+	*strrchr(usb, '/') = '\0';   /* the interface's USB device */
+	n = strlen(usb);
+	if (!(d = opendir("/sys/class/input"))) return false;
+	while (!pad && (e = readdir(d))) {
+		char *tok[16], *save = NULL, *s;
+		int nt = 0;
+		FILE *f;
+
+		if (strncmp(e->d_name, "input", 5)) continue;
+		snprintf(path, sizeof path, "/sys/class/input/%.32s", e->d_name);
+		if (!realpath(path, in) || strncmp(in, usb, n) || in[n] != '/') continue;
+		snprintf(path, sizeof path, "/sys/class/input/%.32s/capabilities/key", e->d_name);
+		if (!(f = fopen(path, "r"))) continue;
+		if (fgets(caps, sizeof caps, f))
+			for (s = strtok_r(caps, " \n", &save); s && nt < 16; s = strtok_r(NULL, " \n", &save))
+				tok[nt++] = s;
+		fclose(f);
+		/* Words of 64 bits, the highest first: 0x130 is word 4, bit 48 */
+		pad = nt > 4 && (strtoull(tok[nt - 5], NULL, 16) >> 48 & 1);
+	}
+	closedir(d);
+	return pad;
+}
+
 /* The DAC's card number, or -1 */
 static int dac_card(void)
 {
 	arcs_snd_card cards[DAC_CARDS];
-	arcs_usb_id pads[PADS_MAX];
+	arcs_usb_id pads[PADS_MAX + DAC_CARDS];
 	int n = 0, np = 0, c, k;
 
 	for (c = 2; c < DAC_CARDS; c++) {
@@ -1807,9 +1845,10 @@ static int dac_card(void)
 		/* /proc's pcm0p needs verbose ALSA procfs, which this kernel lacks */
 		snprintf(path, sizeof path, "/dev/snd/pcmC%dD0p", c);
 		cards[n].playback = access(path, F_OK) == 0;
+		if (card_is_pad(c)) pads[np++] = (arcs_usb_id){ cards[n].vendor, cards[n].product };
 		n++;
 	}
-	for (k = 0; k < PADS_MAX; k++)
+	for (k = 0; k < PADS_MAX; k++)   /* and the pads the launcher knows */
 		if (g_pads.pad[k] && arcs_guid_usb_id(g_pads.key[k], &pads[np])) np++;
 	return arcs_dac_pick(cards, n, pads, np);
 }
