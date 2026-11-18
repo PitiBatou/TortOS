@@ -1123,7 +1123,7 @@ static const char *overlays_folder(const char *tag, int out)
 {
 	static const struct { const char *tag, *folder; } share[] = {
 		{ "FDS", "NES" }, { "PCECD", "PCE" }, { "SCD", "MD" }, { "32X", "MD" }, { "PS", "MD" },
-		{ "ARC", "MD" },
+		{ "ARC", "MD" }, { "SAT", "MD" },
 	};
 	static char own[96];
 	size_t i;

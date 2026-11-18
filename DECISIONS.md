@@ -132,8 +132,9 @@ buttons:
 
 - **Overlays on the panel are on until chosen otherwise:** the first by name
   that is not Int., Glow or Dark Grey. On HDMI, none until chosen.
-- **The add-on shelves and arcade share their console's CRT overlays**,
-  though many arcade games are vertical.
+- **The add-on shelves, arcade and Saturn share their console's CRT overlays**
+  (the Saturn and PlayStation the Mega Drive's), though many arcade games are
+  vertical.
 - **HDMI starts consoles and arcade at Aspect with Scanlines, handhelds at
   Integer with LCD Grid**, with the core options in rikugame_core_profiles.c.
 - **Console Logos replace Plain Jane and Fancy Pants**, EU first, so an
