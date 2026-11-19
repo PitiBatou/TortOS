@@ -415,11 +415,25 @@ void device_display_release(void)
 }
 
 /* Diatom has given the display back (it drops master before PAUSED and EXIT).
- * The next plat_present flips onto the CRTC Diatom left lit. */
+ * The next plat_present flips onto the CRTC Diatom left lit. A Diatom that
+ * crashed drops nothing: master is free only once the kernel has closed its
+ * files, which can come after its exit is seen, so the call is retried for
+ * up to two seconds: after a single failed try every flip is refused, and
+ * the screen stays black. */
 void device_display_take(void)
 {
-	if (drm_fd >= 0 && ioctl(drm_fd, PX_DRM_IOCTL_SET_MASTER, 0) != 0)
-		fprintf(stderr, "video: could not take the display back\n");
+	int tries;
+	if (drm_fd < 0)
+		return;
+	for (tries = 0; tries < 100; tries++) {
+		if (ioctl(drm_fd, PX_DRM_IOCTL_SET_MASTER, 0) == 0) {
+			if (tries)
+				fprintf(stderr, "video: display taken back after %d ms\n", tries * 20);
+			return;
+		}
+		usleep(20000);
+	}
+	fprintf(stderr, "video: could not take the display back\n");
 }
 
 /* ---- input ----------------------------------------------------------------- */
