@@ -86,7 +86,8 @@ the shipped commit:
 - Game Boy Palette (Off, Auto, GBC, SGB, DMG, Pocket, Light, Swampy Ogre,
   DMG-GOLD, BGB: Gambatte's colorization and its palette packs);
 - Video Signal for the 32X, PC Engine, PlayStation and Saturn, drawn by
-  diatom (`rikugame_ntsc`).
+  diatom (`rikugame_ntsc`);
+- Saturn Deinterlacing (Weave, Bob: Yabanjin's `yabadabadoo_deinterlace`).
 
 A value can set other options with it (`plat_opt_value`'s `more`).
 

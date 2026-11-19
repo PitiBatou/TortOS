@@ -125,6 +125,14 @@ static const plat_opt_value ov_rg_ntsc[]   = { { "disabled", "Off", NULL },
 static const plat_opt opts_rg_ntsc[] = {
 	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
 };
+/* The Saturn: the NTSC look and Yabanjin's deinterlacing of its 480-line
+   interlaced screens (Weave: both fields, combed in motion; Bob: the field
+   just drawn) */
+static const plat_opt_value ov_sat_deint[] = { { "weave", "Weave", NULL }, { "bob", "Bob", NULL } };
+static const plat_opt opts_sat[] = {
+	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
+	{ "yabadabadoo_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
+};
 static const plat_opt opts_snes9x[] = {
 	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
 	{ "snes9x_overscan", "Crop Overscan", "enabled", N(ov_snes_crop), ov_snes_crop },
@@ -224,9 +232,10 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
 	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
 	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
-	/* Diatom's NTSC look (32X, PC Engine, PlayStation, Saturn) */
+	if (!strcmp(core, "yabadabadoo"))                    { *count = N(opts_sat);      return opts_sat; }
+	/* Diatom's NTSC look (32X, PC Engine, PlayStation) */
 	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx") ||
-	    !strcmp(core, "pcsx_rearmed") || !strcmp(core, "yabadabadoo")) {
+	    !strcmp(core, "pcsx_rearmed")) {
 		*count = N(opts_rg_ntsc);
 		return opts_rg_ntsc;
 	}
@@ -243,7 +252,7 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 static const struct { const plat_opt *o; int n; } out_tables[] = {
 	{ opts_mgba, N(opts_mgba) }, { opts_nestopia, N(opts_nestopia) }, { opts_gb, N(opts_gb) },
 	{ opts_snes9x, N(opts_snes9x) }, { opts_gpgx, N(opts_gpgx) },
-	{ opts_rg_ntsc, N(opts_rg_ntsc) },
+	{ opts_rg_ntsc, N(opts_rg_ntsc) }, { opts_sat, N(opts_sat) },
 };
 
 /* An option of the Display screen, or one a value there sets with it */
