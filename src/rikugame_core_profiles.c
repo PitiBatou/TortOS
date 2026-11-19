@@ -115,8 +115,9 @@ static const plat_opt opts_gb[] = {
 	{ "gambatte_gbc_color_correction", "GBC Color Correction", "GBC only", N(ov_gb_cc), ov_gb_cc },
 	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
 };
-/* Diatom's own NTSC look, for PicoDrive and Beetle SuperGrafx, which
- * have none (diatom's src/rikugame_ntsc.h): blargg's signals by name */
+/* Diatom's own NTSC look, for PicoDrive, Beetle SuperGrafx, PCSX ReARMed and
+ * Yabadabadoo, which have none (diatom's src/rikugame_ntsc.h): blargg's
+ * signals by name */
 static const plat_opt_value ov_rg_ntsc[]   = { { "disabled", "Off", NULL },
                                                  { "composite", "Composite", NULL },
                                                  { "svideo", "S-Video", NULL }, { "rgb", "RGB", NULL },
@@ -223,8 +224,9 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
 	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
 	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
-	/* Diatom's NTSC look (32X, PC Engine) */
-	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx")) {
+	/* Diatom's NTSC look (32X, PC Engine, PlayStation, Saturn) */
+	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx") ||
+	    !strcmp(core, "pcsx_rearmed") || !strcmp(core, "yabadabadoo")) {
 		*count = N(opts_rg_ntsc);
 		return opts_rg_ntsc;
 	}
@@ -301,6 +303,7 @@ static const rg_core_preset out_presets[] = {
 	{ "32X", "rikugame_ntsc", "svideo" },
 	{ "PCE", "rikugame_ntsc", "composite" },
 	{ "PCECD", "rikugame_ntsc", "composite" },
+	{ "PS", "rikugame_ntsc", "svideo" },
 	{ "SCD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
 	{ "GB", "rikugame_gb_palette", "bgb" },
 	{ "GB", "gambatte_gbc_color_correction", "disabled" },

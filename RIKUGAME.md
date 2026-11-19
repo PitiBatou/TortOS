@@ -85,8 +85,8 @@ the shipped commit:
 - Master System Hide Side Borders;
 - Game Boy Palette (Off, Auto, GBC, SGB, DMG, Pocket, Light, Swampy Ogre,
   DMG-GOLD, BGB: Gambatte's colorization and its palette packs);
-- Video Signal for the 32X and PC Engine, drawn by diatom
-  (`rikugame_ntsc`).
+- Video Signal for the 32X, PC Engine, PlayStation and Saturn, drawn by
+  diatom (`rikugame_ntsc`).
 
 A value can set other options with it (`plat_opt_value`'s `more`).
 
