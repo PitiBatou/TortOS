@@ -94,6 +94,18 @@ the repos) keeps the full dated history.
   levels are linear (ROCKNIX patch 0015), so its floor and rungs are still to
   be checked by eye.
 
+## CPU governor
+
+- **performance for the Saturn, ondemand for the rest** (2026-11-20).
+  Yabanjin's threads keep each core under ondemand's 80% trigger, so it sat
+  at 1.1-1.2 GHz. Paced headless runs on the device (60 frames a second,
+  3,000 frames, in ABBA order) under performance, against ondemand: Burning
+  Rangers 0.38-0.42% of frames over 16.7 ms against 1.12-1.29%, Panzer
+  Dragoon Saga 0.33-0.42% against 0.67-0.71%, Fighting Vipers and Virtua
+  Fighter 2 about even (0.67-1.21% both); median frames 15-40% shorter; 5-8 C
+  warmer (up to 75 C, where the second trip caps the clock). schedutil and
+  ondemand at 50% did no better than ondemand at 80% (0.9-2.3%).
+
 ## Button maps
 
 Each map is per system and core, read from the core's own source at the

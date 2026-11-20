@@ -257,6 +257,9 @@ bool plat_pad_gone_note(char *msg, size_t n);
  * options that depend on the game, added through plat_output_coreopts (the
  * 4-Player Adapter's Auto, by the ROM's CRC32). Nothing by default. */
 void plat_game_starting(const char *tag, const char *rom);
+/* RikuGame: the game has ended and the shelf is back (after a crash too).
+ * Nothing by default. */
+void plat_game_ended(void);
 /* Connected external-controller count, excluding built-in controls. */
 int  plat_pads_connected(void);
 /* RikuGame: the Controllers page's "Ext. Cont. Joins As": 1 (the

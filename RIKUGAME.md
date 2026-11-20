@@ -229,6 +229,16 @@ option changed between games no longer writes through a NULL pointer
 - **Hooks:** `plat_game_starting`, `plat_output_coreopts` and
   `plat_input_map` (`src/device/arcs.c`); `res/pad6` in `mk/payload.sh`.
 
+### CPU governor for the Saturn
+
+performance while a Saturn game runs; ondemand, as plastron's S01governor
+sets it, once the game ends (after a crash too) and for every other system.
+
+- **Ours:** `governor_set`, `plat_game_ended` and the call in
+  `plat_game_starting` (`src/device/arcs.c`).
+- **Hooks:** `plat_game_ended` (`src/platform.[ch]`, called in `src/main.c`
+  after `playing_clear`).
+
 ### Rewind's notice
 
 "Rewind 2x" or "Rewind Off", as fast forward's, when diatom sends

@@ -150,6 +150,9 @@ __attribute__((weak)) void plat_game_starting(const char *tag, const char *rom)
 	(void)rom;
 }
 
+/* RikuGame: nothing to undo when a game ends */
+__attribute__((weak)) void plat_game_ended(void) { }
+
 /* RikuGame: no external controllers to lose */
 __attribute__((weak)) bool plat_pad_gone_note(char *msg, size_t n)
 {

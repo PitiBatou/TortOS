@@ -851,11 +851,42 @@ static bool p6_on(void)
 	return !strcmp(val, "6") || (!strcmp(val, "auto") && p6_listed);
 }
 
+/* The CPU governor: performance while a Saturn game runs, else ondemand as
+ * plastron's S01governor sets it (rechecked every 50 ms, raised at 80% busy).
+ * Yabanjin's threads keep each core under 80% busy, so ondemand held it near
+ * 1.1-1.2 GHz: on performance, paced headless runs had a third (Burning
+ * Rangers) to half (Panzer Dragoon Saga) of the frames over 16.7 ms, at
+ * 5-8 C more; schedutil and ondemand at 50% did no better than ondemand. The
+ * thermal trips from 70 C still cap the clock. */
+static void governor_set(bool performance)
+{
+	static const char gov[] = "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor";
+	static const char od[] = "/sys/devices/system/cpu/cpufreq/ondemand";
+	char path[96];
+	FILE *f;
+
+	if (!(f = fopen(gov, "w"))) return;
+	fputs(performance ? "performance" : "ondemand", f);
+	fclose(f);
+	if (performance) return;
+	snprintf(path, sizeof path, "%s/sampling_rate", od);
+	if ((f = fopen(path, "w"))) { fputs("50000", f); fclose(f); }
+	snprintf(path, sizeof path, "%s/up_threshold", od);
+	if ((f = fopen(path, "w"))) { fputs("80", f); fclose(f); }
+}
+
+void plat_game_ended(void)
+{
+	governor_set(false);
+}
+
 void plat_game_starting(const char *tag, const char *rom)
 {
 	char path[160], line[192];
 	uint32_t crc;
 	FILE *f;
+
+	governor_set(!strcmp(tag, "SAT"));
 
 	pads_first_tell(plat_pads_first());   /* Before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';
