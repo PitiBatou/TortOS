@@ -87,7 +87,7 @@ the shipped commit:
   DMG-GOLD, BGB: Gambatte's colorization and its palette packs);
 - Video Signal for the 32X, PC Engine, PlayStation and Saturn, drawn by
   diatom (`rikugame_ntsc`);
-- Saturn Deinterlacing (Weave, Bob: Yabanjin's `yabadabadoo_deinterlace`).
+- Saturn Deinterlacing (Weave, Bob: Yabanjin's `yabanjin_deinterlace`).
 
 A value can set other options with it (`plat_opt_value`'s `more`).
 

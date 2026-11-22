@@ -116,7 +116,7 @@ static const plat_opt opts_gb[] = {
 	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
 };
 /* Diatom's own NTSC look, for PicoDrive, Beetle SuperGrafx, PCSX ReARMed and
- * Yabadabadoo, which have none (diatom's src/rikugame_ntsc.h): blargg's
+ * Yabanjin, which have none (diatom's src/rikugame_ntsc.h): blargg's
  * signals by name */
 static const plat_opt_value ov_rg_ntsc[]   = { { "disabled", "Off", NULL },
                                                  { "composite", "Composite", NULL },
@@ -131,7 +131,7 @@ static const plat_opt opts_rg_ntsc[] = {
 static const plat_opt_value ov_sat_deint[] = { { "weave", "Weave", NULL }, { "bob", "Bob", NULL } };
 static const plat_opt opts_sat[] = {
 	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
-	{ "yabadabadoo_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
+	{ "yabanjin_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
 };
 static const plat_opt opts_snes9x[] = {
 	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
@@ -232,7 +232,7 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
 	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
 	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
-	if (!strcmp(core, "yabadabadoo"))                    { *count = N(opts_sat);      return opts_sat; }
+	if (!strcmp(core, "yabanjin"))                       { *count = N(opts_sat);      return opts_sat; }
 	/* Diatom's NTSC look (32X, PC Engine, PlayStation) */
 	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx") ||
 	    !strcmp(core, "pcsx_rearmed")) {
