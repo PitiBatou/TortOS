@@ -39,6 +39,8 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	/* PlayStation: Cross and Circle along the bottom, Square and Triangle
 	 * above; C and Z (L3, R3) unused on its digital pad */
 	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:none,z:none" },
+	/* Saturn as labelled: A B C, X Y Z; L1 and R1 its L and R, as L2 and R2 */
+	{ "SAT",  "yabanjin",          "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
 	/* Arcade: its button columns, by position */
 	{ "ARC",  "fbneo",             "a:b,b:a,c:r1,x:y,y:x,z:l1" },
 };

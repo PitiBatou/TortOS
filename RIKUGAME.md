@@ -258,7 +258,7 @@ arcade set by the MD5 of its file name.
 
 | File | Change |
 |---|---|
-| `src/config.h` | `CFG_MAX_SYSTEMS` 20: sixteen shelves, plus Favorites and Muse |
+| `src/config.h` | `CFG_MAX_SYSTEMS` 24: eighteen shelves, plus Favorites and Muse |
 | `src/db.c` | Nestopia without its composite filter; PicoDrive's and PCSX ReARMed's frameskip on auto |
 | `src/resident.c` | sends `plat_input_map(tag, core)` to diatom in place of `turbo.<TAG>` |
 | `src/platform.c` | the core option cache grows with library.db (it stopped at 48 entries for every system together); `make check-coreopts` |
