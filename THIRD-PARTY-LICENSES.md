@@ -107,6 +107,12 @@ glibc. Their versions and licenses are in plastron's package list,
   and thin italic for the wordmark), by Santiago Orozco, SIL Open Font License
   1.1; full text in `res/fonts/OFL.txt`. TortOS's UI face, the in-game menu's,
   and the one the boot animation and the system cards are lettered in.
+- `res/fonts/FiraSans-Regular.ttf` - **Fira Sans** 4.301 (regular), by the Mozilla
+  Foundation, Telefonica S.A., Carrois Corporate GbR and bBox Type GmbH
+  (https://github.com/bBoxType/FiraSans), SIL Open Font License 1.1 with the
+  Reserved Font Name "Fira"; shipped unmodified, its license beside it
+  (`res/fonts/FiraSans-OFL.txt`, on the card as `TortOS/FiraSans-OFL.txt`).
+  The face of diatom's performance overlay on the RG ARC-S.
 - `res/ssl/cacert.pem`, shipped as `TortOS/cacert.pem` - **Mozilla's root
   certificate list**, as the curl project publishes it
   (https://curl.se/ca/cacert.pem), Mozilla Public License 2.0. It lets TortOS

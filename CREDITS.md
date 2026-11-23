@@ -95,6 +95,8 @@ that RikuGame's battery reporting relies on.
   https://commons.wikimedia.org/wiki/File:SEGA_logo_(no_R_mark).svg), Poppins
   (https://github.com/google/fonts/tree/main/ofl/poppins, SIL OFL 1.1) and Watomsk's power LED
   from his GBC overlay. No license stated by Watomsk or mugwomp93: shipped with credit.
+- **Fira Sans** by the Mozilla Foundation, Telefonica S.A., Carrois Corporate GbR and bBox Type GmbH
+  (https://github.com/bBoxType/FiraSans), SIL OFL 1.1: the performance overlay's face, unmodified.
 - **Sharp-Shimmerless-Shader** by zadpos (Woohyun-Kang), public domain / CC0
   (https://github.com/Woohyun-Kang/Sharp-Shimmerless-Shader): the Sharp filter, in plastron's
   `buildroot/board/arcs/looks/Sharp.glsl`.

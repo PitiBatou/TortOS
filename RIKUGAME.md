@@ -272,7 +272,8 @@ with the game's name in `/tmp/arcs-perf` (`PERF_FILE`) before each game and
 on every change. The in-game Info page has Performance and Record rows; MENU+Up
 and MENU+Down step the level during a game, with a notice.
 
-- **Ours:** `src/rikugame_perf.[ch]`.
+- **Ours:** `src/rikugame_perf.[ch]`; the overlay's face, `res/fonts/FiraSans-Regular.ttf`
+  with `res/fonts/FiraSans-OFL.txt`, copied beside `menu.ttf` by `mk/payload.sh`.
 - **Hooks:** `plat_perf` and `plat_perf_changed` (`src/platform.[ch]`, weak;
   `src/device/arcs.c`, which writes the file in `plat_game_starting` too);
   `PERF_FILE` in `src/device/arcs_shared.h`; `on_hotkey_line` and the Info

@@ -71,6 +71,8 @@ cp -R "$ROOT/res/cards/." "$P/cards/"     # the classic/ and fancy/ sets
 # RikuGame: the logo themes only, each with its own Favorites and Muse cards
 rm -rf "$P/cards/classic" "$P/cards/fancy"
 cp "$ROOT/res/fonts/menu.ttf" "$P/"       # the UI face, and the in-game menu's
+# RikuGame: the face of diatom's performance overlay, whole, with its license
+cp "$ROOT/res/fonts/FiraSans-Regular.ttf" "$ROOT/res/fonts/FiraSans-OFL.txt" "$P/"
 cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose songs
 # RikuGame: shipped game names by shelf tag, Arcade's from FinalBurn Neo's dat
 # (src/rikugame_names.h)
