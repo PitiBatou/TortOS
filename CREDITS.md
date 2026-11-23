@@ -39,10 +39,10 @@ aren't responsible for changes made here.
 
 Every patch RikuGame carries keeps its author's headers. These are the
 authors those headers name (`From:`, `Co-authored-by:`, `Signed-off-by:`),
-taken from the patches themselves on 2026-10-31.
+taken from the patches themselves on 2026-11-23.
 
 Kernel, `plastron/buildroot/board/arcs/patches/linux` (from ROCKNIX
-20260901's tree):
+20260901's tree, and 9998 from 10f56a0b's):
 
 | Author | Patches |
 |---|---|
@@ -54,13 +54,12 @@ Kernel, `plastron/buildroot/board/arcs/patches/linux` (from ROCKNIX
 | ab0tj | the RK817 battery and charger names (0002) |
 | Sparticuz | the Wi-Fi SDIO error fix (0004) |
 | Danil Zagoskin | the Mali Bifrost device-tree properties (0008) |
-| Finley Xiao (Rockchip) | RK3568 OTP support and its device-tree node (0022, 0023) |
-| ROCKNIX | the rocknix-joypad driver; and three patches with no author in ROCKNIX's tree (0024 card-detect delay, 0666 CMA region, 7.0's 9998 initramfs warning) |
+| ROCKNIX | the rocknix-joypad driver; and three patches with no author in ROCKNIX's tree (0024 card-detect delay, 0666 CMA region, 7.3's 9998 initramfs warning) |
 
 Seven of these are changed in RikuGame, and their headers say how: six
 rebased to apply without fuzz (the patched source is identical) and one with
-a smaller memory reserve. One patch is RikuGame's own (the MODE key's phantom
-button).
+a smaller memory reserve. Two patches are RikuGame's own (the MODE key's phantom
+button, the CPU's cooling in stages).
 
 U-Boot, in the bootloader RikuGame builds as ROCKNIX does for the RK3566, with
 the same patches, unchanged:
