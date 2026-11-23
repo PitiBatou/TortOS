@@ -5,7 +5,7 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 COMMIT=9c11dcd213
-WANT=410c80496d83f9fa22b2f4544af25f20e4e9e975ba13d1d8adb4b9c480a4493c
+WANT=2c980415ccf66ba47526a1be5c9b6ba19786f1753532f2ecdc49198ecf0ca179
 TMP=$(mktemp -d)
 git clone -q https://github.com/libretro/beetle-supergrafx-libretro "$TMP/core"
 git -C "$TMP/core" checkout -q "$COMMIT"

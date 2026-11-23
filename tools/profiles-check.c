@@ -91,6 +91,13 @@ int main(void)
 	}
 	CHECK(rg_core_input_map("SFC", "bsnes") == NULL, "a map for a core it wasn't written for");
 
+	/* The disc mark on the PC Engine's shelves, where our Beetle
+	 * SuperGrafx reports its drive; none for another core or shelf */
+	CHECK(rg_core_disc_mark("PCECD", core_of("PCECD")) == 1, "the TurboGrafx-CD shelf has the disc mark");
+	CHECK(rg_core_disc_mark("PCE", core_of("PCE")) == 1, "and the TurboGrafx-16's, for its CD games");
+	CHECK(rg_core_disc_mark("PCECD", "mednafen_pce_fast") == 0, "not for another core");
+	CHECK(rg_core_disc_mark("SFC", core_of("SFC")) == 0, "nor on a cartridge shelf");
+
 	/* Which Options each system shows */
 	o = rg_core_options("GB", core_of("GB"), &n);
 	CHECK(find(o, n, "rikugame_gb_palette") != NULL, "the Game Boy has its Palette");

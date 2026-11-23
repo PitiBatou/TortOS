@@ -281,6 +281,26 @@ and MENU+Down step the level during a game, with a notice.
   (`src/rikugame_controls.c`).
 - **Checks:** `make check-controls` (the page), `check-pads` (the shared file).
 
+### The disc mark
+
+Diatom's ARC-S port shows a small turning disc in the bottom-right corner
+while a CD game reads, so a load doesn't look like a stopped game. Where the
+shelf's core reports its drive (libretro's LED 1), the Display page has a
+Disc Access row (On by default), one setting for all those shelves; TortOS
+passes the mark to show, or none, in `/tmp/arcs-disc` (`DISC_FILE`) before
+each game and on a change. Beetle SuperGrafx reports its CD reads by our
+patch (`patches/mednafen_supergrafx/0004`), on the TurboGrafx-16 and
+TurboGrafx-CD shelves.
+
+- **Ours:** the cores that report it, `rg_core_disc_mark` in
+  `src/rikugame_core_profiles.c`.
+- **Hooks:** `plat_disc_mark`, `plat_disc_access` and `plat_disc_access_set`
+  (`src/platform.[ch]`, weak; `src/device/arcs.c`, which writes the file in
+  `plat_game_starting`, now given the core); `DISC_FILE` in
+  `src/device/arcs_shared.h`; the Display page's `DS_DISC` row in
+  `src/main.c`.
+- **Checks:** `make check-profiles` (the shelves that have it).
+
 ### RetroAchievements for FDS and Arcade
 
 Hashed by rcheevos' rules: an FDS image without its 16-byte fwNES header, an
@@ -352,7 +372,7 @@ only a short archive, so these hashes record what ships.
 | `33b694f2240068565057f0f96fd1b7aaba05f5a5252e5d2e4f9804fb9f3cf73d` | genesis_plus_gx | TortOS v2.1.1 |
 | `b8fb0ae8ce8ae7677c6898d7e5adb484de6d1ebe014ea34e6183db552420327b` | mednafen_ngp | TortOS v2.1.1 |
 | `d0956ac7138ba4f8e5e849d4bd8c544f27108c17a03ea4944e56cc04a9c8028e` | picodrive | buildbot, built from 1890c29 |
-| `410c80496d83f9fa22b2f4544af25f20e4e9e975ba13d1d8adb4b9c480a4493c` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh`, with `patches/mednafen_supergrafx/` |
+| `2c980415ccf66ba47526a1be5c9b6ba19786f1753532f2ecdc49198ecf0ca179` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh`, with `patches/mednafen_supergrafx/` |
 | `089165ed48fc0c210fd103d51d12b6927e8fcd87ce458fa87960fa7a93e44a24` | pcsx_rearmed | buildbot, built from 7b0e8f8 |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 

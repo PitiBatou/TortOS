@@ -257,10 +257,11 @@ bool plat_pad_pressed(char *key, size_t kn, char *name, size_t nn);
  * shelf ("Player 2's controller lost connection"); false if none. None by
  * default. */
 bool plat_pad_gone_note(char *msg, size_t n);
-/* RikuGame: a game is about to start, its system's tag and its file: for core
- * options that depend on the game, added through plat_output_coreopts (the
- * 4-Player Adapter's Auto, by the ROM's CRC32). Nothing by default. */
-void plat_game_starting(const char *tag, const char *rom);
+/* RikuGame: a game is about to start, its system's tag, its core and its
+ * file: for core options that depend on the game, added through
+ * plat_output_coreopts (the 4-Player Adapter's Auto, by the ROM's CRC32), and
+ * the core's disc mark. Nothing by default. */
+void plat_game_starting(const char *tag, const char *core, const char *rom);
 /* RikuGame: the game has ended and the shelf is back (after a crash too).
  * Nothing by default. */
 void plat_game_ended(void);
@@ -276,6 +277,12 @@ int  plat_pads_first(void);
  * the emulator. None by default. */
 bool plat_perf(void);
 void plat_perf_changed(void);
+/* RikuGame: the disc mark a shelf's core can drive (rg_core_disc_mark), 0
+ * for none; whether it is shown (Disc Access), kept on the device and told to
+ * the emulator. None by default. */
+int  plat_disc_mark(const char *tag, const char *core);
+bool plat_disc_access(void);
+void plat_disc_access_set(bool on);
 /* RikuGame: whether this device can update itself from the release feed.
  * False hides System Update and stops the background check. True by default. */
 bool plat_system_update(void);

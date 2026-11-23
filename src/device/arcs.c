@@ -899,7 +899,28 @@ static void perf_tell(void)
 bool plat_perf(void) { return true; }
 void plat_perf_changed(void) { perf_tell(); }
 
-void plat_game_starting(const char *tag, const char *rom)
+/* The disc mark: the kind this game's core can drive, if Disc Access is on,
+ * for diatom's port (DISC_FILE) */
+static int disc_kind;
+
+static void disc_tell(void)
+{
+	char text[8];
+
+	snprintf(text, sizeof text, "%d\n", plat_disc_access() ? disc_kind : 0);
+	arcs_write_whole(DISC_FILE, text);
+}
+
+int  plat_disc_mark(const char *tag, const char *core) { return rg_core_disc_mark(tag, core); }
+bool plat_disc_access(void) { return db_get_int(db_dev(), "disc.access", 1) != 0; }
+
+void plat_disc_access_set(bool on)
+{
+	db_set_int(db_dev(), "disc.access", on ? 1 : 0);
+	disc_tell();
+}
+
+void plat_game_starting(const char *tag, const char *core, const char *rom)
 {
 	char path[160], line[192];
 	uint32_t crc;
@@ -915,6 +936,8 @@ void plat_game_starting(const char *tag, const char *rom)
 		snprintf(perf_game, sizeof perf_game, "%s %.*s", tag, n, base);
 		perf_tell();
 	}
+	disc_kind = rg_core_disc_mark(tag, core);
+	disc_tell();
 
 	pads_first_tell(plat_pads_first());   /* Before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';

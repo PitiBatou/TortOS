@@ -144,9 +144,10 @@ void plat_coreopts_changed(void)
 }
 
 /* RikuGame: no options that depend on the game */
-__attribute__((weak)) void plat_game_starting(const char *tag, const char *rom)
+__attribute__((weak)) void plat_game_starting(const char *tag, const char *core, const char *rom)
 {
 	(void)tag;
+	(void)core;
 	(void)rom;
 }
 
@@ -296,6 +297,10 @@ __attribute__((weak)) int plat_pads_first(void) { return 0; }
 /* RikuGame: no performance overlay */
 __attribute__((weak)) bool plat_perf(void) { return false; }
 __attribute__((weak)) void plat_perf_changed(void) {}
+/* RikuGame: no disc mark */
+__attribute__((weak)) int  plat_disc_mark(const char *tag, const char *core) { (void)tag; (void)core; return 0; }
+__attribute__((weak)) bool plat_disc_access(void) { return false; }
+__attribute__((weak)) void plat_disc_access_set(bool on) { (void)on; }
 __attribute__((weak)) bool plat_system_update(void) { return true; }
 __attribute__((weak)) void plat_pads_first_set(int player) { (void)player; }
 __attribute__((weak)) int plat_players_off(void) { return 0; }

@@ -372,3 +372,22 @@ const char *rg_core_input_map(const char *tag, const char *core)
 			return input_maps[i].map;
 	return NULL;
 }
+
+/* The cores that report their drive light. Beetle SuperGrafx does by our
+ * patch (patches/mednafen_supergrafx, 0004), on the TurboGrafx-16 shelf too,
+ * which takes CD games. */
+static const struct { const char *tag, *core; int kind; } disc_marks[] = {
+	{ "PCE",   "mednafen_supergrafx", 1 },
+	{ "PCECD", "mednafen_supergrafx", 1 },
+};
+
+int rg_core_disc_mark(const char *tag, const char *core)
+{
+	size_t i;
+
+	if (!tag || !core) return 0;
+	for (i = 0; i < sizeof disc_marks / sizeof disc_marks[0]; i++)
+		if (!strcmp(disc_marks[i].tag, tag) && !strcmp(disc_marks[i].core, core))
+			return disc_marks[i].kind;
+	return 0;
+}

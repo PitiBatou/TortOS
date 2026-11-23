@@ -10697,7 +10697,8 @@ static void opt_step(const system_cfg *s, const plat_opt *o, int *at, int d, boo
 	plat_coreopts_changed();
 }
 
-enum { DS_OVERLAY, DS_SCALING, DS_FILTER, DS_OPTION, DS_HDMI };
+enum { DS_OVERLAY, DS_SCALING, DS_FILTER, DS_OPTION, DS_HDMI,
+       DS_DISC };   /* RikuGame: Disc Access */
 
 static void display_screen(app *a, SDL_Texture *bg)
 {
@@ -10732,6 +10733,11 @@ static void display_screen(app *a, SDL_Texture *bg)
 			rows[n++] = (menu_row){ opt[i].label, opt[i].values[at[i]].label, true };
 		}
 		if (hdmi) { kind[n] = DS_HDMI; rows[n++] = (menu_row){ "HDMI Resolution", hdmi, true }; }
+		/* RikuGame: the disc mark, where this shelf's core reports its drive */
+		if (plat_disc_mark(s->tag, s->core)) {
+			kind[n] = DS_DISC;
+			rows[n++] = (menu_row){ "Disc Access", plat_disc_access() ? "On" : "Off", true };
+		}
 		if (sel >= n) sel = n - 1;
 
 		plat_input_poll(&a->in);
@@ -10748,6 +10754,7 @@ static void display_screen(app *a, SDL_Texture *bg)
 			case DS_SCALING: gm_cycle_display(a, d); break;
 			case DS_FILTER:  gm_cycle_look(a, d); break;
 			case DS_HDMI:    plat_hdmi_mode_step(); break;
+			case DS_DISC:    plat_disc_access_set(!plat_disc_access()); break;   /* RikuGame */
 			case DS_OPTION:          /* RikuGame: shared with the Controllers page */
 				opt_step(s, &opt[which[sel]], &at[which[sel]], d, g_ds_live);
 				break;
@@ -11474,7 +11481,7 @@ static void launch(app *a)
 	snprintf(rom, sizeof rom, "%s/%s/%s", P_ROMS, s->folder, romfile);
 	/* RikuGame: the game about to start, for options that depend on it (the
 	 * 4-Player Adapter's Auto); the option list is made again with it */
-	plat_game_starting(s->tag, rom);
+	plat_game_starting(s->tag, s->core, rom);
 	plat_coreopts_changed();
 	snprintf(save, sizeof save, "%s/Saves", P_CARD);
 	snprintf(bios, sizeof bios, "%s/Bios", P_CARD);

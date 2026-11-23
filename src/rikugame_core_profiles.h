@@ -49,6 +49,11 @@ const char *rg_core_value_more(const char *key, const char *value);
 /* Whether a tag is a handheld's, which HDMI starts at Integer with LCD Grid
  * rather than Aspect with Scanlines */
 bool rg_core_handheld(const char *tag);
+
+/* The disc mark a shelf's core can drive, as diatom's port numbers them (1 a
+ * disc, 2 the Famicom Disk System's card), or 0: only a core that reports
+ * its drive light (libretro's LED 1) has one */
+int rg_core_disc_mark(const char *tag, const char *core);
 /* HDMI's starting core options: a system's tag, option and value each */
 typedef struct { const char *tag, *key, *value; } rg_core_preset;
 int rg_core_hdmi_presets(const rg_core_preset **presets);

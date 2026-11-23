@@ -125,6 +125,24 @@ buttons:
 | mednafen_ngp | B = A, A = B | TortOS v2.1.1's, a50d5ac, libretro.c |
 | pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
 
+## The disc mark
+
+- **On screen, never the device's LEDs; no read-error mark** (Bap,
+  2026-11-23): a light on the device would confuse, and dumps are expected
+  to be good. One small icon, by the low-battery dot's example, so a
+  player knows a load is under way.
+- **Bottom right:** the performance overlay has the top left, the battery
+  dot the top right and the notices the bottom middle; it is also where
+  consoles have put their loading marks.
+- **Data reads only:** Beetle PSX lights its drive for CD audio too, which
+  would keep the mark on through a whole PC Engine CD soundtrack. Our
+  SuperGrafx patch counts a read from its seek to its last sector.
+- **Shown 0.4 s past the last read:** a load comes in bursts, and a mark
+  that went out between them would flash rather than say "loading".
+- **A turning disc, steady** (Bap, 2026-11-24): its first, flickering form
+  had a still white stripe that looked off; the disc now turns, two bands of
+  light sweeping round it, and the flicker went, as it hid the turning.
+
 ## Quick saves
 
 - **The quick slot is the newest state's at a game's start:** no new setting

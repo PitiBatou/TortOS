@@ -1,0 +1,93 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Report CD reads on libretro's LED 1
+
+The CD drive's light through libretro's LED interface, on LED 1 as Beetle
+PSX numbers its drive: on while a data read is under way, its seek
+included, and said only when it changes. CD audio playing isn't a read, so
+a game's soundtrack doesn't keep it on. A frontend can then show that a
+CD game is loading rather than stopped. The interface is asked for at each
+game's load, for a frontend that keeps the core loaded between games.
+
+diff --git a/libretro.cpp b/libretro.cpp
+index 4c21b28..727d012 100644
+--- a/libretro.cpp
++++ b/libretro.cpp
+@@ -1266,8 +1266,29 @@ static void setup_retro_memory_maps()
+    environ_cb(RETRO_ENVIRONMENT_SET_MEMORY_MAPS, &mmaps);
+ }
+ 
++/* The CD drive's light, libretro's LED 1 as Beetle PSX numbers it: on while
++ * a data read (its seek included) is under way, said only when it changes */
++static retro_set_led_state_t led_state_cb;
++static int led_drive = -1;
++
++static void led_update(bool on)
++{
++   if (!led_state_cb || (int)on == led_drive)
++      return;
++   led_drive = on;
++   led_state_cb(1, on);
++}
++
+ bool retro_load_game(const struct retro_game_info *info)
+ {
++   struct retro_led_interface led_iface = { NULL };
++
++   /* Asked each game: a frontend that keeps the core loaded may answer anew */
++   led_state_cb = NULL;
++   led_drive    = -1;
++   if (environ_cb(RETRO_ENVIRONMENT_GET_LED_INTERFACE, &led_iface) && led_iface.set_led_state)
++      led_state_cb = led_iface.set_led_state;
++
+    struct retro_input_descriptor desc[] = {
+       { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_LEFT, "D-Pad Left" },
+       { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_UP, "D-Pad Up" },
+@@ -1415,6 +1436,9 @@ void retro_unload_game(void)
+    /* The next game gets new Blip_Buffers, so the rate must be set on them again. */
+    last_sound_rate = 0;
+ 
++   led_update(false);
++   led_drive = -1;
++
+    if (!MDFNGameInfo)
+       return;
+ 
+@@ -1774,6 +1798,8 @@ void retro_run(void)
+       geometry_changed = false;
+       update_geometry(width, height);
+    }
++
++   led_update(PCECD_Drive_Reading());
+ }
+ 
+ void retro_get_system_info(struct retro_system_info *info)
+diff --git a/mednafen/pce_fast/pcecd_drive.cpp b/mednafen/pce_fast/pcecd_drive.cpp
+index 952ba01..af30186 100644
+--- a/mednafen/pce_fast/pcecd_drive.cpp
++++ b/mednafen/pce_fast/pcecd_drive.cpp
+@@ -211,6 +211,11 @@ void PCECD_Drive_Power(pcecd_drive_timestamp_t system_timestamp)
+ }
+ 
+ 
++bool PCECD_Drive_Reading(void)
++{
++ return SectorCount > 0;
++}
++
+ void PCECD_Drive_SetDB(uint8 data)
+ {
+  cd_bus.DB = data;
+diff --git a/mednafen/pce_fast/pcecd_drive.h b/mednafen/pce_fast/pcecd_drive.h
+index 29b2a16..a46d8cd 100644
+--- a/mednafen/pce_fast/pcecd_drive.h
++++ b/mednafen/pce_fast/pcecd_drive.h
+@@ -53,6 +53,9 @@ extern pcecd_drive_bus_t cd_bus; // Don't access this structure directly by name
+ void PCECD_Drive_Power(pcecd_drive_timestamp_t system_timestamp);
+ void PCECD_Drive_SetDB(uint8 data);
+ 
++/* Whether a data read is under way, its seek included (CD audio isn't one) */
++bool PCECD_Drive_Reading(void);
++
+ // These PCECD_Drive_Set* functions are kind of misnomers, at least in comparison to the PCECD_Drive_Get* functions...
+ // They will set/clear the bits corresponding to the KING's side of the bus.
+ void PCECD_Drive_SetACK(bool set);
