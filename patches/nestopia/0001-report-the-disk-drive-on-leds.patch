@@ -1,0 +1,93 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Report the Famicom Disk System's drive and disk on LEDs
+
+The disk drive's light through libretro's LED interface, on LED 1 as a CD
+drive's is numbered (Beetle PSX's): on while the drive's motor runs, from
+the core's own drive callback. The disk in the drive goes on LED 2: 0 for
+none, then disk 1 side A, disk 1 side B, disk 2 side A and so on, so a
+frontend can show which side is in. Each is said only when it changes;
+the interface is asked for at each game's load, for a frontend that keeps
+the core loaded between games.
+
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index b6e9923..7bfee46 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -390,6 +390,35 @@ static void load_wav(const char* sampgame, Api::User::File& file)
+    free(wavfile);
+ }
+ 
++/* The disk drive's light on libretro's LED 1, as a frontend shows a CD
++ * drive's, on while the motor runs; and the disk in the drive on LED 2: 0
++ * none, then disk 1 side A, disk 1 side B, disk 2 side A and so on. Each is
++ * said only when it changes. */
++static retro_set_led_state_t led_state_cb;
++static int led_was[3] = { -1, -1, -1 };
++
++static void led_set(int led, int state)
++{
++   if (!led_state_cb || led_was[led] == state)
++      return;
++   led_was[led] = state;
++   led_state_cb(led, state);
++}
++
++static void NST_CALLBACK fds_drive(Api::Fds::UserData, Api::Fds::Motor motor)
++{
++   led_set(1, motor != Api::Fds::MOTOR_OFF);
++}
++
++static void led_disk(void)
++{
++   int state = 0;
++
++   if (fds && machine && machine->Is(Nes::Api::Machine::DISK) && fds->IsAnyDiskInserted())
++      state = fds->GetCurrentDisk() * 2 + fds->GetCurrentDiskSide() + 1;
++   led_set(2, state);
++}
++
+ static void display_msg(enum retro_log_level level, unsigned duration, const char *str)
+ {
+    if (!environ_cb)
+@@ -1787,6 +1816,8 @@ void retro_run(void)
+    for (unsigned i = 0; i < frames; i++)
+       audio_stereo_buffer[i << 1] = audio_stereo_buffer[(i << 1) + 1] = audio_buffer[i];
+    audio_batch_cb(audio_stereo_buffer, frames);
++
++   led_disk();
+ }
+ 
+ static void extract_basename(char *buf, const char *path, size_t size)
+@@ -2016,7 +2047,14 @@ static void reload_image(void)
+ 
+ bool retro_load_game(const struct retro_game_info *info)
+ {
++   struct retro_led_interface led_iface = { NULL };
+    const char *dir;
++
++   /* Asked each game: a frontend that keeps the core loaded may answer anew */
++   led_state_cb = NULL;
++   led_was[0] = led_was[1] = led_was[2] = -1;
++   if (environ_cb(RETRO_ENVIRONMENT_GET_LED_INTERFACE, &led_iface) && led_iface.set_led_state)
++      led_state_cb = led_iface.set_led_state;
+    char nestopia_dir[PATH_MAX_LENGTH];
+    char db_path[PATH_MAX_LENGTH];
+    char palette_path[PATH_MAX_LENGTH];
+@@ -2246,6 +2284,7 @@ bool retro_load_game(const struct retro_game_info *info)
+    Api::Input::Controllers::Zapper::callback.Set(&zapper_callback, NULL);
+ 
+    Api::User::eventCallback.Set(nst_cb_event, 0);
++   Api::Fds::driveCallback.Set(fds_drive, NULL);
+ 
+    machine->Power(true);
+ 
+@@ -2275,6 +2314,9 @@ bool retro_load_game(const struct retro_game_info *info)
+ 
+ void retro_unload_game(void)
+ {
++   led_set(1, 0);
++   led_set(2, 0);
++   Api::Fds::driveCallback.Unset();
+    Api::Input::Controllers::Pad::callback.Unset();
+    Api::Input::Controllers::Paddle::callback.Unset();
+    Api::Input::Controllers::VsSystem::callback.Unset();

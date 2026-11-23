@@ -1,0 +1,56 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] LED 1 for the Mega-CD drive's data reads only
+
+The core reported the Mega-CD's access LED on libretro's LED 1, as the
+console's BIOS drives it; the BIOS keeps it on while CD audio plays, so a
+game that streams its music from the disc (Bari-Arm) had it on throughout.
+LED 1 is now on while the drive plays or seeks on a data track only
+(cdd_reading_data), for a frontend that shows a game loading. LED 0, the
+power light, is unchanged.
+
+diff --git a/core/cd_hw/cdd.c b/core/cd_hw/cdd.c
+index 74ab04e0..256f9059 100644
+--- a/core/cd_hw/cdd.c
++++ b/core/cd_hw/cdd.c
+@@ -1821,6 +1821,13 @@ static void cdd_read_subcode(void)
+   }
+ }
+ 
++int cdd_reading_data(void)
++{
++  return (cdd.status == CD_PLAY || cdd.status == CD_SEEK) &&
++         cdd.index >= 0 && cdd.index < cdd.toc.last &&
++         cdd.toc.tracks[cdd.index].type != TYPE_AUDIO;
++}
++
+ void cdd_update(void)
+ {  
+ #ifdef LOG_CDD
+diff --git a/core/cd_hw/cdd.h b/core/cd_hw/cdd.h
+index c3680e6b..68509ff9 100644
+--- a/core/cd_hw/cdd.h
++++ b/core/cd_hw/cdd.h
+@@ -138,6 +138,8 @@ extern void cdd_seek_audio(int index, int lba);
+ extern void cdd_read_audio(unsigned int samples);
+ extern void cdd_update_audio(unsigned int samples);
+ extern void cdd_update(void);
++/* Whether the drive plays or seeks on a data track */
++extern int cdd_reading_data(void);
+ extern void cdd_process(void);
+ 
+ #endif
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index 798c6cc5..929b8255 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -247,7 +247,9 @@ static void retro_led_interface(void)
+    unsigned int l            = 0;
+ 
+    led_state[0] = (zstate) ? 1 : 0;
+-   led_state[1] = (scd.regs[0x06 >> 1].byte.h & 1) ? 1 : 0;
++   /* The drive reading data, not the Mega-CD's access LED, which its BIOS
++    * keeps on while CD audio plays */
++   led_state[1] = (system_hw == SYSTEM_MCD && cdd_reading_data()) ? 1 : 0;
+ 
+    for (l = 0; l < sizeof(led_state)/sizeof(led_state[0]); l++)
+    {

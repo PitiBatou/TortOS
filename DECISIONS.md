@@ -143,6 +143,22 @@ buttons:
   had a still white stripe that looked off; the disc now turns, two bands of
   light sweeping round it, and the flicker went, as it hid the turning.
 
+- **Data reads, not each console's own light:** the Mega-CD's BIOS keeps its
+  access LED on while CD audio plays (Bari-Arm: on throughout), so Genesis
+  Plus GX's own LED report is replaced by its drive playing or seeking on a
+  data track; PCSX ReARMed's leaves out reads with XA sound on, the music
+  and movies a game streams as it plays.
+- **The Famicom Disk System's card flickers, with the side on its label**
+  (Bap, 2026-11-24: a yellow disk, flickering, and the side if it can be
+  had). Nestopia has auto-insert (disk 1 side A at start) but no auto-flip;
+  L1 changes the side. The card is the medium, not Nintendo's Disk-kun.
+- **Four cores built here now, at the commits shipped before:** Nestopia,
+  Genesis Plus GX and PCSX ReARMed join Beetle SuperGrafx. Measured against
+  the binaries they replace over 30 s of the same game (core time a frame):
+  WipEout 3 3.80 against 3.77 ms, Bari-Arm 7.98 against 7.88, Gunstar Heroes
+  12.01 against 12.07; PCSX ReARMed built as the buildbot did (ari64
+  dynarec, NEON GPU), with GCC 15.2 for 12.3.
+
 ## Quick saves
 
 - **The quick slot is the newest state's at a game's start:** no new setting

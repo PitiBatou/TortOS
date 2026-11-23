@@ -97,6 +97,11 @@ int main(void)
 	CHECK(rg_core_disc_mark("PCE", core_of("PCE")) == 1, "and the TurboGrafx-16's, for its CD games");
 	CHECK(rg_core_disc_mark("PCECD", "mednafen_pce_fast") == 0, "not for another core");
 	CHECK(rg_core_disc_mark("SFC", core_of("SFC")) == 0, "nor on a cartridge shelf");
+	CHECK(rg_core_disc_mark("FDS", core_of("FDS")) == 2, "the Famicom Disk System's shelf has the card");
+	CHECK(rg_core_disc_mark("SCD", core_of("SCD")) == 1, "the Sega CD's has the disc");
+	CHECK(rg_core_disc_mark("PS", core_of("PS")) == 1, "and the PlayStation's");
+	CHECK(rg_core_disc_mark("MD", core_of("MD")) == 0, "but not the Genesis', though the core is the Sega CD's");
+	CHECK(rg_core_disc_mark("NES", core_of("NES")) == 0, "and the NES's none, though the core is the same");
 
 	/* Which Options each system shows */
 	o = rg_core_options("GB", core_of("GB"), &n);

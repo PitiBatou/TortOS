@@ -284,13 +284,17 @@ and MENU+Down step the level during a game, with a notice.
 ### The disc mark
 
 Diatom's ARC-S port shows a small turning disc in the bottom-right corner
-while a CD game reads, so a load doesn't look like a stopped game. Where the
-shelf's core reports its drive (libretro's LED 1), the Display page has a
-Disc Access row (On by default), one setting for all those shelves; TortOS
-passes the mark to show, or none, in `/tmp/arcs-disc` (`DISC_FILE`) before
-each game and on a change. Beetle SuperGrafx reports its CD reads by our
-patch (`patches/mednafen_supergrafx/0004`), on the TurboGrafx-16 and
-TurboGrafx-CD shelves.
+while a CD game reads, and on the Famicom Disk System a flickering yellow
+card with the side in the drive, so a load doesn't look like a stopped game.
+Where the shelf's core reports its drive (libretro's LED 1), the Display
+page has a Disc Access row (On by default), one setting for all those
+shelves; TortOS passes the mark to show, or none, in `/tmp/arcs-disc`
+(`DISC_FILE`) before each game and on a change. Each core reports data reads
+by our patch, built by its script: Beetle SuperGrafx
+(`patches/mednafen_supergrafx/0004`, the TurboGrafx-16 and -CD shelves),
+Nestopia (`patches/nestopia`, with the disk and side on LED 2), Genesis Plus
+GX (`patches/genesis_plus_gx`, the Sega CD) and PCSX ReARMed
+(`patches/pcsx_rearmed`, the PlayStation).
 
 - **Ours:** the cores that report it, `rg_core_disc_mark` in
   `src/rikugame_core_profiles.c`.
@@ -299,7 +303,8 @@ TurboGrafx-CD shelves.
   `plat_game_starting`, now given the core); `DISC_FILE` in
   `src/device/arcs_shared.h`; the Display page's `DS_DISC` row in
   `src/main.c`.
-- **Checks:** `make check-profiles` (the shelves that have it).
+- **Checks:** `make check-profiles` (the shelves that have it, none on the
+  NES or Genesis shelves whose cores are the same).
 
 ### RetroAchievements for FDS and Arcade
 
@@ -365,15 +370,15 @@ only a short archive, so these hashes record what ships.
 
 | sha256 | Core | Origin |
 |--------|------|--------|
-| `81dc337b0d55d62e6d20d1a592336cad1be5db5f74133de98af05e0f5473fa14` | nestopia | buildbot, built from f1e02d1 |
+| `1aca26d544248a27b2e524eccdf480e97a5e4a800a1ed5e9a3e9878f7b17c59b` | nestopia | built here, `mk/build-nestopia.sh`, with `patches/nestopia/` |
 | `c8ce1ec5d5c15f238e4cc0e4bf154b6e2937b8b8fd1f498c4376cd81929630c6` | snes9x | buildbot, built from fae2fea |
 | `2d01de2610d4f8c3245371758cd3781058066182439f9ae893b28088dc6d2680` | gambatte | buildbot, built from 77f2567 |
 | `810f5afe5b91d486ae6129772eb6474f016dde0b486a25c21e98e5d7d45c8a22` | mgba | TortOS v2.1.1 |
-| `33b694f2240068565057f0f96fd1b7aaba05f5a5252e5d2e4f9804fb9f3cf73d` | genesis_plus_gx | TortOS v2.1.1 |
+| `db024c2b09f4aad67b107e2a8e80e11a0585f68c85b362b4728b362810e2a460` | genesis_plus_gx | built here, `mk/build-genesis_plus_gx.sh`, with `patches/genesis_plus_gx/` |
 | `b8fb0ae8ce8ae7677c6898d7e5adb484de6d1ebe014ea34e6183db552420327b` | mednafen_ngp | TortOS v2.1.1 |
 | `d0956ac7138ba4f8e5e849d4bd8c544f27108c17a03ea4944e56cc04a9c8028e` | picodrive | buildbot, built from 1890c29 |
 | `2c980415ccf66ba47526a1be5c9b6ba19786f1753532f2ecdc49198ecf0ca179` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh`, with `patches/mednafen_supergrafx/` |
-| `089165ed48fc0c210fd103d51d12b6927e8fcd87ce458fa87960fa7a93e44a24` | pcsx_rearmed | buildbot, built from 7b0e8f8 |
+| `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 
 ## Markers
