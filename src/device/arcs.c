@@ -15,6 +15,7 @@
 #include "arcs_pads.h"      /* External controllers */
 #include "rikugame_core_profiles.h" /* The cores' maps, options, adapters */
 #include "rikugame_controls.h"     /* MENU > Controls, in a game */
+#include "rikugame_perf.h"         /* The performance overlay's choices */
 #include "controls.h"
 
 #include <alsa/asoundlib.h>
@@ -882,6 +883,22 @@ void plat_game_ended(void)
 	governor_set(false);
 }
 
+/* The performance overlay's level and recording, and the game's name for a
+ * recording's files, for diatom's port (PERF_FILE) */
+static char perf_game[160];
+
+static void perf_tell(void)
+{
+	char text[200];
+
+	snprintf(text, sizeof text, "%d %d\n%s\n", rg_perf_level(), rg_perf_record() ? 1 : 0,
+	         perf_game);
+	arcs_write_whole(PERF_FILE, text);
+}
+
+bool plat_perf(void) { return true; }
+void plat_perf_changed(void) { perf_tell(); }
+
 void plat_game_starting(const char *tag, const char *rom)
 {
 	char path[160], line[192];
@@ -889,6 +906,15 @@ void plat_game_starting(const char *tag, const char *rom)
 	FILE *f;
 
 	governor_set(!strcmp(tag, "SAT"));
+	{
+		const char *base = strrchr(rom, '/');
+		int n;
+
+		base = base ? base + 1 : rom;
+		n = (int)(strrchr(base, '.') ? strrchr(base, '.') - base : (long)strlen(base));
+		snprintf(perf_game, sizeof perf_game, "%s %.*s", tag, n, base);
+		perf_tell();
+	}
 
 	pads_first_tell(plat_pads_first());   /* Before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';

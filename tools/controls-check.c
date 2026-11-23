@@ -35,7 +35,7 @@ static const char *const BUTTONS[] = {
 	"Up/Down", "Left/Right", "A", "B", "X", "Y", "L1/R1", "X/Y/L2/R2",
 	"MENU", "SELECT", "POWER", "Volume rocker", "F1/F2", "F1+F2",
 	"FN+Vol", "FN+both Vol", "L2+R2",
-	"SELECT+R1/L1", "SELECT+R2/L2",   /* RikuGame: the ARC-S's hotkeys */
+	"SELECT+R1/L1", "SELECT+R2/L2", "MENU+d-pad",   /* RikuGame: the ARC-S's hotkeys */
 };
 #define NBUTTONS ((int)(sizeof BUTTONS / sizeof BUTTONS[0]))
 
@@ -47,7 +47,7 @@ static bool pixel;
 static bool arcs;   /* RikuGame: Select's hotkeys, the ARC-S's alone */
 static int other_devices(const char *b)
 {
-	if (!strncmp(b, "SELECT+", 7)) return !arcs;   /* RikuGame */
+	if (!strncmp(b, "SELECT+", 7) || !strncmp(b, "MENU+", 5)) return !arcs;   /* RikuGame */
 	if (arcs && !strcmp(b, "L2+R2")) return 1;      /* RikuGame: no lights page */
 	return pixel ? !strcmp(b, "F1/F2") || !strcmp(b, "F1+F2")
 	             : !strcmp(b, "FN+Vol") || !strcmp(b, "FN+both Vol") ||

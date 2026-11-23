@@ -251,7 +251,7 @@ or load from the menu. The in-game menu's Quick Save row, under Load State,
 is Same Slot (save over the current one) or Next Slot (the slot after it
 when it holds a state, wrapping after the last). A quick save writes its
 frame beside its state, as the menu's do. MENU > Controls' "In a game" page
-names Select's hotkeys on the ARC-S.
+names Select's hotkeys and MENU with the d-pad on the ARC-S.
 
 - **Ours:** `src/rikugame_quicksave.[ch]`, `src/rikugame_controls.[ch]`.
 - **Hooks:** `plat_resident_on_rewind` and `plat_resident_on_quick`
@@ -263,6 +263,22 @@ names Select's hotkeys on the ARC-S.
   (`src/controls.[ch]`), set in `plat_settings_init` (`src/device/arcs.c`).
 - **Checks:** `make check-menus` (the row), `make check-controls` (the ARC-S's
   page).
+
+### The performance overlay's choices
+
+Diatom's ARC-S port draws the overlay; TortOS keeps its level (Off, FPS,
+Graph, Full) and whether games are recorded, on the device, and passes them
+with the game's name in `/tmp/arcs-perf` (`PERF_FILE`) before each game and
+on every change. The in-game Info page has Performance and Record rows; MENU+Up
+and MENU+Down step the level during a game, with a notice.
+
+- **Ours:** `src/rikugame_perf.[ch]`.
+- **Hooks:** `plat_perf` and `plat_perf_changed` (`src/platform.[ch]`, weak;
+  `src/device/arcs.c`, which writes the file in `plat_game_starting` too);
+  `PERF_FILE` in `src/device/arcs_shared.h`; `on_hotkey_line` and the Info
+  page's two rows in `src/main.c`; MENU+d-pad on the ARC-S's Controls page
+  (`src/rikugame_controls.c`).
+- **Checks:** `make check-controls` (the page), `check-pads` (the shared file).
 
 ### RetroAchievements for FDS and Arcade
 

@@ -271,6 +271,11 @@ int  plat_pads_connected(void);
  * or 2 (player 2: the device alone is player 1); 0 where there is no such
  * row. Set: kept, and told to the game. None by default. */
 int  plat_pads_first(void);
+/* RikuGame: whether the device has a performance overlay (its emulator's
+ * port draws one; src/rikugame_perf.h), and the choices changed: told to
+ * the emulator. None by default. */
+bool plat_perf(void);
+void plat_perf_changed(void);
 /* RikuGame: whether this device can update itself from the release feed.
  * False hides System Update and stops the background check. True by default. */
 bool plat_system_update(void);

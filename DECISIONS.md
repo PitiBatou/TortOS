@@ -136,7 +136,11 @@ buttons:
   always takes the newest back. Named Quick Save, Same Slot or Next Slot:
   "Auto" is the resume slot's name in the save strip.
 - **The ARC-S's own "In a game" Controls page:** six rows fit, so POWER
-  (on Anywhere's page) and SELECT's Muse in the menu gave way to the hotkeys.
+  (on Anywhere's page), SELECT's Muse in the menu and the turbo row's "for
+  some systems" note gave way to the hotkeys.
+- **The performance overlay's rows on the in-game Info page,** beside the
+  memory and battery it reports on; MENU+Up and MENU+Down change the level
+  without the menu, and stop at Off and Full rather than wrap.
 
 ## Controllers
 

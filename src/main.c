@@ -52,6 +52,7 @@
 #include "rikugame_names.h"  /* RikuGame: names from a list */
 #include "rikugame_output.h" /* RikuGame: settings per output */
 #include "rikugame_quicksave.h" /* RikuGame: quick saves */
+#include "rikugame_perf.h"      /* RikuGame: the performance overlay */
 #include "controls.h"
 #include "cards.h"
 #include "game_menu.h"
@@ -2511,6 +2512,14 @@ static void on_speed(int x)
 static void on_rewind(int x)
 {
 	held_notice("Rewind", x, x > 0);
+}
+
+/* RikuGame: diatom's hotkeys and quick saves' replies: the slots' and the
+ * performance overlay's */
+static void on_hotkey_line(const char *l)
+{
+	rg_quick_line(l);
+	rg_perf_line(l);
 }
 
 /* ---------- where you were ------------------------------------------------ */
@@ -10866,8 +10875,8 @@ static bool controllers_screen(app *a, SDL_Texture *bg, int lost, bool shelf)
 static void info_screen(app *a, SDL_Texture *bg)
 {
 	char core[96], built[48], mem[64], batt[32], ver[48];
-	menu_row rows[5];
-	int n = 0;
+	menu_row rows[7];
+	int n = 0, sel = 0;   /* RikuGame: sel, Performance or Record */
 	bool done = false;
 	const system_cfg *s = &a->sys.systems[shelf_owner(a, a->sys_cursor,
 	                                       a->view[a->sys_cursor].cursor)];
@@ -10907,11 +10916,25 @@ static void info_screen(app *a, SDL_Texture *bg)
 		rows[n++] = (menu_row){ "Built",   built, false };
 		rows[n++] = (menu_row){ "Memory",  mem,   false };
 		rows[n++] = (menu_row){ "Battery", batt,  false };
+		/* RikuGame: the performance overlay, where the device has one */
+		if (plat_perf()) {
+			rows[n++] = (menu_row){ "Performance", rg_perf_level_name(rg_perf_level()), true };
+			rows[n++] = (menu_row){ "Record", rg_perf_record() ? "On" : "Off", true };
+		}
 
 		plat_input_poll(&a->in);
 		if (a->in.quit_requested) { a->running = false; return; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
 		if (menu_leaving(a)) done = true;
+		/* RikuGame: Up and Down between the two, Left, Right and A change one */
+		if (plat_perf()) {
+			int d = a->in.pressed[IN_LEFT] ? -1
+			      : a->in.pressed[IN_RIGHT] || a->in.pressed[IN_ACCEPT] ? 1 : 0;
+
+			if (in_repeat(&a->in, IN_UP) || in_repeat(&a->in, IN_DOWN)) sel ^= 1;
+			if (d && sel == 0) rg_perf_level_set(rg_perf_level() + d);
+			if (d && sel == 1) rg_perf_record_set(!rg_perf_record());
+		}
 
 		if (in_repeat(&a->in, IN_VOLUP))    plat_volume_nudge(+1);
 		if (in_repeat(&a->in, IN_VOLDN))    plat_volume_nudge(-1);
@@ -10919,7 +10942,8 @@ static void info_screen(app *a, SDL_Texture *bg)
 		if (in_repeat(&a->in, IN_BRIGHTDN)) plat_brightness_nudge(-1);
 
 		chv_backdrop(a, bg, false);
-		menu_draw(a, "Info", rows, n, -1, menu_std_width(a), MENU_ACCENT);
+		menu_draw(a, "Info", rows, n, plat_perf() ? n - 2 + sel : -1,   /* RikuGame: sel */
+		          menu_std_width(a), MENU_ACCENT);
 		plat_draw_osd(a->r);
 		plat_present();
 		SDL_Delay(8);
@@ -13945,7 +13969,7 @@ int main(int argc, char *argv[])
 		plat_resident_on_unlock(on_cheevo_unlocked);
 		plat_resident_on_speed(on_speed);
 		plat_resident_on_rewind(on_rewind);   /* RikuGame */
-		plat_resident_on_quick(rg_quick_line);   /* RikuGame: quick saves */
+		plat_resident_on_quick(on_hotkey_line);   /* RikuGame: quick saves, the overlay */
 		plat_resident_on_tick(on_game_tick);
 		plat_resident_on_battery_empty(battery_empty);
 
