@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "../src/controls.h"
+#include "../src/rikugame_controls.h"   /* RikuGame */
 
 static int fails;
 
@@ -34,6 +35,7 @@ static const char *const BUTTONS[] = {
 	"Up/Down", "Left/Right", "A", "B", "X", "Y", "L1/R1", "X/Y/L2/R2",
 	"MENU", "SELECT", "POWER", "Volume rocker", "F1/F2", "F1+F2",
 	"FN+Vol", "FN+both Vol", "L2+R2",
+	"SELECT+R1/L1", "SELECT+R2/L2",   /* RikuGame: the ARC-S's hotkeys */
 };
 #define NBUTTONS ((int)(sizeof BUTTONS / sizeof BUTTONS[0]))
 
@@ -42,8 +44,11 @@ static const char *const BUTTONS[] = {
  * the other's. L2+R2 is the Pixel 2's battery level (ctl_set_battery_lights),
  * which the Brick has no lights for. */
 static bool pixel;
+static bool arcs;   /* RikuGame: Select's hotkeys, the ARC-S's alone */
 static int other_devices(const char *b)
 {
+	if (!strncmp(b, "SELECT+", 7)) return !arcs;   /* RikuGame */
+	if (arcs && !strcmp(b, "L2+R2")) return 1;      /* RikuGame: no lights page */
 	return pixel ? !strcmp(b, "F1/F2") || !strcmp(b, "F1+F2")
 	             : !strcmp(b, "FN+Vol") || !strcmp(b, "FN+both Vol") ||
 	               !strcmp(b, "L2+R2");
@@ -270,6 +275,18 @@ int main(void)
 		no_page_repeats();
 		rows_fit();
 	}
+
+	/* RikuGame: the ARC-S's own game page, with the Pixel 2's buttons */
+	pixel = 1;
+	arcs = true;
+	ctl_set_fn_volume(true);
+	ctl_set_battery_lights(false);
+	ctl_set_game_page(rg_controls_game);
+	printf("on the ARC-S:\n");
+	every_button_somewhere();
+	no_page_repeats();
+	rows_fit();
+	ctl_set_game_page(NULL);
 
 	if (fails) {
 		printf("\n%d failure%s\n", fails, fails == 1 ? "" : "s");

@@ -90,7 +90,7 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 {
 	static const char *label[GM_ROWS] = {
 		/* RikuGame */
-		"Continue", "Save State", "Load State", "Display", "Controllers",
+		"Continue", "Save State", "Load State", "Quick Save", "Display", "Controllers",
 		"Achievements", "Info", "Reset Game", "Quit Game"
 	};
 	int i;
@@ -122,5 +122,6 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 		snprintf(b->pads, sizeof b->pads, "Built-in  >");
 	}
 	out[GM_PADS].value = b->pads;
+	out[GM_QUICK].value = u->quick;   /* RikuGame */
 	return GM_ROWS;
 }

@@ -135,12 +135,16 @@ int  plat_resident_wait(void);
 void plat_resident_on_unlock(void (*fn)(int id));
 
 /* Called from inside plat_resident_wait when Diatom reports its fast-forward
- * step, 1 to 4: on every MENU+R1, and again when a game resumes fast. A
+ * step, 1 to 4: RikuGame: while Select+R1 is held, and 1 when let go. A
  * callback for the unlock's reason. NULL to stop. */
 void plat_resident_on_speed(void (*fn)(int x));
 
 /* RikuGame: rewind-speed callback, 0 off or 1-4. NULL unregisters it. */
 void plat_resident_on_rewind(void (*fn)(int x));
+
+/* RikuGame: Diatom's HOTKEY lines, and its SAVED, LOADED and ERROR replies
+ * (src/rikugame_quicksave.h). NULL unregisters it. */
+void plat_resident_on_quick(void (*fn)(const char *line));
 
 /* Called from inside plat_resident_wait roughly ten times a second, which is
  * the rate its socket poll already runs at. For work the launcher wants to do

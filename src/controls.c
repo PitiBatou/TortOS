@@ -10,6 +10,11 @@ static bool battery_lights;   /* see ctl_set_battery_lights */
 void ctl_set_fn_volume(bool on) { fn_volume = on; }
 void ctl_set_battery_lights(bool on) { battery_lights = on; }
 
+/* RikuGame: a device's own "In a game" page */
+static int (*game_page)(menu_row *out);
+
+void ctl_set_game_page(int (*fn)(menu_row *out)) { game_page = fn; }
+
 static const char *const NAMES[CTL_PAGES] = {
 	[CTL_MOVING]   = "Moving",
 	[CTL_SHELF]    = "On the shelf",
@@ -151,7 +156,7 @@ int ctl_rows(ctl_page p, ctl_dir dir, menu_row *out)
 
 	switch (p) {
 	case CTL_SHELF:    n = shelf(dir, out);  break;
-	case CTL_GAME:     n = game(out);        break;
+	case CTL_GAME:     n = game_page ? game_page(out) : game(out); break;   /* RikuGame */
 	case CTL_MUSE:     n = muse(out);        break;
 	case CTL_ANYWHERE: n = anywhere(out);    break;
 	default:           n = moving(dir, out); break;

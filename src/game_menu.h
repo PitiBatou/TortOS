@@ -101,7 +101,9 @@ int gi_rows(menu_row *out, const game_info *gi, bool net);
 /* ---------- the in-game menu ---------------------------------------------- */
 
 typedef enum {
-	GM_CONTINUE, GM_SAVE, GM_LOAD, GM_DISPLAY,
+	GM_CONTINUE, GM_SAVE, GM_LOAD,
+	GM_QUICK,         /* RikuGame: Quick Save, Same Slot or Next Slot */
+	GM_DISPLAY,
 	GM_PADS,          /* RikuGame: Controllers, under Display */
 	GM_CHEEVOS, GM_INFO, GM_RESET, GM_QUIT,
 	GM_ROWS
@@ -115,6 +117,7 @@ typedef struct {
 	int         total;    /* 0: this game has no achievement set */
 	int         players;  /* RikuGame: players with a controller; 0: none outside */
 	int         players_off;  /* RikuGame: the first whose controller is gone, or 0 */
+	const char *quick;    /* RikuGame: Quick Save's value */
 } gm_ui;
 
 /* Where the Achievements row's text lives; the caller owns it, because a row holds

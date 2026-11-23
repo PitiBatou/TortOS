@@ -125,6 +125,19 @@ buttons:
 | mednafen_ngp | B = A, A = B | TortOS v2.1.1's, a50d5ac, libretro.c |
 | pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
 
+## Quick saves
+
+- **The quick slot is the newest state's at a game's start:** no new setting
+  to keep per game, and a quick load right after starting takes back the
+  last save.
+- **Quick saves on Select+R2 and L2, the slot on MENU+Left and Right, and a
+  Quick Save row for moving on to the next slot** (Bap, 2026-11-23).
+- **Next Slot moves on only past a slot that holds a state,** so a quick load
+  always takes the newest back. Named Quick Save, Same Slot or Next Slot:
+  "Auto" is the resume slot's name in the save strip.
+- **The ARC-S's own "In a game" Controls page:** six rows fit, so POWER
+  (on Anywhere's page) and SELECT's Muse in the menu gave way to the hotkeys.
+
 ## Controllers
 
 - **A pad's key includes its unique id.** Two DualShock 4s were one key and

@@ -14,6 +14,8 @@
 #include "arcs_shared.h"     /* What the launcher and Diatom share */
 #include "arcs_pads.h"      /* External controllers */
 #include "rikugame_core_profiles.h" /* The cores' maps, options, adapters */
+#include "rikugame_controls.h"     /* MENU > Controls, in a game */
+#include "controls.h"
 
 #include <alsa/asoundlib.h>
 #include <ctype.h>
@@ -1763,6 +1765,8 @@ static void levels_save(void)
 void plat_settings_init(void)
 {
 	int v, b, raw;
+
+	ctl_set_game_page(rg_controls_game);   /* Select's hotkeys */
 
 	mixer_fd = mixer_open();
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");

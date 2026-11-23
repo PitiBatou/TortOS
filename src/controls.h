@@ -60,4 +60,8 @@ void ctl_set_fn_volume(bool on);
  * says so. Not shown until it is set. */
 void ctl_set_battery_lights(bool on);
 
+/* RikuGame: the device's own "In a game" page instead of this file's, or
+ * NULL for this file's (src/rikugame_controls.h) */
+void ctl_set_game_page(int (*fn)(menu_row *out));
+
 #endif

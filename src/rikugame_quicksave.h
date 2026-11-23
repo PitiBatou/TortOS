@@ -1,0 +1,28 @@
+/* Quick saves: diatom's hotkeys (HOTKEY key=save, load, slot_prev,
+ * slot_next) on the in-game menu's numbered slots. The current slot is the
+ * newest state's when a game starts (slot 1 when there is none), and moves
+ * with MENU+Left/Right and with a save or load from the menu. Quick Save
+ * "Next Slot" saves into the slot after the current one when the current one
+ * holds a state, wrapping after the last, so a quick load takes the newest
+ * back; "Same Slot" saves over the current one. Each save writes the frame
+ * beside its state, as the menu's do, so the slot strip shows it. */
+#ifndef RIKUGAME_QUICKSAVE_H
+#define RIKUGAME_QUICKSAVE_H
+
+#include <stdbool.h>
+
+/* A game starts: slot N is `<prefix>N.state` with `<prefix>N.bmp` */
+void rg_quick_begin(const char *prefix);
+
+/* The menu saved to or loaded from a numbered slot */
+void rg_quick_used(int slot);
+
+/* Quick Save: Next Slot (true) or Same Slot, kept on the device */
+bool        rg_quick_next(void);
+void        rg_quick_next_set(bool on);
+const char *rg_quick_label(void);
+
+/* A line from diatom: a HOTKEY, or the reply to a quick save or load */
+void rg_quick_line(const char *line);
+
+#endif

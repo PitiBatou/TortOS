@@ -954,10 +954,15 @@ static void ingame_rows(void)
 	int got[GM_ROWS], n, k;
 
 	u.earned = 12; u.total = 40; u.players = 2; u.players_off = 0;   /* RikuGame */
+	u.quick = "Next Slot";   /* RikuGame */
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
-	ck(n == GM_ROWS && n == 9, "nine rows: every picture setting is one level down");
+	ck(n == GM_ROWS && n == 10, "ten rows: every picture setting is one level down");   /* RikuGame: ten */
+	/* RikuGame: Quick Save, under Load State */
+	ck(GM_QUICK == GM_LOAD + 1 && !strcmp(rows[GM_QUICK].label, "Quick Save")
+	   && !strcmp(val(&rows[GM_QUICK]), "Next Slot") && rows[GM_QUICK].live,
+	   "Quick Save sits under Load State and says where the next one goes");
 	/* RikuGame: Controllers, local multiplayer */
 	ck(!strcmp(rows[GM_PADS].label, "Controllers") && !strcmp(val(&rows[GM_PADS]), "2 players  >")
 	   && rows[GM_PADS].live, "Controllers counts the players and opens their page");

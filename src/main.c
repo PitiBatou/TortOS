@@ -51,6 +51,7 @@
 #include "rikugame_core_profiles.h" /* RikuGame: rg_more_next */
 #include "rikugame_names.h"  /* RikuGame: names from a list */
 #include "rikugame_output.h" /* RikuGame: settings per output */
+#include "rikugame_quicksave.h" /* RikuGame: quick saves */
 #include "controls.h"
 #include "cards.h"
 #include "game_menu.h"
@@ -2478,27 +2479,38 @@ static void on_cheevo_unlocked(int id)
  * rendered here, composited there - and shorter, since it says a word. The
  * step, not the speed reached: on a heavy SNES or GBA game 3x and 4x both run
  * about 2.5x, and that figure moves from scene to scene. */
-static void on_speed(int x)
+/* RikuGame: fast forward and rewind run while held (diatom's
+ * src/rikugame_hotkeys.h), so their notice stays up while they run and goes
+ * when they stop; another notice meanwhile replaces it. */
+#define HELD_NOTICE_MS 60000
+static bool g_held_notice;
+
+static void held_notice(const char *heading, int x, bool on)
 {
 	char p[CFG_STR * 2], body[16];
 
-	if (x > 1) snprintf(body, sizeof body, "%dx", x);
-	else       snprintf(body, sizeof body, "Off");
+	if (!on) {
+		if (g_held_notice) plat_resident_line("OVERLAY\tpath=\tms=0");
+		g_held_notice = false;
+		return;
+	}
+	snprintf(body, sizeof body, "%dx", x);
 	snprintf(p, sizeof p, "%s/notice.dtov", P_USERDATA);
-	if (notice_render("Fast forward", body, p))
-		plat_resident_line("OVERLAY\tpath=%s\tms=1500", p);
+	if (notice_render(heading, body, p)) {
+		plat_resident_line("OVERLAY\tpath=%s\tms=%d", p, HELD_NOTICE_MS);
+		g_held_notice = true;
+	}
 }
 
-/* RikuGame: notify on rewind speed changes, including automatic stop. */
+static void on_speed(int x)
+{
+	held_notice("Fast forward", x, x > 1);   /* RikuGame */
+}
+
+/* RikuGame: rewind's speed, 0 when let go or at the oldest state */
 static void on_rewind(int x)
 {
-	char p[CFG_STR * 2], body[16];
-
-	if (x > 0) snprintf(body, sizeof body, "%dx", x);
-	else       snprintf(body, sizeof body, "Off");
-	snprintf(p, sizeof p, "%s/notice.dtov", P_USERDATA);
-	if (notice_render("Rewind", body, p))
-		plat_resident_line("OVERLAY\tpath=%s\tms=1500", p);
+	held_notice("Rewind", x, x > 0);
 }
 
 /* ---------- where you were ------------------------------------------------ */
@@ -8942,6 +8954,7 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 	u.earned  = chv_earned();
 	u.total   = chv_count();
 	u.players = plat_players(NULL, 0);    /* RikuGame: Controllers */
+	u.quick   = rg_quick_label();         /* RikuGame: Quick Save */
 	{
 		int off = u.players ? plat_players_off() : 0, p;
 
@@ -11085,6 +11098,11 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 {
 	gm_ctx *c = ctx;
 
+	/* RikuGame: Quick Save, Same Slot or Next Slot (src/rikugame_quicksave.h) */
+	if (sel == GM_QUICK && (key == IN_ACCEPT || key == IN_LEFT || key == IN_RIGHT)) {
+		rg_quick_next_set(!rg_quick_next());
+		return MENU_STAY;
+	}
 	if (key != IN_ACCEPT) return MENU_STAY;
 
 	switch ((gm_row)sel) {
@@ -11102,6 +11120,7 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 
 			slot_state_path(a, o, &sv->list.items[sv->cursor],
 			                slot, sp, sizeof sp);
+			rg_quick_used(slot);   /* RikuGame: the quick slot follows */
 			if (sel == GM_SAVE) {
 				plat_resident_line("SAVE\tpath=%s", sp);
 				/* The paused frame is what the save holds, and Diatom already
@@ -11471,6 +11490,15 @@ static void launch(app *a)
 	 * written from this only when the game actually ends, below. */
 	pause_preview_path(pv, sizeof pv);
 	persist_dir_ensure(a, o);
+	/* RikuGame: the numbered slots' names, for quick saves */
+	{
+		char qp[LIB_PATH * 2], *dot;
+
+		slot_state_path(a, o, &v->list.items[v->cursor], 1, qp, sizeof qp);
+		dot = strrchr(qp, '.');
+		if (dot && dot > qp && dot[-1] == '1') dot[-1] = '\0';
+		rg_quick_begin(qp);
+	}
 
 	/* Achievements, if this game has any. Most of a library does not, and that
 	 * is not a failure: chv_load says so by returning false and everything
@@ -13917,6 +13945,7 @@ int main(int argc, char *argv[])
 		plat_resident_on_unlock(on_cheevo_unlocked);
 		plat_resident_on_speed(on_speed);
 		plat_resident_on_rewind(on_rewind);   /* RikuGame */
+		plat_resident_on_quick(rg_quick_line);   /* RikuGame: quick saves */
 		plat_resident_on_tick(on_game_tick);
 		plat_resident_on_battery_empty(battery_empty);
 

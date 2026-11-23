@@ -239,13 +239,30 @@ sets it, once the game ends (after a crash too) and for every other system.
 - **Hooks:** `plat_game_ended` (`src/platform.[ch]`, called in `src/main.c`
   after `playing_clear`).
 
-### Rewind's notice
+### Hotkeys and quick saves
 
-"Rewind 2x" or "Rewind Off", as fast forward's, when diatom sends
-`REWIND x=N`.
+Fast forward and rewind run while Select+R1 or Select+L1 is held (diatom's
+Hotkeys), so their notice ("Fast forward 3x", "Rewind 2x") stays up while
+they run and goes when they stop. Select+R2 saves to the current numbered
+slot and Select+L2 loads it; MENU+Left and MENU+Right move the slot, with
+its number and when it was saved, or Empty. The current slot is the newest
+state's when a game starts, slot 1 when there is none, and follows a save
+or load from the menu. The in-game menu's Quick Save row, under Load State,
+is Same Slot (save over the current one) or Next Slot (the slot after it
+when it holds a state, wrapping after the last). A quick save writes its
+frame beside its state, as the menu's do. MENU > Controls' "In a game" page
+names Select's hotkeys on the ARC-S.
 
-- **Hooks:** `plat_resident_on_rewind` (`src/resident.c`, `src/platform.h`);
-  `on_rewind` in `src/main.c`.
+- **Ours:** `src/rikugame_quicksave.[ch]`, `src/rikugame_controls.[ch]`.
+- **Hooks:** `plat_resident_on_rewind` and `plat_resident_on_quick`
+  (`src/resident.c`, `src/platform.h`: HOTKEY, SAVED, LOADED and ERROR lines);
+  in `src/main.c`, `held_notice` under `on_speed` and `on_rewind`,
+  `rg_quick_begin` at a game's launch, `rg_quick_used` after the menu's save
+  or load, the Quick Save row in `gm_key` and `gm_build`; `GM_QUICK` and
+  `gm_ui.quick` (`src/game_menu.[ch]`); `ctl_set_game_page`
+  (`src/controls.[ch]`), set in `plat_settings_init` (`src/device/arcs.c`).
+- **Checks:** `make check-menus` (the row), `make check-controls` (the ARC-S's
+  page).
 
 ### RetroAchievements for FDS and Arcade
 

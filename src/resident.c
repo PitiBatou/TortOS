@@ -243,6 +243,11 @@ static void (*d_on_rewind)(int x);
 
 void plat_resident_on_rewind(void (*fn)(int x)) { d_on_rewind = fn; }
 
+/* RikuGame: quick saves' lines (src/rikugame_quicksave.h) */
+static void (*d_on_quick)(const char *line);
+
+void plat_resident_on_quick(void (*fn)(const char *line)) { d_on_quick = fn; }
+
 static void (*d_on_tick)(void);
 static bool (*d_battery_empty)(void);
 
@@ -647,6 +652,13 @@ static int diatom_wait(void)
 			else if (strncmp(l, "REWIND\tx=", 9) == 0) {
 				if (d_on_rewind) d_on_rewind(atoi(l + 9));
 			}
+			/* RikuGame: Select's hotkeys and a quick save's or load's
+			 * reply */
+			else if (strncmp(l, "HOTKEY\t", 7) == 0 ||
+			         strncmp(l, "SAVED\t", 6) == 0 ||
+			         strncmp(l, "LOADED\t", 7) == 0) {
+				if (d_on_quick) d_on_quick(l);
+			}
 			/* Nobody has pressed anything for as long as the player asked.
 			 * Handled exactly as a power press: STOP the game, and the
 			 * launcher's existing after-the-game check powers the device
@@ -688,6 +700,7 @@ static int diatom_wait(void)
 			}
 			else if (strncmp(l, "ERROR", 5) == 0) {
 				fprintf(stderr, "diatom: %s\n", l);
+				if (d_on_quick) d_on_quick(l);   /* RikuGame: a quick save's */
 				/* Before RUNNING it means the game never started and the
 				 * display is still ours. After, it is a failed menu op the
 				 * menu already showed; the game is still going.

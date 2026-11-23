@@ -183,11 +183,12 @@ build-native/audioout-check: tools/audioout-check.c src/audioout.c \
 check-controls: build-native/controls-check
 	@./build-native/controls-check
 
+# RikuGame: and the ARC-S's game page (src/rikugame_controls.c)
 build-native/controls-check: tools/controls-check.c src/controls.c \
-                            src/controls.h src/menu.h FORCE
+                            src/controls.h src/menu.h src/rikugame_controls.c FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
-	      -o $@ tools/controls-check.c src/controls.c
+	      -o $@ tools/controls-check.c src/controls.c src/rikugame_controls.c
 
 # RikuGame: and the menu's grouping
 build-native/menu-check: tools/menu-check.c src/wifi_menu.c src/wifi.c \
