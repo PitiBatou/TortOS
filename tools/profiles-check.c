@@ -100,6 +100,8 @@ int main(void)
 	CHECK(rg_core_disc_mark("FDS", core_of("FDS")) == 2, "the Famicom Disk System's shelf has the card");
 	CHECK(rg_core_disc_mark("SCD", core_of("SCD")) == 1, "the Sega CD's has the disc");
 	CHECK(rg_core_disc_mark("PS", core_of("PS")) == 1, "and the PlayStation's");
+	/* The Saturn's row comes with Yabanjin's release, so its core is named */
+	CHECK(rg_core_disc_mark("SAT", "yabanjin") == 1, "and the Saturn's, with Yabanjin");
 	CHECK(rg_core_disc_mark("MD", core_of("MD")) == 0, "but not the Genesis', though the core is the Sega CD's");
 	CHECK(rg_core_disc_mark("NES", core_of("NES")) == 0, "and the NES's none, though the core is the same");
 

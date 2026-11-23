@@ -294,7 +294,8 @@ by our patch, built by its script: Beetle SuperGrafx
 (`patches/mednafen_supergrafx/0004`, the TurboGrafx-16 and -CD shelves),
 Nestopia (`patches/nestopia`, with the disk and side on LED 2), Genesis Plus
 GX (`patches/genesis_plus_gx`, the Sega CD) and PCSX ReARMed
-(`patches/pcsx_rearmed`, the PlayStation).
+(`patches/pcsx_rearmed`, the PlayStation); Yabanjin reports its own (the
+Saturn).
 
 - **Ours:** the cores that report it, `rg_core_disc_mark` in
   `src/rikugame_core_profiles.c`.

@@ -376,13 +376,15 @@ const char *rg_core_input_map(const char *tag, const char *core)
 /* The cores that report their drive light, each by our patch (patches/):
  * Beetle SuperGrafx (on the TurboGrafx-16 shelf too, which takes CD games),
  * Nestopia (with the side in the drive: the Famicom Disk System's card),
- * Genesis Plus GX (its Mega-CD LED for data reads only) and PCSX ReARMed. */
+ * Genesis Plus GX (its Mega-CD LED for data reads only) and PCSX ReARMed;
+ * and Yabanjin by its own, from its experimental 4586938a on. */
 static const struct { const char *tag, *core; int kind; } disc_marks[] = {
 	{ "PCE",   "mednafen_supergrafx", 1 },
 	{ "PCECD", "mednafen_supergrafx", 1 },
 	{ "FDS",   "nestopia",            2 },
 	{ "SCD",   "genesis_plus_gx",     1 },
 	{ "PS",    "pcsx_rearmed",        1 },
+	{ "SAT",   "yabanjin",            1 },
 };
 
 int rg_core_disc_mark(const char *tag, const char *core)
