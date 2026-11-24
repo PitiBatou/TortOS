@@ -53,6 +53,7 @@
 #include "rikugame_output.h" /* RikuGame: settings per output */
 #include "rikugame_quicksave.h" /* RikuGame: quick saves */
 #include "rikugame_perf.h"      /* RikuGame: the performance overlay */
+#include "rikugame_web.h"       /* RikuGame: unlock times */
 #include "controls.h"
 #include "cards.h"
 #include "game_menu.h"
@@ -2446,6 +2447,7 @@ static void on_cheevo_unlocked(int id)
 	int i;
 
 	if (!chv_note_unlock(id)) return;
+	rg_web_unlocked(chv_game(), id);   /* RikuGame: when, for Play Activity */
 
 	/* Written through immediately rather than at exit. A game ends by power
 	 * button as often as by menu, and an achievement lost to a flat battery is

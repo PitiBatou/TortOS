@@ -177,6 +177,7 @@ bool ra_set_from_json(const char *json, size_t len, long gameid,
 
 	while (js_next(ach, &it, &e)) {
 		char mem[65536], atitle[128] = "", adesc[256] = "";
+		char badge[32] = "";   /* RikuGame: its badge, for Over The Hare's Play Activity */
 		long id = 0, points = 0, flags = 3;
 
 		if (js_member(e, "ID", &v)) id = js_int(v);
@@ -192,6 +193,7 @@ bool ra_set_from_json(const char *json, size_t len, long gameid,
 		if (js_member(e, "Title", &v)) { js_str(v, atitle, sizeof atitle); tsv_safe(atitle); }
 		if (js_member(e, "Points", &v)) points = js_int(v);
 		if (js_member(e, "Description", &v)) { js_str(v, adesc, sizeof adesc); tsv_safe(adesc); }
+		if (js_member(e, "BadgeName", &v)) { js_str(v, badge, sizeof badge); tsv_safe(badge); }   /* RikuGame */
 
 		/* Two notices RetroAchievements sends as if they were achievements,
 		 * both with the condition `1=1.300.` - true after 300 frames.
@@ -214,6 +216,9 @@ bool ra_set_from_json(const char *json, size_t len, long gameid,
 		    !strncmp(atitle, "Unsupported Game Version", 24)) { warned++; continue; }
 
 		fprintf(out, "#:\t%ld\t%ld\t%s\t%s\n", id, points, atitle, adesc);
+		/* RikuGame: "#b", which both readers skip as they skip any other #
+		 * line (cheevos.c, Diatom's) */
+		if (badge[0]) fprintf(out, "#b\t%ld\t%s\n", id, badge);
 		fprintf(out, "%ld\t%s\n", id, mem);
 		kept++;
 	}

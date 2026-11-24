@@ -24,7 +24,8 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-muselib check-musequeue check-museart check-controls check-logpack \
          check-clock check-update check-release
 # RikuGame
-CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks
+CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
+          check-web
 
 # RikuGame: every change to an upstream file marked, none in ours
 .PHONY: check-marks
@@ -232,6 +233,23 @@ build-native/controllers-check: tools/controllers-check.c src/rikugame_controlle
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
 	      -o $@ tools/controllers-check.c src/rikugame_controllers.c
+
+# RikuGame: Play Activity and Performance's routes, behind the PIN, on a real
+# socket against a made-up card
+.PHONY: check-web
+check-web: build-native/rikugame-web-check
+	@./build-native/rikugame-web-check
+
+build-native/rikugame-web-check: tools/rikugame-web-check.c src/rikugame_web.c src/rikugame_web.h \
+                                 src/hare.c src/httpd.c src/xfer.c src/muselib.c src/update.c \
+                                 src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
+                                 src/rikugame_names.c src/config.c src/cheevos.c FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE -O1 -g \
+	      -fsanitize=address,undefined -DTORTOS_VERSION='"check"' $$(pkg-config --cflags sdl2) \
+	      -o $@ tools/rikugame-web-check.c src/rikugame_web.c src/hare.c src/httpd.c src/xfer.c \
+	      src/muselib.c src/update.c src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
+	      src/rikugame_names.c src/config.c src/cheevos.c -lsqlite3 -lpthread
 
 build-native/xfer-check: tools/xfer-check.c src/xfer.c src/xfer.h FORCE
 	@mkdir -p build-native

@@ -125,6 +125,9 @@ def write_set(path, game, console, title, achievements):
             f.write("#:\t{}\t{}\t{}\t{}\n".format(
                 a["ID"], a.get("Points", 0),
                 tsv_safe(a.get("Title")), tsv_safe(a.get("Description"))))
+            # RikuGame: its badge, as rafetch.c writes it
+            if a.get("BadgeName"):
+                f.write("#b\t{}\t{}\n".format(a["ID"], tsv_safe(a.get("BadgeName"))))
             f.write("{}\t{}\n".format(a["ID"], a["MemAddr"]))
     os.replace(tmp, path)
 

@@ -203,6 +203,33 @@ buttons:
 - **Console Logos replace Plain Jane and Fancy Pants**, EU first, so an
   unknown or removed set's setting lands on it.
 
+## Play Activity and Performance (Over The Hare)
+
+- **Today and the games first** (Bap, 2026-11-24, on the mockup), as the
+  Switch's activity page: the day's games, then the charts.
+- **The device sends rows, the page draws.** 368 sessions and 34 sets make
+  one reply; the charts, notes and per-range sums are the browser's work, so
+  the launcher does no more than read the database and the set files.
+- **Unlock times in rows of our own** (`rgchv.<game>.<id>`, unix time) beside
+  TortOS's `chv.` rows, whose value and sync stay as they are. Achievements
+  earned before have no day; the page says how many.
+- **Badges as `#b` lines in the set file**, from RA's `BadgeName`, which the
+  fetch already receives. Both readers skip unknown `#` lines. A set fetched
+  before has none (sets are fetched on a game's first play), so its
+  achievements show their points instead; deleting a set file fetches it
+  again with badges.
+- **Names read per request from the lists**, not through `rg_names_load`,
+  which keeps one shelf's lists in globals for the scanner and the box art
+  scraper.
+- **A recording's verdict:** Full speed when over 98 % of its half-second
+  readings are within 3 % of the game's rate, Brief slowdowns over 90 %,
+  Struggling below. The battery estimate takes 12.8 Wh, the 3,472 mAh
+  measured full (2026-11-14) at 3.7 V.
+- **Shelf colours in the charts:** each shelf's accent, except where two in
+  view are close (the PC Engine and its CD): the less played one turns round
+  the colour wheel.
+- **The tab is not in the address:** Hare's hash is the folder being browsed.
+
 ## Wired transfer and Bluetooth
 
 - **Down To The Wire follows usb0's carrier and the cable's power.** Turning

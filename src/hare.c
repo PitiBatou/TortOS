@@ -995,6 +995,10 @@ static void on_end(httpd_req *r, bool whole, void *ctx)
 	}
 }
 
+/* RikuGame: Play Activity and Performance's routes (src/rikugame_web.h); weak,
+ * so hare-check links this file without them */
+bool rg_web_route(httpd_req *r, bool done) __attribute__((weak));
+
 static void on_request(httpd_req *r, bool done, void *ctx)
 {
 	const char *m = httpd_method(r);
@@ -1073,6 +1077,9 @@ static void on_request(httpd_req *r, bool done, void *ctx)
 		httpd_reply_status(r, 401, "sign in first");
 		return;
 	}
+
+	/* RikuGame: the pages of ours (src/rikugame_web.h) */
+	if (rg_web_route && rg_web_route(r, done)) return;
 
 	if (!strcmp(path, "/api/update")) {
 		route_update(r, done);

@@ -314,6 +314,33 @@ arcade set by the MD5 of its file name.
 
 - **Hooks:** `src/rahash.c`; `tools/rahash-check.py`, `tools/ra-check.py`.
 
+### Play Activity and Performance
+
+Over The Hare (and Down To The Wire, the same page) has two tabs beside
+Files. Play Activity: the play sessions in library.db by day, game and shelf,
+Today first and the games first, each with its box art, a MobyGames search,
+its RetroAchievements set (earned, waiting to sync, the day each was earned,
+the badges) and the time charts; then a RetroAchievements summary and notes.
+Performance: the overlay's recordings in `.userdata/arcs/perf` by day, a
+verdict each, charts and notes for one, and its CSVs to download. The page
+draws everything; the device answers `/api/rg/` with rows, behind the PIN.
+Games are named as the shelf names them (`res/names/<TAG>.txt`, then the
+folder's `map.txt`); a session of a shelf no longer in `systems.cfg` still
+counts.
+
+- **Ours:** `src/rikugame_web.[ch]` (the routes, the unlock times as
+  `rgchv.<game>.<id>` rows in library.db), `res/web/rikugame.js`,
+  `res/web/rikugame.css`.
+- **Hooks:** `rg_web_route` in `src/hare.c`'s `on_request` after the session
+  check (weak, so hare-check links without it); `rg_web_unlocked` in
+  `src/main.c`'s `on_cheevo_unlocked`; the stylesheet and script in
+  `res/web/index.html` (carried into `wire.html` by `mk/payload.sh`); badge
+  lines `#b<TAB>id<TAB>badge` in `src/rafetch.c` and `tools/ra-sets.py`,
+  which TortOS's and diatom's readers skip as any other `#` line.
+- **Checks:** `make check-web` (`tools/rikugame-web-check.c`: every route
+  behind the PIN, the JSON, the names, art and recordings served from their
+  own folders only).
+
 ## Other changes to upstream's files
 
 | File | Change |
