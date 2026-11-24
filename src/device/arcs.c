@@ -16,6 +16,7 @@
 #include "rikugame_core_profiles.h" /* The cores' maps, options, adapters */
 #include "rikugame_controls.h"     /* MENU > Controls, in a game */
 #include "rikugame_perf.h"         /* The performance overlay's choices */
+#include "rikugame_discs.h"        /* Games on several discs */
 #include "controls.h"
 
 #include <alsa/asoundlib.h>
@@ -938,6 +939,7 @@ void plat_game_starting(const char *tag, const char *core, const char *rom)
 	}
 	disc_kind = rg_core_disc_mark(tag, core);
 	disc_tell();
+	rg_discs_starting(tag, rom);   /* the disc a game on several starts on */
 
 	pads_first_tell(plat_pads_first());   /* Before diatom's first look */
 	mt_tag[0] = mt_adapter[0] = '\0';

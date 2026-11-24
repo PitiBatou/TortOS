@@ -203,6 +203,27 @@ buttons:
 - **Console Logos replace Plain Jane and Fancy Pants**, EU first, so an
   unknown or removed set's setting lands on it.
 
+## Games on several discs
+
+- **Playlists written on the card, beside the discs** (Bap, 2026-11-25),
+  where the player sees and can change them; a playlist always wins over the
+  discs it lists, the player's own included. Written once: one the player
+  changed is theirs.
+- **The lowest disc's save, copied, not moved**: the playlist is a new game
+  to the core, whose save is named after the file it loads. A game played
+  disc by disc kept its progress on the disc where the player saved it, and
+  the next disc started empty, so the lowest is the likeliest to hold it; the
+  others stay, under their own names.
+- **The disc last in, kept a game and sent at the start** (diatom's
+  `set_initial_image`): neither Yabanjin's nor PCSX ReARMed's states say
+  which disc was in, so a state made on disc 2 needs disc 2 in to resume.
+- **The Disc row chooses, then A puts the disc in** rather than every press
+  swapping: a game sees the tray open and close for each swap, and a Saturn
+  can leave the game for its CD player when the tray opens.
+- **Folders found without a stat for every game**: on exFAT readdir says no
+  type, and the library scan was 0.95 s of card 2's boot (2026-11-13); a name
+  a game or a track would have is passed over.
+
 ## Play Activity and Performance (Over The Hare)
 
 - **Today and the games first** (Bap, 2026-11-24, on the mockup), as the

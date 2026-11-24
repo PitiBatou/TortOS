@@ -617,6 +617,9 @@ static bool ext_allowed(const char *name, const char *exts)
  * neither is a stray text file - which is what the extension list in
  * systems.cfg is for. Without it this reports missing art for things that
  * were never going to have any. */
+/* RikuGame: src/rikugame_discs.h; weak, so the checks link without it */
+bool rg_discs_listed(const char *dir, const char *name) __attribute__((weak));
+
 static void read_roms(const char *dir, const char *exts)
 {
 	DIR *d = opendir(dir);
@@ -646,6 +649,8 @@ static void read_roms(const char *dir, const char *exts)
 		/* RikuGame: hidden sets are skipped; the caller loads this
 		 * shelf's mappings first. */
 		if (rg_names_hidden(g_roms[g_nroms])) continue;
+		/* RikuGame: a disc a playlist lists has the playlist's cover */
+		if (rg_discs_listed && rg_discs_listed(dir, e->d_name)) continue;
 		g_nroms++;
 	}
 	closedir(d);

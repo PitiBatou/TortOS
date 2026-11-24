@@ -656,7 +656,8 @@ static int diatom_wait(void)
 			 * reply */
 			else if (strncmp(l, "HOTKEY\t", 7) == 0 ||
 			         strncmp(l, "SAVED\t", 6) == 0 ||
-			         strncmp(l, "LOADED\t", 7) == 0) {
+			         strncmp(l, "LOADED\t", 7) == 0 ||
+			         strncmp(l, "DISCS\t", 6) == 0) {   /* RikuGame: and a game's discs */
 				if (d_on_quick) d_on_quick(l);
 			}
 			/* Nobody has pressed anything for as long as the player asked.

@@ -25,7 +25,7 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
-          check-web
+          check-web check-discs
 
 # RikuGame: every change to an upstream file marked, none in ours
 .PHONY: check-marks
@@ -250,6 +250,18 @@ build-native/rikugame-web-check: tools/rikugame-web-check.c src/rikugame_web.c s
 	      -o $@ tools/rikugame-web-check.c src/rikugame_web.c src/hare.c src/httpd.c src/xfer.c \
 	      src/muselib.c src/update.c src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
 	      src/rikugame_names.c src/config.c src/cheevos.c -lsqlite3 -lpthread
+
+# RikuGame: games on several discs: their playlists, the shelf, the Disc row
+.PHONY: check-discs
+check-discs: build-native/rikugame-discs-check
+	@./build-native/rikugame-discs-check
+
+build-native/rikugame-discs-check: tools/rikugame-discs-check.c src/rikugame_discs.c src/rikugame_discs.h \
+                                   src/db.c src/atomic.c FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
+	      $$(pkg-config --cflags sdl2) -o $@ tools/rikugame-discs-check.c src/rikugame_discs.c \
+	      src/db.c src/atomic.c -lsqlite3 -lpthread
 
 build-native/xfer-check: tools/xfer-check.c src/xfer.c src/xfer.h FORCE
 	@mkdir -p build-native

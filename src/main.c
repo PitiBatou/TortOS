@@ -54,6 +54,7 @@
 #include "rikugame_quicksave.h" /* RikuGame: quick saves */
 #include "rikugame_perf.h"      /* RikuGame: the performance overlay */
 #include "rikugame_web.h"       /* RikuGame: unlock times */
+#include "rikugame_discs.h"     /* RikuGame: games on several discs */
 #include "controls.h"
 #include "cards.h"
 #include "game_menu.h"
@@ -2516,12 +2517,13 @@ static void on_rewind(int x)
 	held_notice("Rewind", x, x > 0);
 }
 
-/* RikuGame: diatom's hotkeys and quick saves' replies: the slots' and the
- * performance overlay's */
+/* RikuGame: diatom's hotkeys and quick saves' replies: the slots', the
+ * performance overlay's, and a game's discs */
 static void on_hotkey_line(const char *l)
 {
 	rg_quick_line(l);
 	rg_perf_line(l);
+	rg_discs_line(l);
 }
 
 /* ---------- where you were ------------------------------------------------ */
@@ -8966,6 +8968,7 @@ static int gm_build(app *a, menu_row *out, gm_bufs *b)
 	u.total   = chv_count();
 	u.players = plat_players(NULL, 0);    /* RikuGame: Controllers */
 	u.quick   = rg_quick_label();         /* RikuGame: Quick Save */
+	u.disc    = rg_discs_count(NULL, NULL) > 1 ? rg_discs_label() : NULL;   /* RikuGame: Disc */
 	{
 		int off = u.players ? plat_players_off() : 0, p;
 
@@ -11131,6 +11134,13 @@ static menu_result gm_key(app *a, void *ctx, in_button key, int sel)
 {
 	gm_ctx *c = ctx;
 
+	/* RikuGame: the row at this position (Disc is shown for a game on several
+	 * discs only), and Disc's choice (src/rikugame_discs.h) */
+	sel = (int)c->bufs.row[sel];
+	if (sel == GM_DISC && (key == IN_ACCEPT || key == IN_LEFT || key == IN_RIGHT)) {
+		rg_discs_key(key == IN_LEFT ? -1 : key == IN_RIGHT ? 1 : 0);
+		return MENU_STAY;
+	}
 	/* RikuGame: Quick Save, Same Slot or Next Slot (src/rikugame_quicksave.h) */
 	if (sel == GM_QUICK && (key == IN_ACCEPT || key == IN_LEFT || key == IN_RIGHT)) {
 		rg_quick_next_set(!rg_quick_next());

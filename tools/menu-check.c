@@ -955,10 +955,11 @@ static void ingame_rows(void)
 
 	u.earned = 12; u.total = 40; u.players = 2; u.players_off = 0;   /* RikuGame */
 	u.quick = "Next Slot";   /* RikuGame */
+	u.disc = NULL;           /* RikuGame: one disc, no Disc row */
 	n = gm_rows(&u, rows, &b);
 
 	printf("in-game menu, a game with a set:\n");
-	ck(n == GM_ROWS && n == 10, "ten rows: every picture setting is one level down");   /* RikuGame: ten */
+	ck(n == GM_ROWS - 1 && n == 10, "ten rows: every picture setting is one level down");   /* RikuGame: ten, no Disc */
 	/* RikuGame: Quick Save, under Load State */
 	ck(GM_QUICK == GM_LOAD + 1 && !strcmp(rows[GM_QUICK].label, "Quick Save")
 	   && !strcmp(val(&rows[GM_QUICK]), "Next Slot") && rows[GM_QUICK].live,
@@ -978,7 +979,20 @@ static void ingame_rows(void)
 	ck(!strcmp(rows[GM_RESET].label, "Reset Game") && !strcmp(rows[GM_QUIT].label, "Quit Game"),
 	   "and the game's two ends are named");
 	k = reachable(rows, n, got, GM_ROWS);
-	ck(k == GM_ROWS, "every row is a stop");
+	ck(k == n, "every row is a stop");   /* RikuGame: n, Disc being out */
+	/* RikuGame: a game on several discs gets Disc under Quick Save, the rows
+	 * after it one place down, each position mapped to its row */
+	u.disc = "2 of 4";
+	k = gm_rows(&u, rows, &b);
+	ck(k == GM_ROWS && !strcmp(rows[GM_QUICK + 1].label, "Disc") && !strcmp(val(&rows[GM_QUICK + 1]), "2 of 4")
+	   && b.row[GM_QUICK + 1] == GM_DISC && b.row[GM_QUICK + 2] == GM_DISPLAY
+	   && !strcmp(rows[GM_QUICK + 2].label, "Display") && b.row[k - 1] == GM_QUIT,
+	   "Disc sits under Quick Save for a game on several discs");
+	u.disc = NULL;
+	k = gm_rows(&u, rows, &b);
+	for (n = 0; n < k && b.row[n] == (gm_row)n; n++) { }
+	ck(n == k, "with one disc every position is its own row");
+	n = gm_rows(&u, rows, &b);
 
 	u.earned = 0; u.total = 0; u.players = 2; u.players_off = 0;
 	n = gm_rows(&u, rows, &b);
@@ -986,7 +1000,7 @@ static void ingame_rows(void)
 	ck(!strcmp(val(&rows[GM_CHEEVOS]), "none"), "Achievements says none");
 	ck(!rows[GM_CHEEVOS].live, "and does nothing");
 	k = reachable(rows, n, got, GM_ROWS);
-	ck(k == GM_ROWS - 1, "so the cursor steps over it");
+	ck(k == n - 1, "so the cursor steps over it");   /* RikuGame: n, Disc being out */
 	ck(!holds(got, k, GM_CHEEVOS), "and never rests on it");
 	ck(holds(got, k, GM_QUIT) && holds(got, k, GM_CONTINUE),
 	   "the rows either side of it still work");
@@ -1003,7 +1017,7 @@ static void ingame_rows(void)
 	printf("in-game menu, no controller outside:\n");
 	ck(!strcmp(val(&rows[GM_PADS]), "Built-in  >") && rows[GM_PADS].live,
 	   "Controllers says Built-in and opens, as the shelf's page does");
-	ck(reachable(rows, n, got, GM_ROWS) == GM_ROWS, "every row is a stop");
+	ck(reachable(rows, n, got, GM_ROWS) == n, "every row is a stop");   /* RikuGame: n, Disc being out */
 }
 
 /* The save slots, and the one constant that survived a rename by being written

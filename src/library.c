@@ -177,6 +177,10 @@ static void note_skip(game_list *out, const char *name)
 	out->skipped++;
 }
 
+/* RikuGame: src/rikugame_discs.h; weak, so the checks link without it */
+void rg_discs_prepare(const char *roms_root, const char *folder, const char *exts) __attribute__((weak));
+bool rg_discs_listed(const char *dir, const char *name) __attribute__((weak));
+
 bool lib_scan(const char *roms_root, const char *folder, const char *exts,
               game_list *out)
 {
@@ -189,6 +193,8 @@ bool lib_scan(const char *roms_root, const char *folder, const char *exts,
 	lib_free(out);
 	out->scanned = true;
 	out->skipped = 0;
+	/* RikuGame: playlists for games on several discs (src/rikugame_discs.h) */
+	if (rg_discs_prepare) rg_discs_prepare(roms_root, folder, exts);
 	snprintf(dirpath, sizeof dirpath, "%s/%s", roms_root, folder);
 	d = opendir(dirpath);
 	if (!d) return false;
@@ -207,6 +213,9 @@ bool lib_scan(const char *roms_root, const char *folder, const char *exts,
 			continue;
 		}
 		if (!is_file(full, e)) continue;
+		/* RikuGame: a disc a playlist lists is the playlist's */
+		if (rg_discs_listed && ext_allowed("m3u", exts) && rg_discs_listed(dirpath, e->d_name))
+			continue;
 		if (n == cap) {
 			/* Grow cap only once the memory is actually there. Doubling it
 			 * first and then bailing would leave the second pass believing

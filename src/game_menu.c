@@ -1,6 +1,7 @@
 /* The game info screen's rows. See src/game_menu.h. */
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>   /* RikuGame: memcpy */
 
 #include "game_menu.h"
 
@@ -91,9 +92,15 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	static const char *label[GM_ROWS] = {
 		/* RikuGame */
 		"Continue", "Save State", "Load State", "Quick Save", "Display", "Controllers",
-		"Achievements", "Info", "Reset Game", "Quit Game"
+		"Achievements", "Info", "Reset Game", "Quit Game", "Disc"
 	};
-	int i;
+	/* RikuGame: the order shown, Disc under Quick Save */
+	static const gm_row order[GM_ROWS] = {
+		GM_CONTINUE, GM_SAVE, GM_LOAD, GM_QUICK, GM_DISC, GM_DISPLAY, GM_PADS,
+		GM_CHEEVOS, GM_INFO, GM_RESET, GM_QUIT
+	};
+	menu_row all[GM_ROWS];
+	int i, n = 0;
 
 	for (i = 0; i < GM_ROWS; i++) out[i] = (menu_row){ label[i], NULL, true };
 	out[GM_DISPLAY].value = ">";
@@ -123,5 +130,13 @@ int gm_rows(const gm_ui *u, menu_row *out, gm_bufs *b)
 	}
 	out[GM_PADS].value = b->pads;
 	out[GM_QUICK].value = u->quick;   /* RikuGame */
-	return GM_ROWS;
+	/* RikuGame: Disc for a game on several discs, the rows in their order */
+	out[GM_DISC].value = u->disc;
+	memcpy(all, out, sizeof all);
+	for (i = 0; i < GM_ROWS; i++) {
+		if (order[i] == GM_DISC && !u->disc) continue;
+		out[n] = all[order[i]];
+		b->row[n++] = order[i];
+	}
+	return n;
 }

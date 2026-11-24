@@ -314,6 +314,36 @@ arcade set by the MD5 of its file name.
 
 - **Hooks:** `src/rahash.c`; `tools/rahash-check.py`, `tools/ra-check.py`.
 
+### Games on several discs
+
+A shelf that takes `.m3u` gets a playlist for every game whose discs sit
+loose as "<name> (Disc N)", two discs or more, at its top level or in a
+game's own folder: "<name>.m3u", the best image a disc (a .chd before a
+.cue), written once, never over one there and never for discs a playlist
+already lists. The first time, the lowest disc's battery save
+(`Saves/<disc>.srm`) and cover are copied to the playlist's name, as the
+core names a save after the file it loads. A disc a playlist lists, and
+every "(Disc N)" of a game with "<name>.m3u", is not a game of its own, on
+the shelf and in box art runs. In a game the in-game menu's Disc row (under
+Quick Save, only for a game on several discs) shows "2 of 4": Left and Right
+choose, A puts the chosen disc in, A on the disc in chooses the next. The
+disc last in is kept a game (`rgdisc.<tag><TAB><file>` in library.db) and
+the game starts on it next time. The TurboGrafx-CD and Sega CD shelves take
+`.m3u` as the PlayStation's and the Saturn's do.
+
+- **Ours:** `src/rikugame_discs.[ch]`; `sd/arcs/systems.cfg`'s extensions.
+- **Hooks:** `rg_discs_prepare` before a shelf is read and `rg_discs_listed`
+  in its first pass, in `src/library.c` (both weak); `rg_discs_listed` in
+  `src/artscrape.c`'s `read_roms` (weak); `DISCS` to `plat_resident_on_quick`
+  in `src/resident.c`; `rg_discs_line` in `on_hotkey_line`, `rg_discs_label`
+  in `gm_build` and the Disc row's keys in `gm_key` (`src/main.c`);
+  `GM_DISC` and the rows' order (`gm_bufs.row`) in `src/game_menu.[ch]`;
+  `rg_discs_starting` in `plat_game_starting` (`src/device/arcs.c`).
+- **Checks:** `make check-discs` (`tools/rikugame-discs-check.c`: names, the
+  playlists written and not, saves and covers, the shelf, the disc kept and
+  sent, the Disc row); `make check-menus` (the row under Quick Save, and
+  every position its row).
+
 ### Play Activity and Performance
 
 Over The Hare (and Down To The Wire, the same page) has two tabs beside
