@@ -66,6 +66,7 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 | `picodrive_libretro.so` | 32X | **Non-commercial** | https://github.com/libretro/picodrive at 1890c29 |
 | `mednafen_supergrafx_libretro.so` | TurboGrafx-16 and CD, SuperGrafx | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-supergrafx-libretro at 9c11dcd, **modified**: built by RikuGame with `patches/mednafen_supergrafx`, by `mk/build-supergrafx.sh` |
 | `mednafen_ngp_libretro.so` | Neo Geo Pocket and Color | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-ngp-libretro, as above |
+| `yabanjin_libretro.so` | Saturn | GPL-2.0-or-later | https://github.com/PitiBatou/yabanjin at v0.5.0 (048a1dc1), RikuGame's own core, built with PGO and LTO as its `YABANJIN.md` says (Building for the ARC-S), on the profile from v0.5.0's training run |
 | `pcsx_rearmed_libretro.so` | PlayStation | GPL-2.0 | https://github.com/libretro/pcsx_rearmed at 7b0e8f8, **modified**: built by RikuGame with `patches/pcsx_rearmed`, by `mk/build-pcsx_rearmed.sh` |
 | `fbneo_libretro.so` | Arcade | **Non-commercial** | https://github.com/libretro/FBNeo at 384609f |
 

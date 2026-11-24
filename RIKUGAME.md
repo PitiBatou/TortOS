@@ -438,6 +438,7 @@ only a short archive, so these hashes record what ships.
 | `2c980415ccf66ba47526a1be5c9b6ba19786f1753532f2ecdc49198ecf0ca179` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh`, with `patches/mednafen_supergrafx/` |
 | `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
+| `b7b70689ba08e3565400b8b1b37e78c5afe187202f23eb0a678ec464a57ec495` | yabanjin | RikuGame's own, v0.5.0 (048a1dc1) of github.com/PitiBatou/yabanjin, PGO+LTO on the profile from v0.5.0's training run |
 
 ## Markers
 

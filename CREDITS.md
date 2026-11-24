@@ -149,6 +149,11 @@ The libretro cores, and their authors as their projects credit them:
   with a small RikuGame patch. **PCSX ReARMed**
   (https://github.com/libretro/pcsx_rearmed): notaz and Exophase, from
   PCSX-Reloaded and the PCSX and PCSX-df teams before it.
+  **Yabanjin** (https://github.com/PitiBatou/yabanjin), RikuGame's Saturn
+  core: Yabause, by Guillaume Duhamel, Theo Berkau and the Yabause team, by
+  way of its libretro port and ProRapSuperstarOriginalMaster's Yabadabadoo,
+  with elderica's ARM64 SH-2 recompiler backend from Ari64's recompiler; its
+  `YABANJIN.md` lists each one's part.
   **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn and FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
   from its arcade dat file at the same commit.
