@@ -66,9 +66,9 @@ function turn(h, deg) {
 	const [r1, g1, b1] = hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x] : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x];
 	return '#' + [r1, g1, b1].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
 }
-function distinctCols(S) {
+function distinctCols(S, more) {
 	const time = {}; S.forEach(s => time[s.tag] = (time[s.tag] || 0) + s.secs);
-	const tags = Object.keys(time).sort((a, b) => time[b] - time[a]);
+	const tags = [...new Set([...Object.keys(time).sort((a, b) => time[b] - time[a]), ...(more || [])])];
 	const taken = [], far = c => taken.every(o => { const a = rgb(c), b = rgb(o); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 70; });
 	P.cols = {};
 	tags.forEach(t => { const base = (P.sys[t] || [0, '#8c8c8c'])[1]; let c = base; for (let k = 1; k < 12 && !far(c); k++) c = turn(base, 30 * k * (k % 2 ? 1 : -1)); P.cols[t] = c; taken.push(c); });
@@ -126,7 +126,8 @@ function renderPlay() {
 	chips(q('[data-range]'), RANGES, range, k => { range = k; renderPlay(); });
 	chips(q('[data-sort]'), [['time', 'Time played'], ['sessions', 'Sessions'], ['recent', 'Recent']], sortBy, k => { sortBy = k; renderPlay(); });
 	const S = inRange(), total = S.reduce((a, s) => a + s.secs, 0), today = dayKey(P.now);
-	distinctCols(S);
+	/* The shelves in the time charts first, then those in the RetroAchievements panels */
+	distinctCols(S, Object.entries(P.games).filter(([, g]) => g.set && g.set.ach.some(a => a.e)).map(([k]) => k.split('\t')[0]));
 	const games = new Map();
 	S.forEach(s => { const k = s.tag + '\t' + s.stem; const g = games.get(k) || { tag: s.tag, stem: s.stem, title: s.title, secs: 0, n: 0, first: s.start, last: s.start, days: new Set(), list: [] }; g.secs += s.secs; g.n++; g.first = Math.min(g.first, s.start); g.last = Math.max(g.last, s.start); g.days.add(dayKey(s.start)); g.list.push(s); games.set(k, g); });
 	const days = new Set(S.map(s => dayKey(s.start)));
