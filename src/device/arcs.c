@@ -927,7 +927,7 @@ void plat_game_starting(const char *tag, const char *core, const char *rom)
 	uint32_t crc;
 	FILE *f;
 
-	governor_set(!strcmp(tag, "SAT"));
+	governor_set(!strcmp(tag, "SAT") || !strcmp(tag, "STV"));
 	{
 		const char *base = strrchr(rom, '/');
 		int n;
@@ -1226,6 +1226,7 @@ static const char *overlays_folder(const char *tag, int out)
 	static char own[96];
 	size_t i;
 
+	if (!strcmp(tag, "STV")) tag = "ARC";   /* ST-V shows the Arcade shelf's overlays */
 	snprintf(own, sizeof own, "%s%s/%s", OVERLAYS_DIR, out ? "/HDMI" : "", tag);
 	if (access(own, F_OK) == 0) return tag;
 	for (i = 0; i < sizeof share / sizeof share[0]; i++)

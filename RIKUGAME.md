@@ -231,7 +231,7 @@ option changed between games no longer writes through a NULL pointer
 
 ### CPU governor for the Saturn
 
-performance while a Saturn game runs; ondemand, as plastron's S01governor
+performance while a Saturn or ST-V game runs (both on Yabanjin); ondemand, as plastron's S01governor
 sets it, once the game ends (after a crash too) and for every other system.
 
 - **Ours:** `governor_set`, `plat_game_ended` and the call in
