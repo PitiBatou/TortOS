@@ -163,7 +163,7 @@ The libretro cores, and their authors as their projects credit them:
   v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/):
   every logo on the Console Logos card sets (JP, EU, US), `res/cards/logos-*`,
   made by the workspace's `shelf-art/cards/genlogocards.py`. The logos are their owners' trademarks.
-  The ST-V card's mark is Sega's, from a file Bap supplied (its source not recorded).
+  The ST-V card's mark comes from the same pack.
 - **Turan Kent**, "Modern Web" icons (Apache 2.0): the star and the music note
   on the Console Logos sets' Favorites and Muse cards, Muse's recoloured.
 - **NextUI** (https://github.com/LoveRetro/NextUI): the `map.txt` form for a
