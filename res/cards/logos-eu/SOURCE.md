@@ -12,6 +12,10 @@ accent as a short rule under it. Made by the workspace's `shelf-art/cards/genlog
 The logos are the trademarks of their owners and appear here to identify each
 platform. The pack itself is not in this repository.
 
+ST-V: Sega's ST-V mark (SEGA over ST-V), not in the pack: a file Bap supplied,
+kept as the workspace's `shelf-art/SEGA ST-V.png`; its original source is not
+recorded. The same card in every set.
+
 Favorites and Muse: Turan Kent's "Modern Web" icons (star, 120554; music note,
 120542; https://icon-icons.com/icon/star-favourite-bookmark/120554 and
 https://icon-icons.com/icon/music-note-musical/120542), Apache License 2.0,

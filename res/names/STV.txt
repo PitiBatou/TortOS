@@ -1,0 +1,49 @@
+# ST-V set names, from Mednafen 1.32.1's game table (ss/db.cpp) as Yabanjin's stv_db.h
+# carries it; the workspace's workbench/names/stv-names.py.
+# One per line: the set's file, a tab, its name; a leading dot hides it.
+# A map.txt beside the games, in the same form, wins over this file.
+astrass.zip	Astra SuperStars (not working)
+bakubaku.zip	Baku Baku Animal
+batmanfr.zip	Batman Forever (not working)
+colmns97.zip	Columns '97
+cotton2.zip	Cotton 2
+cottonbm.zip	Cotton Boomerang
+critcrsh.zip	Critter Crusher
+danchih.zip	Danchi de Hanafuda
+danchiq.zip	Danchi de Quiz
+decathlt.zip	Decathlete (V1.001) (not working)
+diehard.zip	Die Hard Arcade
+ejihon.zip	Ejihon Tantei Jimusyo
+ffreveng.zip	Final Fight Revenge
+fhboxers.zip	Funky Head Boxers
+findlove.zip	Find Love
+gaxeduel.zip	Golden Axe: The Duel
+grdforce.zip	Guardian Force
+groovef.zip	Groove on Fight: Gouketsuji Ichizoku 3
+hanagumi.zip	Sakura Taisen: Hanagumi Taisen Columns
+introdon.zip	Karaoke Quiz Intro Don Don!
+kiwames.zip	Pro Mahjong Kiwame S (not working)
+maruchan.zip	Maru-Chan de Goo!
+mausuke.zip	Mausuke no Ojama the World
+micrombc.zip	Microman Battle Charge (not working)
+myfairld.zip	Virtual Mahjong 2: My Fair Lady (not working)
+othellos.zip	Othello Shiyouyo
+patocar.zip	Hashire Patrol Car (not working)
+pblbeach.zip	Pebble Beach: The Great Shot
+prikura.zip	Purikura Daisakusen
+puyosun.zip	Puyo Puyo Sun
+rsgun.zip	Radiant Silvergun
+sandor.zip	Puzzle & Action: Sando-R
+sanjeon.zip	DaeJeon! SanJeon SuJeon
+seabass.zip	Sea Bass Fishing
+shanhigw.zip	Shanghai: The Great Wall
+shienryu.zip	Shienryu
+skychal.zip	Sky Challenger (not working)
+sokyugrt.zip	Soukyu Gurentai
+sss.zip	Steep Slope Sliders (not working)
+supgoal.zip	Nerae Super Goal (not working)
+thunt.zip	Puzzle & Action: Treasure Hunt
+thuntk.zip	Puzzle & Action: BoMulEul Chajara
+vmahjong.zip	Virtual Mahjong (not working)
+winterht.zip	Winter Heat
+znpwfv.zip	Zen Nippon Pro-Wrestling Featuring Virtua

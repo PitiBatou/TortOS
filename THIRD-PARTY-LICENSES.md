@@ -75,7 +75,8 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 Patrick's platform logos (v2.1, Light - Color;
 https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/).
 The pack states no license; they are shipped with credit to him. The logos are
-the trademarks of their owners, shown to identify each platform. Each set's
+the trademarks of their owners, shown to identify each platform; the ST-V card's
+mark, Sega's, is not from the pack but a file Bap supplied. Each set's
 `SOURCE.md` says how its cards were made. Their Favorites and Muse cards carry
 Turan Kent's "Modern Web" icons (https://icon-icons.com/icon/star-favourite-bookmark/120554,
 https://icon-icons.com/icon/music-note-musical/120542), Apache License 2.0, full
