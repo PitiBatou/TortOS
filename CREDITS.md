@@ -153,7 +153,8 @@ The libretro cores, and their authors as their projects credit them:
   core: Yabause, by Guillaume Duhamel, Theo Berkau and the Yabause team, by
   way of its libretro port and ProRapSuperstarOriginalMaster's Yabadabadoo,
   with elderica's ARM64 SH-2 recompiler backend from Ari64's recompiler; its
-  `YABANJIN.md` lists each one's part.
+  `YABANJIN.md` lists each one's part. Its ST-V port, which the ST-V shelf
+  runs, is modelled on Mednafen 1.32.1's (the Mednafen Team).
   **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn and FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
   from its arcade dat file at the same commit.

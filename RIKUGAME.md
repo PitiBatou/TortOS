@@ -439,6 +439,7 @@ only a short archive, so these hashes record what ships.
 | `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 | `b162a07616564271d48eab54e07d050c0ae20f466f65059b0515607f696c893d` | yabanjin | RikuGame's own, v0.5.1 (dd4475c3) of github.com/PitiBatou/yabanjin, PGO+LTO on the profile from its code's training run (49c20079, before the version and core options commits) |
+| `b91c4dcc72a06bffeacad08c21829bfda11680c6b7003d68b797b9eb45bf815f` | yabanjin_stv | RikuGame's own, `experimental` 767b9d30 of github.com/PitiBatou/yabanjin (0.5.1 with its ST-V port), PGO+LTO on 0.5.1's profile |
 
 ## Markers
 

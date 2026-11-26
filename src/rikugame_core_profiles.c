@@ -41,6 +41,8 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:none,z:none" },
 	/* Saturn as labelled: A B C, X Y Z; L1 and R1 its L and R, as L2 and R2 */
 	{ "SAT",  "yabanjin",          "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
+	/* ST-V: Yabanjin with the cabinet's switches where the Saturn pad has its buttons */
+	{ "STV",  "yabanjin_stv",      "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
 	/* Arcade: its button columns, by position */
 	{ "ARC",  "fbneo",             "a:b,b:a,c:r1,x:y,y:x,z:l1" },
 };
