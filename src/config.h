@@ -4,7 +4,7 @@
 
 #include <stdbool.h>
 
-#define CFG_MAX_SYSTEMS 24   /* RikuGame: eighteen on the ARC-S, plus Favorites and Muse */
+#define CFG_MAX_SYSTEMS 24   /* RikuGame: nineteen on the ARC-S, plus Favorites and Muse */
 #define CFG_STR 256
 
 typedef struct {

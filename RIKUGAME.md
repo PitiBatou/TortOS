@@ -16,16 +16,16 @@ choice.
 - **Our own design:** `src/rikugame_*.c`, wholly ours, each reached from
   upstream's code through a small hook.
 - **Upstream's files:** every change carries a `RikuGame` marker. Optional
-  hooks in `src/platform.h` have weak defaults in `src/platform.c` that leave
-  the Brick and the Pixel 2 as they are.
+  hooks have weak defaults, most in `src/platform.c`, that leave the Brick
+  and the Pixel 2 as they are.
 
 Upstream comes in by merge. Where our design differs from Eric's, it lives in
 our own files; his screens are never rewritten in place.
 
-## Our own design
+Each feature below says what it does, then its files: **Ours** (wholly ours),
+**Hooks** (where upstream's files are touched) and **Checks**.
 
-Each entry: what it does, the files that are ours, then the hooks in
-upstream's files.
+## Our own design
 
 ### The TortOS menu
 
@@ -59,6 +59,7 @@ Favorites' and Muse's menus are upstream's.
 - **Hooks:** `sys_menu_system_rows` and `sys_menu_build` (`src/sys_menu.c`);
   in `src/main.c`, `sysmenu_key`, `menu_shelf_width`, and `display_screen`'s
   shelf mode (`g_ds_live`: no SETDISPLAY, SETOPT or rect wait).
+- **Checks:** `make check-menus` (the rows).
 
 ### The in-game menu
 
@@ -68,11 +69,31 @@ Resolution. Info shows the core, TortOS's version, the build date, memory
 and battery. The menu draws the game's screen behind itself, overlay and
 shader included.
 
+- **Ours:** none.
 - **Hooks:** `src/game_menu.[ch]`; `display_screen`, `info_screen`,
   `gm_build`, `gm_cycle_look` and `draw_paused_frame` (`src/main.c`);
   `plat_pause_screen`, `plat_pause_sides`, `plat_core_named`, `plat_looks`,
   `plat_look_default`, `plat_dmode_hidden`, `plat_overlay_*`,
   `plat_hdmi_mode_*` (`src/platform.h`).
+- **Checks:** `make check-menus` (the rows and their order).
+
+### Overlays
+
+The Display screen's Overlay row lists the PNGs in `Overlays/<TAG>` on the
+panel and in `Overlays/HDMI/<TAG>` on HDMI, a choice kept for each. A shelf
+without a folder of its own takes its console's: the Famicom Disk System the
+NES's, the TurboGrafx-CD the TurboGrafx-16's, the Sega CD, 32X,
+PlayStation, Saturn and Arcade the Mega Drive's, and the ST-V the Arcade's.
+On the panel an overlay is on until chosen otherwise (the first by name that
+is not Int., Glow or Dark Grey); on HDMI, none until chosen. diatom is told
+the game's rect in `/tmp/arcs-bezel` and `/tmp/arcs-bezel-hdmi`.
+
+- **Ours:** `overlays_folder` and the overlay lists (`src/device/arcs.c`);
+  `BEZEL_FILE` and `BEZEL_HDMI_FILE` (`src/device/arcs_shared.h`).
+- **Hooks:** `plat_overlay_label`, `plat_overlay_widest`,
+  `plat_overlay_step` and `plat_overlay_apply` (`src/platform.h`), and the
+  Overlay row in `display_screen` (`src/main.c`).
+- **Checks:** none.
 
 ### Core options in Display
 
@@ -118,17 +139,20 @@ without the menu (`/tmp/arcs-settings-output`).
   `display_save`, `gm_cycle_look`, `opt_current`, `opt_step`,
   `screen_moved`, `output_resend` and `output_resume`; the launch list's
   per-output options in `coreopt_add` (`src/platform.c`).
+- **Checks:** `make check-profiles` (the HDMI defaults' rows).
 
 ### Game names
 
 Arcade games are named from FinalBurn Neo's dat (`res/names/ARC.txt`, made by
-the workspace's `workbench/names/arcade-names.py`), brackets kept. A NextUI
-`map.txt` in any Roms folder wins line by line, and a leading dot hides a
-file. A named game sorts by its name. The generated card sets a name's
-bracketed part smaller, under the rule. Box art is looked up by the listed
-name, in a Box Art run and on Down To The Wire's page.
+the workspace's `workbench/names/arcade-names.py`), and ST-V games from
+Mednafen 1.32.1's game table, as Yabanjin's ST-V port carries it
+(`res/names/STV.txt`, made by `workbench/names/stv-names.py`); brackets are
+kept. A NextUI `map.txt` in any Roms folder wins line by line, and a leading
+dot hides a file. A named game sorts by its name. The generated card sets a
+name's bracketed part smaller, under the rule. Box art is looked up by the
+listed name, in a Box Art run and on Down To The Wire's page.
 
-- **Ours:** `src/rikugame_names.[ch]`.
+- **Ours:** `src/rikugame_names.[ch]`; `res/names/`.
 - **Hooks:** `scan_all` (`src/main.c`); `lib_scan` and `game_cmp`
   (`src/library.c`); `sort_by_name` (`src/sort.h`); the card's fonts and
   `draw_wrapped_n` (`src/ui.c`); `want()`, the per-shelf lists, `REGION_WORD`
@@ -146,7 +170,9 @@ Favorites and Muse cards from Turan Kent's icons.
 - **Ours:** `src/rikugame_cards.h`; `res/cards/logos-*`, made by the
   workspace's `shelf-art/cards/genlogocards.py`.
 - **Hooks:** `CARD_SETS` and the default (`src/cards.h`); the payload's cards
-  (`mk/payload.sh`); the card-set checks in `tools/menu-check.c`.
+  (`mk/payload.sh`).
+- **Checks:** the card-set checks in `tools/menu-check.c` (`make
+  check-menus`).
 
 ### External controllers
 
@@ -159,11 +185,11 @@ list. The reconnect loop dials headsets, never a pad. A pad switched off at
 the shelf opens no menu, and the shelf says whose went, in red.
 
 - **Ours:** `src/device/arcs_pads.h` and `arcs_pads_rules.h`, the same files
-  as diatom's `port/` copies.
+  as diatom's `port/` copies; `res/controllers/`.
 - **Hooks:** `SDL_GAMECONTROLLERCONFIG_FILE` and the reconnect loop's HID
   skip (`sd/arcs/launch.sh`); `res/controllers` in `mk/payload.sh`;
   `bt_scan`'s `bredr` (`src/bt.c`); `plat_pad_gone_note` (`src/platform.h`).
-- **Checks:** `make check-pads` (the copies match), `make check-padrules`
+- **Checks:** `make check-pads` (the copies match); `make check-padrules`
   in diatom.
 
 ### Local multiplayer
@@ -186,7 +212,7 @@ With no external pad, Controllers opens on the built-in controls alone
   `menu_draw_ex` (`src/main.c`); `plat_players*`, `plat_pad_pressed`,
   `plat_pads_connected`, `plat_pads_unjoined`, `plat_pads_first`
   (`src/platform.h`).
-- **Checks:** `make check-controllers`; the menu checks.
+- **Checks:** `make check-controllers`; `make check-menus`.
 
 ### 4-player adapters
 
@@ -209,11 +235,14 @@ GX's adapters are libretro port devices; they are sent as made-up options,
 `set_controller_port_device`.
 
 - **Ours:** the adapter table in `src/rikugame_core_profiles.c`; the lists
-  in `res/multitap/`, made by the workspace's `workbench/multitap`.
+  in `res/multitap/`, made by the workspace's `workbench/multitap`, and read
+  in `src/device/arcs.c`.
 - **Hooks:** `plat_pad_options` and `plat_game_starting` (`src/platform.h`);
   `opt_current`, `opt_step`, `controllers_screen`'s shelf mode and `launch`
   (`src/main.c`); `RG_SM_PADS` and `sys_ui`'s `rg_pads` (`src/sys_menu.[ch]`);
   `res/multitap` in `mk/payload.sh`.
+- **Checks:** `make check-profiles` (the adapter table);
+  `make check-controllers` (the rows).
 
 ### 6-button pad
 
@@ -224,22 +253,26 @@ With it on, the ARC's A B C are III II I and X Y Z are IV V VI.
 
 Beetle SuperGrafx carries two patches for it (`patches/mednafen_supergrafx/`):
 a loaded state keeps the chosen pad (`0002`), and a multitap or soft-reset
-option changed between games no longer writes through a NULL pointer
-(`0003`).
+option changed between games doesn't write through a NULL pointer (`0003`).
 
-- **Ours:** the row, its Auto and the map in `src/rikugame_core_profiles.c`.
+- **Ours:** the row, its Auto and the map in `src/rikugame_core_profiles.c`;
+  `res/pad6/`, read in `src/device/arcs.c`; the patches.
 - **Hooks:** `plat_game_starting`, `plat_output_coreopts` and
-  `plat_input_map` (`src/device/arcs.c`); `res/pad6` in `mk/payload.sh`.
+  `plat_input_map` (`src/platform.h`, given by `src/device/arcs.c`);
+  `res/pad6` in `mk/payload.sh`.
+- **Checks:** `make check-profiles`.
 
-### CPU governor for the Saturn
+### CPU governor for the Saturn and the ST-V
 
-performance while a Saturn or ST-V game runs (both on Yabanjin); ondemand, as plastron's S01governor
-sets it, once the game ends (after a crash too) and for every other system.
+performance while a Saturn or ST-V game runs (both on Yabanjin); ondemand, as
+plastron's S01governor sets it, once the game ends (after a crash too) and for
+every other system.
 
 - **Ours:** `governor_set`, `plat_game_ended` and the call in
   `plat_game_starting` (`src/device/arcs.c`).
 - **Hooks:** `plat_game_ended` (`src/platform.[ch]`, called in `src/main.c`
   after `playing_clear`).
+- **Checks:** none.
 
 ### Hotkeys and quick saves
 
@@ -271,16 +304,17 @@ names Select's hotkeys and MENU with the d-pad on the ARC-S.
 Diatom's ARC-S port draws the overlay; TortOS keeps its level (Off, FPS,
 Graph, Full) and whether games are recorded, on the device, and passes them
 with the game's name in `/tmp/arcs-perf` (`PERF_FILE`) before each game and
-on every change. The in-game Info page has Performance and Record rows; MENU+Up
-and MENU+Down step the level during a game, with a notice.
+on every change. The in-game Info page has Performance and Record rows;
+MENU+Up and MENU+Down step the level during a game, with a notice.
 
-- **Ours:** `src/rikugame_perf.[ch]`; the overlay's face, `res/fonts/FiraSans-Regular.ttf`
-  with `res/fonts/FiraSans-OFL.txt`, copied beside `menu.ttf` by `mk/payload.sh`.
+- **Ours:** `src/rikugame_perf.[ch]`; the overlay's face,
+  `res/fonts/FiraSans-Regular.ttf` with `res/fonts/FiraSans-OFL.txt`, copied
+  beside `menu.ttf` by `mk/payload.sh`; `PERF_FILE` in
+  `src/device/arcs_shared.h`; MENU+d-pad on the ARC-S's Controls page
+  (`src/rikugame_controls.c`).
 - **Hooks:** `plat_perf` and `plat_perf_changed` (`src/platform.[ch]`, weak;
   `src/device/arcs.c`, which writes the file in `plat_game_starting` too);
-  `PERF_FILE` in `src/device/arcs_shared.h`; `on_hotkey_line` and the Info
-  page's two rows in `src/main.c`; MENU+d-pad on the ARC-S's Controls page
-  (`src/rikugame_controls.c`).
+  `on_hotkey_line` and the Info page's two rows in `src/main.c`.
 - **Checks:** `make check-controls` (the page), `check-pads` (the shared file).
 
 ### Replays
@@ -299,12 +333,12 @@ Performance page marks a replay's recording and says how its pictures
 compared with the recording's.
 
 - **Ours:** `src/rikugame_replay.[ch]` (the request, the head's fields);
-  `replay_launch` in `src/main.c`; `tools/rikugame-replay-check.c`.
+  `REPLAY_REQUEST_FILE` in `src/device/arcs_shared.h`;
+  `tools/rikugame-replay-check.c`.
 - **Hooks:** `plat_replay_request` (`src/platform.[ch]`, weak;
-  `src/device/arcs.c`) and the request taken in the shelf's loop
-  (`src/main.c`); `plat_resident_replay` and `replay=` on `RUN`
-  (`src/resident.c`, `src/platform.h`); `REPLAY_REQUEST_FILE` in
-  `src/device/arcs_shared.h`; `replay_of` in `summary_json`
+  `src/device/arcs.c`); `replay_launch` and the request taken in the shelf's
+  loop (`src/main.c`); `plat_resident_replay` and `replay=` on `RUN`
+  (`src/resident.c`, `src/platform.h`); `replay_of` in `summary_json`
   (`src/rikugame_web.c`) and the page's script (`res/web/rikugame.js`).
 - **Checks:** `make check-replay` (a request taken once, the head read, a
   missing, foreign or short recording and a core that is a path refused);
@@ -320,18 +354,18 @@ page has a Disc Access row (On by default), one setting for all those
 shelves; TortOS passes the mark to show, or none, in `/tmp/arcs-disc`
 (`DISC_FILE`) before each game and on a change. Each core reports data reads
 by our patch, built by its script: Beetle SuperGrafx
-(`patches/mednafen_supergrafx/0004`, the TurboGrafx-16 and -CD shelves),
-Nestopia (`patches/nestopia`, with the disk and side on LED 2), Genesis Plus
-GX (`patches/genesis_plus_gx`, the Sega CD) and PCSX ReARMed
-(`patches/pcsx_rearmed`, the PlayStation); Yabanjin reports its own (the
-Saturn).
+(`patches/mednafen_supergrafx/0004-report-cd-reads-on-led-1.patch`, the
+TurboGrafx-16 and -CD shelves), Nestopia (`patches/nestopia`, with the disk
+and side on LED 2), Genesis Plus GX (`patches/genesis_plus_gx`, the Sega
+CD) and PCSX ReARMed (`patches/pcsx_rearmed`, the PlayStation); Yabanjin
+reports its own (the Saturn).
 
 - **Ours:** the cores that report it, `rg_core_disc_mark` in
-  `src/rikugame_core_profiles.c`.
+  `src/rikugame_core_profiles.c`; `DISC_FILE` in
+  `src/device/arcs_shared.h`; the patches.
 - **Hooks:** `plat_disc_mark`, `plat_disc_access` and `plat_disc_access_set`
   (`src/platform.[ch]`, weak; `src/device/arcs.c`, which writes the file in
-  `plat_game_starting`, now given the core); `DISC_FILE` in
-  `src/device/arcs_shared.h`; the Display page's `DS_DISC` row in
+  `plat_game_starting`, given the core); the Display page's `DS_DISC` row in
   `src/main.c`.
 - **Checks:** `make check-profiles` (the shelves that have it, none on the
   NES or Genesis shelves whose cores are the same).
@@ -341,7 +375,11 @@ Saturn).
 Hashed by rcheevos' rules: an FDS image without its 16-byte fwNES header, an
 arcade set by the MD5 of its file name.
 
-- **Hooks:** `src/rahash.c`; `tools/rahash-check.py`, `tools/ra-check.py`.
+- **Ours:** none.
+- **Hooks:** the FDS and ARC rules in `src/rahash.c` and, for the host
+  tools, `tools/ra-check.py`.
+- **Checks:** `make check-rahash` (`tools/rahash-check.py`: an FDS header
+  skipped, an arcade set hashed by its name).
 
 ### Games on several discs
 
@@ -384,8 +422,8 @@ Performance: the overlay's recordings in `.userdata/arcs/perf` by day, a
 verdict each, charts and notes for one, and its CSVs to download. The page
 draws everything; the device answers `/api/rg/` with rows, behind the PIN.
 Games are named as the shelf names them (`res/names/<TAG>.txt`, then the
-folder's `map.txt`); a session of a shelf no longer in `systems.cfg` still
-counts.
+folder's `map.txt`); a session of a shelf that `systems.cfg` doesn't list
+still counts.
 
 - **Ours:** `src/rikugame_web.[ch]` (the routes, the unlock times as
   `rgchv.<game>.<id>` rows in library.db), `res/web/rikugame.js`,
@@ -400,14 +438,43 @@ counts.
   behind the PIN, the JSON, the names, art and recordings served from their
   own folders only).
 
+### USB DAC
+
+A USB sound card is the DAC when it is the first from card 2 up with a
+playback device that isn't a connected pad's (a pad's vendor and product
+from SDL's GUID): a DualShock 4 by cable is a sound card too. A card counts
+2 s after it appears, once the pads have been looked for, and only card 2 is
+routed (plastron's `pcm.usb`). The DAC is a fourth output, `usb`, with its
+own level and software volume.
+
+- **Ours:** `src/device/arcs_dac.h` (`arcs_dac_pick`), used by
+  `dac_card` in `src/device/arcs.c`.
+- **Hooks:** none.
+- **Checks:** `make check-dac` (`tools/dac-check.c`: the pick on made-up
+  cards and pads).
+
+### Shared with diatom
+
+`src/device/arcs_shared.h` holds what TortOS and diatom's ARC-S port must
+agree on: the volume windows, the backlight's rungs, the `/tmp` files
+between them and their formats, the levels file, the HDMI cable's debounce
+and the HDMI mode picked. Text files in `/tmp` are written whole
+(`arcs_write_whole`).
+
+- **Ours:** `src/device/arcs_shared.h`, the same file as diatom's
+  `port/arcs_shared.h`.
+- **Hooks:** none.
+- **Checks:** `make check-pads` (the copies match); `make check-shared` in
+  diatom.
+
 ## Other changes to upstream's files
 
 | File | Change |
 |---|---|
-| `src/config.h` | `CFG_MAX_SYSTEMS` 24: eighteen shelves, plus Favorites and Muse |
+| `src/config.h` | `CFG_MAX_SYSTEMS` 24: nineteen shelves, plus Favorites and Muse |
 | `src/db.c` | Nestopia without its composite filter; PicoDrive's and PCSX ReARMed's frameskip on auto |
 | `src/resident.c` | sends `plat_input_map(tag, core)` to diatom in place of `turbo.<TAG>` |
-| `src/platform.c` | the core option cache grows with library.db (it stopped at 48 entries for every system together); `make check-coreopts` |
+| `src/platform.c` | the core option cache grows with library.db; `make check-coreopts` |
 | `src/audioout.[ch]` | `AOUT_HDMI`, between Bluetooth and the speaker in both policies; `tools/audioout-check.c` |
 | `src/main.c` | HDMI's sound in `aout_now`, `aout_actual` and `aout_apply` |
 | `src/bt_menu.[ch]` | `plat_bt_on_needs_reboot`: the "at the next boot" wording is the device's to choose |
@@ -434,10 +501,8 @@ An HDMI cable in or out rebuilds the screen. In `src/main.c`:
   the game.
 
 The teardown and rebuild that `launch()` runs around a game without the
-resident diatom live in `video_down()` and `video_up()`, moved there
-unchanged. An upstream change to those blocks belongs in those functions.
-
-### What a rebuild must free
+resident diatom live in `video_down()` and `video_up()`, upstream's blocks
+as they were; an upstream change to those blocks belongs in those functions.
 
 Anything kept from one screen to the next is freed in `video_down`, or it
 points into a renderer that is gone:
@@ -448,6 +513,14 @@ points into a renderer that is gone:
 | Muse's Now Playing cover | `np_forget` |
 | Text cache, glyphs, digits, glow, fonts | `ui_quit` |
 | The device's screen texture; the HDMI border around the in-game menu | `plat_video_quit` (`src/device/arcs.c`) |
+
+- **Ours:** `plat_display_changed` and `plat_video_quit` in
+  `src/device/arcs.c`.
+- **Hooks:** `plat_display_changed` (`src/platform.h`, its weak default in
+  `src/platform.c`); in `src/main.c`, `screen_moved`, `video_down`,
+  `video_up`, `g_own_textures`, `g_in_game_menu`, `g_screen_moved` and the
+  checks above.
+- **Checks:** none.
 
 ## Cores
 
@@ -470,13 +543,24 @@ only a short archive, so these hashes record what ships.
 | `b162a07616564271d48eab54e07d050c0ae20f466f65059b0515607f696c893d` | yabanjin | RikuGame's own, v0.5.1 (dd4475c3) of github.com/PitiBatou/yabanjin, PGO+LTO on the profile from its code's training run (49c20079, before the version and core options commits) |
 | `b91c4dcc72a06bffeacad08c21829bfda11680c6b7003d68b797b9eb45bf815f` | yabanjin_stv | RikuGame's own, `experimental` 767b9d30 of github.com/PitiBatou/yabanjin (0.5.1 with its ST-V port), PGO+LTO on 0.5.1's profile |
 
+- **Ours:** `sd/arcs/systems.cfg`; `mk/build-nestopia.sh`,
+  `mk/build-genesis_plus_gx.sh`, `mk/build-supergrafx.sh`,
+  `mk/build-pcsx_rearmed.sh`; `patches/`.
+- **Hooks:** `vendor/cores-arcs` in `mk/payload.sh`.
+- **Checks:** `make check-profiles` (a profile for every row of
+  `sd/arcs/systems.cfg`).
+
 ## Markers
 
-Every change to one of upstream's files carries a `RikuGame` marker: a
+Every change to one of upstream's code files carries a `RikuGame` marker: a
 `RikuGame:` comment over a block, a trailing `RikuGame` on a changed line, or
 a marker line just above lines that can't carry a comment. Files wholly ours
-carry none. `make check-marks` (part of `make check`) checks this against the
-merge base with `origin/main` (`tools/rikugame-marks.py`).
+carry none.
+
+- **Ours:** `tools/rikugame-marks.py`.
+- **Hooks:** none.
+- **Checks:** `make check-marks` (part of `make check`) runs it against the
+  merge base with `origin/main`.
 
 ## About this project
 
@@ -495,6 +579,5 @@ aren't responsible for changes made here.
 ## Credits
 
 TortOS is Eric Reinsmidt's (https://github.com/ericreinsmidt/TortOS). The
-cores, their authors and licenses are in `THIRD-PARTY-LICENSES.md`; the
-RikuGame workspace's `CREDITS.md` credits everything else RikuGame is built
-on.
+cores, their licenses and sources are in `THIRD-PARTY-LICENSES.md`;
+`CREDITS.md` credits their authors and everything else RikuGame is built on.
