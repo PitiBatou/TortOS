@@ -203,6 +203,9 @@ const char *rg_core_pad6_options(bool six)
 	return six ? PAD6_SIX : PAD6_TWO;
 }
 static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On") };
+/* The Saturn's 6Player on port 1: Yabanjin's Auto plugs it in for a disc whose
+ * boot header lists it */
+static const plat_opt_value pv_sat[]  = { V("auto", "Auto"), V("disabled", "Off"), V("enabled", "6Player") };
 #undef V
 static const plat_opt pads_nes[]  = { { "nestopia_select_adapter", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
 static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter", "auto", N(pv_snes), pv_snes } };
@@ -212,6 +215,7 @@ static const plat_opt pads_scd[]  = { { "rikugame_md_tap", "4-Player Adapter", "
 static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce },
                                       { "rikugame_pce_pad", "6-Button Pad", "auto", N(pv_pce_pad), pv_pce_pad } };
 static const plat_opt pads_ps[]   = { { "pcsx_rearmed_multitap", "4-Player Adapter", "disabled", N(pv_ps), pv_ps } };
+static const plat_opt pads_sat[]  = { { "yabanjin_multitap_port1", "4-Player Adapter", "auto", N(pv_sat), pv_sat } };
 
 const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 {
@@ -223,6 +227,7 @@ const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SCD")) return pads_scd;
 	if (!strcmp(core, "mednafen_supergrafx"))              { *count = N(pads_pce); return pads_pce; }
 	if (!strcmp(core, "pcsx_rearmed"))                     return pads_ps;
+	if (!strcmp(core, "yabanjin"))                         return pads_sat;
 	*count = 0;
 	return NULL;
 }

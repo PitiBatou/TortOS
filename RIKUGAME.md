@@ -199,6 +199,8 @@ on the shelf's Controllers >, saved per shelf:
 - Sega CD: the same, without Auto.
 - PC Engine: On, Off.
 - PlayStation: Off, On (on port 1).
+- Saturn: Auto, Off, 6Player (on port 1). Yabanjin decides Auto from the
+  disc's boot header, which lists the 6Player for the games that take it.
 
 On SNES and Mega Drive, Auto gives a game listed in `res/multitap/` (by its
 ROM's CRC32) its adapter, and any other plain pads. Snes9x's and Genesis Plus

@@ -190,6 +190,14 @@ buttons:
   (2026-11-08).
 - **No 4-player adapter on the 32X:** none of its 40 games plays four. No
   Auto on the Sega CD: there is no list for it.
+- **The Saturn's Auto is the disc's own word, not a list.** Every Saturn disc
+  lists its peripherals in its boot header, 'T' for the 6Player (Sega's DTS
+  newsletter asked it of games for more than two), so Yabanjin decides. Sega
+  required every game to work with a 6Player on port 1, so a one-player disc
+  that lists it (Quake) plays the same: 8 of the test games list it, and
+  Bomberman, Soukyuu Gurentai and Madden 97 showed the same pictures with it
+  on and off under the bench's one-player script.
+  With it and four pads Saturn Bomberman offers four human players, two without.
 
 ## Defaults
 

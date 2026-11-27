@@ -162,6 +162,12 @@ int main(void)
 	rg_core_adapter_auto("");
 	o = rg_core_adapters("GB", "gambatte", &n);
 	CHECK(o == NULL && n == 0, "the Game Boy: no adapter");
+	/* The Saturn: Yabanjin's 6Player, Auto by the disc's header; none on ST-V */
+	o = rg_core_adapters("SAT", "yabanjin", &n);
+	CHECK(n == 1 && !strcmp(o->key, "yabanjin_multitap_port1") && !strcmp(o->dflt, "auto") &&
+	      has_value(o, "enabled") && has_value(o, "disabled"), "the Saturn: the 6Player, Auto first");
+	o = rg_core_adapters("STV", "yabanjin_stv", &n);
+	CHECK(o == NULL && n == 0, "ST-V: no adapter");
 	/* The PC Engine's 6-Button Pad: Auto following res/pad6, the map's
 	 * six buttons where the Avenue Pad 6 has them */
 	o = rg_core_adapters("PCE", "mednafen_supergrafx", &n);
