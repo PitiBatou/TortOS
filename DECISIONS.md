@@ -259,6 +259,20 @@ buttons:
   the colour wheel.
 - **The tab is not in the address:** Hare's hash is the folder being browsed.
 
+## Replays
+
+- **Asked for by a file in /tmp, taken at the shelf** (Bap, 2026-11-27): the
+  benchmark runs on the PC over SSH, and TortOS alone can hand diatom a game
+  with the display, the sound and the governor as in play. Only the shelf's
+  loop looks, so a request never interrupts a game or a menu.
+- **A launch of its own, not `launch`'s.** The shelf's launch belongs to the
+  game under the cursor: its state, picture, achievements, quick-save slots
+  and Play Activity session. A replay has none of them, and its game need
+  not be under the cursor.
+- **MENU ends a replay.** The in-game menu's rows (Save, Load, Reset, the
+  options) would each change what is replayed or write the player's data, and
+  the menu reads the game under the cursor.
+
 ## Wired transfer and Bluetooth
 
 - **Down To The Wire follows usb0's carrier and the cable's power.** Turning

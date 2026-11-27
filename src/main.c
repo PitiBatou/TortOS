@@ -53,6 +53,7 @@
 #include "rikugame_output.h" /* RikuGame: settings per output */
 #include "rikugame_quicksave.h" /* RikuGame: quick saves */
 #include "rikugame_perf.h"      /* RikuGame: the performance overlay */
+#include "rikugame_replay.h"    /* RikuGame: a recording replayed */
 #include "rikugame_web.h"       /* RikuGame: unlock times */
 #include "rikugame_discs.h"     /* RikuGame: games on several discs */
 #include "controls.h"
@@ -11899,6 +11900,68 @@ static void launch(app *a)
 	fprintf(stderr, "exit: back in %u ms\n", plat_now_ms() - t_back0);
 }
 
+/* RikuGame: a recording replayed (src/rikugame_replay.h). Its game runs on
+ * the recorded buttons, as the launch above but with nothing of the player's
+ * in it: no state to resume or leave, no picture, achievements, quick saves,
+ * Play Activity session or Auto Off, and no in-game menu, so MENU ends it. */
+static void replay_launch(app *a, const rg_replay_req *rq)
+{
+	char core[CFG_STR * 2], name[64];
+	unsigned waited;
+	int o, r = RES_DEAD;
+
+	for (o = 0; o < a->sys.count; o++)
+		if (!strcmp(a->sys.systems[o].tag, rq->tag)) break;
+	if (o == a->sys.count) {
+		fprintf(stderr, "replay: no shelf %s for %s\n", rq->tag, rq->base);
+		return;
+	}
+	fprintf(stderr, "replay: %s\n", rq->base);
+	snprintf(core, sizeof core, "%s/cores/%s", P_ROOT, rq->core);
+	rg_replay_core_name(rq, name, sizeof name);
+	plat_game_starting(rq->tag, name, rq->rom);
+	plat_coreopts_changed();
+	rg_quick_begin("");
+	g_idle_secs = 0;
+	plat_resident_quiet(musec_playing());
+	plat_resident_low_battery(battery_level());
+	if (plat_resident_await(1000, &waited)) {
+		aout_before_launch();
+		plat_resident_replay(rq->base);
+		if (plat_resident_send(rq->tag, core, rq->rom, NULL, NULL, NULL, 0, NULL)) {
+			send_display(a, o);
+			for (;;) {
+				r = plat_resident_wait();
+				if (r != RES_PAUSED) break;
+				if (plat_display_changed()) {
+					if (!screen_moved(a)) return;
+					send_display(a, o);
+				}
+				if (plat_output_paused()) {
+					output_resume();
+					continue;
+				}
+				plat_resident_line("STOP");
+			}
+		}
+		plat_resident_replay(NULL);
+	}
+	if (r != RES_EXIT) fprintf(stderr, "replay: it didn't run\n");
+
+	t_back0 = plat_now_ms();
+	present_black(a);
+	plat_input_flush();
+	memset(&a->in, 0, sizeof a->in);
+	if (access(TORTOS_POWEROFF_FLAG, F_OK) == 0) {
+		a->running = false;
+		return;
+	}
+	if (plat_run_power_pressed()) { power_off(a); return; }
+	plat_game_ended();
+	render(a);
+	fprintf(stderr, "exit: back in %u ms\n", plat_now_ms() - t_back0);
+}
+
 /* ---------- a card from the systems row ----------------------------------- */
 
 /* Ten presses, the last in the lowest four bits, each an in_button. */
@@ -14300,6 +14363,17 @@ int main(int argc, char *argv[])
 
 			if (plat_pad_gone_note(gone, sizeof gone)) {
 				pad_gone_panel(&a, gone);
+				redraw_now();
+				continue;
+			}
+		}
+
+		/* RikuGame: a recording asked to be replayed (src/rikugame_replay.h) */
+		{
+			rg_replay_req rq;
+
+			if (plat_replay_request(&rq)) {
+				replay_launch(&a, &rq);
 				redraw_now();
 				continue;
 			}

@@ -262,6 +262,14 @@ void plat_resident_on_battery_empty(bool (*fn)(void)) { d_battery_empty = fn; }
  * The cost was not cosmetic - see the ERROR arm in diatom_wait. */
 static int d_got_running;
 
+/* RikuGame: the recording the next RUN replays (src/rikugame_replay.h) */
+static char d_replay[1024];
+
+void plat_resident_replay(const char *base)
+{
+	snprintf(d_replay, sizeof d_replay, "%s", base ? base : "");
+}
+
 bool plat_resident_send(const char *tag, const char *core, const char *rom,
                         const char *resume, const char *exit_state,
                         const char *preview,
@@ -332,13 +340,18 @@ bool plat_resident_send(const char *tag, const char *core, const char *rom,
 		 * (plat_clock_zone), for a game's clock. Ignored by an older Diatom. */
 		const char *zone = getenv("TZ");
 
+		/* RikuGame: replay=, taken by this RUN */
+		char replay[1024];
+
+		snprintf(replay, sizeof replay, "%s", d_replay);
+		d_replay[0] = '\0';
 		if (!dsend("RUN\tcore=%s\trom=%s\ttag=%s"
 		           "\tresume=%s\texit_state=%s\tpreview=%s"
-		           "\tconsole=%d\tcheevos=%s\ttz=%s",
+		           "\tconsole=%d\tcheevos=%s\ttz=%s\treplay=%s",   /* RikuGame: replay */
 		           core, rom, tag,
 		           resume ? resume : "", exit_state ? exit_state : "",
 		           preview ? preview : "",
-		           console, cheevos ? cheevos : "", zone ? zone : "")) {
+		           console, cheevos ? cheevos : "", zone ? zone : "", replay)) {
 			device_display_take();      /* no game is coming */
 			return false;
 		}

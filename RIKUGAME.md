@@ -283,6 +283,33 @@ and MENU+Down step the level during a game, with a notice.
   (`src/rikugame_controls.c`).
 - **Checks:** `make check-controls` (the page), `check-pads` (the shared file).
 
+### Replays
+
+Diatom records a game's input beside each performance recording (Record on
+the in-game Info page) and plays it again when `RUN` carries
+`replay=<recording>`. A replay is asked for from outside: a benchmark writes
+the recording's path, without an extension, to `/tmp/arcs-replay-request`
+(`REPLAY_REQUEST_FILE`). At the shelf TortOS takes the request (looked for
+twice a second), removes the file, reads the recording's head for its core,
+game and shelf, and starts that game as a replay: no state to resume or
+leave, no picture, no achievements, no quick saves, no Play Activity
+session, no Auto Off, and no in-game menu, so MENU ends it. The shelf comes
+back when diatom ends the game at the recording's end. Over The Hare's
+Performance page marks a replay's recording and says how its pictures
+compared with the recording's.
+
+- **Ours:** `src/rikugame_replay.[ch]` (the request, the head's fields);
+  `replay_launch` in `src/main.c`; `tools/rikugame-replay-check.c`.
+- **Hooks:** `plat_replay_request` (`src/platform.[ch]`, weak;
+  `src/device/arcs.c`) and the request taken in the shelf's loop
+  (`src/main.c`); `plat_resident_replay` and `replay=` on `RUN`
+  (`src/resident.c`, `src/platform.h`); `REPLAY_REQUEST_FILE` in
+  `src/device/arcs_shared.h`; `replay_of` in `summary_json`
+  (`src/rikugame_web.c`) and the page's script (`res/web/rikugame.js`).
+- **Checks:** `make check-replay` (a request taken once, the head read, a
+  missing, foreign or short recording and a core that is a path refused);
+  `make check-web` (a replay's summary); `check-pads` (the shared file).
+
 ### The disc mark
 
 Diatom's ARC-S port shows a small turning disc in the bottom-right corner

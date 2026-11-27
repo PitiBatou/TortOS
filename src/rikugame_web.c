@@ -423,7 +423,8 @@ static int name_cmp_desc(const void *a, const void *b)
 }
 
 /* A recording's summary, "key=value" lines diatom writes at its end, as a
- * JSON object of numbers; null when there is none (a recording cut short) */
+ * JSON object of numbers, and of the recording a replay replayed
+ * (replay_of) as a string; null when there is none (a recording cut short) */
 static void summary_json(jbuf *b, const char *path)
 {
 	char line[256];
@@ -438,6 +439,13 @@ static void summary_json(jbuf *b, const char *path)
 
 		if (!eq) continue;
 		*eq = '\0';
+		if (!strcmp(line, "replay_of")) {
+			eq[1 + strcspn(eq + 1, "\r\n")] = '\0';
+			jb_puts(b, first ? "\"replay_of\":" : ",\"replay_of\":");
+			jb_str(b, eq + 1);
+			first = 0;
+			continue;
+		}
 		v = strtod(eq + 1, &end);
 		if (end == eq + 1 || !line[0] || strpbrk(line, "\"\\")) continue;
 		jb_printf(b, "%s\"%s\":%.15g", first ? "" : ",", line, v);

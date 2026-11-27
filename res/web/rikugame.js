@@ -273,8 +273,10 @@ async function loadPerf() {
 	PERF = list.map(r => {
 		const m = r.name.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2}) (\S+) (.*)$/);
 		const when = r.summary && r.summary.start ? r.summary.start : m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() / 1000 : 0;
-		const tag = m ? m[7] : '', stem = m ? m[8] : r.name;
-		return { name: r.name, tag, stem, when, sum: r.summary, frames: r.frames, system: r.system };
+		/* A replay of a recording (diatom names it so, and its summary says of which) */
+		const replay = / \(replay\)$/.test(r.name) || !!(r.summary && r.summary.replay);
+		const tag = m ? m[7] : '', stem = (m ? m[8] : r.name).replace(/ \(replay\)$/, '');
+		return { name: r.name, tag, stem, when, sum: r.summary, frames: r.frames, system: r.system, replay };
 	});
 }
 function verdict(s) {
@@ -334,7 +336,7 @@ function renderPerf() {
 			const v = verdict(r.sum), s = r.sum || {};
 			const row = document.createElement('div'); row.className = 'rg-rec'; row.setAttribute('aria-selected', r.name === sel); row.tabIndex = 0;
 			row.innerHTML = `<div class="n"><b>${nameHTML(recTitle(r))}</b><span><span class="rg-dot" style="background:${P ? sysCol(r.tag) : 'var(--dim)'}"></span>${esc(P ? sysName(r.tag) : r.tag)} · ${clock(r.when)}${s.secs ? ' · ' + fmtHM(s.secs) : ''}</span></div>
-				<div><span class="rg-pill ${v[0]}">${v[1]}</span></div><div class="f hide">${s.fps ? s.fps.toFixed(1) + ' fps' : ''}</div><div class="f hide">${s.cpu_c_max > 0 ? s.cpu_c_max + ' °C' : ''}</div><div class="f hide">${s.mw ? (s.mw / 1000).toFixed(1) + ' W' : ''}</div>`;
+				<div>${r.replay ? '<span class="rg-pill none">Replay</span> ' : ''}<span class="rg-pill ${v[0]}">${v[1]}</span></div><div class="f hide">${s.fps ? s.fps.toFixed(1) + ' fps' : ''}</div><div class="f hide">${s.cpu_c_max > 0 ? s.cpu_c_max + ' °C' : ''}</div><div class="f hide">${s.mw ? (s.mw / 1000).toFixed(1) + ' W' : ''}</div>`;
 			row.onclick = () => { sel = r.name; draw(); detail(r); }; row.onkeydown = e => { if (e.key === 'Enter') row.onclick(); };
 			box.append(row);
 		});
@@ -357,7 +359,7 @@ function renderPerf() {
 
 async function detail(r) {
 	const det = perfEl.querySelector('[data-detail]');
-	const head = `<div class="rg-row"><h2>${nameHTML(recTitle(r))}</h2><div class="rg-chips"><a class="rg-btn" href="${fileURL(r, '.frames.csv')}" download>frames.csv</a><a class="rg-btn" href="${fileURL(r, '.system.csv')}" download>system.csv</a></div></div>`;
+	const head = `<div class="rg-row"><h2>${nameHTML(recTitle(r))}${r.replay ? ' <span class="rg-pill none">Replay</span>' : ''}</h2><div class="rg-chips"><a class="rg-btn" href="${fileURL(r, '.frames.csv')}" download>frames.csv</a><a class="rg-btn" href="${fileURL(r, '.system.csv')}" download>system.csv</a></div></div>`;
 	det.innerHTML = head + '<div class="rg-empty">Reading the recording…</div>';
 	let rows;
 	try { rows = await readSystem(r); } catch (e) { det.querySelector('.rg-empty').textContent = e.message; return; }
@@ -373,6 +375,13 @@ async function detail(r) {
 	play.forEach(x => { const bad = x.fps < x.target_fps * .97; if (bad && !run) run = [x.t_ms, x.t_ms]; else if (bad) run[1] = x.t_ms; else if (run) { slow.push(run); run = null; } }); if (run) slow.push(run);
 	const at = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 	notes.push([v[0], full > .99 ? `Held ${target.toFixed(2)} fps for ${(full * 100).toFixed(1)}% of the recording.` : `Below full speed for about ${fmtHM((1 - full) * secs)} of ${fmtHM(secs)}${slow.length ? ', from ' + slow.slice(0, 3).map(x => at(x[0])).join(', ') + (slow.length > 3 ? ' and more' : '') : ''}; ${late} missed refreshes.`]);
+	if (r.replay) {
+		const of = s.replay_of ? PERF.find(x => x.name === s.replay_of) : null, n = s.replay_compared;
+		const from = of ? ` of the recording of ${new Date(of.when * 1000).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })} at ${clock(of.when)}` : '';
+		notes.push(s.desync_frame >= 0 ? ['bad', `A replay${from}: its picture first differed from the recording's at frame ${s.desync_frame}, so from there it is another game.`]
+			: n > 0 ? ['good', `A replay${from}: all ${n} pictures compared were the recording's.`]
+			: ['', `A replay${from}.`]);
+	}
 	if (core > 0) notes.push([core > frame * .8 ? 'warn' : 'good', `The core used ${core.toFixed(1)} ms of each ${frame.toFixed(1)} ms frame on average: ${core > frame * .8 ? 'little room left, so heavy scenes slow it down' : Math.round((1 - core / frame) * 100) + '% to spare'}.`]);
 	const top = s.cpu_top_mhz, capped = rows.filter(x => x.cpu_max_mhz > 0 && x.cpu_max_mhz < top).length / 2;
 	if (capped) notes.push(['warn', `The CPU reached ${cmax} °C and cooling held its clock down for about ${fmtHM(capped)}.`]);

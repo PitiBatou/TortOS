@@ -16,6 +16,7 @@
 #include "rikugame_core_profiles.h" /* The cores' maps, options, adapters */
 #include "rikugame_controls.h"     /* MENU > Controls, in a game */
 #include "rikugame_perf.h"         /* The performance overlay's choices */
+#include "rikugame_replay.h"       /* A recording replayed */
 #include "rikugame_discs.h"        /* Games on several discs */
 #include "controls.h"
 
@@ -898,6 +899,17 @@ static void perf_tell(void)
 }
 
 bool plat_perf(void) { return true; }
+
+/* A replay asked for (REPLAY_REQUEST_FILE), looked for twice a second */
+bool plat_replay_request(struct rg_replay_req *rq)
+{
+	static unsigned last;
+	unsigned now = plat_now_ms();
+
+	if (now - last < 500) return false;
+	last = now;
+	return rg_replay_take(REPLAY_REQUEST_FILE, rq);
+}
 void plat_perf_changed(void) { perf_tell(); }
 
 /* The disc mark: the kind this game's core can drive, if Disc Access is on,

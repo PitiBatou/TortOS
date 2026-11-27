@@ -25,7 +25,7 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
-          check-web check-discs
+          check-web check-discs check-replay
 
 # RikuGame: every change to an upstream file marked, none in ours
 .PHONY: check-marks
@@ -262,6 +262,17 @@ build-native/rikugame-discs-check: tools/rikugame-discs-check.c src/rikugame_dis
 	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
 	      $$(pkg-config --cflags sdl2) -o $@ tools/rikugame-discs-check.c src/rikugame_discs.c \
 	      src/db.c src/atomic.c -lsqlite3 -lpthread
+
+# RikuGame: a replay's request taken and its recording's header read
+# (src/rikugame_replay.h)
+.PHONY: check-replay
+check-replay: build-native/rikugame-replay-check
+	@./build-native/rikugame-replay-check
+
+build-native/rikugame-replay-check: tools/rikugame-replay-check.c src/rikugame_replay.c src/rikugame_replay.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
+	      -Isrc -o $@ tools/rikugame-replay-check.c src/rikugame_replay.c
 
 build-native/xfer-check: tools/xfer-check.c src/xfer.c src/xfer.h FORCE
 	@mkdir -p build-native

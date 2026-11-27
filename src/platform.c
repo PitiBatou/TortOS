@@ -296,6 +296,8 @@ __attribute__((weak)) int plat_pads_connected(void) { return 0; }
 __attribute__((weak)) int plat_pads_first(void) { return 0; }
 /* RikuGame: no performance overlay */
 __attribute__((weak)) bool plat_perf(void) { return false; }
+/* RikuGame */
+__attribute__((weak)) bool plat_replay_request(struct rg_replay_req *rq) { (void)rq; return false; }
 __attribute__((weak)) void plat_perf_changed(void) {}
 /* RikuGame: no disc mark */
 __attribute__((weak)) int  plat_disc_mark(const char *tag, const char *core) { (void)tag; (void)core; return 0; }

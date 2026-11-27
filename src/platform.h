@@ -276,6 +276,13 @@ int  plat_pads_first(void);
  * port draws one; src/rikugame_perf.h), and the choices changed: told to
  * the emulator. None by default. */
 bool plat_perf(void);
+/* RikuGame: a recording asked to be replayed, taken (src/rikugame_replay.h).
+ * None by default. */
+struct rg_replay_req;
+bool plat_replay_request(struct rg_replay_req *rq);
+/* RikuGame: the recording the next plat_resident_send replays (RUN's
+ * replay=), NULL or "" for none; that send takes it */
+void plat_resident_replay(const char *base);
 void plat_perf_changed(void);
 /* RikuGame: the disc mark a shelf's core can drive (rg_core_disc_mark), 0
  * for none; whether it is shown (Disc Access), kept on the device and told to

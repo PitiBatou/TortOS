@@ -203,6 +203,8 @@ static void build_card(void)
 	mkfile(p, REC ".system.csv", "t_ms,fps\n0,60\n");
 	mkfile(p, REC ".frames.csv", "t_ms,frame_ms\n0,16.6\n");
 	mkfile(p, REC ".summary", "start=1795000000\nfps=59.9\nfull=1\nbad\"key=3\n");
+	mkfile(p, REC " (replay).system.csv", "t_ms,fps\n0,60\n");
+	mkfile(p, REC " (replay).summary", "fps=60\nreplay=1\nreplay_of=" REC "\nreplay_compared=12\ndesync_frame=none\n");
 	mkfile(g_user, "secret.db", "not for the page");
 
 	P_ROOT = g_tortos;
@@ -310,6 +312,8 @@ int main(void)
 	CHECK(body[0] == '[' && json_ok(body), "perf is not JSON: %.300s", body);
 	CHECK(strstr(body, "{\"name\":\"" REC "\",\"frames\":21,\"system\":14,\"summary\":{\"start\":1795000000,\"fps\":59.9,\"full\":1}}"),
 	      "no recording, or its summary wrong: %.300s", body);
+	CHECK(strstr(body, "\"summary\":{\"fps\":60,\"replay\":1,\"replay_of\":\"" REC "\",\"replay_compared\":12}"),
+	      "no replay, or its summary wrong: %.400s", body);
 	CHECK(req("GET", "/api/rg/perf/file?n=2026-11-24_10-00-00%20NES%20Contra%20(USA).frames.csv", g_cookie, NULL,
 	          body, sizeof body) == 200 && !strncmp(body, "t_ms,frame_ms", 13), "no frames.csv");
 	CHECK(req("GET", "/api/rg/perf/file?n=..%2Fsecret.db", g_cookie, NULL, NULL, 0) == 404, "a file outside perf");
