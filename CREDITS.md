@@ -32,16 +32,16 @@ aren't responsible for changes made here.
 - **The ROCKNIX team and contributors** (https://rocknix.org,
   https://github.com/ROCKNIX/distribution), **and JELOS before them**
   (https://github.com/JustEnoughLinuxOS): the RK3566 kernel config and
-  patches, the U-Boot patches and build, the RK3566 bootloader RikuGame
-  ships today (ROCKNIX 20260901's, unchanged), the joypad driver
-  (rocknix-joypad, https://github.com/ROCKNIX/rocknix-joypad) and the ARC's
-  button and joypad work (its controls patch, joypad config and quirks).
+  patches, the U-Boot patches and the bootloader build RikuGame follows
+  (ROCKNIX 20260901's), the joypad driver (rocknix-joypad,
+  https://github.com/ROCKNIX/rocknix-joypad) and the ARC's button and joypad
+  work (its controls patch, joypad config and quirks).
 
 ## Patch authors
 
 Every patch RikuGame carries keeps its author's headers. These are the
 authors those headers name (`From:`, `Co-authored-by:`, `Signed-off-by:`),
-taken from the patches themselves on 2026-11-23.
+taken from the patches themselves.
 
 Kernel, `plastron/buildroot/board/arcs/patches/linux` (from ROCKNIX
 20260901's tree, and 9998 from 10f56a0b's):
@@ -63,13 +63,15 @@ rebased to apply without fuzz (the patched source is identical) and one with
 a smaller memory reserve. Two patches are RikuGame's own (the MODE key's phantom
 button, the CPU's cooling in stages).
 
-U-Boot, in the bootloader RikuGame builds as ROCKNIX does for the RK3566, with
-the same patches, unchanged:
+U-Boot, `plastron/buildroot/board/arcs/u-boot/patches`, in the bootloader
+RikuGame builds from source as ROCKNIX does for the RK3566: ROCKNIX's
+patches, unchanged, and the Brick's LZ4 decoder patch from plastron:
 
 | Author | Patches |
 |---|---|
 | Chris Morgan | the panel detection logic for mainline (0003) |
 | ROCKNIX | two patches with no author in ROCKNIX's tree (003-fix-dtb-and-vs, 004-rgb20pro) |
+| Eric Reinsmidt | the LZ4 decoder at speed (0010, from plastron's Brick) |
 
 The ARC-S device tree itself is mainline Linux's
 (`rk3566-anbernic-rg-arc-s.dts`, `rk3566-anbernic-rg-arc.dtsi`,
@@ -128,39 +130,38 @@ that RikuGame's battery reporting relies on.
   exfatprogs, dosfstools, util-linux and the rest of the image's packages (listed with
   their licenses by plastron's `scripts/third-party.py`).
 
-The libretro cores, and their authors as their projects credit them:
+The libretro cores the ARC-S ships, and their authors as their projects
+credit them. Four are built here with RikuGame's patches (`patches/`), each
+patch saying what it changes: Nestopia, Genesis Plus GX, Beetle SuperGrafx
+and PCSX ReARMed.
 
-- **FCEUmm** (https://github.com/libretro/libretro-fceumm): FCE Ultra mm,
-  CaH4e3's fork of FCE Ultra, from Bero's FCE and Xodnizel's FCE Ultra.
-- **Snes9x 2010** (https://github.com/libretro/snes9x2010): the Snes9x team
-  (Gary Henderson, Jerremy Koot and many others).
+- **Nestopia** (https://github.com/libretro/nestopia): Martin Freij's
+  Nestopia, by way of the Nestopia JG fork (https://gitlab.com/jgemu/nestopia).
+- **Snes9x** (https://github.com/libretro/snes9x): the Snes9x team (Gary
+  Henderson, Jerremy Koot and many others).
+- **Gambatte** (https://github.com/libretro/gambatte-libretro): Sindre Aamås.
+- **mGBA** (https://mgba.io): Vicki Pfau and its contributors.
 - **Genesis Plus GX** (https://github.com/libretro/Genesis-Plus-GX):
   Eke-Eke, from Charles MacDonald's Genesis Plus.
-- **Beetle PCE Fast** (https://github.com/libretro/beetle-pce-fast-libretro)
+- **PicoDrive** (https://github.com/libretro/picodrive): notaz and irixxxx,
+  from fDave's original.
+- **Beetle SuperGrafx** (https://github.com/libretro/beetle-supergrafx-libretro)
   and **Beetle NeoPop** (https://github.com/libretro/beetle-ngp-libretro):
   the Mednafen team, and neopop_uk's NeoPop for the Neo Geo Pocket.
-- **mGBA** (https://mgba.io): Vicki Pfau and its contributors.
-- On the RG ARC-S, also: **Nestopia** (https://github.com/libretro/nestopia):
-  Martin Freij's Nestopia, by way of the Nestopia JG fork
-  (https://gitlab.com/jgemu/nestopia). **Snes9x**
-  (https://github.com/libretro/snes9x): the Snes9x team. **Gambatte**
-  (https://github.com/libretro/gambatte-libretro): Sindre Aamås. **PicoDrive**
-  (https://github.com/libretro/picodrive): notaz and irixxxx, from fDave's
-  original. **Beetle SuperGrafx**
-  (https://github.com/libretro/beetle-supergrafx-libretro): the Mednafen team,
-  with a small RikuGame patch. **PCSX ReARMed**
-  (https://github.com/libretro/pcsx_rearmed): notaz and Exophase, from
-  PCSX-Reloaded and the PCSX and PCSX-df teams before it.
-  **Yabanjin** (https://github.com/PitiBatou/yabanjin), RikuGame's Saturn
+- **PCSX ReARMed** (https://github.com/libretro/pcsx_rearmed): notaz and
+  Exophase, from PCSX-Reloaded and the PCSX and PCSX-df teams before it.
+- **Yabanjin** (https://github.com/PitiBatou/yabanjin), RikuGame's Saturn
   core: Yabause, by Guillaume Duhamel, Theo Berkau and the Yabause team, by
   way of its libretro port and ProRapSuperstarOriginalMaster's Yabadabadoo,
   with elderica's ARM64 SH-2 recompiler backend from Ari64's recompiler; its
   `YABANJIN.md` lists each one's part. Its ST-V port, which the ST-V shelf
   runs, is modelled on Mednafen 1.32.1's (the Mednafen Team).
-  **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
-  FinalBurn and FinalBurn Alpha. The Arcade shelf's game names, `res/names/ARC.txt`, come
-  from its arcade dat file at the same commit. The ST-V shelf's, `res/names/STV.txt`, are
-  Mednafen 1.32.1's game table's, as Yabanjin's ST-V port carries them.
+- **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
+  FinalBurn and FinalBurn Alpha.
+- **Game names:** the Arcade shelf's, `res/names/ARC.txt`, come from FinalBurn
+  Neo's arcade dat file at the shipped commit; the ST-V shelf's,
+  `res/names/STV.txt`, are Mednafen 1.32.1's game table's, as Yabanjin's ST-V
+  port carries them.
 - **Dan Patrick**, platform logos (Professionally Redrawn + Official Versions,
   v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/):
   every logo on the Console Logos card sets (JP, EU, US), `res/cards/logos-*`,
@@ -177,9 +178,10 @@ The libretro cores, and their authors as their projects credit them:
   lines, zlib license).
 - **blargg's NTSC filters** by Shay Green (http://www.slack.net/~ant/), LGPL 2.1:
   `md_ntsc`, `sms_ntsc` and `snes_ntsc`, in diatom's `vendor/blargg` (from Genesis
-  Plus GX, with EkeEke's changes, and from Snes9x), the 32X's and PC Engine's
-  Video Signal. Mesen2 (https://github.com/SourMesen/Mesen2) for the idea of
-  using `snes_ntsc` on every PC Engine mode; no code from it.
+  Plus GX, with EkeEke's changes, and from Snes9x), the Video Signal of the
+  32X, the PC Engine, the PlayStation and the Saturn. Mesen2
+  (https://github.com/SourMesen/Mesen2) for the idea of using `snes_ntsc` on
+  every PC Engine mode; no code from it.
 - **The 4-player adapter lists**, `res/multitap/`: the Nintendo Wiki's
   "SNES Multi-Player Adapter" page (https://nintendo.fandom.com, CC BY-SA) and
   Z3RO SoE's SNES multitap list on GameFAQs for the SNES; Sega Retro's
@@ -197,5 +199,4 @@ The libretro cores, and their authors as their projects credit them:
 
 Anything borrowed keeps its attribution, and this file and the repository's
 third-party file are updated in the same commit that adds it. Later
-additions (more cores) are credited
-when they land.
+additions (more cores) are credited when they land.
