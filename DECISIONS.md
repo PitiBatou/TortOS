@@ -50,9 +50,9 @@ the repos) keeps the full dated history.
 - **The RK817's volume is not inverted.** 0-255, 255 is 0 dB and 0 is -95 dB,
   0.375 dB a step (read with amixer, 2026-10-01 and 2026-10-30). It has no
   switch, so 0 is the cut.
-- **The speaker and headphone windows are the Pixel 2's, provisional.** On the
-  Pixel 2 they were set by ear with a game playing, the register stepped over
-  SSH until each end was called:
+- **The speaker and headphone windows are the Pixel 2's,** checked by ear on
+  the ARC-S and kept (2026-11-14). On the Pixel 2 they were set by ear with a
+  game playing, the register stepped over SSH until each end was called:
   - speaker: full volume comfortable and undistorted, so position 20 is raw
     255; the floor walked up from raw 140 (148 and 156 too quiet, 164 too
     quiet beside 172), 172 called right for position 1: about 31 dB, 1.6 dB
@@ -61,15 +61,13 @@ the repos) keeps the full dated history.
     the floor walked down from 172, 6 dB at a time, too loud until raw 76:
     about 63 dB, 3.3 dB a press. A less sensitive pair will want another
     floor.
-  As attenuation: speaker 0-87, headphones 11-188. The ARC-S's are still to be
-  set by ear, the speaker's above all, as its amplifier is fed from the
-  headphone outputs.
-- **HDMI's window is a guess to set on a TV:** level 20 at 0 dB, as a TV has
-  its own volume, level 1 at -40 dB.
+  As attenuation: speaker 0-87, headphones 11-188.
+- **HDMI's window:** level 20 at 0 dB, as a TV has its own volume, level 1 at
+  -40 dB; fine on a TV (2026-11-28).
 - **A USB DAC is chosen by what it is, not by being card 2.** A DualShock 4
   by cable is a USB sound card too (its headset jack): plugged in after boot it
   took card 2, the sound moved to it and its controls were set to full
-  (2026-11-12). A DAC is now the first USB card from 2 up with a playback
+  (2026-11-12). A DAC is the first USB card from 2 up with a playback
   device that isn't a connected pad's (vendor and product from SDL's GUID);
   check-dac runs the rule. Playback is read from /dev/snd/pcmC<n>D0p: this
   kernel has no verbose ALSA procfs, so /proc's pcm0p is absent.
@@ -91,12 +89,13 @@ the repos) keeps the full dated history.
   brightness-levels table sends 1 to 17 to the same output, so the Brick's
   ladder spent four rungs on one brightness (reported 2026-10-02); driving
   the PWM directly, 1000 ns was black. These are the Pixel 2's; the ARC-S's
-  levels are linear (ROCKNIX patch 0015), so its floor and rungs are still to
-  be checked by eye.
+  levels are linear (ROCKNIX patch 0015), and its floor and rungs were
+  checked by eye and kept (2026-11-14).
 
 ## CPU governor
 
-- **performance for the Saturn, ondemand for the rest** (2026-11-20).
+- **performance for the Saturn and the ST-V, both on Yabanjin; ondemand for
+  the rest** (2026-11-20).
   Yabanjin's threads keep each core under ondemand's 80% trigger, so it sat
   at 1.1-1.2 GHz. Paced headless runs on the device (60 frames a second,
   3,000 frames, in ABBA order) under performance, against ondemand: Burning
@@ -116,7 +115,7 @@ buttons:
 |---|---|---|
 | mgba | A = A, B = B | TortOS v2.1.1's |
 | genesis_plus_gx | 6-button: Y = A, B = B, A = C, L = X, X = Y, R = Z, SELECT = MODE; Master System and Game Gear: B = 1, A = 2 | b7e79b3, libretro.c; core/input_hw/input.h |
-| fbneo | columns: bottom B, A, R; top Y, X, L; then R2, L2 | libretro/FBNeo 72af9e23, retro_input.cpp |
+| fbneo | columns: bottom B, A, R; top Y, X, L; then R2, L2 | libretro/FBNeo 384609f, retro_input.cpp |
 | picodrive | B = B, A = C, X = Y, Y = A, L = X, R = Z | libretro/picodrive 1890c29, platform/libretro/libretro.c |
 | mednafen_supergrafx | A = I, B = II, Y = III, X = IV, L = V, R = VI, L2 = Mode | beetle-supergrafx-libretro 9c11dcd, libretro.cpp |
 | nestopia | A = A, B = B, X and Y its own turbo | libretro/nestopia f1e02d1, libretro/libretro.cpp |
@@ -124,6 +123,8 @@ buttons:
 | snes9x | the SNES's own names | libretro/snes9x fae2fea, libretro/libretro.cpp |
 | mednafen_ngp | B = A, A = B | TortOS v2.1.1's, a50d5ac, libretro.c |
 | pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
+| yabanjin | B = A, A = B, R = C, Y = X, X = Y, L = Z, L2 = L, R2 = R | PitiBatou/yabanjin dd4475c3, yabause/src/libretro/libretro.c |
+| yabanjin_stv | the Saturn's places: B, A, R switches 1-3; Y, X, L switches 4-6; Select the coin; L3, R3 Test and Service | PitiBatou/yabanjin 767b9d30, yabause/src/libretro/libretro.c |
 
 ## The disc mark
 
@@ -199,13 +200,20 @@ buttons:
   on and off under the bench's one-player script.
   With it and four pads Saturn Bomberman offers four human players, two without.
 
+## Core options
+
+- **The core option cache grows with library.db.** Upstream's held 48 for
+  every system together: past it an option never reached the core while the
+  menu, which reads the database, still showed it set, and per-output
+  defaults and the adapters' Auto add more.
+
 ## Defaults
 
 - **Overlays on the panel are on until chosen otherwise:** the first by name
   that is not Int., Glow or Dark Grey. On HDMI, none until chosen.
 - **The add-on shelves, arcade and Saturn share their console's CRT overlays**
   (the Saturn and PlayStation the Mega Drive's), though many arcade games are
-  vertical.
+  vertical. The ST-V, an arcade board, shares the Arcade shelf's.
 - **HDMI starts consoles and arcade at Aspect with Scanlines, handhelds at
   Integer with LCD Grid**, with the core options in rikugame_core_profiles.c.
 - **Console Logos replace Plain Jane and Fancy Pants**, EU first, so an
@@ -223,8 +231,8 @@ buttons:
   the next disc started empty, so the lowest is the likeliest to hold it; the
   others stay, under their own names.
 - **The disc last in, kept a game and sent at the start** (diatom's
-  `set_initial_image`): neither Yabanjin's nor PCSX ReARMed's states say
-  which disc was in, so a state made on disc 2 needs disc 2 in to resume.
+  `set_initial_image`; the reason is in diatom's DECISIONS.md, Games on
+  several discs).
 - **The Disc row chooses, then A puts the disc in** rather than every press
   swapping: a game sees the tray open and close for each swap, and a Saturn
   can leave the game for its CD player when the tray opens.
@@ -301,4 +309,4 @@ buttons:
   remove. A trial merge of v2.2.0 (2026-11-12) conflicted in three small
   hooks threaded through his functions (menu_build, sysmenu_key, gm_build),
   never in these blocks: big blocks conflict only when he edits at their
-  edges. The review's B3 is closed on that evidence.
+  edges.
