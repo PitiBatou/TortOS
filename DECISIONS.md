@@ -50,8 +50,8 @@ the repos) keeps the full dated history.
 - **The RK817's volume is not inverted.** 0-255, 255 is 0 dB and 0 is -95 dB,
   0.375 dB a step (read with amixer, 2026-10-01 and 2026-10-30). It has no
   switch, so 0 is the cut.
-- **The speaker and headphone windows are the Pixel 2's,** checked by ear on
-  the ARC-S and kept (2026-11-14). On the Pixel 2 they were set by ear with a
+- **The speaker and headphone windows are the Pixel 2's,** checked on the
+  ARC-S and kept (2026-11-14). On the Pixel 2 they were set by ear with a
   game playing, the register stepped over SSH until each end was called:
   - speaker: full volume comfortable and undistorted, so position 20 is raw
     255; the floor walked up from raw 140 (148 and 156 too quiet, 164 too
@@ -90,7 +90,7 @@ the repos) keeps the full dated history.
   ladder spent four rungs on one brightness (reported 2026-10-02); driving
   the PWM directly, 1000 ns was black. These are the Pixel 2's; the ARC-S's
   levels are linear (ROCKNIX patch 0015), and its floor and rungs were
-  checked by eye and kept (2026-11-14).
+  checked on the ARC-S and kept (2026-11-14).
 
 ## CPU governor
 
