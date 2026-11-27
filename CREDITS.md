@@ -26,7 +26,9 @@ aren't responsible for changes made here.
   diatom (https://github.com/ericreinsmidt/diatom) and plastron
   (https://github.com/ericreinsmidt/plastron). RikuGame is their arc-s
   branches: the launcher, the emulator frontend, the system, and the GKD
-  Pixel 2 and TrimUI Brick ports it was modelled on.
+  Pixel 2 and TrimUI Brick ports it was modelled on. RikuGame Installer is
+  the arc-s branch of his TortOS Installer
+  (https://github.com/ericreinsmidt/TortOS-Installer).
 - **The ROCKNIX team and contributors** (https://rocknix.org,
   https://github.com/ROCKNIX/distribution), **and JELOS before them**
   (https://github.com/JustEnoughLinuxOS): the RK3566 kernel config and
