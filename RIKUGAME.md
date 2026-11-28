@@ -387,7 +387,9 @@ A shelf that takes `.m3u` gets a playlist for every game whose discs sit
 loose as "<name> (Disc N)", two discs or more, at its top level or in a
 game's own folder: "<name>.m3u", the best image a disc (a .chd before a
 .cue), written once, never over one there and never for discs a playlist
-already lists. The first time, the lowest disc's battery save
+already lists. A disc that comes later joins its game's playlist while the
+playlist holds nothing but that game's discs, one a line, as it was written;
+any other is the player's and stays. The first time, the lowest disc's battery save
 (`Saves/<disc>.srm`) and cover are copied to the playlist's name, as the
 core names a save after the file it loads. A disc a playlist lists, and
 every "(Disc N)" of a game with "<name>.m3u", is not a game of its own, on
@@ -407,8 +409,8 @@ the game starts on it next time. The TurboGrafx-CD and Sega CD shelves take
   `GM_DISC` and the rows' order (`gm_bufs.row`) in `src/game_menu.[ch]`;
   `rg_discs_starting` in `plat_game_starting` (`src/device/arcs.c`).
 - **Checks:** `make check-discs` (`tools/rikugame-discs-check.c`: names, the
-  playlists written and not, saves and covers, the shelf, the disc kept and
-  sent, the Disc row); `make check-menus` (the row under Quick Save, and
+  playlists written and not, a later disc joining one, saves and covers, the
+  shelf, the disc kept and sent, the Disc row); `make check-menus` (the row under Quick Save, and
   every position its row).
 
 ### Play Activity and Performance

@@ -225,6 +225,13 @@ buttons:
   where the player sees and can change them; a playlist always wins over the
   discs it lists, the player's own included. Written once: one the player
   changed is theirs.
+- **A disc that comes later joins its playlist** (2026-11-28): discs copied
+  in two sittings left the later ones hidden behind a playlist that didn't
+  list them, with no way to them but editing the file. A playlist that holds
+  nothing but its game's "(Disc N)" files, one a line, is taken as still
+  ours and written again with every disc; a comment, a quoted name or any
+  other file makes it the player's. The cost: a line the player removed from
+  one of ours comes back while its disc is on the card.
 - **The lowest disc's save, copied, not moved**: the playlist is a new game
   to the core, whose save is named after the file it loads. A game played
   disc by disc kept its progress on the disc where the player saved it, and

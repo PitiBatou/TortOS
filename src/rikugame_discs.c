@@ -169,7 +169,8 @@ bool rg_discs_listed(const char *dir, const char *name)
 
 /* ---- writing playlists ------------------------------------------------------- */
 
-typedef struct { char key[NAME_MAX_]; char name[NAME_MAX_]; int disc, rank; } loose;
+/* `named`: a playlist has this disc's game's name */
+typedef struct { char key[NAME_MAX_]; char name[NAME_MAX_]; int disc, rank; bool named; } loose;
 
 static int loose_cmp(const void *a, const void *b)
 {
@@ -253,7 +254,43 @@ static void write_playlist(const char *dir, const loose *g, int n, bool top)
 	}
 }
 
-/* Every game of two discs or more among the loose discs of `dir` */
+/* The playlist of discs g[0..n)'s game, written here before, when a disc has
+ * come since: written again with every disc. One in another shape (a comment,
+ * a quoted name, a path, a file that is no disc of this game) is the
+ * player's and stays as it is. */
+static void complete_playlist(const char *dir, const loose *g, int n)
+{
+	char path[1600], tmp[1700], line[NAME_MAX_ + 8], key[NAME_MAX_];
+	bool have[DISC_TOP] = { false }, missing = false;
+	FILE *f;
+	int i, d, discs = 0;
+
+	snprintf(path, sizeof path, "%s/%s.m3u", dir, g[0].key);
+	if (!(f = fopen(path, "r"))) return;
+	while (fgets(line, sizeof line, f)) {
+		line[strcspn(line, "\r\n")] = '\0';
+		if (!line[0]) continue;
+		if (rank_of(line) < 0 || !rg_discs_parse(line, key, sizeof key, &d) ||
+		    strcmp(key, g[0].key) || d >= DISC_TOP) {
+			fclose(f);
+			return;
+		}
+		have[d] = true;
+	}
+	fclose(f);
+	for (i = 0; i < n; i++)
+		if (!have[g[i].disc]) missing = true;
+	if (!missing) return;
+	snprintf(tmp, sizeof tmp, "%s/.%s.m3u.tmp", dir, g[0].key);
+	if (!(f = fopen(tmp, "w"))) return;
+	for (i = 0; i < n; i++)
+		if (i == 0 || g[i].disc != g[i - 1].disc) { fprintf(f, "%s\n", g[i].name); discs++; }
+	if (fclose(f) != 0 || rename(tmp, path) != 0) { remove(tmp); return; }
+	fprintf(stderr, "discs: %s.m3u now has %d discs\n", g[0].key, discs);
+}
+
+/* Every game of two discs or more among the loose discs of `dir`, and the
+ * discs that came after their game's playlist */
 static void playlists_in(const char *dir, const char *exts, bool top)
 {
 	loose *v = malloc(DISCS_MAX * sizeof *v);
@@ -266,14 +303,17 @@ static void playlists_in(const char *dir, const char *exts, bool top)
 	listed_load(dir);
 	while ((e = readdir(d)) && n < DISCS_MAX) {
 		int r = rank_of(e->d_name), k;
-		bool taken = false;
+		bool taken = false, named = false;
 
 		if (e->d_name[0] == '.' || r < 0 || !ext_in(ext_of(e->d_name), exts)) continue;
 		if (!rg_discs_parse(e->d_name, v[n].key, sizeof v[n].key, &v[n].disc)) continue;
-		for (k = 0; k < g_nlisted && !taken; k++)
-			taken = !strcasecmp(g_listed[k], e->d_name) ||
-			        (g_listed[k][0] == '\x01' && !strcasecmp(g_listed[k] + 1, v[n].key));
-		if (taken) continue;   /* a playlist has it, the player's or one written before */
+		for (k = 0; k < g_nlisted; k++) {
+			if (!strcasecmp(g_listed[k], e->d_name)) taken = true;
+			if (g_listed[k][0] == '\x01' && !strcasecmp(g_listed[k] + 1, v[n].key)) named = true;
+		}
+		/* A playlist of another name lists it: that playlist's, as it is */
+		if (taken && !named) continue;
+		v[n].named = named;
 		snprintf(v[n].name, sizeof v[n].name, "%s", e->d_name);
 		v[n].rank = r;
 		n++;
@@ -288,7 +328,8 @@ static void playlists_in(const char *dir, const char *exts, bool top)
 
 		for (j = i + 1; j < n && !strcmp(v[j].key, v[i].key); j++)
 			if (v[j].disc != v[j - 1].disc) discs++;
-		if (discs >= 2) write_playlist(dir, &v[i], j - i, top);
+		if (v[i].named) complete_playlist(dir, &v[i], j - i);
+		else if (discs >= 2) write_playlist(dir, &v[i], j - i, top);
 	}
 	free(v);
 }

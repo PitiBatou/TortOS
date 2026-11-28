@@ -7,7 +7,8 @@
  * over one that is there and never for discs a playlist already has; the
  * lowest disc's save and cover under the playlist's name; every disc of a
  * game with a playlist hidden from the shelf; nothing on a shelf without
- * .m3u; the disc last in kept and sent at the next start; the Disc row. */
+ * .m3u; a later disc joining a playlist still as written; the disc last in
+ * kept and sent at the next start; the Disc row. */
 #include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -200,12 +201,36 @@ int main(void)
 	      "Tower of Doom hidden");
 	CHECK(!rg_discs_listed(g_shelf, "Deep Fear (Europe).m3u"), "the playlist hidden");
 
-	/* Written once: a playlist the player changed is left as it is */
-	put(g_shelf, "Deep Fear (Europe).m3u", "Deep Fear (Europe) (Disc 2).chd\n");
+	/* Written once: a playlist the player made their own is left as it is */
+	put(g_shelf, "Deep Fear (Europe).m3u", "# the second half only\nDeep Fear (Europe) (Disc 2).chd\n");
 	rg_discs_prepare(g_card, "Roms/Saturn", "cue,chd,iso,m3u");
 	t = get(g_shelf, "Deep Fear (Europe).m3u");
-	CHECK(t && !strcmp(t, "Deep Fear (Europe) (Disc 2).chd\n"), "a playlist written over: %s", t ? t : "");
+	CHECK(t && !strcmp(t, "# the second half only\nDeep Fear (Europe) (Disc 2).chd\n"),
+	      "a playlist written over: %s", t ? t : "");
 	CHECK(rg_discs_listed(g_shelf, "Deep Fear (Europe) (Disc 1).cue"), "disc 1 back on the shelf");
+
+	/* A disc that comes after its game's playlist joins it, at the top and
+	 * in a game's folder, while the playlist is as it was written */
+	put(g_shelf, "Grandia (Japan) (Disc 3) (4M).chd", "chd");
+	put(sub, "Policenauts (Japan) (Disc 4).chd", "chd");
+	rg_discs_prepare(g_card, "Roms/Saturn", "cue,chd,iso,m3u");
+	t = get(g_shelf, "Grandia (Japan) (4M).m3u");
+	CHECK(t && !strcmp(t, "Grandia (Japan) (Disc 1) (4M).cue\nGrandia (Japan) (Disc 2) (4M).cue\n"
+	                      "Grandia (Japan) (Disc 3) (4M).chd\n"), "Grandia's third disc: %s", t ? t : "(none)");
+	t = get(sub, "Policenauts (Japan).m3u");
+	CHECK(t && strstr(t, "(Disc 3).chd\nPolicenauts (Japan) (Disc 4).chd\n"), "Policenauts' fourth: %s", t ? t : "(none)");
+	CHECK(rg_discs_listed(g_shelf, "Grandia (Japan) (Disc 3) (4M).chd"), "the new disc on the shelf");
+	/* A better image of a disc it has changes nothing */
+	put(g_shelf, "Grandia (Japan) (Disc 1) (4M).chd", "chd");
+	rg_discs_prepare(g_card, "Roms/Saturn", "cue,chd,iso,m3u");
+	t = get(g_shelf, "Grandia (Japan) (4M).m3u");
+	CHECK(t && !strncmp(t, "Grandia (Japan) (Disc 1) (4M).cue\n", 34), "a listed disc's image swapped: %s", t ? t : "");
+	/* One that names anything else is the player's: the new disc stays out */
+	put(g_shelf, "Lunar (Japan).m3u", "Lunar (Japan) (Disc 1).chd\nBonus.chd\n");
+	put(g_shelf, "Lunar (Japan) (Disc 3).chd", "chd");
+	rg_discs_prepare(g_card, "Roms/Saturn", "cue,chd,iso,m3u");
+	t = get(g_shelf, "Lunar (Japan).m3u");
+	CHECK(t && !strcmp(t, "Lunar (Japan) (Disc 1).chd\nBonus.chd\n"), "the player's playlist completed: %s", t ? t : "");
 
 	/* In a game: the disc in kept, sent at the next start */
 	snprintf(p, sizeof p, "%s/lib.db", g_root);

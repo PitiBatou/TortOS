@@ -6,7 +6,9 @@
  * written once. The first time, the cover and the battery save of the lowest
  * disc that has one are copied to the playlist's name, as the playlist is a
  * new game to the shelf and to the core. A disc any .m3u in its folder lists
- * is not a game of its own, so a playlist always wins over its discs.
+ * is not a game of its own, so a playlist always wins over its discs. A disc
+ * that comes after its game's playlist joins it, while the playlist is still
+ * as it was written: nothing in it but that game's discs, one a line.
  *
  * In a game, diatom reports the discs ("DISCS\tcount=\tindex=\tpath=") and
  * the in-game menu's Disc row chooses one (SETDISC). The disc last in is kept
