@@ -66,8 +66,8 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 | `picodrive_libretro.so` | 32X | **Non-commercial** | https://github.com/libretro/picodrive at 1890c29 |
 | `mednafen_supergrafx_libretro.so` | TurboGrafx-16 and CD, SuperGrafx | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-supergrafx-libretro at 9c11dcd, **modified**: built by RikuGame with `patches/mednafen_supergrafx`, by `mk/build-supergrafx.sh` |
 | `mednafen_ngp_libretro.so` | Neo Geo Pocket and Color | GPL-2.0 (Mednafen-derived) | https://github.com/libretro/beetle-ngp-libretro, as above |
-| `yabanjin_libretro.so` | Saturn | GPL-2.0-or-later | https://github.com/PitiBatou/yabanjin at v0.5.1 (dd4475c3), RikuGame's own core, built with PGO and LTO as its `YABANJIN.md` says (Building for the ARC-S), on the profile from its code's training run |
-| `yabanjin_stv_libretro.so` | ST-V | GPL-2.0-or-later | https://github.com/PitiBatou/yabanjin at 767b9d30 (`experimental`: 0.5.1 with its ST-V port, modelled on Mednafen 1.32.1, GPL-2.0-or-later), built as the Saturn's on the same profile |
+| `yabanjin_libretro.so` | Saturn | GPL-2.0-or-later | https://github.com/PitiBatou/yabanjin at v0.5.3 (e2dfc325), RikuGame's own core, built with PGO and LTO as its `YABANJIN.md` says (Building for the ARC-S), on the profile from its code's training run |
+| `yabanjin_stv_libretro.so` | ST-V | GPL-2.0-or-later | https://github.com/PitiBatou/yabanjin at v0.5.3 (e2dfc325): the Saturn's file, whose ST-V port is modelled on Mednafen 1.32.1, GPL-2.0-or-later |
 | `pcsx_rearmed_libretro.so` | PlayStation | GPL-2.0 | https://github.com/libretro/pcsx_rearmed at 7b0e8f8, **modified**: built by RikuGame with `patches/pcsx_rearmed`, by `mk/build-pcsx_rearmed.sh` |
 | `fbneo_libretro.so` | Arcade | **Non-commercial** | https://github.com/libretro/FBNeo at 384609f |
 

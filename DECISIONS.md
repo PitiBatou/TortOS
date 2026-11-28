@@ -123,8 +123,8 @@ buttons:
 | snes9x | the SNES's own names | libretro/snes9x fae2fea, libretro/libretro.cpp |
 | mednafen_ngp | B = A, A = B | TortOS v2.1.1's, a50d5ac, libretro.c |
 | pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
-| yabanjin | B = A, A = B, R = C, Y = X, X = Y, L = Z, L2 = L, R2 = R | PitiBatou/yabanjin dd4475c3, yabause/src/libretro/libretro.c |
-| yabanjin_stv | the Saturn's places: B, A, R switches 1-3; Y, X, L switches 4-6; Select the coin; L3, R3 Test and Service | PitiBatou/yabanjin 767b9d30, yabause/src/libretro/libretro.c |
+| yabanjin | B = A, A = B, R = C, Y = X, X = Y, L = Z, L2 = L, R2 = R | PitiBatou/yabanjin e2dfc325 (v0.5.3), yabause/src/libretro/libretro.c |
+| yabanjin_stv | the Saturn's places: B, A, R switches 1-3; Y, X, L switches 4-6; Select the coin; L3, R3 Test and Service | PitiBatou/yabanjin e2dfc325 (v0.5.3), yabause/src/libretro/libretro.c |
 
 ## The disc mark
 
