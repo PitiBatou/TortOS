@@ -289,16 +289,19 @@ when it holds a state, wrapping after the last). A quick save writes its
 frame beside its state, as the menu's do. MENU > Controls' "In a game" page
 names Select's hotkeys and MENU with the d-pad on the ARC-S.
 
-- **Ours:** `src/rikugame_quicksave.[ch]`, `src/rikugame_controls.[ch]`.
+- **Ours:** `src/rikugame_quicksave.[ch]`, `src/rikugame_controls.[ch]`,
+  `tools/rikugame-quick-check.c`.
 - **Hooks:** `plat_resident_on_rewind` and `plat_resident_on_quick`
   (`src/resident.c`, `src/platform.h`: HOTKEY, SAVED, LOADED and ERROR lines);
   in `src/main.c`, `held_notice` under `on_speed` and `on_rewind`,
-  `rg_quick_begin` at a game's launch, `rg_quick_used` after the menu's save
+  `rg_quick_begin_slots` at a game's launch (from `slot_state_path` for
+  slots 1 and 2), `rg_quick_used` after the menu's save
   or load, the Quick Save row in `gm_key` and `gm_build`; `GM_QUICK` and
   `gm_ui.quick` (`src/game_menu.[ch]`); `ctl_set_game_page`
   (`src/controls.[ch]`), set in `plat_settings_init` (`src/device/arcs.c`).
-- **Checks:** `make check-menus` (the row), `make check-controls` (the ARC-S's
-  page).
+- **Checks:** `make check-quick` (a quick save writes the menu's own slot
+  file, and none when the slots are named another way), `make check-menus`
+  (the row), `make check-controls` (the ARC-S's page).
 
 ### The performance overlay's choices
 

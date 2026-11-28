@@ -11536,12 +11536,11 @@ static void launch(app *a)
 	persist_dir_ensure(a, o);
 	/* RikuGame: the numbered slots' names, for quick saves */
 	{
-		char qp[LIB_PATH * 2], *dot;
+		char q1[LIB_PATH * 2], q2[LIB_PATH * 2];
 
-		slot_state_path(a, o, &v->list.items[v->cursor], 1, qp, sizeof qp);
-		dot = strrchr(qp, '.');
-		if (dot && dot > qp && dot[-1] == '1') dot[-1] = '\0';
-		rg_quick_begin(qp);
+		slot_state_path(a, o, &v->list.items[v->cursor], 1, q1, sizeof q1);
+		slot_state_path(a, o, &v->list.items[v->cursor], 2, q2, sizeof q2);
+		rg_quick_begin_slots(q1, q2);
 	}
 
 	/* Achievements, if this game has any. Most of a library does not, and that

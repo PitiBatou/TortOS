@@ -62,6 +62,23 @@ void rg_quick_begin(const char *prefix)
 		if ((t = slot_time(s)) > newest) { newest = t; g_slot = s; }
 }
 
+void rg_quick_begin_slots(const char *slot1, const char *slot2)
+{
+	char prefix[sizeof g_prefix];
+	size_t k = 0;
+
+	while (slot1[k] && slot1[k] == slot2[k]) k++;
+	if (k == 0 || k >= sizeof prefix || slot1[k] != '1' || slot2[k] != '2' ||
+	    strcmp(slot1 + k + 1, ".state") || strcmp(slot2 + k + 1, ".state")) {
+		fprintf(stderr, "quick saves: off, the slots are not named <name>N.state (%s)\n", slot1);
+		rg_quick_begin("");
+		return;
+	}
+	memcpy(prefix, slot1, k);
+	prefix[k] = '\0';
+	rg_quick_begin(prefix);
+}
+
 void rg_quick_used(int slot)
 {
 	if (slot >= 1 && slot <= GM_SLOTS) g_slot = slot;

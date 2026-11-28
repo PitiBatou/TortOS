@@ -25,7 +25,7 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
-          check-web check-discs check-replay
+          check-web check-discs check-replay check-quick
 
 # RikuGame: every change to an upstream file marked, none in ours
 .PHONY: check-marks
@@ -273,6 +273,18 @@ build-native/rikugame-replay-check: tools/rikugame-replay-check.c src/rikugame_r
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
 	      -Isrc -o $@ tools/rikugame-replay-check.c src/rikugame_replay.c
+
+# RikuGame: quick saves on the menu's own slot files (src/rikugame_quicksave.h)
+.PHONY: check-quick
+check-quick: build-native/rikugame-quick-check
+	@./build-native/rikugame-quick-check
+
+build-native/rikugame-quick-check: tools/rikugame-quick-check.c src/rikugame_quicksave.c \
+                                   src/rikugame_quicksave.h src/db.c src/atomic.c FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
+	      $$(pkg-config --cflags sdl2) -o $@ tools/rikugame-quick-check.c src/rikugame_quicksave.c \
+	      src/db.c src/atomic.c -lsqlite3 -lpthread
 
 build-native/xfer-check: tools/xfer-check.c src/xfer.c src/xfer.h FORCE
 	@mkdir -p build-native

@@ -11,8 +11,15 @@
 
 #include <stdbool.h>
 
-/* A game starts: slot N is `<prefix>N.state` with `<prefix>N.bmp` */
+/* A game starts: slot N is `<prefix>N.state` with `<prefix>N.bmp`. An empty
+ * prefix is a game with no quick saves. */
 void rg_quick_begin(const char *prefix);
+
+/* The same from the menu's own paths for slots 1 and 2, which must be
+ * `<prefix>1.state` and `<prefix>2.state`. In any other shape quick saves
+ * are off for the game, and the log says so, as their files would be none
+ * the menu's slots show. */
+void rg_quick_begin_slots(const char *slot1, const char *slot2);
 
 /* The menu saved to or loaded from a numbered slot */
 void rg_quick_used(int slot);
