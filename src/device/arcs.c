@@ -1032,11 +1032,11 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 	/* And the PC Engine's pad: every player's, as the row or its Auto says */
 	if (p6_tag[0]) {
 		const char *m = rg_core_pad6_options(p6_on());
-		char k[64], v[32], kv[128];
+		char ok[64], ov[32], okv[128];
 
-		while ((m = rg_more_next(m, k, sizeof k, v, sizeof v))) {
-			snprintf(kv, sizeof kv, "%s=%s", k, v);
-			add(p6_tag, kv);
+		while ((m = rg_more_next(m, ok, sizeof ok, ov, sizeof ov))) {
+			snprintf(okv, sizeof okv, "%s=%s", ok, ov);
+			add(p6_tag, okv);
 		}
 	}
 	if (!on_hdmi) return;
