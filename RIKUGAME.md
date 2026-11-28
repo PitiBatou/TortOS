@@ -326,8 +326,9 @@ the recording's path, without an extension, to `/tmp/arcs-replay-request`
 (`REPLAY_REQUEST_FILE`). At the shelf TortOS takes the request (looked for
 twice a second), removes the file, reads the recording's head for its core,
 game and shelf, and starts that game as a replay: no state to resume or
-leave, no picture, no achievements, no quick saves, no Play Activity
-session, no Auto Off, and no in-game menu, so MENU ends it. The shelf comes
+leave, no picture, no achievements, no quick saves, no disc kept as the one
+last in, no Play Activity session, no Auto Off, and no in-game menu, so MENU
+ends it. The shelf comes
 back when diatom ends the game at the recording's end. Over The Hare's
 Performance page marks a replay's recording and says how its pictures
 compared with the recording's.
@@ -337,7 +338,7 @@ compared with the recording's.
   `tools/rikugame-replay-check.c`.
 - **Hooks:** `plat_replay_request` (`src/platform.[ch]`, weak;
   `src/device/arcs.c`); `replay_launch` and the request taken in the shelf's
-  loop (`src/main.c`); `plat_resident_replay` and `replay=` on `RUN`
+  loop (`src/main.c`), with `rg_discs_forget` (`src/rikugame_discs.h`); `plat_resident_replay` and `replay=` on `RUN`
   (`src/resident.c`, `src/platform.h`); `replay_of` in `summary_json`
   (`src/rikugame_web.c`) and the page's script (`res/web/rikugame.js`).
 - **Checks:** `make check-replay` (a request taken once, the head read, a
@@ -410,7 +411,7 @@ the game starts on it next time. The TurboGrafx-CD and Sega CD shelves take
   `rg_discs_starting` in `plat_game_starting` (`src/device/arcs.c`).
 - **Checks:** `make check-discs` (`tools/rikugame-discs-check.c`: names, the
   playlists written and not, a later disc joining one, saves and covers, the
-  shelf, the disc kept and sent, the Disc row); `make check-menus` (the row under Quick Save, and
+  shelf, the disc kept and sent and not a replay's, the Disc row); `make check-menus` (the row under Quick Save, and
   every position its row).
 
 ### Play Activity and Performance

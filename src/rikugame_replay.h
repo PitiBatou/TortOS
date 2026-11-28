@@ -9,8 +9,8 @@
  * header for its core, game and shelf, and starts that game as a replay.
  *
  * A replay is no play of the player's: it gets no state to resume and none
- * to leave, no picture, no achievements, no quick saves and no Play
- * Activity session. MENU ends it. */
+ * to leave, no picture, no achievements, no quick saves, no disc kept as
+ * the one last in and no Play Activity session. MENU ends it. */
 #ifndef RIKUGAME_REPLAY_H
 #define RIKUGAME_REPLAY_H
 

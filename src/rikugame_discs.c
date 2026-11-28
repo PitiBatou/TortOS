@@ -385,6 +385,12 @@ void rg_discs_starting(const char *tag, const char *rom)
 		plat_resident_line("SETDISC\tindex=%d\tpath=%s", index, strchr(v, '\t') + 1);
 }
 
+void rg_discs_forget(void)
+{
+	g_key[0] = '\0';
+	g_count = g_cur = g_want = 0;
+}
+
 void rg_discs_line(const char *line)
 {
 	const char *c, *i, *p;

@@ -32,6 +32,9 @@ bool rg_discs_listed(const char *dir, const char *name);
 /* The game about to start: the disc it starts on, sent to diatom */
 void rg_discs_starting(const char *tag, const char *rom);
 
+/* No game of the player's is starting (a replay): the disc diatom reports
+ * from here on is kept for no game */
+void rg_discs_forget(void);
 /* A line from diatom; DISCS is ours */
 void rg_discs_line(const char *line);
 

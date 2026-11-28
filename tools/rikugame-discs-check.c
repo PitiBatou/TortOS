@@ -8,7 +8,7 @@
  * lowest disc's save and cover under the playlist's name; every disc of a
  * game with a playlist hidden from the shelf; nothing on a shelf without
  * .m3u; a later disc joining a playlist still as written; the disc last in
- * kept and sent at the next start; the Disc row. */
+ * kept and sent at the next start, not a replay's; the Disc row. */
 #include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -269,6 +269,17 @@ int main(void)
 	      "A on the disc in chooses the next: %s", rg_discs_label());
 	rg_discs_line("DISCS\tcount=0");
 	CHECK(rg_discs_count(NULL, NULL) == 0 && !rg_discs_key(0), "a game on one disc has a Disc row");
+
+	/* A replay: the disc it runs on is kept for no game */
+	rg_discs_starting("SAT", "/r/Saturn/Deep Fear (Europe).m3u");
+	rg_discs_line("DISCS\tcount=2\tindex=1\tpath=/r/Saturn/Deep Fear (Europe) (Disc 2).chd");
+	rg_discs_starting("SAT", "/r/Saturn/Deep Fear (Europe).m3u");
+	rg_discs_forget();
+	rg_discs_line("DISCS\tcount=2\tindex=0\tpath=/r/Saturn/Deep Fear (Europe) (Disc 1).cue");
+	g_nsent = 0;
+	rg_discs_starting("SAT", "/r/Saturn/Deep Fear (Europe).m3u");
+	CHECK(g_nsent == 1 && strstr(g_sent[0], "index=1\tpath=/r/Saturn/Deep Fear (Europe) (Disc 2).chd"),
+	      "a replay's disc kept as the player's: %s", g_sent[0]);
 
 	db_shutdown();
 	rmtree(g_root);

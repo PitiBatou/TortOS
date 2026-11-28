@@ -11903,7 +11903,8 @@ static void launch(app *a)
 /* RikuGame: a recording replayed (src/rikugame_replay.h). Its game runs on
  * the recorded buttons, as the launch above but with nothing of the player's
  * in it: no state to resume or leave, no picture, achievements, quick saves,
- * Play Activity session or Auto Off, and no in-game menu, so MENU ends it. */
+ * disc kept, Play Activity session or Auto Off, and no in-game menu, so MENU
+ * ends it. */
 static void replay_launch(app *a, const rg_replay_req *rq)
 {
 	char core[CFG_STR * 2], name[64];
@@ -11920,6 +11921,7 @@ static void replay_launch(app *a, const rg_replay_req *rq)
 	snprintf(core, sizeof core, "%s/cores/%s", P_ROOT, rq->core);
 	rg_replay_core_name(rq, name, sizeof name);
 	plat_game_starting(rq->tag, name, rq->rom);
+	rg_discs_forget();   /* the disc kept for the player's game stays theirs */
 	plat_coreopts_changed();
 	rg_quick_begin("");
 	g_idle_secs = 0;
