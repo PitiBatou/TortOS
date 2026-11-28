@@ -153,9 +153,13 @@ and PCSX ReARMed.
 - **Yabanjin** (https://github.com/PitiBatou/yabanjin), RikuGame's Saturn
   core: Yabause, by Guillaume Duhamel, Theo Berkau and the Yabause team, by
   way of its libretro port and ProRapSuperstarOriginalMaster's Yabadabadoo,
-  with elderica's ARM64 SH-2 recompiler backend from Ari64's recompiler; its
-  `YABANJIN.md` lists each one's part. Its ST-V port, which the ST-V shelf
-  runs, is modelled on Mednafen 1.32.1's (the Mednafen Team).
+  with elderica's ARM64 SH-2 recompiler backend from Ari64's recompiler;
+  devMiyax's YabaSanshiro work merged into Yabause, and d356's per-sample
+  SCSP model as YabaSanshiro 1.20.55 brought it; Bart Trzynadlowski's sh2d
+  disassembler (public domain). Its `YABANJIN.md` lists each one's part. Its
+  ST-V port, which the ST-V shelf runs, is modelled on Mednafen 1.32.1's (the
+  Mednafen Team); the cartridge list's product codes come from Mednafen's and
+  Ymir's databases.
 - **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn and FinalBurn Alpha.
 - **Game names:** the Arcade shelf's, `res/names/ARC.txt`, come from FinalBurn
