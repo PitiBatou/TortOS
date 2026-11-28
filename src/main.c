@@ -11918,6 +11918,9 @@ static void replay_launch(app *a, const rg_replay_req *rq)
 		return;
 	}
 	fprintf(stderr, "replay: %s\n", rq->base);
+	/* No set is this game's: one the last game was still fetching is cached
+	 * when it lands, not loaded (on_game_tick) */
+	g_game_set[0] = '\0';
 	snprintf(core, sizeof core, "%s/cores/%s", P_ROOT, rq->core);
 	rg_replay_core_name(rq, name, sizeof name);
 	plat_game_starting(rq->tag, name, rq->rom);
