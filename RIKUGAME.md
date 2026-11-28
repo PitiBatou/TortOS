@@ -63,11 +63,12 @@ Favorites' and Muse's menus are upstream's.
 
 ### The in-game menu
 
-Continue, Save, Load, Display >, Controllers >, Achievements, Info >, Reset,
-Quit. Display opens Overlay, Scaling, Shader, the core's options and HDMI
+Continue, Save State, Load State, Quick Save, Disc (a game on several
+discs), Display >, Controllers >, Achievements, Info >, Reset Game, Quit
+Game. Display opens Overlay, Scaling, Shader, the core's options and HDMI
 Resolution. Info shows the core, TortOS's version, the build date, memory
-and battery. The menu draws the game's screen behind itself, overlay and
-shader included.
+and battery, with the Performance and Record rows. The menu draws the game's
+screen behind itself, overlay and shader included.
 
 - **Ours:** none.
 - **Hooks:** `src/game_menu.[ch]`; `display_screen`, `info_screen`,
@@ -236,11 +237,13 @@ GX's adapters are libretro port devices; they are sent as made-up options,
 
 - **Ours:** the adapter table in `src/rikugame_core_profiles.c`; the lists
   in `res/multitap/`, made by the workspace's `workbench/multitap`, and read
-  in `src/device/arcs.c`.
+  in `src/device/arcs.c`; the shelf's row, `RG_SM_PADS`
+  (`src/rikugame_menu.[ch]`).
 - **Hooks:** `plat_pad_options` and `plat_game_starting` (`src/platform.h`);
   `opt_current`, `opt_step`, `controllers_screen`'s shelf mode and `launch`
-  (`src/main.c`); `RG_SM_PADS` and `sys_ui`'s `rg_pads` (`src/sys_menu.[ch]`);
-  `res/multitap` in `mk/payload.sh`.
+  (`src/main.c`); `sys_ui`'s `rg_pads` (`src/sys_menu.h`) and our rows past
+  upstream's in `sys_menu_build` (`src/sys_menu.c`); `res/multitap` in
+  `mk/payload.sh`.
 - **Checks:** `make check-profiles` (the adapter table);
   `make check-controllers` (the rows).
 
@@ -269,8 +272,9 @@ plastron's S01governor sets it, once the game ends (after a crash too) and for
 every other system; and when the launcher starts again later than the boot,
 in case it went during such a game.
 
-- **Ours:** `governor_set`, `plat_game_ended`, `governor_restore` and the
-  call in `plat_game_starting` (`src/device/arcs.c`).
+- **Ours:** `governor_set`, called in `plat_game_starting`;
+  `plat_game_ended`; `governor_restore`, called in `plat_settings_init`
+  (`src/device/arcs.c`).
 - **Hooks:** `plat_game_ended` (`src/platform.[ch]`, called in `src/main.c`
   after `playing_clear`).
 - **Checks:** none.
@@ -286,8 +290,9 @@ state's when a game starts, slot 1 when there is none, and follows a save
 or load from the menu. The in-game menu's Quick Save row, under Load State,
 is Same Slot (save over the current one) or Next Slot (the slot after it
 when it holds a state, wrapping after the last). A quick save writes its
-frame beside its state, as the menu's do. MENU > Controls' "In a game" page
-names Select's hotkeys and MENU with the d-pad on the ARC-S.
+frame beside its state, as the menu's do. The Button Guide's "In a game"
+page (About > Button Guide) names Select's hotkeys and MENU with the d-pad on
+the ARC-S.
 
 - **Ours:** `src/rikugame_quicksave.[ch]`, `src/rikugame_controls.[ch]`,
   `tools/rikugame-quick-check.c`.
@@ -301,7 +306,8 @@ names Select's hotkeys and MENU with the d-pad on the ARC-S.
   (`src/controls.[ch]`), set in `plat_settings_init` (`src/device/arcs.c`).
 - **Checks:** `make check-quick` (a quick save writes the menu's own slot
   file, and none when the slots are named another way), `make check-menus`
-  (the row), `make check-controls` (the ARC-S's page).
+  (the row), `make check-controls` (`tools/controls-check.c`: the ARC-S's
+  page).
 
 ### The performance overlay's choices
 
@@ -332,18 +338,18 @@ twice a second), removes the file, reads the recording's head for its core,
 game and shelf, and starts that game as a replay: no state to resume or
 leave, no picture, no achievements, no quick saves, no disc kept as the one
 last in, no Play Activity session, no Auto Off, and no in-game menu, so MENU
-ends it. The shelf comes
-back when diatom ends the game at the recording's end. Over The Hare's
-Performance page marks a replay's recording and says how its pictures
-compared with the recording's.
+ends it. The shelf comes back when diatom ends the game at the recording's
+end. Over The Hare's Performance page marks a replay's recording and says
+how its pictures compared with the recording's.
 
 - **Ours:** `src/rikugame_replay.[ch]` (the request, the head's fields);
   `REPLAY_REQUEST_FILE` in `src/device/arcs_shared.h`;
   `tools/rikugame-replay-check.c`.
 - **Hooks:** `plat_replay_request` (`src/platform.[ch]`, weak;
   `src/device/arcs.c`); `replay_launch` and the request taken in the shelf's
-  loop (`src/main.c`), with `rg_discs_forget` (`src/rikugame_discs.h`); `plat_resident_replay` and `replay=` on `RUN`
-  (`src/resident.c`, `src/platform.h`); `replay_of` in `summary_json`
+  loop (`src/main.c`), with `rg_discs_forget` (`src/rikugame_discs.h`);
+  `plat_resident_replay` and `replay=` on `RUN` (`src/resident.c`,
+  `src/platform.h`); `replay_of` in `summary_json`
   (`src/rikugame_web.c`) and the page's script (`res/web/rikugame.js`).
 - **Checks:** `make check-replay` (a request taken once, the head read, a
   missing, foreign or short recording and a core that is a path refused);
@@ -394,16 +400,17 @@ game's own folder: "<name>.m3u", the best image a disc (a .chd before a
 .cue), written once, never over one there and never for discs a playlist
 already lists. A disc that comes later joins its game's playlist while the
 playlist holds nothing but that game's discs, one a line, as it was written;
-any other is the player's and stays. The first time, the lowest disc's battery save
-(`Saves/<disc>.srm`) and cover are copied to the playlist's name, as the
-core names a save after the file it loads. A disc a playlist lists, and
-every "(Disc N)" of a game with "<name>.m3u", is not a game of its own, on
-the shelf and in box art runs. In a game the in-game menu's Disc row (under
-Quick Save, only for a game on several discs) shows "2 of 4": Left and Right
-choose, A puts the chosen disc in, A on the disc in chooses the next. The
-disc last in is kept a game (`rgdisc.<tag><TAB><file>` in library.db) and
-the game starts on it next time. The TurboGrafx-CD and Sega CD shelves take
-`.m3u` as the PlayStation's and the Saturn's do.
+any other is the player's and stays. The first time, the lowest disc's
+battery save (`Saves/<disc>.srm`) and cover are copied to the playlist's
+name, as the core names a save after the file it loads. A disc a playlist
+lists, and every "(Disc N)" of a game with "<name>.m3u", is not a game of
+its own, on the shelf and in box art runs. In a game the in-game menu's
+Disc row (under Quick Save, only for a game on several discs) shows "2 of
+4": Left and Right choose, A puts the chosen disc in, A on the disc in
+chooses the next. The disc last in is kept a game
+(`rgdisc.<tag><TAB><file>` in library.db) and the game starts on it next
+time. The TurboGrafx-CD and Sega CD shelves take `.m3u` as the
+PlayStation's and the Saturn's do.
 
 - **Ours:** `src/rikugame_discs.[ch]`; `sd/arcs/systems.cfg`'s extensions.
 - **Hooks:** `rg_discs_prepare` before a shelf is read and `rg_discs_listed`
@@ -415,8 +422,8 @@ the game starts on it next time. The TurboGrafx-CD and Sega CD shelves take
   `rg_discs_starting` in `plat_game_starting` (`src/device/arcs.c`).
 - **Checks:** `make check-discs` (`tools/rikugame-discs-check.c`: names, the
   playlists written and not, a later disc joining one, saves and covers, the
-  shelf, the disc kept and sent and not a replay's, the Disc row); `make check-menus` (the row under Quick Save, and
-  every position its row).
+  shelf, the disc kept and sent and not a replay's, the Disc row);
+  `make check-menus` (the row under Quick Save, and every position its row).
 
 ### Play Activity and Performance
 
@@ -548,7 +555,12 @@ only a short archive, so these hashes record what ships.
 | `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own, v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin, PGO+LTO on the profile from 95379c01's training run (since then only its version string) |
-| `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin`, v0.5.3 (e2dfc325): its ST-V port, 0.5.2 on |
+| `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325), which carries the ST-V port |
+
+Beetle SuperGrafx's
+`patches/mednafen_supergrafx/0001-reset-sound-rate-on-unload.patch` resets
+its sound rate when a game is unloaded, so a CD game after a HuCard in the
+resident core doesn't read through a null pointer.
 
 - **Ours:** `sd/arcs/systems.cfg`; `mk/build-nestopia.sh`,
   `mk/build-genesis_plus_gx.sh`, `mk/build-supergrafx.sh`,
