@@ -810,7 +810,8 @@ void plat_pads_first_set(int player)
 
 /* The 6-Button Pad's Auto: a PC Engine HuCard by CRC32 in res/pad6/PCE.txt,
  * a CD by name in res/pad6/PCECD.txt, both compared up to the first " ("
- * so tags and renames don't matter there. */
+ * so tags and renames don't matter there; a file with no tag, up to its
+ * extension. */
 static char p6_tag[8];
 static bool p6_listed;
 
@@ -832,6 +833,7 @@ static bool p6_lookup(const char *tag, const char *rom)
 
 	name = name ? name + 1 : rom;
 	n = title_len(name);
+	if (!strstr(name, " (") && strrchr(name, '.') > name) n = (size_t)(strrchr(name, '.') - name);
 	if (!cd && !mt_rom_crc(rom, &crc)) return false;
 	snprintf(path, sizeof path, "%s/res/pad6/%s.txt", P_ROOT, cd ? "PCECD" : "PCE");
 	if (!(f = fopen(path, "r"))) return false;
