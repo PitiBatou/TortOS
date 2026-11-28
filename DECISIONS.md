@@ -284,6 +284,9 @@ buttons:
   game under the cursor: its state, picture, achievements, quick-save slots
   and Play Activity session. A replay has none of them, and its game need
   not be under the cursor.
+- **A replay that loses the emulator starts it again**: only the shelf's
+  launch did, on its fallback, so one crash failed every replay after it
+  until a game was started by hand.
 - **MENU ends a replay.** The in-game menu's rows (Save, Load, Reset, the
   options) would each change what is replayed or write the player's data, and
   the menu reads the game under the cursor.

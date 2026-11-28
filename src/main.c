@@ -11951,7 +11951,12 @@ static void replay_launch(app *a, const rg_replay_req *rq)
 		}
 		plat_resident_replay(NULL);
 	}
-	if (r != RES_EXIT) fprintf(stderr, "replay: it didn't run\n");
+	if (r != RES_EXIT) {
+		/* The emulator died or never answered: started again here, as only
+		 * the shelf's launch does otherwise, so the next replay finds one */
+		fprintf(stderr, "replay: it didn't run\n");
+		respawn_resident(a);
+	}
 
 	t_back0 = plat_now_ms();
 	present_black(a);
