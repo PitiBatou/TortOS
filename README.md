@@ -1,4 +1,4 @@
-> **RikuGame's fork.** This is the `TortOS` of [RikuGame](https://github.com/PitiBatou/RikuGame), a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. The work is on the `arc-s` branch; what it changes is in [RIKUGAME.md](RIKUGAME.md). Everything below is Eric Reinsmidt's upstream README, unchanged, except the last section, [RikuGame: plans and known issues](#rikugame-plans-and-known-issues): for TortOS itself, see [ericreinsmidt/TortOS](https://github.com/ericreinsmidt/TortOS).
+> **RikuGame's fork.** This is the `TortOS` of [RikuGame](https://github.com/PitiBatou/RikuGame). RikuGame is a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. The work is on the `arc-s` branch. [RIKUGAME.md](RIKUGAME.md) says what it changes. Everything below is Eric Reinsmidt's upstream README, unchanged. The one exception is the last section, [RikuGame: plans and known issues](#rikugame-plans-and-known-issues). For TortOS itself, see [ericreinsmidt/TortOS](https://github.com/ericreinsmidt/TortOS).
 
 <p align="center">
   <img src="res/readme/wordmark.png" alt="TortOS" height="72">
@@ -250,20 +250,20 @@ TortOS is free software under the GNU General Public License, version 3 or any l
 
 ## RikuGame: plans and known issues
 
-> **RikuGame's section.** It covers the RG ARC-S port on the `arc-s` branch and is not part of Eric Reinsmidt's README.
+> **RikuGame's section.** It covers the RG ARC-S port on the `arc-s` branch. It is not part of Eric Reinsmidt's README.
 
 **Plans**, for Over The Hare:
 
-- Docked and handheld time: each session's seconds on the panel and on HDMI, with the battery at its start and end.
-- Saves: a game's save to download from its detail, then a backup zip with choices (battery saves, states with their pictures, box art, play history and settings). Export only.
-- Library views: played of owned, never played by shelf, recently added, a random pick.
-- Metadata: genre, year, developer, publisher and players, for recommendations and for genre and decade charts. RikuGame's builds carry no ScreenScraper developer key, so its lookups are off and box art is libretro's.
-- Save-state pictures: each game's last scene, and its slots.
-- An SRM exporter: battery saves named for other emulators and hardware, PlayStation cards as `.mcr`, the Saturn's save RAM. Save states stay out of it.
+- **Docked and handheld time.** Each session records its seconds on the panel and on HDMI. It also records the battery at its start and end.
+- **Saves.** First, a game's detail offers its save to download. Then comes a backup zip with choices: battery saves, states with their pictures, box art, play history and settings. This is export only.
+- **Library views:** played of owned, never played by shelf, recently added, a random pick.
+- **Metadata:** genre, year, developer, publisher and players. It serves recommendations, and genre and decade charts. RikuGame's builds carry no ScreenScraper developer key. So ScreenScraper's lookups are off, and box art is libretro's.
+- **Save-state pictures:** each game's last scene, and its slots.
+- **An SRM exporter.** It names battery saves for other emulators and hardware. It writes PlayStation cards as `.mcr`. It exports the Saturn's save RAM. Save states stay out of it.
 
 **Known issues:**
 
-- About shows the system card's free space only, not the second card's.
-- RetroAchievements doesn't identify PC Engine CD, Sega CD and PlayStation games: their disc hashes need a CHD reader, which TortOS doesn't have.
-- A USB DAC plugged in with headphones already in it can freeze the device (seen once); plugging the DAC in first avoids it.
-- Stopping TortOS through its init script leaves the background loops of `sd/arcs/launch.sh` (Bluetooth reconnect, Wi-Fi) running.
+- About shows the system card's free space only. It doesn't show the second card's.
+- RetroAchievements doesn't identify PC Engine CD, Sega CD and PlayStation games. Their disc hashes need a CHD reader, which TortOS doesn't have.
+- A USB DAC plugged in with headphones already in it can freeze the device. This was seen once. Plugging the DAC in first avoids it.
+- Stopping TortOS through its init script leaves two background loops of `sd/arcs/launch.sh` running: Bluetooth reconnect and Wi-Fi.
