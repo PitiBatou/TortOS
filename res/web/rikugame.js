@@ -9,6 +9,8 @@ const DAY = 86400;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const enc = encodeURIComponent;
+/* For a URL inside CSS's url('...'), where an apostrophe would end the string */
+const encCSS = s => enc(s).replace(/'/g, '%27');
 const fmtH = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : (m / 60).toFixed(m < 600 ? 1 : 0) + ' h'; };
 const fmtHM = s => { if (s < 60) return Math.round(s) + ' s'; const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + 'h' + String(m % 60).padStart(2, '0') : m + ' min'; };
 const dayKey = ts => { const d = new Date(ts * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -92,7 +94,7 @@ const setOf = g => (P.games[g.tag + '\t' + g.stem] || {}).set;
 function setStats(st) { const e = st.ach.filter(a => a.e); return { n: e.length, of: st.ach.length, pts: e.reduce((x, a) => x + a.pts, 0), ptsOf: st.ach.reduce((x, a) => x + a.pts, 0), pend: e.filter(a => a.e === 'p').length }; }
 function cover(g) {
 	const c = sysCol(g.tag), info = P.games[g.tag + '\t' + g.stem] || {};
-	return info.art ? `<div class="rg-cover" style="background-image:url('/api/rg/art?t=${enc(g.tag)}&f=${enc(g.stem)}')"></div>`
+	return info.art ? `<div class="rg-cover" style="background-image:url('/api/rg/art?t=${encCSS(g.tag)}&f=${encCSS(g.stem)}')"></div>`
 	                : `<div class="rg-cover" style="background:linear-gradient(160deg, ${c}, #11131a)">${esc(g.tag)}</div>`;
 }
 function badge(a) {
