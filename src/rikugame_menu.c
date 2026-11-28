@@ -169,7 +169,8 @@ const char *rg_core_name(const char *id)
 		{ "genesis_plus_gx", "Genesis Plus GX" }, { "picodrive", "PicoDrive" },
 		{ "mednafen_supergrafx", "Beetle SuperGrafx" },
 		{ "mednafen_ngp", "Beetle NeoPop" },  { "pcsx_rearmed", "PCSX ReARMed" },
-		{ "fbneo", "FinalBurn Neo" },
+		{ "fbneo", "FinalBurn Neo" },         { "yabanjin", "Yabanjin" },
+		{ "yabanjin_stv", "Yabanjin ST-V" },
 	};
 	size_t i;
 
