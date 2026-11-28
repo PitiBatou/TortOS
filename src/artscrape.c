@@ -649,8 +649,9 @@ static void read_roms(const char *dir, const char *exts)
 		/* RikuGame: hidden sets are skipped; the caller loads this
 		 * shelf's mappings first. */
 		if (rg_names_hidden(g_roms[g_nroms])) continue;
-		/* RikuGame: a disc a playlist lists has the playlist's cover */
-		if (rg_discs_listed && rg_discs_listed(dir, e->d_name)) continue;
+		/* RikuGame: a disc a playlist lists has the playlist's cover, on a
+		 * shelf that takes playlists, as the shelf itself reads it */
+		if (rg_discs_listed && ext_allowed(".m3u", exts) && rg_discs_listed(dir, e->d_name)) continue;
 		g_nroms++;
 	}
 	closedir(d);
