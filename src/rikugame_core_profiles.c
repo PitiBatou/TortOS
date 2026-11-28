@@ -384,7 +384,7 @@ const char *rg_core_input_map(const char *tag, const char *core)
  * Beetle SuperGrafx (on the TurboGrafx-16 shelf too, which takes CD games),
  * Nestopia (with the side in the drive: the Famicom Disk System's card),
  * Genesis Plus GX (its Mega-CD LED for data reads only) and PCSX ReARMed;
- * and Yabanjin by its own, from its experimental 4586938a on. */
+ * and Yabanjin by its own. */
 static const struct { const char *tag, *core; int kind; } disc_marks[] = {
 	{ "PCE",   "mednafen_supergrafx", 1 },
 	{ "PCECD", "mednafen_supergrafx", 1 },
