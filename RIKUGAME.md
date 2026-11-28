@@ -266,10 +266,11 @@ option changed between games doesn't write through a NULL pointer (`0003`).
 
 performance while a Saturn or ST-V game runs (both on Yabanjin); ondemand, as
 plastron's S01governor sets it, once the game ends (after a crash too) and for
-every other system.
+every other system; and when the launcher starts again later than the boot,
+in case it went during such a game.
 
-- **Ours:** `governor_set`, `plat_game_ended` and the call in
-  `plat_game_starting` (`src/device/arcs.c`).
+- **Ours:** `governor_set`, `plat_game_ended`, `governor_restore` and the
+  call in `plat_game_starting` (`src/device/arcs.c`).
 - **Hooks:** `plat_game_ended` (`src/platform.[ch]`, called in `src/main.c`
   after `playing_clear`).
 - **Checks:** none.

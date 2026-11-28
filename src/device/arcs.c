@@ -887,6 +887,20 @@ void plat_game_ended(void)
 	governor_set(false);
 }
 
+/* A launcher started again after it went during a Saturn game finds
+ * performance still set. Not at boot, where plastron's S01governor holds
+ * performance until the splash ends, 20 s at most. */
+static void governor_restore(void)
+{
+	FILE *f = fopen("/proc/uptime", "r");
+	double up = 0;
+
+	if (!f) return;
+	if (fscanf(f, "%lf", &up) != 1) up = 0;
+	fclose(f);
+	if (up > 25) governor_set(false);
+}
+
 /* The performance overlay's level and recording, and the game's name for a
  * recording's files, for diatom's port (PERF_FILE) */
 static char perf_game[160];
@@ -1833,6 +1847,7 @@ void plat_settings_init(void)
 	int v, b, raw;
 
 	ctl_set_game_page(rg_controls_game);   /* Select's hotkeys */
+	governor_restore();
 
 	mixer_fd = mixer_open();
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");
