@@ -2,7 +2,7 @@
 
 This is the `arc-s` branch of TortOS, part of RikuGame (陸亀, "tortoise"), a
 port of TortOS, diatom and plastron to the Anbernic RG ARC-S. It is based on
-upstream's v2.2.0.
+upstream's v2.2.1.
 
 This file maps where the branch differs from upstream, for merging.
 [DECISIONS.md](DECISIONS.md) holds the reasons and measurements behind each
