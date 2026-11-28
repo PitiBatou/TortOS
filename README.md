@@ -267,5 +267,3 @@ TortOS is free software under the GNU General Public License, version 3 or any l
 - RetroAchievements doesn't identify PC Engine CD, Sega CD and PlayStation games: their disc hashes need a CHD reader, which TortOS doesn't have.
 - A USB DAC plugged in with headphones already in it can freeze the device (seen once); plugging the DAC in first avoids it.
 - Stopping TortOS through its init script leaves the background loops of `sd/arcs/launch.sh` (Bluetooth reconnect, Wi-Fi) running.
-- The start-up's "font+settings" step takes from 17 ms to 0.97 s from one boot to the next on the ARC-S, unexplained.
-- `src/db.c` seeds Game Boy options for mGBA that nothing uses: the Game Boy shelves run Gambatte.
