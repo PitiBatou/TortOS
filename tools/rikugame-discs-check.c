@@ -99,6 +99,9 @@ static void parse_cases(void)
 	CHECK(!rg_discs_parse("Game (Disc A).chd", key, sizeof key, &n), "a letter is no number");
 	CHECK(!rg_discs_parse("Game (Disc 0).chd", key, sizeof key, &n), "there is no disc 0");
 	CHECK(!rg_discs_parse("Game (Disc 1.chd", key, sizeof key, &n), "unclosed");
+	CHECK(rg_discs_parse("Game (Disc 999).chd", key, sizeof key, &n) && n == 999, "three digits");
+	CHECK(!rg_discs_parse("Game (Disc 1000).chd", key, sizeof key, &n), "four digits are no disc");
+	CHECK(!rg_discs_parse("Game (Disc 99999999999999999999).chd", key, sizeof key, &n), "a number too long to hold");
 }
 
 int main(void)

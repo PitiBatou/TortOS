@@ -14,7 +14,9 @@
 #include "platform.h"
 
 #define NAME_MAX_ 512
-#define DISCS_MAX 512   /* loose discs in one folder that are looked at */
+#define DISCS_MAX 512   /* discs in one folder that are looked at */
+#define DISC_DIGITS 3   /* in a disc's number */
+#define DISC_TOP 1000   /* over the highest number that many digits make */
 
 /* A disc's image types, the best first: the one a playlist names when a disc
  * is there twice (a .chd beside its .cue) */
@@ -62,7 +64,10 @@ bool rg_discs_parse(const char *name, char *key, size_t kn, int *disc)
 		int n = 0;
 
 		if (strncasecmp(p, " (Disc ", 7) || !isdigit((unsigned char)*q)) continue;
-		while ((size_t)(q - name) < end && isdigit((unsigned char)*q)) n = n * 10 + (*q++ - '0');
+		/* Three digits at most: a longer number is no disc's */
+		while ((size_t)(q - name) < end && isdigit((unsigned char)*q) && q - p < 7 + DISC_DIGITS + 1)
+			n = n * 10 + (*q++ - '0');
+		if (q - p > 7 + DISC_DIGITS) continue;
 		/* TOSEC's "(Disc 1 of 2)" as well as Redump's "(Disc 1)" */
 		if (!strncasecmp(q, " of ", 4)) {
 			q += 4;
