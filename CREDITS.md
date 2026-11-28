@@ -155,7 +155,7 @@ and PCSX ReARMed.
   with elderica's ARM64 SH-2 recompiler backend from Ari64's recompiler;
   devMiyax's YabaSanshiro work merged into Yabause, and d356's per-sample
   SCSP model as YabaSanshiro 1.20.55 brought it; Bart Trzynadlowski's sh2d
-  disassembler (public domain). Its `YABANJIN.md` lists each one's part. Its
+  disassembler (public domain). Its README lists each one's part. Its
   ST-V port, which the ST-V shelf runs, is modelled on Mednafen 1.32.1's (the
   Mednafen Team); the cartridge list's product codes come from Mednafen's and
   Ymir's databases.
