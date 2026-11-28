@@ -11379,7 +11379,7 @@ static void respawn_resident(app *a)
 }
 
 /* RikuGame: what a rebuild of the screen frees, the contract for anything
- * kept across screens (RIKUGAME.md, "Rebuilding the screen"). Here: the
+ * kept across screens (RIKUGAME.md, "Following the HDMI cable"). Here: the
  * shelves' art and covers still being decoded (free_all_textures), Muse's
  * Now Playing cover (np_forget), the decoders' fonts, ui's caches and fonts,
  * and the device's own textures (plat_video_quit). A texture kept past one
