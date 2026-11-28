@@ -104,6 +104,10 @@ the repos) keeps the full dated history.
   Fighter 2 about even (0.67-1.21% both); median frames 15-40% shorter; 5-8 C
   warmer (up to 75 C, where the second trip caps the clock). schedutil and
   ondemand at 50% did no better than ondemand at 80% (0.9-2.3%).
+- **Back to ondemand when the launcher starts past 25 s of uptime:** a
+  launcher that went during a Saturn or ST-V game came back on performance
+  until the next game ended. Earlier is the boot, where plastron's
+  S01governor holds performance until the splash goes (20 s at most).
 
 ## Button maps
 
@@ -138,17 +142,16 @@ buttons:
 - **Data reads only:** Beetle PSX lights its drive for CD audio too, which
   would keep the mark on through a whole PC Engine CD soundtrack. Our
   SuperGrafx patch counts a read from its seek to its last sector.
-- **Shown 0.4 s past the last read:** a load comes in bursts, and a mark
-  that went out between them would flash rather than say "loading".
-- **A turning disc, steady** (Bap, 2026-11-24): its first, flickering form
-  had a still white stripe that looked off; the disc now turns, two bands of
-  light sweeping round it, and the flicker went, as it hid the turning.
-
 - **Data reads, not each console's own light:** the Mega-CD's BIOS keeps its
   access LED on while CD audio plays (Bari-Arm: on throughout), so Genesis
   Plus GX's own LED report is replaced by its drive playing or seeking on a
   data track; PCSX ReARMed's leaves out reads with XA sound on, the music
   and movies a game streams as it plays.
+- **Shown 0.4 s past the last read:** a load comes in bursts, and a mark
+  that went out between them would flash rather than say "loading".
+- **A turning disc, steady** (Bap, 2026-11-24): its first, flickering form
+  had a still white stripe that looked off; the disc now turns, two bands of
+  light sweeping round it, and the flicker went, as it hid the turning.
 - **The Famicom Disk System's card flickers, with the side on its label**
   (Bap, 2026-11-24: a yellow disk, flickering, and the side if it can be
   had). Nestopia has auto-insert (disk 1 side A at start) but no auto-flip;
@@ -167,6 +170,10 @@ buttons:
   last save.
 - **Quick saves on Select+R2 and L2, the slot on MENU+Left and Right, and a
   Quick Save row for moving on to the next slot** (Bap, 2026-11-23).
+- **The quick slots are named from the menu's own slots 1 and 2,** and quick
+  saves are off when the two names don't share a shape: a quick save to a
+  file no slot shows is one the player can't load from the menu. check-quick
+  holds both.
 - **Next Slot moves on only past a slot that holds a state,** so a quick load
   always takes the newest back. Named Quick Save, Same Slot or Next Slot:
   "Auto" is the resume slot's name in the save strip.
@@ -319,4 +326,4 @@ buttons:
   remove. A trial merge of v2.2.0 (2026-11-12) conflicted in three small
   hooks threaded through his functions (menu_build, sysmenu_key, gm_build),
   never in these blocks: big blocks conflict only when he edits at their
-  edges.
+  edges. 2.2.1 merged with no conflict.
