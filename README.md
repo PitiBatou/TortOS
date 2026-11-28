@@ -1,4 +1,4 @@
-> **RikuGame's fork.** This is the `TortOS` of [RikuGame](https://github.com/PitiBatou/RikuGame), a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. The work is on the `arc-s` branch; what it changes is in [RIKUGAME.md](RIKUGAME.md). Everything below is Eric Reinsmidt's upstream README, unchanged: for TortOS itself, see [ericreinsmidt/TortOS](https://github.com/ericreinsmidt/TortOS).
+> **RikuGame's fork.** This is the `TortOS` of [RikuGame](https://github.com/PitiBatou/RikuGame), a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. The work is on the `arc-s` branch; what it changes is in [RIKUGAME.md](RIKUGAME.md). Everything below is Eric Reinsmidt's upstream README, unchanged, except the last section, [RikuGame: plans and known issues](#rikugame-plans-and-known-issues): for TortOS itself, see [ericreinsmidt/TortOS](https://github.com/ericreinsmidt/TortOS).
 
 <p align="center">
   <img src="res/readme/wordmark.png" alt="TortOS" height="72">
@@ -247,3 +247,25 @@ TortOS is free software under the GNU General Public License, version 3 or any l
 <p align="center">
   <a href="https://github.com/ericreinsmidt/TortOS/releases"><img src="https://img.shields.io/github/downloads/ericreinsmidt/TortOS/total?color=80B076" alt="Downloads"></a>
 </p>
+
+## RikuGame: plans and known issues
+
+> **RikuGame's section.** It covers the RG ARC-S port on the `arc-s` branch and is not part of Eric Reinsmidt's README.
+
+**Plans**, for Over The Hare:
+
+- Docked and handheld time: each session's seconds on the panel and on HDMI, with the battery at its start and end.
+- Saves: a game's save to download from its detail, then a backup zip with choices (battery saves, states with their pictures, box art, play history and settings). Export only.
+- Library views: played of owned, never played by shelf, recently added, a random pick.
+- Metadata: genre, year, developer, publisher and players, for recommendations and for genre and decade charts. RikuGame's builds carry no ScreenScraper developer key, so its lookups are off and box art is libretro's.
+- Save-state pictures: each game's last scene, and its slots.
+- An SRM exporter: battery saves named for other emulators and hardware, PlayStation cards as `.mcr`, the Saturn's save RAM. Save states stay out of it.
+
+**Known issues:**
+
+- About shows the system card's free space only, not the second card's.
+- RetroAchievements doesn't identify PC Engine CD, Sega CD and PlayStation games: their disc hashes need a CHD reader, which TortOS doesn't have.
+- A USB DAC plugged in with headphones already in it can freeze the device (seen once); plugging the DAC in first avoids it.
+- Stopping TortOS through its init script leaves the background loops of `sd/arcs/launch.sh` (Bluetooth reconnect, Wi-Fi) running.
+- The start-up's "font+settings" step takes from 17 ms to 0.97 s from one boot to the next on the ARC-S, unexplained.
+- `src/db.c` seeds Game Boy options for mGBA that nothing uses: the Game Boy shelves run Gambatte.

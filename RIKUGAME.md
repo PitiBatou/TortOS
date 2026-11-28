@@ -331,7 +331,7 @@ MENU+Up and MENU+Down step the level during a game, with a notice.
 
 Diatom records a game's input beside each performance recording (Record on
 the in-game Info page) and plays it again when `RUN` carries
-`replay=<recording>`. A replay is asked for from outside: a benchmark writes
+`replay=<recording>`. A replay is requested from outside: a benchmark writes
 the recording's path, without an extension, to `/tmp/arcs-replay-request`
 (`REPLAY_REQUEST_FILE`). At the shelf TortOS takes the request (looked for
 twice a second), removes the file, reads the recording's head for its core,
@@ -497,6 +497,8 @@ and the HDMI mode picked. Text files in `/tmp` are written whole
 | `mk/payload.sh` | the `arcs` payload: its `systems.cfg`, `vendor/cores-arcs`, `bt-alsa.sh` |
 | `mk/build-mgba-bridge.sh` | builds on an x86-64 host: GCC's `gcc-ar` and `gcc-ranlib` for the LTO objects |
 | `mk/cross.mk`, `Makefile` | the `arcs` target and our checks |
+| `README.md` | RikuGame's banner at the top and its "RikuGame: plans and known issues" section at the end |
+| `THIRD-PARTY-LICENSES.md` | the ARC-S's cores, card sets and name lists in a section of their own; Fira Sans, the controller layouts and the adapter and pad lists under Files TortOS carries |
 
 ## Following the HDMI cable
 
@@ -554,7 +556,7 @@ only a short archive, so these hashes record what ships.
 | `2c980415ccf66ba47526a1be5c9b6ba19786f1753532f2ecdc49198ecf0ca179` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh`, with `patches/mednafen_supergrafx/` |
 | `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
-| `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own, v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin, PGO+LTO on the profile from 95379c01's training run (since then only its version string) |
+| `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own, v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin, PGO+LTO on the profile from 95379c01's training run (the two commits differ only in the version string) |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325), which carries the ST-V port |
 
 Beetle SuperGrafx's
@@ -583,12 +585,11 @@ carry none.
 
 ## About this project
 
-RikuGame was built with AI assistance throughout: the code, kernel and build
-changes were written by AI coding agents (Anthropic's Claude, via Claude
-Code), working under my direction. I chose the approach, made the design
-decisions, and tested every change on real hardware, but I did not write the
-code by hand, and it has not been reviewed line by line by an experienced
-developer.
+RikuGame is built with AI assistance throughout: the code, kernel and build
+changes are written by AI coding agents under the maintainer's direction.
+The maintainer chooses the approach, makes the design decisions and tests
+every change on real hardware, but does not write the code by hand, and no
+experienced developer has read it line by line.
 
 RikuGame is an unofficial personal port. It is not affiliated with or
 endorsed by Eric Reinsmidt (TortOS, diatom, plastron), the ROCKNIX team, or
