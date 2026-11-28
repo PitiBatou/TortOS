@@ -205,6 +205,13 @@ static void build_card(void)
 	mkfile(p, REC ".summary", "start=1795000000\nfps=59.9\nfull=1\nbad\"key=3\n");
 	mkfile(p, REC " (replay).system.csv", "t_ms,fps\n0,60\n");
 	mkfile(p, REC " (replay).summary", "fps=60\nreplay=1\nreplay_of=" REC "\nreplay_compared=12\ndesync_frame=none\n");
+	/* Files nothing here writes: a summary with no number, sets with no game or two heads */
+	mkfile(p, "2026-11-25_10-00-00 NES Odd.system.csv", "t_ms,fps\n");
+	mkfile(p, "2026-11-25_10-00-00 NES Odd.summary", "fps=nan\nsecs=inf\nfull=1\n");
+	mkfile(dir, ".cheevos/Zero (USA).set", "#! tortos-cheevos 1\tgame=0\tconsole=7\ttitle=Zero\n#:\t1\t5\tA\tB\n");
+	mkfile(dir, ".cheevos/Twice (USA).set",
+	       "#! tortos-cheevos 1\tgame=7\tconsole=7\ttitle=Twice\n#! tortos-cheevos 1\tgame=7\tconsole=7\ttitle=Twice\n"
+	       "#:\t1\t5\tA\tB\n");
 	mkfile(g_user, "secret.db", "not for the page");
 
 	P_ROOT = g_tortos;
@@ -259,6 +266,8 @@ int main(void)
 	db_set_str(db_lib(), "sess.1795010800.45.ARC\tsf2.zip", "120\tquit");
 	db_set_str(db_lib(), "sess.1795014400.46.NES\tSuper C (USA).nes", "90\tquit");
 	db_set_str(db_lib(), "sess.1795018000.47.XX\tgone.bin", "90\tquit");
+	db_set_str(db_lib(), "sess.1795020000.48.NES\tZero (USA).nes", "90\tquit");
+	db_set_str(db_lib(), "sess.1795021000.49.NES\tTwice (USA).nes", "90\tquit");
 	db_set_str(db_lib(), "chv.1446.101", "s");
 	db_set_str(db_lib(), "chv.1446.102", "p");
 	rg_web_unlocked(1446, 101);
@@ -296,6 +305,10 @@ int main(void)
 	CHECK(!strstr(body, "\"s\",0,\"12345\""), "101's unlock time missing");
 	CHECK(strstr(body, "[102,10,\"Second \\\"Quoted\\\"\",\"A back\\\\slash\",\"p\",0,\"\"]"),
 	      "102 not pending, or its words not escaped");
+	CHECK(strstr(body, "\"set\":{\"game\":0,\"title\":\"Zero\",\"ach\":[]}"), "a set of no game: %.200s",
+	      strstr(body, "Zero") ? strstr(body, "Zero") : body);
+	CHECK(strstr(body, "\"set\":{\"game\":7,\"title\":\"Twice\",\"ach\":[[1,5,\"A\",\"B\",\"\",0,\"\"]]}"),
+	      "a set with two heads: %.200s", strstr(body, "Twice") ? strstr(body, "Twice") : body);
 	CHECK(req("POST", "/api/rg/play", g_cookie, NULL, NULL, 0) == 405, "play took a POST");
 	CHECK(req("GET", "/api/rg/nothing", g_cookie, NULL, NULL, 0) == 404, "an unknown route answered");
 
@@ -314,6 +327,8 @@ int main(void)
 	      "no recording, or its summary wrong: %.300s", body);
 	CHECK(strstr(body, "\"summary\":{\"fps\":60,\"replay\":1,\"replay_of\":\"" REC "\",\"replay_compared\":12}"),
 	      "no replay, or its summary wrong: %.400s", body);
+	CHECK(strstr(body, "\"name\":\"2026-11-25_10-00-00 NES Odd\"") && strstr(body, "\"summary\":{\"full\":1}"),
+	      "nan and inf not left out of a summary: %.200s", body);
 	CHECK(req("GET", "/api/rg/perf/file?n=2026-11-24_10-00-00%20NES%20Contra%20(USA).frames.csv", g_cookie, NULL,
 	          body, sizeof body) == 200 && !strncmp(body, "t_ms,frame_ms", 13), "no frames.csv");
 	CHECK(req("GET", "/api/rg/perf/file?n=..%2Fsecret.db", g_cookie, NULL, NULL, 0) == 404, "a file outside perf");

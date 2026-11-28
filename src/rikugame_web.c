@@ -2,6 +2,7 @@
 #include "rikugame_web.h"
 
 #include <dirent.h>
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -206,19 +207,22 @@ void rg_web_unlocked(int game, int id)
 }
 
 /* A set file's achievements as JSON: "#!" its game, "#:" each achievement,
- * "#b" its badge (rafetch.c); `{}` with no set */
+ * "#b" its badge (rafetch.c); `{}` with no set. Only the first "#!" counts,
+ * and the list it opens is closed whatever game it names. */
+#define SET_BADGES 1024
 static void set_json(jbuf *b, const char *path, rg_earneds *E)
 {
 	char line[1024];
 	FILE *f = fopen(path, "r");
 	int game = 0, first = 1;
-	struct { int id; char badge[32]; } badges[256];
+	bool open = false;
+	struct { int id; char badge[32]; } badges[SET_BADGES];
 	int nb = 0;
 
 	if (!f) { jb_puts(b, "null"); return; }
 	/* Badges first, as they follow their achievements */
 	while (fgets(line, sizeof line, f))
-		if (!strncmp(line, "#b\t", 3) && nb < 256) {
+		if (!strncmp(line, "#b\t", 3) && nb < SET_BADGES) {
 			char *t = strchr(line + 3, '\t');
 
 			if (!t) continue;
@@ -233,6 +237,8 @@ static void set_json(jbuf *b, const char *path, rg_earneds *E)
 		if (!strncmp(line, "#!", 2)) {
 			const char *g = strstr(line, "game="), *t = strstr(line, "title=");
 
+			if (open) continue;
+			open = true;
 			game = g ? atoi(g + 5) : 0;
 			jb_printf(b, "\"game\":%d,\"title\":", game);
 			jb_str(b, t ? t + 6 : "");
@@ -259,7 +265,7 @@ static void set_json(jbuf *b, const char *path, rg_earneds *E)
 		}
 	}
 	fclose(f);
-	jb_puts(b, game ? "]}" : "}");
+	jb_puts(b, open ? "]}" : "}");
 }
 
 /* ---------- the games' names ------------------------------------------------- */
@@ -424,7 +430,8 @@ static int name_cmp_desc(const void *a, const void *b)
 
 /* A recording's summary, "key=value" lines diatom writes at its end, as a
  * JSON object of numbers, and of the recording a replay replayed
- * (replay_of) as a string; null when there is none (a recording cut short) */
+ * (replay_of) as a string; null when there is none (a recording cut short).
+ * A value JSON has no number for (nan, inf) is left out. */
 static void summary_json(jbuf *b, const char *path)
 {
 	char line[256];
@@ -447,7 +454,7 @@ static void summary_json(jbuf *b, const char *path)
 			continue;
 		}
 		v = strtod(eq + 1, &end);
-		if (end == eq + 1 || !line[0] || strpbrk(line, "\"\\")) continue;
+		if (end == eq + 1 || !isfinite(v) || !line[0] || strpbrk(line, "\"\\")) continue;
 		jb_printf(b, "%s\"%s\":%.15g", first ? "" : ",", line, v);
 		first = 0;
 	}
