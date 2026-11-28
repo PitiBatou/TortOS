@@ -142,8 +142,10 @@ void plat_resident_on_speed(void (*fn)(int x));
 /* RikuGame: rewind-speed callback, 0 off or 1-4. NULL unregisters it. */
 void plat_resident_on_rewind(void (*fn)(int x));
 
-/* RikuGame: Diatom's HOTKEY lines, and its SAVED, LOADED and ERROR replies
- * (src/rikugame_quicksave.h). NULL unregisters it. */
+/* RikuGame: Diatom's lines that are ours to read: HOTKEY (quick saves, the
+ * performance overlay), the SAVED, LOADED and ERROR replies to a quick save
+ * (src/rikugame_quicksave.h) and DISCS (src/rikugame_discs.h). NULL
+ * unregisters it. */
 void plat_resident_on_quick(void (*fn)(const char *line));
 
 /* Called from inside plat_resident_wait roughly ten times a second, which is
