@@ -1,4 +1,4 @@
-> **RikuGame's fork.** This is the `TortOS` of [RikuGame](https://github.com/PitiBatou/RikuGame). RikuGame is a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. The work is on the `arc-s` branch. [RIKUGAME.md](RIKUGAME.md) says what it changes. Everything below is Eric Reinsmidt's upstream README, unchanged. The one exception is the last section, [RikuGame: plans and known issues](#rikugame-plans-and-known-issues). For TortOS itself, see [ericreinsmidt/TortOS](https://github.com/ericreinsmidt/TortOS).
+> **RikuGame's fork.** This is the `TortOS` of [RikuGame](https://github.com/PitiBatou/RikuGame) ("ree-koo-gah-meh", リクガメ, Japanese for "tortoise"). RikuGame is a port of TortOS, diatom and plastron to the Anbernic RG ARC-S. The work is on the `arc-s` branch. [RIKUGAME.md](RIKUGAME.md) says what it changes. Everything below is Eric Reinsmidt's upstream README, unchanged. The one exception is the last section, [RikuGame: plans and known issues](#rikugame-plans-and-known-issues). For TortOS itself, see [ericreinsmidt/TortOS](https://github.com/ericreinsmidt/TortOS).
 
 <p align="center">
   <img src="res/readme/wordmark.png" alt="TortOS" height="72">

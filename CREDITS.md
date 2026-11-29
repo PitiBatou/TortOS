@@ -1,8 +1,8 @@
 # RikuGame credits
 
-RikuGame (陸亀, "tortoise") is a port of TortOS, diatom and plastron to the
-Anbernic RG ARC-S. Almost everything in it is other people's work. This file
-says whose.
+RikuGame ("ree-koo-gah-meh", リクガメ, Japanese for "tortoise") is a port of
+TortOS, diatom and plastron to the Anbernic RG ARC-S. Almost everything in it
+is other people's work. This file says whose.
 
 The licenses themselves are in each repository's third-party file:
 `plastron/THIRD-PARTY.md`, `TortOS/THIRD-PARTY-LICENSES.md` and
