@@ -44,6 +44,11 @@ typedef struct {
 	SDL_Color   on;
 	/* A slider's empty track */
 	SDL_Color   track;
+	/* ChaOS Pixel Cards: the shelf's cards are drawn, each system's name in
+	 * the ChaOS logo's pixel letters on a ground from ground_top to
+	 * ground_bot (pixname.c), instead of loaded */
+	bool        pixel;
+	SDL_Color   ground_top, ground_bot, ink;   /* ink: a name's letters but the last word's */
 } rg_palette;
 
 /* The palette in use. Never NULL: TortOS's colours until a theme is set. */
@@ -63,8 +68,17 @@ SDL_Color rg_theme_card(float c, Uint8 alpha);
 /* The theme's shadow under a card whose box on screen is (x, y, w, h) */
 void rg_theme_card_shadow(SDL_Renderer *r, float x, float y, float w, float h, float c);
 
-/* Frees the textures the theme drew (the frame, the shadow). With the
- * renderer they were made for, at ui_quit. */
+/* Frees the textures the theme drew (the frame, the shadow, the pixel
+ * cards' ground). With the renderer they were made for, at ui_quit. */
 void rg_theme_release(void);
+
+/* A system's card for a pixel theme: `*held` drawn again if its pixels have
+ * moved, or a new one. Its size is PN_W x PN_H. */
+SDL_Texture *rg_theme_pixel_card(SDL_Renderer *r, SDL_Texture **held, const char *name,
+                                 unsigned accent, bool focused, int *w, int *h);
+
+/* Whether a pixel card is still forming or scattering: the shelf keeps
+ * drawing while one is. */
+bool rg_theme_pixel_moving(void);
 
 #endif

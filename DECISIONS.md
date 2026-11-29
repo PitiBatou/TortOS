@@ -269,6 +269,13 @@ buttons.
   felt slow on the ARC-S.
 - **Segata White shades side cards instead of fading them.** A card faded
   toward a light ground reads as washed out, not as further away.
+- **ChaOS Pixel Cards is ChaOS's code, not a redrawing of it.** Its files are
+  kept as ChaOS has them, with their changes listed at their top, so a newer
+  ChaOS can be compared file to file. Pixel Names and Pixel Burst are left
+  out: Pixel Burst redraws the shared screens in its own style.
+- **The pixel cards run at ChaOS's Normal speed, without its speed row.**
+- **The light version's letters are dark.** ChaOS draws a name in its logo's
+  cream; on a cream ground most names disappeared.
 
 ## Games on several discs
 

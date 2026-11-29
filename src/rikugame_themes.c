@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "rikugame_themes.h"
+#include "pixname.h"
 
 #include <math.h>
 #include <string.h>
@@ -57,9 +58,61 @@ static const rg_palette SEGATA_JP = SEGATA("segata-white-jp");
 static const rg_palette SEGATA_EU = SEGATA("segata-white-eu");
 static const rg_palette SEGATA_US = SEGATA("segata-white-us");
 
+/* ChaOS Pixel Cards: SkyWalker541's ChaOS theme (pixname.c). Each system's
+ * name in the ChaOS logo's pixel letters; the ground and menus in ChaOS's
+ * colours, the logo's orange on the menus. */
+static const rg_palette CHAOS = {
+	.cards      = "chaos-pixel",
+	.bg         = { 0x17, 0x15, 0x1C },
+	.text       = { 237, 237, 242, 255 },
+	.soft       = { 198, 201, 214, 255 },
+	.dim        = { 148, 153, 172, 255 },
+	.cyan       = { 0x39, 0xC5, 0xD6 },
+	.menu       = 0xFF7A2Fu,
+	.panel      = { 22, 24, 32 },
+	.plate      = { 255, 255, 255, 34 },
+	.card_v0    = 38,
+	.card_dv    = 18,
+	.card_tint  = { 0.86f, 0.92f, 1.20f },
+	.rule_a     = 70,
+	.arrow      = { 138, 143, 163, 200 },
+	.side_shade = 255,
+	.track      = { 255, 255, 255, 34 },
+	.pixel      = true,
+	.ground_top = { 34, 38, 51, 255 },
+	.ground_bot = { 25, 28, 38, 255 },
+	.ink        = { 0xF4, 0xEA, 0xD5, 255 },
+};
+
+/* Its light version: the ChaOS logo's cream as the ground, its dark outline
+ * colour as the ink, its orange and cyan kept */
+static const rg_palette CHAOS_LIGHT = {
+	.cards      = "chaos-pixel-light",
+	.bg         = { 0xF4, 0xEA, 0xD5 },
+	.text       = { 26, 24, 32, 255 },
+	.soft       = { 58, 54, 70, 255 },
+	.dim        = { 110, 104, 120, 255 },
+	.cyan       = { 0x39, 0xC5, 0xD6 },
+	.menu       = 0xFF7A2Fu,
+	.panel      = { 251, 246, 236 },
+	.plate      = { 58, 52, 70, 40 },
+	.card_v0    = 240,
+	.card_dv    = 24,
+	.card_tint  = { 1.0f, 0.98f, 0.93f },
+	.rule_a     = 120,
+	.arrow      = { 0x3A, 0x34, 0x46, 200 },
+	.side_shade = 205,
+	.shadow     = 60,
+	.track      = { 58, 52, 70, 40 },
+	.pixel      = true,
+	.ground_top = { 0xF6, 0xF0, 0xE2, 255 },
+	.ground_bot = { 0xE4, 0xD9, 0xC1, 255 },
+	.ink        = { 0x3A, 0x34, 0x46, 255 },
+};
+
 /* The themes with colours of their own, by card set */
 static const rg_palette *const PALETTES[] = {
-	&SEGATA_JP, &SEGATA_EU, &SEGATA_US,
+	&SEGATA_JP, &SEGATA_EU, &SEGATA_US, &CHAOS, &CHAOS_LIGHT,
 	NULL,
 };
 
@@ -84,6 +137,7 @@ void rg_theme_release(void)
 	}
 	if (g_shadow) SDL_DestroyTexture(g_shadow);
 	g_shadow = NULL;
+	pn_release();
 }
 
 void rg_theme_apply(const char *cards)
@@ -95,8 +149,23 @@ void rg_theme_apply(const char *cards)
 	for (i = 0; cards && PALETTES[i]; i++)
 		if (!strcmp(PALETTES[i]->cards, cards)) {
 			rg_pal = PALETTES[i];
-			return;
+			break;
 		}
+	if (rg_pal->pixel) pn_ground(rg_pal->ground_top, rg_pal->ground_bot, rg_pal->ink);
+}
+
+SDL_Texture *rg_theme_pixel_card(SDL_Renderer *r, SDL_Texture **held, const char *name,
+                                 unsigned accent, bool focused, int *w, int *h)
+{
+	*held = pn_card(r, *held, name, accent, focused);
+	*w = *held ? PN_W : 0;
+	*h = *held ? PN_H : 0;
+	return *held;
+}
+
+bool rg_theme_pixel_moving(void)
+{
+	return pn_animating();
 }
 
 static unsigned mix(unsigned a, unsigned b, float t)

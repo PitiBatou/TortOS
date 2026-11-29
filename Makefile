@@ -25,7 +25,16 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
-          check-web check-discs check-replay check-quick
+          check-web check-discs check-replay check-quick check-pixfont
+
+# RikuGame: ChaOS Pixel Cards' letters and layout (src/pixfont.c), ChaOS's check
+.PHONY: check-pixfont
+check-pixfont: build-native/pixfont-check
+	@./build-native/pixfont-check
+
+build-native/pixfont-check: tools/pixfont-check.c src/pixfont.c src/pixfont.h
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -O1 -g -o $@ tools/pixfont-check.c src/pixfont.c
 
 # RikuGame: every change to an upstream file marked, none in ours
 .PHONY: check-marks
