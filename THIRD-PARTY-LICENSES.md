@@ -72,8 +72,10 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 | `fbneo_libretro.so` | Arcade | **Non-commercial** | https://github.com/libretro/FBNeo at 384609f |
 
 `res/cards/logos-jp`, `-eu` and `-us`, the Console Logos card sets, carry Dan
-Patrick's platform logos (v2.1, Light - Color;
-https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/).
+Patrick's platform logos (v2.1, Light - Color). `res/cards/segata-white-jp`,
+`-eu` and `-us`, the Segata White sets, carry the same pack's Dark - Color
+versions. The pack:
+https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/.
 The pack states no license; they are shipped with credit to him. The logos are
 the trademarks of their owners, shown to identify each platform. Each set's
 `SOURCE.md` says how its cards were made. Their Favorites and Muse cards carry

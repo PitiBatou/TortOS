@@ -5,30 +5,34 @@
 #include <SDL.h>
 #include <SDL_ttf.h>
 #include <stdbool.h>
+#include "rikugame_themes.h"   /* RikuGame: the colours follow the UI theme */
 
 /* The look: near-black, one accent per system, and nothing on screen that is
  * not either a card, the name of what is under the cursor, or a rail saying
  * where you are in the list. */
 
-#define UI_BG_R 7
-#define UI_BG_G 8
-#define UI_BG_B 12
+/* RikuGame: the theme's (src/rikugame_themes.c); TortOS's are 7, 8, 12 */
+#define UI_BG_R (rg_pal->bg[0])
+#define UI_BG_G (rg_pal->bg[1])
+#define UI_BG_B (rg_pal->bg[2])
 
 /* Four steps, brightest first. A list is read at all of them at once, so the
  * gaps have to be wide enough to rank the rows and narrow enough that the
  * quietest step is still text rather than texture. SOFT is where an ordinary
  * unselected row sits: selection is said by the highlight behind it, not by
  * dimming everything else down to it. */
-#define UI_TEXT      ((SDL_Color){ 237, 237, 242, 255 })
-#define UI_TEXT_SOFT ((SDL_Color){ 198, 201, 214, 255 })
-#define UI_TEXT_DIM  ((SDL_Color){ 148, 153, 172, 255 })
+/* RikuGame: the theme's; TortOS's are 237,237,242, 198,201,214 and 148,153,172 */
+#define UI_TEXT      (rg_pal->text)
+#define UI_TEXT_SOFT (rg_pal->soft)
+#define UI_TEXT_DIM  (rg_pal->dim)
 
 /* TortOS cyan: 0x3DD6FF. The one accent - menu chrome, volume OSD, and the
  * mark's center cell, where tools/markdef.py names it CYAN. The per-system
  * accents come from systems.cfg and are a separate thing. */
-#define UI_CYAN_R 61
-#define UI_CYAN_G 214
-#define UI_CYAN_B 255
+/* RikuGame: the theme's; TortOS's is 61, 214, 255 */
+#define UI_CYAN_R (rg_pal->cyan[0])
+#define UI_CYAN_G (rg_pal->cyan[1])
+#define UI_CYAN_B (rg_pal->cyan[2])
 
 /* An earned achievement, in the cheevos list and on its detail card.
  *

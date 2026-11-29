@@ -3875,7 +3875,7 @@ static void power_off(app *a)
 #define MENU_RADIUS 20
 /* The system's one accent: this menu, the volume OSD, and the mark's center
  * cell in both animations. Hand-kept equal to markdef.CYAN and UI_CYAN_*. */
-#define MENU_ACCENT 0x3DD6FFu
+#define MENU_ACCENT (rg_pal->menu)   /* RikuGame: the theme's; TortOS's is 0x3DD6FF */
 
 /* The unit every menu measurement is in. Row height, padding and the gap
  * between the two columns are all cut from it, so the whole panel scales with
@@ -4297,8 +4297,11 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			}
 		}
 		SDL_SetRenderDrawBlendMode(a->r, SDL_BLENDMODE_BLEND);
-		SDL_SetRenderDrawColor(a->r, (Uint8)(accent >> 16),
-		                       (Uint8)(accent >> 8), (Uint8)accent, 70);
+		{   /* RikuGame: the theme's rule, or the menu's colour at its alpha */
+			unsigned rc = rg_pal->rule ? rg_pal->rule : accent;
+			SDL_SetRenderDrawColor(a->r, (Uint8)(rc >> 16), (Uint8)(rc >> 8), (Uint8)rc,
+			                       rg_pal->rule_a);
+		}
 		SDL_RenderFillRect(a->r, &(SDL_Rect){ content_x, panel.y + head_h,
 		                                      content_w, 2 });
 	}
@@ -4447,7 +4450,7 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 		plate.y = (int)(pl_y + 0.5f);
 		plate.w = panel.w - pad;
 		plate.h = (int)(pl_h + 0.5f);
-		ui_round_rect(a->r, &plate, row_h / 4, (SDL_Color){ 255, 255, 255, 34 });
+		ui_round_rect(a->r, &plate, row_h / 4, rg_pal->plate);   /* RikuGame: the theme's */
 
 		plate_y = pl_y;
 		plate_h = pl_h;
@@ -4547,6 +4550,9 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			                            (Uint8)(accent >> 8),
 			                            (Uint8)accent, 255 }, sel_w)
 			     : UI_TEXT_DIM;
+		/* RikuGame: the theme's colour for a value that is on */
+		if (rg_pal->on.a && rows[i].live && rows[i].value && !strcasecmp(rows[i].value, "on"))
+			vc = rg_pal->on;
 
 		/* Trimmed to the panel, HERE, rather than by every caller.
 		 *
@@ -4579,7 +4585,7 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			fill.w = (int)((float)track.w * g_menu_bar + 0.5f);
 			if (fill.w > 0 && fill.w < bh) fill.w = bh;
 			SDL_SetRenderDrawBlendMode(a->r, SDL_BLENDMODE_BLEND);
-			ui_round_rect(a->r, &track, bh / 2, (SDL_Color){ 255, 255, 255, 34 });
+			ui_round_rect(a->r, &track, bh / 2, rg_pal->track);   /* RikuGame: the theme's */
 			if (fill.w > 0)
 				ui_round_rect(a->r, &fill, bh / 2,
 				              (SDL_Color){ (Uint8)(accent >> 16), (Uint8)(accent >> 8),
@@ -4750,7 +4756,7 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 		for (e = 0; e < fade; e++) {
 			Uint8 al = (Uint8)(252 - 252 * e / fade);
 
-			SDL_SetRenderDrawColor(a->r, 22, 24, 32, al);
+			SDL_SetRenderDrawColor(a->r, rg_pal->panel[0], rg_pal->panel[1], rg_pal->panel[2], al);   /* RikuGame */
 			if (scroll > 0)
 				SDL_RenderFillRect(a->r, &(SDL_Rect){
 					panel.x + UI_PANEL_BORDER, content_y + e,
@@ -4775,7 +4781,8 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 		const int tw = row_h / 3, th = tw / 2, off = 8;
 
 		SDL_SetRenderDrawBlendMode(a->r, SDL_BLENDMODE_BLEND);
-		SDL_SetRenderDrawColor(a->r, 138, 143, 163, 200);
+		SDL_SetRenderDrawColor(a->r, rg_pal->arrow.r, rg_pal->arrow.g,   /* RikuGame: the theme's */
+		                       rg_pal->arrow.b, rg_pal->arrow.a);
 		for (k = 0; k < th; k++) {
 			int up_w   = tw * (k + 1) / th;      /* apex at the top */
 			int down_w = tw * (th - k) / th;     /* apex at the bottom */
@@ -8513,6 +8520,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 
 		if (k != g_cards) {
 			g_cards = k;
+			rg_theme_apply(CARD_SETS[g_cards].id);   /* RikuGame: its colours */
 			free_all_textures(a);
 			prime_sys_window(a);
 			db_set_str(db_dev(), "cards", CARD_SETS[g_cards].id);
@@ -14118,6 +14126,7 @@ int main(int argc, char *argv[])
 		char set[CFG_STR];
 		db_get_str(db_dev(), "cards", set, sizeof set, CARDS_DEFAULT);
 		g_cards = cards_index(set);
+		rg_theme_apply(CARD_SETS[g_cards].id);   /* RikuGame: its colours */
 		db_get_str(db_dev(), "cards_dir", set, sizeof set, CARDS_DIR_DEFAULT);
 		g_dir = cards_dir_index(set);
 	}

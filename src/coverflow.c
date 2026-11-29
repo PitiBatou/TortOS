@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "coverflow.h"
+#include "rikugame_themes.h"   /* RikuGame: the theme's shelf depth */
 
 #include <math.h>
 #include <string.h>
@@ -569,11 +570,18 @@ static void draw_card(SDL_Renderer *r, SDL_Texture *tex, int tw, int th,
 		 * drops entirely - no reflection at all rather than a short one. */
 		if (f > cb) f = cb;
 	}
-	Uint8 ra = (Uint8)(alpha * 90 / 255);
-	SDL_Color body[4] = {
-		{ 255, 255, 255, alpha }, { 255, 255, 255, alpha },
-		{ 255, 255, 255, alpha }, { 255, 255, 255, alpha },
-	};
+	/* RikuGame: the theme's shade for a side card, or upstream's fade */
+	float c = lay->side_alpha < 255 ? (float)(alpha - lay->side_alpha) / (255 - lay->side_alpha) : 1.0f;
+	SDL_Color look = rg_theme_card(c, alpha);
+	Uint8 ra = (Uint8)(look.a * 90 / 255);
+	SDL_Color body[4] = { look, look, look, look };
+	{
+		float sx0, sy0, sx1, sy1;
+		proj_point(&p, -ahw, -ahh, &sx0, &sy0);
+		proj_point(&p, +ahw, +ahh, &sx1, &sy1);
+		rg_theme_card_shadow(r, fminf(sx0, sx1), fminf(sy0, sy1),
+		                     fabsf(sx1 - sx0), fabsf(sy1 - sy0), c);
+	}
 
 	for (int i = 0; i < n; i++) {
 		float u0 = (float)i / n, u1 = (float)(i + 1) / n;
@@ -611,9 +619,9 @@ static void draw_card(SDL_Renderer *r, SDL_Texture *tex, int tw, int th,
 			float vb = cb - f;
 			float rxy[8] = { mlx, mly, mrx, mry, rbrx, rbry, rblx, rbly };
 			float ruv[8] = { u0, cb, u1, cb, u1, vb, u0, vb };
-			SDL_Color rcol[4] = {
-				{ 255, 255, 255, ra }, { 255, 255, 255, ra },
-				{ 255, 255, 255, 0 }, { 255, 255, 255, 0 },
+			SDL_Color rcol[4] = {   /* RikuGame: in the card's shade */
+				{ look.r, look.g, look.b, ra }, { look.r, look.g, look.b, ra },
+				{ look.r, look.g, look.b, 0 }, { look.r, look.g, look.b, 0 },
 			};
 			render_quad(r, tex, rxy, ruv, rcol);
 		}

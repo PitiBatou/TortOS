@@ -193,11 +193,13 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
 - **Dan Patrick**, platform logos (Professionally Redrawn + Official Versions,
   v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/).
   They are every logo on the Console Logos card sets (JP, EU, US),
-  `res/cards/logos-*`. The workspace's `shelf-art/cards/genlogocards.py`
+  `res/cards/logos-*`, from the pack's Light - Color folder, and on the
+  Segata White sets, `res/cards/segata-white-*`, from its Dark - Color
+  folder. The workspace's `shelf-art/cards/genlogocards.py`
   makes the cards. The logos are their owners' trademarks. The ST-V card's
   mark comes from the same pack.
 - **Turan Kent**, "Modern Web" icons (Apache 2.0). They are the star and the
-  music note on the Console Logos sets' Favorites and Muse cards. Muse's is
+  music note on every set's Favorites and Muse cards. Muse's is
   recoloured.
 - **NextUI** (https://github.com/LoveRetro/NextUI): the `map.txt` form for a
   game's display name. A line is a file, a tab and the name. A leading dot

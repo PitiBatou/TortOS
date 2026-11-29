@@ -117,6 +117,7 @@ void ui_quit(void)
 	for (int i = 0; i < TEXT_CACHE; i++)
 		if (cache[i].tex) { SDL_DestroyTexture(cache[i].tex); cache[i].tex = NULL; }
 	if (glow_tex) { SDL_DestroyTexture(glow_tex); glow_tex = NULL; }
+	rg_theme_release();   /* RikuGame: the theme's frame and shadow */
 	for (int i = 0; i < UI_F_COUNT; i++)
 		if (fonts[i]) { TTF_CloseFont(fonts[i]); fonts[i] = NULL; }
 	if (f_mark) { TTF_CloseFont(f_mark); f_mark = NULL; }
@@ -802,13 +803,15 @@ void ui_panel(SDL_Renderer *r, const SDL_Rect *q, int radius, unsigned border)
 	const int bw = UI_PANEL_BORDER;
 	SDL_Rect in = { q->x + bw, q->y + bw, q->w - bw * 2, q->h - bw * 2 };
 
-	ui_round_rect(r, q, radius, (SDL_Color){
-		(Uint8)(border >> 16), (Uint8)(border >> 8), (Uint8)border, 255 });
+	if (!rg_theme_frame(r, q, radius))   /* RikuGame: the theme's gradient, if it has one */
+		ui_round_rect(r, q, radius, (SDL_Color){
+			(Uint8)(border >> 16), (Uint8)(border >> 8), (Uint8)border, 255 });
 	/* Opaque enough that a card title behind it does not ghost through the
 	 * list, which at 95% it did. Lifted off the background's own near-black:
 	 * at 10,11,16 the panel was a hole in the screen rather than a surface on
 	 * it, and every row drawn on it inherited that as looking unlit. */
-	ui_round_rect(r, &in, radius - bw, (SDL_Color){ 22, 24, 32, 252 });
+	ui_round_rect(r, &in, radius - bw, (SDL_Color){ rg_pal->panel[0], rg_pal->panel[1],   /* RikuGame: the theme's */
+	                                            rg_pal->panel[2], 252 });
 }
 
 unsigned ui_mix(unsigned a, unsigned b, float t)
@@ -968,10 +971,11 @@ static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
 	 * still has some depth to it. */
 	for (y = 0; y < ch; y++) {
 		float k = (float)y / ch;
-		Uint8 v = (Uint8)(38 - 18 * k);
+		Uint8 v = (Uint8)(rg_pal->card_v0 - rg_pal->card_dv * k);   /* RikuGame: the theme's */
 		SDL_FillRect(s, &(SDL_Rect){ 0, y, cw, 1 },
-		             SDL_MapRGBA(s->format, (Uint8)(v * 0.86f), (Uint8)(v * 0.92f),
-		                         (Uint8)(v * 1.20f), 255));
+		             SDL_MapRGBA(s->format, (Uint8)(v * rg_pal->card_tint[0]),   /* RikuGame */
+		                         (Uint8)(v * rg_pal->card_tint[1]),
+		                         (Uint8)(v * rg_pal->card_tint[2]), 255));
 	}
 
 	draw_watermark(s, mark, title, rgb);

@@ -254,6 +254,22 @@ buttons.
 - **Console Logos replace Plain Jane and Fancy Pants.** EU is first, so the
   setting of an unknown or removed set lands on it.
 
+## Themes
+
+- **A theme is a card set with a palette.** Upstream's UI Theme row already
+  picks the card set, and its comment leaves room for menu colours to join
+  it. One row picks the whole look.
+- **The palette is read where ui.h names its colours.** Every screen follows
+  the theme without a change of its own. With TortOS's palette, the shelf, a
+  game list and the menu are identical pixel for pixel to upstream's drawing.
+- **The systems keep their accents in every theme.** The rule under a logo,
+  the rail and the glow still tell the shelves apart.
+- **Segata White's frame is a texture drawn once per menu size.** Drawn as
+  one line per column, it took about 700 draw calls a frame and the menus
+  felt slow on the ARC-S.
+- **Segata White shades side cards instead of fading them.** A card faded
+  toward a light ground reads as washed out, not as further away.
+
 ## Games on several discs
 
 - **Playlists are written on the card, beside the discs.** There the player

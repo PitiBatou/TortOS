@@ -245,21 +245,48 @@ name. This holds in a Box Art run and on Down To The Wire's page.
 - **Checks:** `make check-names`. The arcade cases are in
   `tools/artscrape-check.c`.
 
-### Card sets
+### Themes
 
-The UI themes are three card sets: Console Logos (EU), Console Logos (JP)
-and Console Logos (US). EU is the default. They show Dan Patrick's logos on
-Plain Jane's frame.
+A UI theme is a card set with a palette. The User Interface page's UI Theme
+row picks both. There are six:
+
+- **Console Logos (EU), (JP) and (US).** Dan Patrick's Light - Color logos on
+  Plain Jane's dark frame, in TortOS's colours. EU is the default.
+- **Segata White (JP), (EU) and (US).** The white Sega Saturn's look: Dan
+  Patrick's Dark - Color logos on light cards, a light grey ground and dark
+  text.
+  - The menus' frame runs left to right through the white Japanese pad's A,
+    B and C colours: green, yellow and blue.
+  - Start's magenta marks the selected row, its value, any value that is on,
+    the heading's rule and the list's arrows.
+  - The pad's grey is the rest.
+  - On the shelf, side cards are shaded toward grey instead of faded, and
+    every card casts a soft shadow.
 
 Upstream's Plain Jane and Fancy Pants stay in the tree for merging. The
 payload ships neither.
 
 Each set has Favorites and Muse cards, made from Turan Kent's icons.
 
-- **Ours:** `src/rikugame_cards.h` and `res/cards/logos-*`. The cards are
-  made by the workspace's `shelf-art/cards/genlogocards.py`.
+The palette is read through ui.h's colour names, so every screen follows the
+theme. A set without a palette draws in TortOS's colours.
+
+- **Ours:**
+  - `src/rikugame_cards.h`: the sets.
+  - `src/rikugame_themes.[ch]`: the palettes, the frame's gradient, the
+    shelf's shade and shadow. The frame and the shadow are drawn once into
+    textures, freed with the renderer.
+  - `res/cards/logos-*` and `res/cards/segata-white-*`. The cards are made
+    by the workspace's `shelf-art/cards/genlogocards.py`.
 - **Hooks:**
   - `src/cards.h`: `CARD_SETS` and the default.
+  - `src/ui.h`: `UI_BG_*`, `UI_TEXT*` and `UI_CYAN_*` read the palette.
+  - `src/ui.c`: the menu panel's fill and frame (`ui_panel`), the generated
+    card's gradient, `rg_theme_release` in `ui_quit`.
+  - `src/main.c`: `MENU_ACCENT`, the selection plate, the heading's rule,
+    the list's arrows, a value that is on, the slider's track, the scroll
+    fade, and `rg_theme_apply` where the set is read and where it changes.
+  - `src/coverflow.c`: a card's colour and shadow (`draw_card`).
   - `mk/payload.sh`: the payload's cards.
 - **Checks:** the card-set checks in `tools/menu-check.c`, run by
   `make check-menus`.
