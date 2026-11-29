@@ -309,6 +309,33 @@ theme. A set without a palette draws in TortOS's colours.
   `make check-menus`. ChaOS's `make check-pixfont`: every system's name fits
   in the pixel letters.
 
+### Shelf Order
+
+User Interface's Shelf Order row sets the order of the shelves on the
+systems row: Release Date (systems.cfg's own order, the default), A to Z,
+By Maker, Most Played or Recently Played.
+
+- By Maker runs NEC, Nintendo, Sega, SNK and Sony, then Arcade. Each maker's
+  systems stay in release order. The ST-V is Sega's.
+- Most Played and Recently Played read Play Activity's sessions: all-time
+  play time, and the last session's start. Systems never played follow in
+  release order.
+- Favorites stays first and Muse last.
+- A change reads the shelves again in the new order, as a rescan does. The
+  cursor stays on its system. The order is kept in the device database
+  (`shelf_order`).
+
+- **Ours:** `src/rikugame_shelves.[ch]`: the orders, the makers, the sort.
+  `src/rikugame_menu.[ch]`: the row, a setting of ours on the User Interface
+  page (`RG_SHELVES`).
+- **Hooks:**
+  - `src/main.c`: the row's handler beside the grouped pages', and the sort
+    where systems.cfg is read: at boot, after the sessions are recovered,
+    and in `rescan_all`.
+  - `tools/menu-check.c`: the User Interface page holds Shelf Order.
+- **Checks:** `make check-shelves` (`tools/rikugame-shelves-check.c`): every
+  order on known sessions, the step round, and the saved setting.
+
 ### External controllers
 
 USB pads on the OTG port and Bluetooth pads play as player 1, beside the

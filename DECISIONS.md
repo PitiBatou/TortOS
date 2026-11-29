@@ -377,6 +377,17 @@ buttons.
 - **Mesa's shader cache is on the card, capped at 64 MB.** It is on the card
   because the root is read-only. Mesa's default limit is 1 GB.
 
+## Shelf Order
+
+- **The order is applied where systems.cfg is read.** The shelves, their
+  views and their textures are parallel arrays. Sorting the list before the
+  scan keeps them aligned for free; a change of order rescans, as a transfer
+  does.
+- **The row is a setting of our grouped menu, not an upstream row.** Eric's
+  row table and settings struct stay as they are.
+- **Makers sort by name, with Arcade after them.** The Arcade shelf holds many
+  makers' boards.
+
 ## Our screens stay in main.c
 
 - **The Display, Info and Controllers screens, and the per-output helpers,

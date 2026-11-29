@@ -12,8 +12,14 @@
  * group with one row shows that row in its place. */
 enum {
 	RG_SOUND = PM_ROWS + 1, RG_UI, RG_ACCOUNTS, RG_LIBRARY,
-	RG_SETTINGS, RG_ABOUT, RG_END
+	RG_SETTINGS, RG_ABOUT,
+	RG_SHELVES,   /* a setting of ours, not a group: the shelves' order */
+	RG_END
 };
+
+/* Whether a row of ours is a setting, stepped where it stands, rather than a
+ * group that opens a page. */
+bool rg_menu_setting(int id);
 
 /* On by default; menu-check turns it off to hold upstream's flat menu to
  * upstream's own checks. */

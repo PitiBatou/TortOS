@@ -47,6 +47,7 @@
 #include "ssrun.h"
 #include "sys_menu.h"
 #include "rikugame_menu.h"   /* RikuGame: the menu in groups */
+#include "rikugame_shelves.h"   /* RikuGame: the shelves' order */
 #include "rikugame_controllers.h" /* RikuGame: the Controllers page's decisions */
 #include "rikugame_core_profiles.h" /* RikuGame: rg_more_next */
 #include "rikugame_names.h"  /* RikuGame: names from a list */
@@ -8478,6 +8479,16 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
 	}
 
+	/* RikuGame: the shelves' order, stepped where it stands. The shelves are
+	 * read again in the new order, the cursor kept on its system. */
+	if (rg_menu_setting(sel)) {
+		if (d || key == IN_ACCEPT) {
+			rg_shelves_step(d ? d : 1);
+			rescan_all(a);
+		}
+		return MENU_STAY;
+	}
+
 	/* RikuGame: grouped pages open in this menu; navigation and shutdown
 	 * exits propagate. */
 	if (sel > PM_ROWS) {
@@ -13151,6 +13162,7 @@ static void rescan_all(app *a)
 		return;
 	}
 
+	rg_shelves_sort(&a->sys);   /* RikuGame: the shelves' order */
 	scan_all(a);
 	display_load(a);     /* indexes by tag, so it is safe to run again */
 	sort_load(a);
@@ -14128,6 +14140,8 @@ int main(int argc, char *argv[])
 	/* Scan every system now, not when one is opened: it is three directory
 	 * reads, it happens behind the boot animation, and it means walking into
 	 * a system is a frame rather than a wait. */
+	rg_shelves_load();   /* RikuGame: the shelves' order, from the sessions just recovered */
+	rg_shelves_sort(&a.sys);
 	scan_all(&a);
 	t_mark("library scan");
 	/* After the scan, because it indexes by system, and before anything can

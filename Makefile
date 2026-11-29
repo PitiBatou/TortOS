@@ -25,7 +25,18 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
-          check-web check-discs check-replay check-quick check-pixfont
+          check-web check-discs check-replay check-quick check-pixfont check-shelves
+
+# RikuGame: the shelves' order (src/rikugame_shelves.c)
+.PHONY: check-shelves
+check-shelves: build-native/rikugame-shelves-check
+	@./build-native/rikugame-shelves-check
+
+build-native/rikugame-shelves-check: tools/rikugame-shelves-check.c src/rikugame_shelves.c \
+                                     src/rikugame_shelves.h src/stats.c src/db.c src/atomic.c FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -o $@ tools/rikugame-shelves-check.c \
+	      src/rikugame_shelves.c src/stats.c src/db.c src/atomic.c -lsqlite3
 
 # RikuGame: ChaOS Pixel Cards' letters and layout (src/pixfont.c), ChaOS's check
 .PHONY: check-pixfont

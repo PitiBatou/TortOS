@@ -1189,7 +1189,7 @@ static void grouped_menu(void)
 	};
 	static const struct { int page; const char *rows[4]; } pages[] = {
 		{ RG_SOUND,    { "Audio Output", "Audio Channels" } },
-		{ RG_UI,       { "Theme", "Direction" } },
+		{ RG_UI,       { "Theme", "Direction", "Shelf Order" } },   /* RikuGame: the order, ours */
 		{ RG_ACCOUNTS, { "RetroAchievements", "ScreenScraper" } },
 		{ RG_LIBRARY,  { "Box Art", "Play Time" } },
 		{ RG_SETTINGS, { "Date & Time", "Auto Off", "HDMI" } },

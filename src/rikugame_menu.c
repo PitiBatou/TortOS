@@ -11,13 +11,22 @@ int  rg_menu_page;
 
 #define END (-1)
 
+/* The shelves' order's name (src/rikugame_shelves.c). Weak, so check-menus
+ * links without it and shows the default. */
+const char *rg_shelves_name(void) __attribute__((weak));
+
+bool rg_menu_setting(int id)
+{
+	return id == RG_SHELVES;
+}
+
 /* Each page, in order. Group rows sit on the top level only. */
 static const int PAGE_TOP[] = {
 	PM_XFER, PM_WIFI, PM_BT,
 	RG_SOUND, RG_UI, RG_ACCOUNTS, RG_LIBRARY, RG_SETTINGS, RG_ABOUT, END
 };
 static const int PAGE_SOUND[]    = { PM_AUDIO, PM_CHANNELS, END };
-static const int PAGE_UI[]       = { PM_THEME, PM_DIR, END };
+static const int PAGE_UI[]       = { PM_THEME, PM_DIR, RG_SHELVES, END };
 static const int PAGE_ACCOUNTS[] = { PM_ACHIEVEMENTS, PM_SS, END };
 static const int PAGE_LIBRARY[]  = { PM_SCRAPE, PM_STATS, END };
 static const int PAGE_SETTINGS[] = { PM_CLOCK, PM_SLEEP, PM_HDMI, END };
@@ -86,7 +95,7 @@ static int page_rows(const sys_ui *u, int page, const pm_row *avail, int na,
 
 			if (m == 1)     out[n++] = tmp[0];
 			else if (m > 1) out[n++] = (pm_row)*list;
-		} else if (has(avail, na, *list)) {
+		} else if (rg_menu_setting(*list) || has(avail, na, *list)) {
 			out[n++] = (pm_row)*list;
 		}
 	}
@@ -118,6 +127,11 @@ void rg_menu_row(const sys_ui *u, int id, menu_row *r)
 			*r = (menu_row){ GROUPS[g].name, ">", true };
 			return;
 		}
+	if (id == RG_SHELVES) {
+		*r = (menu_row){ "Shelf Order", rg_shelves_name ? rg_shelves_name() : "Release Date",
+		                 true };
+		return;
+	}
 	switch (id) {
 	/* Beside ScreenScraper under Accounts, named by its service the same way */
 	case PM_ACHIEVEMENTS: r->label = "RetroAchievements"; break;
