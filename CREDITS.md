@@ -152,9 +152,9 @@ mainline. RikuGame's battery reporting relies on them.
   plastron's `scripts/third-party.py` lists them with their licenses.
 
 The list below names the libretro cores the ARC-S ships. It names their
-authors as their projects credit them. Six cores are built here with
+authors as their projects credit them. Seven cores are built here with
 RikuGame's patches (`patches/`): Nestopia, Genesis Plus GX, Beetle
-SuperGrafx, PCSX ReARMed, armNES and armGBA. Each patch says what it changes.
+SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it changes.
 
 - **Nestopia** (https://github.com/libretro/nestopia): Martin Freij's
   Nestopia, by way of the Nestopia JG fork (https://gitlab.com/jgemu/nestopia).
@@ -189,8 +189,11 @@ SuperGrafx, PCSX ReARMed, armNES and armGBA. Each patch says what it changes.
   (https://github.com/MagnominusGit/armSNES), **armGBA**
   (https://github.com/MagnominusGit/armGBA) and **armPSX**
   (https://github.com/MagnominusGit/armPSX): Magnominus. RikuGame builds
-  armNES and armGBA with patches of its own (`patches/armnes`,
-  `patches/armgba`). Each core credits what it is built on:
+  armNES, armGBA and armPSX with patches of its own (`patches/armnes`,
+  `patches/armgba`, `patches/armpsx`). armNES's RGB and Monochrome follow
+  the setups of blargg's `nes_ntsc` (Shay Green, LGPL 2.1), as Nestopia
+  carries it; no code comes from it. Each core credits what it is built
+  on:
   - armNES: TriCNES (Chris Siebert), FCEUmm (Xodnizel, CaH4e3, NewRisingSun,
     the libretro team and others), emu2413 (Mitsutaka Okazaki), MAME, and
     MAME's Supervision and Gamate drivers (Peter Trauner; David Haywood, Peter

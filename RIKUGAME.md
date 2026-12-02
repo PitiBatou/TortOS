@@ -158,9 +158,10 @@ core's options at the shipped commit:
   Saturn. The cores' own filters, Genesis Plus GX's and armSNES's, are held
   off (`rg_core_held`). They are sent after every stored option, on both
   outputs.
-- **NES and FDS Video Signal:** Off, Composite, S-Video. This is armNES's
-  own filter. It makes the picture from each pixel's palette entry and
-  emphasis bits, which only the core has.
+- **NES and FDS Video Signal:** Off, Composite, S-Video, RGB, Monochrome.
+  This is armNES's own filter. It makes the picture from each pixel's
+  palette entry and emphasis bits, which only the core has. RGB and
+  Monochrome come with `patches/armnes`, after blargg's `nes_ntsc` setups.
 - **NES and FDS Palette:** armNES NTSC, Royaltea, CXA2025AS (US), Digital
   Prime.
 - **NES and FDS Crop Overscan:** Off, Top & Bottom, All Sides. This one row
@@ -653,7 +654,7 @@ is one setting for all those shelves.
 TortOS passes the mark to show, or none, in `/tmp/arcs-disc` (`DISC_FILE`).
 It writes the file before each game and on a change.
 
-Three cores report data reads through our patch. Each is built by its
+Four cores report data reads through our patch. Each is built by its
 script:
 
 - **Beetle SuperGrafx:**
@@ -662,11 +663,11 @@ script:
 - **armNES:** `patches/armnes`, for the Famicom Disk System, with the disk
   and side on LED 2.
 - **Genesis Plus GX:** `patches/genesis_plus_gx`, for the Sega CD.
+- **armPSX:** `patches/armpsx`, for the PlayStation. It reads its Mednafen
+  drive's state, as Beetle PSX does, but for data reads only.
 
-Yabanjin reports its own reads, for the Saturn. armPSX reports none, so the
-PlayStation shelf has no mark. Its CD drive is Mednafen's, which our PCSX
-ReARMed patch doesn't fit. Nestopia's and PCSX ReARMed's patches stay in
-`patches/` with their cores, which are leaving.
+Yabanjin reports its own reads, for the Saturn. Nestopia's and PCSX
+ReARMed's patches stay in `patches/` with their cores, which are leaving.
 
 - **Ours:**
   - `src/rikugame_core_profiles.c`: the cores that report it, in
@@ -923,10 +924,10 @@ a short archive. So these hashes record what ships.
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own: v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin. Built with PGO and LTO, on the profile from 95379c01's training run. The two commits differ only in the version string. |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325). It carries the ST-V port. |
-| `9d91b8ec827752a5f80bdd2c3f8323b4d4de1c0e7d1b25210278332902397af1` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
+| `5e4a599b07ed13ba588add5c1e763923107f3254d3eb551d30ae5b0d88ed40a4` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
 | `61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2` | armsnes | built here, `mk/build-armsnes.sh`: github.com/MagnominusGit/armSNES v1.1 (eae880e) |
 | `e604a2d6c305db5ac71e6da9a388ce0985681e3e1b48f3021c784ab1a4f5bb27` | armgba | built here, `mk/build-armgba.sh`: github.com/MagnominusGit/armGBA v2.1.1 (a70182a), with `patches/armgba/` |
-| `f47aab05c287e34270ccfdb4d4d0eb2f2714e7e96185860d6a6ac2075f1cd7de` | armpsx | built here, `mk/build-armpsx.sh`: github.com/MagnominusGit/armPSX v1.1 (69a7b43) |
+| `bcccd5799290b95fdfa6f9320a58b9652f9456f288dc42cfef64602bae0ca4b4` | armpsx | built here, `mk/build-armpsx.sh`: github.com/MagnominusGit/armPSX v1.1 (69a7b43), with `patches/armpsx/` |
 
 The arm cores' scripts use plastron's toolchain with CMake from its
 Buildroot host. Each pins its release tag. An `OUT` folder in the

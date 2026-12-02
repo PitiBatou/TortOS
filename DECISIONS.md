@@ -161,8 +161,10 @@ buttons.
   access LED on while CD audio plays. In Bari-Arm it is on throughout. So
   Genesis Plus GX's own LED report is replaced: the mark follows its drive
   playing or seeking on a data track.
-- **No mark on the PlayStation.** armPSX's CD drive is Mednafen's, not
-  PCSX ReARMed's, so that core's patch doesn't carry over.
+- **The PlayStation's mark from armPSX's Mednafen drive.** Beetle PSX
+  lights its drive whenever it isn't stopped. Ours counts a read, or a seek
+  to one, and leaves out reads with XA sound on and CD audio. Those are the
+  music and movies a game streams as it plays.
 - **Shown 0.4 s past the last read.** A load comes in bursts. A mark that
   went out between them would flash rather than say "loading".
 - **A turning disc, steady.** Two bands of light sweep round it. A still
@@ -262,6 +264,11 @@ buttons.
   pixel's palette entry and emphasis bits, as blargg's nes_ntsc does, and
   only the core has them. Every other console's Video Signal is diatom's
   look.
+- **armNES's RGB and Monochrome follow nes_ntsc's setups by what each
+  parameter does.** armNES models the signal its own way, so nes_ntsc's
+  numbers don't apply as such. RGB has no artifacts, fringing or bleed:
+  S-Video's luma and each pixel's own colour. Monochrome has no colour: the
+  composite luma alone.
 - **The SNES takes diatom's snes_ntsc, not a filter in the core.** armSNES
   hands over RGB565, the same pixels Snes9x fed snes_ntsc. diatom's kernels
   draw blargg's pixels bit for bit, at 512 wide too. Only Snes9x's RF is
