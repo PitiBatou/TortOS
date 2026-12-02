@@ -1022,6 +1022,20 @@ static void mt_coreopts(void (*add)(const char *tag, const char *kv))
 	}
 }
 
+/* The cores' own NTSC filters, off: last of all, so that no stored row turns
+ * one on under diatom's look */
+static void held_coreopts(void (*add)(const char *tag, const char *kv))
+{
+	const rg_core_preset *pr;
+	char kv[192];
+	int i, np = rg_core_held(&pr);
+
+	for (i = 0; i < np; i++) {
+		snprintf(kv, sizeof kv, "%s=%s", pr[i].key, pr[i].value);
+		add(pr[i].tag, kv);
+	}
+}
+
 void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 {
 	char key[160], val[64], kv[192], k[64], v[128];
@@ -1039,7 +1053,10 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 			add(p6_tag, okv);
 		}
 	}
-	if (!on_hdmi) return;
+	if (!on_hdmi) {
+		held_coreopts(add);
+		return;
+	}
 	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, (void *)add);
 	np = rg_core_hdmi_presets(&pr);
 	for (i = 0; i < np; i++) {
@@ -1055,6 +1072,44 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 			add(pr[i].tag, kv);
 		}
 	}
+	held_coreopts(add);
+}
+
+/* A Video Signal saved under an old core's NTSC option moves to the option
+ * that now draws it (rg_core_ntsc_from), on the panel and on HDMI, unless the
+ * shelf has a choice there already. The old row goes. */
+#define NTSC_MOVES 64
+static struct { char from[160], to[160], value[16]; } ntsc_moves[NTSC_MOVES];
+static int n_ntsc_moves;
+
+static bool ntsc_row(const char *key, const char *value, void *ctx)
+{
+	const char *pre = ctx, *rest = key + strlen(pre), *dot = strchr(rest, '.'), *to, *to_key = "";
+
+	if (!dot || n_ntsc_moves == NTSC_MOVES || !(to = rg_core_ntsc_from(dot + 1, value, &to_key)))
+		return true;
+	snprintf(ntsc_moves[n_ntsc_moves].from, sizeof ntsc_moves[0].from, "%s", key);
+	snprintf(ntsc_moves[n_ntsc_moves].to, sizeof ntsc_moves[0].to, "%s%.*s.%s", pre,
+	         (int)(dot - rest), rest, to_key);
+	snprintf(ntsc_moves[n_ntsc_moves].value, sizeof ntsc_moves[0].value, "%s", to);
+	n_ntsc_moves++;
+	return true;
+}
+
+static void ntsc_move(void)
+{
+	char val[16];
+	int i;
+
+	n_ntsc_moves = 0;
+	db_each_prefix(db_lib(), "coreopt.", ntsc_row, (void *)"coreopt.");
+	db_each_prefix(db_lib(), "hdmi.coreopt.", ntsc_row, (void *)"hdmi.coreopt.");
+	for (i = 0; i < n_ntsc_moves; i++) {
+		if (!db_get_str(db_lib(), ntsc_moves[i].to, val, sizeof val, NULL))
+			db_set_str(db_lib(), ntsc_moves[i].to, ntsc_moves[i].value);
+		db_del(db_lib(), ntsc_moves[i].from);
+	}
+	if (n_ntsc_moves) plat_coreopts_changed();
 }
 
 /* Claimed players come from PADS_FILE, their connection checked
@@ -1848,6 +1903,7 @@ void plat_settings_init(void)
 
 	ctl_set_game_page(rg_controls_game);   /* Select's hotkeys */
 	governor_restore();
+	ntsc_move();
 
 	mixer_fd = mixer_open();
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");

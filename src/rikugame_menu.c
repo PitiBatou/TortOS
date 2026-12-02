@@ -185,6 +185,8 @@ const char *rg_core_name(const char *id)
 		{ "mednafen_ngp", "Beetle NeoPop" },  { "pcsx_rearmed", "PCSX ReARMed" },
 		{ "fbneo", "FinalBurn Neo" },         { "yabanjin", "Yabanjin" },
 		{ "yabanjin_stv", "Yabanjin ST-V" },
+		{ "armnes", "armNES" },               { "armsnes", "armSNES" },
+		{ "armgba", "armGBA" },               { "armpsx", "armPSX" },
 	};
 	size_t i;
 
