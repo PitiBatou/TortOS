@@ -154,8 +154,9 @@ int main(void)
 		}
 		for (i = 0; i < 2; i++) {
 			o = rg_core_options(nes[i], core_of(nes[i]), &n);
-			CHECK(o && find(o, n, "armnes_filter") && !find(o, n, "rikugame_ntsc"),
-			      "%s: armNES's own Video Signal, from the palette entries, not diatom's", nes[i]);
+			CHECK(o && find(o, n, "armnes_filter") && !find(o, n, "rikugame_ntsc") &&
+			      find(o, n, "armnes_filter")->nvalues == 5,
+			      "%s: armNES's own Video Signal, its five signals, not diatom's", nes[i]);
 		}
 		for (i = 0; i < (int)(sizeof handhelds / sizeof handhelds[0]); i++) {
 			o = rg_core_options(handhelds[i], core_of(handhelds[i]), &n);
@@ -193,8 +194,9 @@ int main(void)
 		CHECK(v && !strcmp(v, "svideo") && !strcmp(to, "rikugame_ntsc"), "Snes9x's S-Video: diatom's");
 		v = rg_core_ntsc_from("nestopia_blargg_ntsc_filter", "composite", &to);
 		CHECK(v && !strcmp(v, "Composite") && !strcmp(to, "armnes_filter"), "Nestopia's Composite: armNES's");
-		CHECK(!rg_core_ntsc_from("nestopia_blargg_ntsc_filter", "rgb", &to) &&
-		      !rg_core_ntsc_from("snes9x_blargg", "rf", &to) &&
+		v = rg_core_ntsc_from("nestopia_blargg_ntsc_filter", "monochrome", &to);
+		CHECK(v && !strcmp(v, "Monochrome") && !strcmp(to, "armnes_filter"), "Nestopia's Monochrome: armNES's");
+		CHECK(!rg_core_ntsc_from("snes9x_blargg", "rf", &to) &&
 		      !rg_core_ntsc_from("armnes_filter", "Composite", &to) &&
 		      !rg_core_ntsc_from("rikugame_ntsc", "rgb", &to) &&
 		      !rg_core_ntsc_from("genesis_plus_gx_left_border", "disabled", &to),

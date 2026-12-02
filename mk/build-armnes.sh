@@ -7,7 +7,7 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${OUT:-$ROOT/vendor/cores-arcs}
 COMMIT=12655bb
-WANT=9d91b8ec827752a5f80bdd2c3f8323b4d4de1c0e7d1b25210278332902397af1
+WANT=5e4a599b07ed13ba588add5c1e763923107f3254d3eb551d30ae5b0d88ed40a4
 TMP=$(mktemp -d)
 git clone -q https://github.com/MagnominusGit/armNES "$TMP/core"
 git -C "$TMP/core" checkout -q "$COMMIT"

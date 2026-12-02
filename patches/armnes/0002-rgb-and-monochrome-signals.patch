@@ -1,0 +1,152 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] RGB and Monochrome on the NTSC/PAL Filter
+
+Two more signals on armNES's own filter, after blargg's nes_ntsc setups
+(nes_ntsc 0.2.2 by Shay Green, LGPL 2.1, as Nestopia carries it in
+source/nes_ntsc/nes_ntsc.inl at f1e02d1):
+
+- RGB is nes_ntsc_rgb: no artifacts, no fringing, no bleed. The decoder
+  takes S-Video's luma, which carries none of the carrier, and gives each
+  pixel its own colour, decoded from a whole carrier cycle of its signal.
+  A flat field comes out as Composite's and S-Video's do; edges stay
+  sharp.
+- Monochrome is nes_ntsc_monochrome: no colour. The decoder takes the
+  composite signal's luma alone, with its own artifacts.
+
+No code is taken from nes_ntsc: its setups are parameters of its own
+filter design, and this decoder models the signal differently, so the
+two are matched by what each parameter does. The palette option is shown
+only while the filter is Off, and the scanlines while it is on.
+
+diff --git a/libretro/composite.c b/libretro/composite.c
+index 4c0666d..eb6f491 100644
+--- a/libretro/composite.c
++++ b/libretro/composite.c
+@@ -52,8 +52,16 @@ static bool on(int color, int phase) {
+ 	return (color + phase) % 12 < 6;
+ }
+ 
++// RGB and Monochrome are blargg's nes_ntsc_rgb and nes_ntsc_monochrome setups (nes_ntsc 0.2.2, Shay
++// Green, LGPL 2.1), as far as this decoder's model goes:
++// - RGB has no artifacts, no fringing and no bleed (all -1): S-Video's luma, which carries none of the
++//   carrier, and each pixel's own colour, decoded from a whole carrier cycle of its signal, on its own
++//   3 output pixels. Its sharpness (0.2) and resolution (0.7) are S-Video's smoothing here.
++// - Monochrome has no colour (saturation -1): the composite signal's luma alone, with its artifacts.
++//   nes_ntsc's lighter artifacts and fringing (-0.2) are this decoder's own.
+ // A pixel's part of the decoded picture, as luma and chroma RGB at its 11 output pixels
+-static void decode(int entry, int phase, bool pal, bool mirrored, bool svideo, float luma[VALUES], float chroma[VALUES]) {
++static void decode(int entry, int phase, bool pal, bool mirrored, int mode, float luma[VALUES], float chroma[VALUES]) {
++	bool const svideo = mode == COMPOSITE_SVIDEO || mode == COMPOSITE_RGB;
+ 	static const float low[4] = { 0.350f, 0.518f, 0.962f, 1.550f };
+ 	static const float high[4] = { 1.094f, 1.506f, 1.962f, 1.962f };
+ 	const float black = 0.518f, white = 1.962f, saturation = 1.15f;
+@@ -85,6 +93,13 @@ static void decode(int entry, int phase, bool pal, bool mirrored, bool svideo, f
+ 	for (int i = 0; i < samples; i++) {
+ 		signal[i] = wave[(phase + i) % 12];
+ 	}
++	// RGB: the pixel's colour as a flat field of it decodes, over one whole carrier cycle
++	float flatI = 0, flatQ = 0;
++	for (int p = 0; p < 12; p++) {
++		float angle = 3.14159265f * (p + hue) / 6;
++		flatI += wave[p] * cosf(angle) / 12;
++		flatQ += wave[p] * sinf(angle) / 12;
++	}
+ 	for (int j = 0; j < TAPS; j++) {
+ 		float center = (j - BEFORE + 0.5f) * samples / 3;
+ 		float y = 0, i = 0, q = 0;
+@@ -111,6 +126,13 @@ static void decode(int entry, int phase, bool pal, bool mirrored, bool svideo, f
+ 				q += c * sinf(angle) / chromaWidth;
+ 			}
+ 		}
++		if (mode == COMPOSITE_RGB) {
++			bool own = center >= 0 && center < samples;
++			i = own ? flatI : 0;
++			q = own ? flatQ : 0;
++		} else if (mode == COMPOSITE_MONOCHROME) {
++			i = q = 0;
++		}
+ 		i *= saturation;
+ 		q *= mirrored ? -saturation : saturation;
+ 		float rgb[3] = {
+@@ -132,16 +154,15 @@ static void store(int16_t* out, const float* a, const float* b) {
+ }
+ 
+ static void build(int mode) {
+-	bool svideo = mode == COMPOSITE_SVIDEO;
+ 	float luma[VALUES], chroma[VALUES];
+ 	for (int entry = 0; entry < 512; entry++) {
+ 		for (int p = 0; p < 3; p++) {
+-			decode(entry, p * 4, false, false, svideo, luma, chroma);
++			decode(entry, p * 4, false, false, mode, luma, chroma);
+ 			store(ntscKernel[entry][p], luma, chroma);
+ 		}
+ 		for (int p = 0; p < 6; p++) {
+ 			for (int m = 0; m < 2; m++) {
+-				decode(entry, p * 2, true, m, svideo, luma, chroma);
++				decode(entry, p * 2, true, m, mode, luma, chroma);
+ 				store(palChroma[entry][p][m], chroma, NULL);
+ 			}
+ 			store(palLuma[entry][p], luma, NULL);
+diff --git a/libretro/composite.h b/libretro/composite.h
+index 9f2b0ec..b4110fe 100644
+--- a/libretro/composite.h
++++ b/libretro/composite.h
+@@ -5,7 +5,8 @@
+ 
+ #include "nes.h"
+ 
+-enum { COMPOSITE_OFF, COMPOSITE, COMPOSITE_SVIDEO };
++// RGB and Monochrome follow blargg's nes_ntsc_rgb and nes_ntsc_monochrome setups (composite.c)
++enum { COMPOSITE_OFF, COMPOSITE, COMPOSITE_SVIDEO, COMPOSITE_RGB, COMPOSITE_MONOCHROME };
+ 
+ #define COMPOSITE_SCALE 3
+ #define COMPOSITE_WIDTH (NES_WIDTH * COMPOSITE_SCALE)
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index fa7b41c..ddf36ce 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -300,6 +300,8 @@ static struct OptionChoice filterChoices[] = {
+ 	{ "Off", COMPOSITE_OFF },
+ 	{ "Composite", COMPOSITE },
+ 	{ "S-Video", COMPOSITE_SVIDEO },
++	{ "RGB", COMPOSITE_RGB },
++	{ "Monochrome", COMPOSITE_MONOCHROME },
+ };
+ 
+ // How much darker the rows between the picture's lines are, in 256ths kept
+@@ -482,10 +484,11 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
+ 		NULL, "video", { { "disabled", "Off" }, { "25", "25%" }, { "half", "50%" }, { "75", "75%" }, { "enabled", "100%" },
+ 		{ NULL, NULL } }, "disabled" },
+ 	{ "armnes_filter", "NTSC/PAL Filter", NULL,
+-		"The picture as a TV decoded it: Composite, with its color fringes and blended dithering, or the "
+-		"sharper S-Video. It makes its own colors. Takes more CPU time. Not used on arcade boards, whose "
+-		"PPU outputs RGB.",
+-		NULL, "video", { { "Off", NULL }, { "Composite", NULL }, { "S-Video", NULL }, { NULL, NULL } }, "Off" },
++		"The picture as a TV decoded it: Composite, with its color fringes and blended dithering, the "
++		"sharper S-Video, RGB with each pixel's own color, or Monochrome. It makes its own colors. Takes "
++		"more CPU time. Not used on arcade boards, whose PPU outputs RGB.",
++		NULL, "video", { { "Off", NULL }, { "Composite", NULL }, { "S-Video", NULL }, { "RGB", NULL }, { "Monochrome", NULL },
++		{ NULL, NULL } }, "Off" },
+ 	{ "armnes_scanlines", "Scanlines", NULL,
+ 		"Dark rows between the filtered picture's lines, as a CRT's beam left them. Best with integer scaling "
+ 		"or a smooth filter in the frontend.",
+@@ -759,7 +762,7 @@ static void readVideoOptions(void) {
+ 	aspect = optionChoice(environ_cb, "armnes_aspect", aspectChoices, 3, ASPECT_TV);
+ 	cropVertical = optionChoice(environ_cb, "armnes_crop_vertical", cropChoices, 5, 8);
+ 	cropHorizontal = optionChoice(environ_cb, "armnes_crop_horizontal", cropChoices, 5, 0);
+-	filter = nes.cart.vs || nes.cart.playchoice ? COMPOSITE_OFF : optionChoice(environ_cb, "armnes_filter", filterChoices, 3, COMPOSITE_OFF);
++	filter = nes.cart.vs || nes.cart.playchoice ? COMPOSITE_OFF : optionChoice(environ_cb, "armnes_filter", filterChoices, 5, COMPOSITE_OFF);
+ 	scanlines = optionChoice(environ_cb, "armnes_scanlines", scanlineChoices, 4, 256);
+ 	screens = optionChoice(environ_cb, "armnes_vs_screens", screenChoices, 3, SCREENS_BOTH);
+ 	bool const layers = optionIs(environ_cb, "armnes_layer_selection", "On");
+@@ -1164,8 +1167,8 @@ static bool showOptions(void) {
+ 		{ "armnes_channel_gm_a", !loaded && channels },
+ 		{ "armnes_channel_gm_b", !loaded && channels },
+ 		{ "armnes_channel_gm_c", !loaded && channels },
+-		{ "armnes_palette", !optionIs(environ_cb, "armnes_filter", "Composite") && !optionIs(environ_cb, "armnes_filter", "S-Video") },
+-		{ "armnes_scanlines", optionIs(environ_cb, "armnes_filter", "Composite") || optionIs(environ_cb, "armnes_filter", "S-Video") },
++		{ "armnes_palette", optionIs(environ_cb, "armnes_filter", "Off") },
++		{ "armnes_scanlines", !optionIs(environ_cb, "armnes_filter", "Off") },
+ 		{ "armnes_volume_cart", !loaded || cartSound() },
+ 		{ "armnes_pan_cart", !loaded || cartSound() },
+ 		{ "armnes_zapper_aim", zapper },

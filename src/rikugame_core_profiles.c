@@ -96,9 +96,11 @@ static const plat_opt_value ov_arg_blend[] = { { "disabled", "Off", ARG_FX("disa
                                                { "enabled", "100%", ARG_FX("enabled") } };
 #undef ARG_FX
 /* armNES's own NTSC filter: the PPU's signal made from each pixel's palette
- * entry and emphasis bits, and decoded as a TV did */
+ * entry and emphasis bits, and decoded as a TV did. RGB and Monochrome come
+ * with patches/armnes, after blargg's nes_ntsc setups. */
 static const plat_opt_value ov_arn_ntsc[]  = { V("Off", "Off"), V("Composite", "Composite"),
-                                               V("S-Video", "S-Video") };
+                                               V("S-Video", "S-Video"), V("RGB", "RGB"),
+                                               V("Monochrome", "Monochrome") };
 static const plat_opt_value ov_sms_border[] = { V("disabled", "Off"), V("left border", "Left"),
                                                 V("left & right borders", "Left & Right") };
 /* Diatom's NTSC look (diatom's src/rikugame_ntsc.h), the Video Signal of
@@ -175,7 +177,7 @@ int rg_core_held(const rg_core_preset **presets)
 /* A Video Signal saved under the key of a core that is gone or held off, as
  * the option that now draws it: Nestopia's under armNES's own filter, the
  * rest under diatom's look. NULL for any other key, and for a signal the new
- * option doesn't have (Snes9x's RF; RGB and Monochrome on armNES). */
+ * option doesn't have (Snes9x's RF). */
 const char *rg_core_ntsc_from(const char *key, const char *value, const char **to)
 {
 	static const char *const look[] = { "snes9x_blargg", "genesis_plus_gx_blargg_ntsc_filter",
@@ -188,6 +190,7 @@ const char *rg_core_ntsc_from(const char *key, const char *value, const char **t
 	};
 	static const char *const to_armnes[][2] = {
 		{ "disabled", "Off" }, { "composite", "Composite" }, { "svideo", "S-Video" },
+		{ "rgb", "RGB" }, { "monochrome", "Monochrome" },
 	};
 	size_t i;
 
