@@ -140,6 +140,10 @@ buttons.
 | pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
 | yabanjin | B = A, A = B, R = C, Y = X, X = Y, L = Z, L2 = L, R2 = R | PitiBatou/yabanjin e2dfc325 (v0.5.3), yabause/src/libretro/libretro.c |
 | yabanjin_stv | the Saturn's places: B, A, R switches 1-3; Y, X, L switches 4-6; Select the coin; L3, R3 Test and Service | PitiBatou/yabanjin e2dfc325 (v0.5.3), yabause/src/libretro/libretro.c |
+| armnes | A = A, B = B, X and Y its own turbo, L3 the Disk System's next side | MagnominusGit/armNES 12655bb (v1.5), libretro/libretro.c |
+| armsnes | the SNES's own names, L3 and R3 its turbo L and R | MagnominusGit/armSNES eae880e (v1.1), libretro/libretro.c |
+| armgba | A = A, B = B, L = L, R = R, X and Y its own turbo | MagnominusGit/armGBA a70182a (v2.1.1), libretro/libretro.c |
+| armpsx | B = Cross, A = Circle, X = Triangle, Y = Square | MagnominusGit/armPSX 69a7b43 (v1.1), libretro/libretro.c |
 
 ## The disc mark
 
@@ -156,21 +160,26 @@ buttons.
 - **Data reads, not each console's own light.** The Mega-CD's BIOS keeps its
   access LED on while CD audio plays. In Bari-Arm it is on throughout. So
   Genesis Plus GX's own LED report is replaced: the mark follows its drive
-  playing or seeking on a data track. PCSX ReARMed's report leaves out reads
-  with XA sound on. Those are the music and movies a game streams as it
-  plays.
+  playing or seeking on a data track.
+- **No mark on the PlayStation.** armPSX's CD drive is Mednafen's, not
+  PCSX ReARMed's, so that core's patch doesn't carry over.
 - **Shown 0.4 s past the last read.** A load comes in bursts. A mark that
   went out between them would flash rather than say "loading".
 - **A turning disc, steady.** Two bands of light sweep round it. A still
   stripe on the disc looks off. A flickering disc hides its turning.
 - **The Famicom Disk System's card is yellow and flickers, with the side on
-  its label.** Nestopia has auto-insert: disk 1 side A at start. It has no
-  auto-flip, and L1 changes the side. The card is the medium, not Nintendo's
-  Disk-kun.
-- **Four cores are built here, at the commits of the prebuilt binaries they
-  replace.** They are Nestopia, Genesis Plus GX, PCSX ReARMed and Beetle
-  SuperGrafx. Each carries a patch. PCSX ReARMed is built as the buildbot
-  builds it (ari64 dynarec, NEON GPU), with GCC 15.2 in place of 12.3.
+  its label.** armNES turns the disk to the side the BIOS asks for, and Z
+  (L3) turns it by hand. The light is on while the drive's motor runs with a
+  disk in it. The card is the medium, not Nintendo's Disk-kun.
+- **Genesis Plus GX and Beetle SuperGrafx are built here, at the commits of
+  the prebuilt binaries they replace.** Each carries a patch.
+
+  Core time a frame, over 30 s of the same game:
+
+  | Game | Built here | Prebuilt |
+  |---|---|---|
+  | Bari-Arm | 7.98 ms | 7.88 ms |
+  | Gunstar Heroes | 12.01 ms | 12.07 ms |
 
   Core time a frame, over 30 s of the same game:
 
@@ -238,6 +247,32 @@ buttons.
   never reaches the core. The menu reads the database, so it still shows
   the option as set. Per-output defaults and the adapters' Auto add more
   options.
+
+## The arm cores
+
+- **armNES, armSNES, armGBA and armPSX run the NES, Famicom Disk System,
+  SNES, Game Boy, Color, Advance and PlayStation shelves.** Headless on the
+  ARC-S, armNES, armSNES and armGBA run 1.4 to 3.4 times as fast as
+  Nestopia, Snes9x and mGBA. armSAT is 3.5 to 4.4 times slower than
+  Yabanjin, so the Saturn stays on Yabanjin.
+- **Built from their release tags with plastron's toolchain.** CMake comes
+  from plastron's Buildroot host, with the cores' own -O3. armNES and armGBA,
+  each built twice, gave the same file.
+- **The NES keeps armNES's own NTSC filter.** It makes the signal from each
+  pixel's palette entry and emphasis bits, as blargg's nes_ntsc does, and
+  only the core has them. Every other console's Video Signal is diatom's
+  look.
+- **The SNES takes diatom's snes_ntsc, not a filter in the core.** armSNES
+  hands over RGB565, the same pixels Snes9x fed snes_ntsc. diatom's kernels
+  draw blargg's pixels bit for bit, at 512 wide too. Only Snes9x's RF is
+  gone.
+- **The Game Boy keeps Gambatte's palettes.** A patch adds them to armGBA's
+  Game Boy Screen, in Gambatte's 15-bit colours. armGBA has no Super Game
+  Boy, so SGB is gone. Auto and GBC run the game on a Game Boy Color.
+- **The cores' own button combos are off.** MENU and the hotkeys do that
+  work, and a combo could fire in play.
+- **The PlayStation shelf takes no .iso or .img.** armPSX opens .cue, .chd,
+  .ccd, .pbp, .ecm, .mds and .m3u.
 
 ## Defaults
 

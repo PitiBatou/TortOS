@@ -149,30 +149,53 @@ TortOS tells diatom the game's rect in `/tmp/arcs-bezel` and
 
 ### Core options in Display
 
-The Display screen shows crops, the Game Boy's palette and the NTSC look.
-They come from each core's options at the shipped commit:
+The Display screen shows a few of each core's options. They come from each
+core's options at the shipped commit:
 
-- **SNES Crop Overscan:** Off, 8 px, Auto.
+- **Video Signal:** Off, Composite, S-Video, RGB, Monochrome. It is diatom's
+  NTSC look (`rikugame_ntsc`) on every console shelf but the NES's: the
+  Master System, Genesis, Sega CD, 32X, SNES, PC Engine, PlayStation and
+  Saturn. The cores' own filters, Genesis Plus GX's and armSNES's, are held
+  off (`rg_core_held`). They are sent after every stored option, on both
+  outputs.
+- **NES and FDS Video Signal:** Off, Composite, S-Video. This is armNES's
+  own filter. It makes the picture from each pixel's palette entry and
+  emphasis bits, which only the core has.
+- **NES and FDS Palette:** armNES NTSC, Royaltea, CXA2025AS (US), Digital
+  Prime.
 - **NES and FDS Crop Overscan:** Off, Top & Bottom, All Sides. This one row
-  stands for Nestopia's four Mask Overscan options.
+  stands for armNES's two crop options.
+- **SNES Crop Overscan:** Off, On. On hides the 15 lines overscan games
+  draw, as armSNES's Overscan Lines does.
 - **Master System Hide Side Borders.**
-- **Game Boy Palette:** Off, Auto, GBC, SGB, DMG, Pocket, Light, Swampy Ogre,
-  DMG-GOLD, BGB. These are Gambatte's colorization and its palette packs.
-- **Video Signal**, for the 32X, PC Engine, PlayStation and Saturn. diatom
-  draws it (`rikugame_ntsc`).
+- **Game Boy Palette:** Off, Auto, GBC, DMG, Pocket, Light, Swampy Ogre,
+  DMG-GOLD, BGB. Each sets armGBA's model and screen. Auto and GBC run the
+  game on a Game Boy Color, which colours it. The others run it on a Game
+  Boy, in Gambatte's palettes, which `patches/armgba` adds to armGBA.
+- **GBC Color Correction**, on the Game Boy and Game Boy Color shelves, and
+  the Advance's **Color Correction**.
+- **Interframe Blending:** Off, 25%, 50%, 75%, 100%. It is armGBA's LCD
+  ghosting, and it turns armGBA's LCD Effects on.
 - **Saturn Deinterlacing:** Weave, Bob. This is Yabanjin's
   `yabanjin_deinterlace`.
 
 A value can set other options with it, through the `more` field of
-`plat_opt_value`.
+`plat_opt_value`. At start, every saved value sets its `more` options
+again, so a choice kept under a key that a new core shares reaches that
+core. A Video Signal saved under an old core's option moves to the option
+that draws it now.
 
-- **Ours:** `src/rikugame_core_profiles.c` holds every core's option tables.
+- **Ours:**
+  - `src/rikugame_core_profiles.c` holds every core's option tables, the
+    held options and the moves of old signals.
+  - `src/device/arcs.c`: `ntsc_move` and `preset_sync`, from
+    `plat_settings_init`, and `held_coreopts` in `plat_output_coreopts`.
 - **Hooks:**
   - `src/platform.h`: `plat_options` and `plat_opt_value`.
     `src/device/arcs.c` hands them over.
   - `src/main.c`: `display_screen`, `opt_current` and `opt_step`.
 - **Checks:** `make check-profiles` checks the tables against
-  `sd/arcs/systems.cfg`.
+  `sd/arcs/systems.cfg`, the held filters and the moved signals.
 
 ### Display settings per output
 
@@ -399,12 +422,14 @@ The core's multitap is one row, 4-Player Adapter. The row is on the
 Controllers page and on the shelf's Controllers >. It is saved per shelf.
 Its values:
 
-- **NES and FDS:** Auto, Four Score, Famicom. This is Nestopia's own option.
+- **NES and FDS:** Auto, Off, Four Score, Famicom. This is armNES's own
+  option. Its Auto follows the game's NES 2.0 header.
 - **SNES:** Auto, Off, Multitap. The multitap is on port 2.
 - **Mega Drive:** Auto, Off, Team Player, EA 4-Way Play.
 - **Sega CD:** the same as the Mega Drive, without Auto.
 - **PC Engine:** On, Off.
-- **PlayStation:** Off, On. The adapter is on port 1.
+- **PlayStation:** Off, On. The adapter is on port 1, as armPSX's
+  Multitap.
 - **Saturn:** Auto, Off, 6Player. The 6Player is on port 1. Yabanjin decides
   Auto from the disc's boot header. The header lists the 6Player for the
   games that take it.
@@ -412,7 +437,7 @@ Its values:
 On SNES and Mega Drive, Auto looks the game up in `res/multitap/` by its
 ROM's CRC32. A listed game gets its adapter. Any other game gets plain pads.
 
-The adapters of Snes9x and Genesis Plus GX are libretro port devices. They
+The adapters of armSNES and Genesis Plus GX are libretro port devices. They
 are sent as made-up options, `rikugame_port<N>=<device>`. diatom turns each
 one into `set_controller_port_device`.
 
@@ -628,17 +653,20 @@ is one setting for all those shelves.
 TortOS passes the mark to show, or none, in `/tmp/arcs-disc` (`DISC_FILE`).
 It writes the file before each game and on a change.
 
-Four cores report data reads through our patch. Each is built by its
+Three cores report data reads through our patch. Each is built by its
 script:
 
 - **Beetle SuperGrafx:**
   `patches/mednafen_supergrafx/0004-report-cd-reads-on-led-1.patch`, for the
   TurboGrafx-16 and TurboGrafx-CD shelves.
-- **Nestopia:** `patches/nestopia`, with the disk and side on LED 2.
+- **armNES:** `patches/armnes`, for the Famicom Disk System, with the disk
+  and side on LED 2.
 - **Genesis Plus GX:** `patches/genesis_plus_gx`, for the Sega CD.
-- **PCSX ReARMed:** `patches/pcsx_rearmed`, for the PlayStation.
 
-Yabanjin reports its own reads, for the Saturn.
+Yabanjin reports its own reads, for the Saturn. armPSX reports none, so the
+PlayStation shelf has no mark. Its CD drive is Mednafen's, which our PCSX
+ReARMed patch doesn't fit. Nestopia's and PCSX ReARMed's patches stay in
+`patches/` with their cores, which are leaving.
 
 - **Ours:**
   - `src/rikugame_core_profiles.c`: the cores that report it, in
@@ -820,7 +848,7 @@ Text files in `/tmp` are written whole (`arcs_write_whole`).
 | File | Change |
 |---|---|
 | `src/config.h` | `CFG_MAX_SYSTEMS` is 24. There are nineteen shelves, plus Favorites and Muse. |
-| `src/db.c` | Nestopia runs without its composite filter. PicoDrive's and PCSX ReARMed's frameskip are on auto. |
+| `src/db.c` | PicoDrive's, armSNES's, armGBA's and armPSX's frame skip are on auto. The arm cores' own button combos are off, and armPSX skips the BIOS intro. The Game Boy runs as a Game Boy in BGB's palette, the NES and FDS in Royaltea at 8:7, the SNES at 4:3. |
 | `src/resident.c` | It sends `plat_input_map(tag, core)` to diatom in place of `turbo.<TAG>`. |
 | `src/platform.c` | The core option cache grows with library.db. `make check-coreopts` checks it. |
 | `src/audioout.[ch]` | `AOUT_HDMI` sits between Bluetooth and the speaker in both policies. `tools/audioout-check.c` checks it. |
@@ -883,18 +911,26 @@ a short archive. So these hashes record what ships.
 
 | sha256 | Core | Origin |
 |--------|------|--------|
-| `1aca26d544248a27b2e524eccdf480e97a5e4a800a1ed5e9a3e9878f7b17c59b` | nestopia | built here, `mk/build-nestopia.sh`, with `patches/nestopia/` |
-| `c8ce1ec5d5c15f238e4cc0e4bf154b6e2937b8b8fd1f498c4376cd81929630c6` | snes9x | buildbot, built from fae2fea |
-| `2d01de2610d4f8c3245371758cd3781058066182439f9ae893b28088dc6d2680` | gambatte | buildbot, built from 77f2567 |
-| `810f5afe5b91d486ae6129772eb6474f016dde0b486a25c21e98e5d7d45c8a22` | mgba | TortOS v2.1.1 |
+| `1aca26d544248a27b2e524eccdf480e97a5e4a800a1ed5e9a3e9878f7b17c59b` | nestopia | leaving: no shelf runs it. Built here, `mk/build-nestopia.sh`, with `patches/nestopia/` |
+| `c8ce1ec5d5c15f238e4cc0e4bf154b6e2937b8b8fd1f498c4376cd81929630c6` | snes9x | leaving: no shelf runs it. Buildbot, built from fae2fea |
+| `2d01de2610d4f8c3245371758cd3781058066182439f9ae893b28088dc6d2680` | gambatte | leaving: no shelf runs it. Buildbot, built from 77f2567 |
+| `810f5afe5b91d486ae6129772eb6474f016dde0b486a25c21e98e5d7d45c8a22` | mgba | leaving: no shelf runs it. TortOS v2.1.1 |
 | `db024c2b09f4aad67b107e2a8e80e11a0585f68c85b362b4728b362810e2a460` | genesis_plus_gx | built here, `mk/build-genesis_plus_gx.sh`, with `patches/genesis_plus_gx/` |
 | `b8fb0ae8ce8ae7677c6898d7e5adb484de6d1ebe014ea34e6183db552420327b` | mednafen_ngp | TortOS v2.1.1 |
 | `d0956ac7138ba4f8e5e849d4bd8c544f27108c17a03ea4944e56cc04a9c8028e` | picodrive | buildbot, built from 1890c29 |
 | `2c980415ccf66ba47526a1be5c9b6ba19786f1753532f2ecdc49198ecf0ca179` | mednafen_supergrafx | built here, `mk/build-supergrafx.sh`, with `patches/mednafen_supergrafx/` |
-| `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
+| `09fdb82dcf633a67618e79cbab6f8734ca94ea9ad32a9f5eedf72a282273d286` | pcsx_rearmed | leaving: no shelf runs it. Built here, `mk/build-pcsx_rearmed.sh`, with `patches/pcsx_rearmed/` |
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own: v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin. Built with PGO and LTO, on the profile from 95379c01's training run. The two commits differ only in the version string. |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325). It carries the ST-V port. |
+| `9d91b8ec827752a5f80bdd2c3f8323b4d4de1c0e7d1b25210278332902397af1` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
+| `61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2` | armsnes | built here, `mk/build-armsnes.sh`: github.com/MagnominusGit/armSNES v1.1 (eae880e) |
+| `e604a2d6c305db5ac71e6da9a388ce0985681e3e1b48f3021c784ab1a4f5bb27` | armgba | built here, `mk/build-armgba.sh`: github.com/MagnominusGit/armGBA v2.1.1 (a70182a), with `patches/armgba/` |
+| `f47aab05c287e34270ccfdb4d4d0eb2f2714e7e96185860d6a6ac2075f1cd7de` | armpsx | built here, `mk/build-armpsx.sh`: github.com/MagnominusGit/armPSX v1.1 (69a7b43) |
+
+The arm cores' scripts use plastron's toolchain with CMake from its
+Buildroot host. Each pins its release tag. An `OUT` folder in the
+environment puts the build elsewhere than `vendor/cores-arcs`.
 
 Beetle SuperGrafx carries
 `patches/mednafen_supergrafx/0001-reset-sound-rate-on-unload.patch`. It
@@ -905,6 +941,8 @@ after a HuCard in the resident core reads through a null pointer.
   - `sd/arcs/systems.cfg`.
   - `mk/build-nestopia.sh`, `mk/build-genesis_plus_gx.sh`,
     `mk/build-supergrafx.sh` and `mk/build-pcsx_rearmed.sh`.
+  - `mk/build-armnes.sh`, `mk/build-armsnes.sh`, `mk/build-armgba.sh` and
+    `mk/build-armpsx.sh`.
   - `patches/`.
 - **Hooks:** `vendor/cores-arcs` in `mk/payload.sh`.
 - **Checks:** `make check-profiles` checks that every row of
