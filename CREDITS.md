@@ -152,9 +152,9 @@ mainline. RikuGame's battery reporting relies on them.
   plastron's `scripts/third-party.py` lists them with their licenses.
 
 The list below names the libretro cores the ARC-S ships. It names their
-authors as their projects credit them. Four cores are built here with
+authors as their projects credit them. Six cores are built here with
 RikuGame's patches (`patches/`): Nestopia, Genesis Plus GX, Beetle
-SuperGrafx and PCSX ReARMed. Each patch says what it changes.
+SuperGrafx, PCSX ReARMed, armNES and armGBA. Each patch says what it changes.
 
 - **Nestopia** (https://github.com/libretro/nestopia): Martin Freij's
   Nestopia, by way of the Nestopia JG fork (https://gitlab.com/jgemu/nestopia).
@@ -185,6 +185,28 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
   list's product codes come from Mednafen's and Ymir's databases.
 - **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn and FinalBurn Alpha.
+- **armNES** (https://github.com/MagnominusGit/armNES), **armSNES**
+  (https://github.com/MagnominusGit/armSNES), **armGBA**
+  (https://github.com/MagnominusGit/armGBA) and **armPSX**
+  (https://github.com/MagnominusGit/armPSX): Magnominus. RikuGame builds
+  armNES and armGBA with patches of its own (`patches/armnes`,
+  `patches/armgba`). Each core credits what it is built on:
+  - armNES: TriCNES (Chris Siebert), FCEUmm (Xodnizel, CaH4e3, NewRisingSun,
+    the libretro team and others), emu2413 (Mitsutaka Okazaki), MAME, and
+    MAME's Supervision and Gamate drivers (Peter Trauner; David Haywood, Peter
+    Wilhelmsen, Kevin Horton);
+  - armSNES: ares (the ares team, Near et al), and Gambatte-Speedrun (sinamas
+    and its contributors) for the Super Game Boy;
+  - armGBA: mGBA (Jeffrey Pfau and contributors), SameBoy (Lior Halphon) and
+    Super Junior SameDuck (bbbbbr). Our patch adds Game Boy palettes as
+    Gambatte's libretro port carries them (Sindre Aamås and the libretro
+    team): TheWolfBunny64's TWB64 palettes
+    (https://www.deviantart.com/thewolfbunny64/gallery/69987002/game-boy-palettes)
+    and PixelShift's (https://github.com/libretro/gambatte-libretro/issues/219);
+  - armPSX: Mednafen 1.32.1's PS1 module (the Mednafen Team), Beetle PSX's
+    PGXP (iCatButler and the Beetle PSX team), and PCSX-Redux's OpenBIOS for
+    its open BIOS's notes;
+  - all four: libretro-common and the LZMA SDK, as RetroArch carries them.
 - **Game names:**
   - The Arcade shelf's names, `res/names/ARC.txt`, come from FinalBurn Neo's
     arcade dat file at the shipped commit.
@@ -217,8 +239,8 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
 - **blargg's NTSC filters** by Shay Green (http://www.slack.net/~ant/), LGPL
   2.1: `md_ntsc`, `sms_ntsc` and `snes_ntsc`, in diatom's `vendor/blargg`.
   They come from Genesis Plus GX, with EkeEke's changes, and from Snes9x.
-  They are the Video Signal of the 32X, the PC Engine, the PlayStation and
-  the Saturn.
+  They are the Video Signal of the Sega consoles, the 32X, the SNES, the PC
+  Engine, the PlayStation and the Saturn.
 - **Mesen2** (https://github.com/SourMesen/Mesen2): the idea of using
   `snes_ntsc` on every PC Engine mode. No code comes from it.
 - **The 4-player adapter lists**, `res/multitap/`:
