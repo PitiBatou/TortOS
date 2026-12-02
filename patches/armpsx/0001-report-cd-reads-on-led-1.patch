@@ -1,0 +1,90 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Report CD data reads on libretro's LED 1
+
+The CD drive's light through libretro's LED interface, on LED 1 as Beetle
+PSX numbers its drive. Beetle PSX lights it whenever its Mednafen drive
+isn't stopped (DriveStatus > 0); this light is for data reads only, from
+the same Mednafen drive state: on while the drive reads, or seeks to a
+read, and said only when it changes. Reads with XA sound on aren't
+counted: they are the music and movies a game streams as it plays, and
+would keep the light on through them. CD audio isn't a read, played or
+read as CD-DA. A frontend can then show that a game is loading rather
+than stopped. The interface is asked for at each game's load, for a
+frontend that keeps the core loaded between games.
+
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index a7d08d6..1f5d86b 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -1195,7 +1195,25 @@ static void shaderCache(void) {
+ 	glesCacheDir(dir);
+ }
+ 
++// The CD drive's light, libretro's LED 1 as Beetle PSX numbers its drive: on while the drive reads
++// data (cdromReadingData), said only when it changes
++static retro_set_led_state_t ledStateCb;
++static int ledDrive = -1;
++
++static void ledUpdate(int on) {
++	if (!ledStateCb || on == ledDrive) return;
++	ledDrive = on;
++	ledStateCb(1, on);
++}
++
+ bool retro_load_game(const struct retro_game_info* game) {
++	// Asked each game: a frontend that keeps the core loaded may answer anew
++	struct retro_led_interface ledInterface = { NULL };
++	ledStateCb = NULL;
++	ledDrive = -1;
++	if (environ_cb(RETRO_ENVIRONMENT_GET_LED_INTERFACE, &ledInterface) && ledInterface.set_led_state) {
++		ledStateCb = ledInterface.set_led_state;
++	}
+ 	if (!game || !game->path) return false;
+ 	activeBios[0] = 0;
+ 	memset(analogHeld, 0, sizeof analogHeld);
+@@ -1310,6 +1328,8 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info* info,
+ }
+ 
+ void retro_unload_game(void) {
++	ledUpdate(0);
++	ledDrive = -1;
+ 	if (!psx) return;
+ 	stickCalibrationSave(true);
+ 	for (int n = 0; n < 2; n++) {
+@@ -1630,6 +1650,7 @@ void retro_run(void) {
+ 	psx->pictureOff = !(enabled & 1);
+ 	psx->skipAdvice = soundActive && (soundShort || soundFull <= 33);
+ 	psxRunFrame(psx);
++	ledUpdate(cdromReadingData() ? 1 : 0);
+ 	for (unsigned port = 0; port < 8; port++) {
+ 		const struct Pad* d = sioPlayer(psx, (int) port);
+ 		if (!d) break;
+diff --git a/src/cdrom.c b/src/cdrom.c
+index 05248d8..a396b5f 100644
+--- a/src/cdrom.c
++++ b/src/cdrom.c
+@@ -237,6 +237,12 @@ static uint32_t PSX_GetRandU32(uint32_t mina, uint32_t maxa) {
+  return mina + tmp;
+ }
+ static bool CommandCheckDiscPresent(void);
++// Whether the drive reads data, its seek to a read included. Not with XA sound on (MODE_STRSND): the
++// music and movies a game streams as it plays. Not CD audio, played or read (MODE_CDDA).
++bool cdromReadingData(void) {
++ bool const seeking = DriveStatus == DS_SEEKING || DriveStatus == DS_SEEKING_LOGICAL || DriveStatus == DS_SEEKING_LOGICAL2;
++ return (DriveStatus == DS_READING || (seeking && StatusAfterSeek == DS_READING)) && !(Mode & (MODE_STRSND | MODE_CDDA));
++}
+ // Read-only diagnostics; unlike issuing GetStat, this cannot acknowledge or
+ // consume a command currently owned by the emulated BIOS/game.
+ void cdromPlayback(uint8_t* status,uint8_t* track,int* sector) {
+diff --git a/src/psx.h b/src/psx.h
+index fc6bcb2..caf4fd5 100644
+--- a/src/psx.h
++++ b/src/psx.h
+@@ -475,6 +475,7 @@ bool cdromDmaCanRead(struct Psx* p);
+ void CDC_GetCDAudio(int32_t samples[2]);
+ void cdromRun(struct Psx* p);
+ void cdromPlayback(uint8_t* status,uint8_t* track,int* sector);
++bool cdromReadingData(void);
+ void cdromSetDisc(struct Psx* p, struct Disc* disc, bool trayOpen);
+ void cdromState(struct SaveState* s);
+ 
