@@ -1,0 +1,72 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Report the Famicom Disk System's drive and disk on LEDs
+
+The disk drive's light through libretro's LED interface, on LED 1 as a CD
+drive's is numbered (Beetle PSX's): on while the drive's motor runs with a
+disk in it (fdsBusy). The disk in the drive goes on LED 2: 0 for none, then
+disk 1 side A, disk 1 side B, disk 2 side A and so on (fdsSide), so a
+frontend can show which side is in. Each is said only when it changes;
+the interface is asked for at each game's load, for a frontend that keeps
+the core loaded between games.
+
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index 30fc76c..fa7b41c 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -2588,6 +2588,25 @@ static void runGamate(void) {
+ 	showLcd(both, 2 * GM_WIDTH, GM_HEIGHT, numberGamates);
+ }
+ 
++// The disk drive's light on libretro's LED 1, as a frontend shows a CD drive's, on while the motor
++// runs with a disk in it; and the disk in the drive on LED 2: 0 none, then disk 1 side A, disk 1 side
++// B, disk 2 side A and so on. Each is said only when it changes.
++static retro_set_led_state_t ledStateCb;
++static int ledWas[3] = { -1, -1, -1 };
++
++static void ledSet(int led, int state) {
++	if (!ledStateCb || ledWas[led] == state) {
++		return;
++	}
++	ledWas[led] = state;
++	ledStateCb(led, state);
++}
++
++static void ledDisk(void) {
++	ledSet(1, fdsBusy(&nes));
++	ledSet(2, fdsSide(&nes) + 1);
++}
++
+ void retro_run(void) {
+ 	if (svLoaded) {
+ 		runSupervision();
+@@ -2632,6 +2651,7 @@ void retro_run(void) {
+ 		nesRunFrame(&nes);
+ 	}
+ 	nes.skipPixels = false;
++	ledDisk();
+ 	checkOptions();
+ 	bool dupe = false;
+ 	if (unseen && environ_cb(RETRO_ENVIRONMENT_GET_CAN_DUPE, &dupe) && dupe) {
+@@ -3809,6 +3829,13 @@ static const uint8_t* noCartridge(size_t* size) {
+ }
+ 
+ bool retro_load_game(const struct retro_game_info* game) {
++	// Asked each game: a frontend that keeps the core loaded may answer anew
++	struct retro_led_interface ledInterface = { NULL };
++	ledStateCb = NULL;
++	ledWas[0] = ledWas[1] = ledWas[2] = -1;
++	if (environ_cb(RETRO_ENVIRONMENT_GET_LED_INTERFACE, &ledInterface) && ledInterface.set_led_state) {
++		ledStateCb = ledInterface.set_led_state;
++	}
+ 	netplaySeen = false;
+ 	bool const empty = !game || (!game->data && !game->path);
+ 	genieMissing = false;
+@@ -4023,6 +4050,8 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info* info,
+ }
+ 
+ void retro_unload_game(void) {
++	ledSet(1, 0);
++	ledSet(2, 0);
+ 	if (gmLoaded) {
+ 		gamateNetplay(false, false);
+ 		gmUnload(&gamate);
