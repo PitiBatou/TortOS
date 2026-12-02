@@ -1,16 +1,19 @@
 #!/bin/sh
-# Builds pinned armGBA (v2.1.1) into vendor/cores-arcs, or into $OUT. CMake and
-# its toolchain file are plastron's Buildroot host's. The release flags are
-# -O3, as in the core's own release build. Needs Docker, Git and
-# plastron's built ARC-S toolchain/image/volume.
+# Builds pinned armGBA (v2.1.1) plus patches/armgba into vendor/cores-arcs, or
+# into $OUT. CMake and its toolchain file are plastron's Buildroot host's. The
+# release flags are -O3, as in the core's own release build. Needs Docker, Git
+# and plastron's built ARC-S toolchain/image/volume.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${OUT:-$ROOT/vendor/cores-arcs}
 COMMIT=a70182a
-WANT=72d930468b639a1e965242b641352f8daef96e4a9f446005fa15191e41981925
+WANT=e604a2d6c305db5ac71e6da9a388ce0985681e3e1b48f3021c784ab1a4f5bb27
 TMP=$(mktemp -d)
 git clone -q https://github.com/MagnominusGit/armGBA "$TMP/core"
 git -C "$TMP/core" checkout -q "$COMMIT"
+for p in "$ROOT"/patches/armgba/*.patch; do
+	git -C "$TMP/core" apply "$p"
+done
 docker run --rm -u "$(id -u):$(id -g)" -v plastron-work:/work:ro -v "$TMP/core":/src \
 	plastron-builder sh -c 'H=/work/output-arcs/host &&
 		$H/bin/cmake -S /src -B /src/build -DCMAKE_TOOLCHAIN_FILE=$H/share/buildroot/toolchainfile.cmake \

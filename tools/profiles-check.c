@@ -110,13 +110,27 @@ int main(void)
 
 	/* Which Options each system shows */
 	o = rg_core_options("GB", core_of("GB"), &n);
-	CHECK(o && find(o, n, "armgba_gb_screen") && !find(o, n, "armgba_color_correction"),
-	      "the Game Boy: its screen's colours, not the Advance's correction");
+	CHECK(o && find(o, n, "rikugame_gb_palette") && find(o, n, "armgba_lcd_ghosting") &&
+	      !find(o, n, "armgba_color_correction"), "the Game Boy: its Palette and blending, not the Advance's correction");
+	CHECK(o && !strcmp(o[0].dflt, "bgb") && o[0].nvalues == 9, "nine palettes, BGB first chosen");
 	o = rg_core_options("GBC", core_of("GBC"), &n);
-	CHECK(o && !find(o, n, "armgba_gb_screen") && find(o, n, "armgba_gb_color_correction"),
-	      "the Game Boy Color: the Color's correction, no Game Boy screen");
+	CHECK(o && !find(o, n, "rikugame_gb_palette") && find(o, n, "armgba_gb_color_correction") &&
+	      find(o, n, "armgba_lcd_ghosting"), "the Game Boy Color: no Palette, its correction and blending");
 	o = rg_core_options("GBA", core_of("GBA"), &n);
-	CHECK(o && n == 1 && find(o, n, "armgba_color_correction"), "the Advance: its correction");
+	CHECK(o && find(o, n, "armgba_color_correction") && find(o, n, "armgba_lcd_ghosting"),
+	      "the Advance: its correction and blending");
+	{
+		const char *m = rg_core_value_more("rikugame_gb_palette", "bgb");
+
+		CHECK(m && !strcmp(m, "armgba_gb_model=Game Boy;armgba_gb_screen=pixelshift 03"),
+		      "BGB: a Game Boy in the patch's PixelShift 03");
+		m = rg_core_value_more("rikugame_gb_palette", "gbc");
+		CHECK(m && !strcmp(m, "armgba_gb_model=Game Boy Color"), "GBC: the Color's own colouring");
+		m = rg_core_value_more("armgba_lcd_ghosting", "half");
+		CHECK(m && !strcmp(m, "armgba_lcd_effects=enabled"), "ghosting turns LCD Effects on");
+		m = rg_core_value_more("armgba_lcd_ghosting", "disabled");
+		CHECK(m && !strcmp(m, "armgba_lcd_effects=disabled"), "and off again");
+	}
 	o = rg_core_options("FDS", core_of("FDS"), &n);
 	CHECK(o && find(o, n, "armnes_palette") && find(o, n, "rikugame_armnes_crop"),
 	      "the Disk System: the NES's rows");

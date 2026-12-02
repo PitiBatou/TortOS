@@ -90,9 +90,13 @@ static const db_default library_defaults[] = {
 	{ "coreopt..armpsx_analog_combo",         "Off" },
 	/* RikuGame: armPSX skips the BIOS intro */
 	{ "coreopt..armpsx_fast_boot",            "On" },
-	/* RikuGame: the Game Boy shelf runs a Game Boy, in its own greens */
+	/* RikuGame: the Game Boy shelf runs a Game Boy in BGB's greens (its
+	 * Palette row's preset), and the Color's colours are corrected */
+	{ "coreopt.GB.rikugame_gb_palette",       "bgb" },
 	{ "coreopt.GB.armgba_gb_model",           "Game Boy" },
-	{ "coreopt.GB.armgba_gb_screen",          "measured" },
+	{ "coreopt.GB.armgba_gb_screen",          "pixelshift 03" },
+	{ "coreopt.GB.armgba_gb_color_correction",  "enabled" },
+	{ "coreopt.GBC.armgba_gb_color_correction", "enabled" },
 	/* RikuGame: the NES and the Disk System in Royaltea's colours at the
 	 * console's 8:7 pixels, and the SNES at 4:3 */
 	{ "coreopt.NES.armnes_palette",           "Royaltea palette (PVM-2530)" },

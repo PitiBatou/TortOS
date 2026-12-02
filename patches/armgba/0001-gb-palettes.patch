@@ -1,0 +1,82 @@
+From: RikuGame (written with AI assistance, verified on an Anbernic RG ARC-S)
+Subject: [PATCH] Gambatte's Game Boy palettes on the Game Boy Screen option
+
+Six more choices for the original Game Boy's screen, the palettes Gambatte
+offers as GB - DMG, GB - Pocket and GB - Light, TheWolfBunny64's TWB64 168
+- Swampy Ogre Green and TWB64 201 - DMG-GOLD, and PixelShift's PixelShift
+03 - BGB 0.3 Emulator. The colours are Gambatte's, from gambatte-libretro
+77f2567's libgambatte/libretro/gbcpalettes.h (GPL-2.0), rounded to 15 bits
+as Gambatte rounds them. Each one's screen switched off is its lightest
+shade, and the contrast wheel's darkest is its darkest shade.
+
+diff --git a/libretro/gb-armgb.c b/libretro/gb-armgb.c
+index 7c19206..7a370cd 100644
+--- a/libretro/gb-armgb.c
++++ b/libretro/gb-armgb.c
+@@ -713,12 +713,36 @@ struct Screen {
+ 	unsigned long shades[4];
+ 	unsigned long full;
+ };
+-static const struct Screen screens[4] = {
++// Gambatte's palettes (gambatte-libretro 77f2567, libgambatte/libretro/gbcpalettes.h, GPL-2.0): each
++// colour as Gambatte rounds it to 15 bits (TO5BIT), so that the table here shows Gambatte's own
++// colours. Their screen switched off is their lightest shade, and their darkest is their full turn.
++#define GAMBATTE5(c8) (((c8) * 0x1F * 2 + 0xFF) / (0xFF * 2))
++#define GAMBATTE8(c8) (GAMBATTE5(c8) << 3 | GAMBATTE5(c8) >> 2)
++#define GAMBATTE1(rgb) ((unsigned long) GAMBATTE8((rgb) >> 16 & 0xFF) << 16 | \
++                        (unsigned long) GAMBATTE8((rgb) >> 8 & 0xFF) << 8 | GAMBATTE8((rgb) & 0xFF))
++#define GAMBATTE(c0, c1, c2, c3) \
++	{ GAMBATTE1(c0), { GAMBATTE1(c0), GAMBATTE1(c1), GAMBATTE1(c2), GAMBATTE1(c3) }, GAMBATTE1(c3) }
++static const struct Screen screens[10] = {
+ 	{ 0xFFFFFF, { 0xFFFFFF, 0xA5A5A5, 0x525252, 0x000000 }, 0x000000 },
+ 	{ 0x948A04, { 0x759833, 0x588F51, 0x3B7560, 0x2E615A }, 0x00005E },
+ 	{ 0xC2CFA8, { 0xADBF92, 0x96A67C, 0x727E64, 0x5A635C }, 0x2C322E },
+ 	{ 0x60F1F1, { 0x59DFDF, 0x4EC6C6, 0x3C9E9E, 0x308383 }, 0x194B4B },
++	// GB - DMG, GB - Pocket and GB - Light
++	GAMBATTE(0x578200, 0x317400, 0x005121, 0x00420C),
++	GAMBATTE(0xA7B19A, 0x86927C, 0x535f49, 0x2A3325),
++	GAMBATTE(0x01CBDF, 0x01B6D5, 0x269BAD, 0x00778D),
++	// By TheWolfBunny64 (https://www.deviantart.com/thewolfbunny64/gallery/69987002/game-boy-palettes):
++	// TWB64 168 - Swampy Ogre Green and TWB64 201 - DMG-GOLD
++	GAMBATTE(0xC1D62E, 0x9AAB24, 0x606B17, 0x39400D),
++	GAMBATTE(0xA1B560, 0x80904C, 0x505A30, 0x30361C),
++	// By PixelShift (https://github.com/libretro/gambatte-libretro/issues/219): PixelShift 03 - BGB 0.3
++	// Emulator
++	GAMBATTE(0xE8FCCC, 0xACD490, 0x548C70, 0x142C38),
+ };
++#undef GAMBATTE
++#undef GAMBATTE1
++#undef GAMBATTE8
++#undef GAMBATTE5
+ 
+ // The wheel sets the drive voltages of the whole STN screen together (DMG-LCD-06: its 30k pot sets
+ // the IR3E02's bias levels), from about -11 V to -14 V end to end, so 12% either side of the
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index 6118efc..517a860 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -989,6 +989,8 @@ static void readOptions(void) {
+ 	// Before the measured screens, "original" and "pocket" were brighter greens; they get the measured ones.
+ 	static const struct Choice shadeChoices[] = {
+ 		{ "grayscale", 0 }, { "measured", 1 }, { "original", 1 }, { "pocket measured", 2 }, { "pocket", 2 }, { "light", 3 },
++		{ "gambatte dmg", 4 }, { "gambatte pocket", 5 }, { "gambatte light", 6 }, { "twb64 168", 7 }, { "twb64 201", 8 },
++		{ "pixelshift 03", 9 },
+ 	};
+ 	static const struct Choice screensChoices[] = {
+ 		{ "top and bottom", SCREENS_STACKED },
+diff --git a/libretro/options.c b/libretro/options.c
+index dc009df..914ff2d 100644
+--- a/libretro/options.c
++++ b/libretro/options.c
+@@ -257,7 +257,10 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
+ 	  { { "disabled", "Off" }, { "enabled", "On" }, { NULL, NULL } }, "disabled" },
+ 	{ "armgba_gb_screen", "Game Boy Screen", NULL,
+ 	  "Original Game Boy colors: grays, or the first model's, the Pocket's or the Light's (backlit).", NULL, "video",
+-	  { { "grayscale", "Grayscale" }, { "measured", "Game Boy" }, { "pocket measured", "Game Boy Pocket" }, { "light", "Game Boy Light (Backlit)" }, { NULL, NULL } },
++	  { { "grayscale", "Grayscale" }, { "measured", "Game Boy" }, { "pocket measured", "Game Boy Pocket" }, { "light", "Game Boy Light (Backlit)" },
++	    { "gambatte dmg", "GB - DMG (Gambatte)" }, { "gambatte pocket", "GB - Pocket (Gambatte)" }, { "gambatte light", "GB - Light (Gambatte)" },
++	    { "twb64 168", "TWB64 168 - Swampy Ogre Green" }, { "twb64 201", "TWB64 201 - DMG-GOLD" },
++	    { "pixelshift 03", "PixelShift 03 - BGB 0.3 Emulator" }, { NULL, NULL } },
+ 	  "grayscale" },
+ 	{ "armgba_gb_contrast", "Game Boy Contrast", NULL,
+ 	  "The original Game Boy's contrast wheel. The right stick turns it; R3 resets it to 50%.", NULL, "video",

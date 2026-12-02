@@ -1112,6 +1112,46 @@ static void ntsc_move(void)
 	if (n_ntsc_moves) plat_coreopts_changed();
 }
 
+/* What a saved preset sets with it (its value's `more`) is written again at
+ * start, so a choice made for an earlier core reaches the options of the
+ * core that runs the shelf now: a Game Boy Palette chosen for Gambatte, kept
+ * under the same key, sets armGBA's model and screen. */
+#define PRESET_ROWS 64
+static struct { char key[160], more_of[64], value[64]; } preset_rows[PRESET_ROWS];
+static int n_preset_rows;
+
+static bool preset_row(const char *key, const char *value, void *ctx)
+{
+	const char *pre = ctx, *rest = key + strlen(pre), *dot = strchr(rest, '.');
+
+	if (!dot || n_preset_rows == PRESET_ROWS || !rg_core_value_more(dot + 1, value)) return true;
+	snprintf(preset_rows[n_preset_rows].key, sizeof preset_rows[0].key, "%s%.*s.", pre,
+	         (int)(dot - rest), rest);
+	snprintf(preset_rows[n_preset_rows].more_of, sizeof preset_rows[0].more_of, "%s", dot + 1);
+	snprintf(preset_rows[n_preset_rows].value, sizeof preset_rows[0].value, "%s", value);
+	n_preset_rows++;
+	return true;
+}
+
+static void preset_sync(void)
+{
+	char k[64], v[128], key[240];
+	int i;
+
+	n_preset_rows = 0;
+	db_each_prefix(db_lib(), "coreopt.", preset_row, (void *)"coreopt.");
+	db_each_prefix(db_lib(), "hdmi.coreopt.", preset_row, (void *)"hdmi.coreopt.");
+	for (i = 0; i < n_preset_rows; i++) {
+		const char *m = rg_core_value_more(preset_rows[i].more_of, preset_rows[i].value);
+
+		while ((m = rg_more_next(m, k, sizeof k, v, sizeof v))) {
+			snprintf(key, sizeof key, "%.159s%.63s", preset_rows[i].key, k);
+			db_set_str(db_lib(), key, v);
+		}
+	}
+	if (n_preset_rows) plat_coreopts_changed();
+}
+
 /* Claimed players come from PADS_FILE, their connection checked
  * locally while diatom is paused. Player 1 includes built-in
  * controls. off uses bit 0 for player 1; no claims or controllers produces no
@@ -1904,6 +1944,7 @@ void plat_settings_init(void)
 	ctl_set_game_page(rg_controls_game);   /* Select's hotkeys */
 	governor_restore();
 	ntsc_move();
+	preset_sync();
 
 	mixer_fd = mixer_open();
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");

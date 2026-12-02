@@ -71,9 +71,30 @@ static const plat_opt_value ov_arn_crop[]  = { { "off", "Off", ARN_CROP("0", "0"
  * NTSC TV did */
 static const plat_opt_value ov_ars_crop[]  = { V("Shown", "Off"), V("Hidden", "On") };
 static const plat_opt_value ov_arg_onoff[] = { V("disabled", "Off"), V("enabled", "On") };
-static const plat_opt_value ov_arg_gb[]    = { V("grayscale", "Grayscale"), V("measured", "Game Boy"),
-                                               V("pocket measured", "Game Boy Pocket"),
-                                               V("light", "Game Boy Light") };
+/* The Game Boy's Palette: a preset of armGBA's model and screen. Auto and GBC
+ * run the game on a Game Boy Color, which colours it as its boot ROM does;
+ * the rest run it on a Game Boy, in Gambatte's palettes (patches/armgba). */
+#define ARG_GB(screen) "armgba_gb_model=Game Boy;armgba_gb_screen=" screen
+static const plat_opt_value ov_gb_color[]  = {
+	{ "off",    "Off",         ARG_GB("grayscale") },
+	{ "auto",   "Auto",        "armgba_gb_model=Game Boy Color" },
+	{ "gbc",    "GBC",         "armgba_gb_model=Game Boy Color" },
+	{ "dmg",    "DMG",         ARG_GB("gambatte dmg") },
+	{ "pocket", "Pocket",      ARG_GB("gambatte pocket") },
+	{ "light",  "Light",       ARG_GB("gambatte light") },
+	{ "ogre",   "Swampy Ogre", ARG_GB("twb64 168") },
+	{ "gold",   "DMG-GOLD",    ARG_GB("twb64 201") },
+	{ "bgb",    "BGB",         ARG_GB("pixelshift 03") },
+};
+#undef ARG_GB
+/* armGBA's LCD ghosting, which its LCD Effects switch turns on */
+#define ARG_FX(on) "armgba_lcd_effects=" on
+static const plat_opt_value ov_arg_blend[] = { { "disabled", "Off", ARG_FX("disabled") },
+                                               { "25", "25%", ARG_FX("enabled") },
+                                               { "half", "50%", ARG_FX("enabled") },
+                                               { "75", "75%", ARG_FX("enabled") },
+                                               { "enabled", "100%", ARG_FX("enabled") } };
+#undef ARG_FX
 /* armNES's own NTSC filter: the PPU's signal made from each pixel's palette
  * entry and emphasis bits, and decoded as a TV did */
 static const plat_opt_value ov_arn_ntsc[]  = { V("Off", "Off"), V("Composite", "Composite"),
@@ -105,17 +126,24 @@ static const plat_opt opts_armsnes[] = {
 	RG_NTSC,
 	{ "armsnes_overscan", "Crop Overscan", "Hidden", N(ov_ars_crop), ov_ars_crop },
 };
-/* armGBA: the Game Boy's screen colours (Game Boy by src/db.c's row), the
- * Color's and the Advance's colour correction */
+/* armGBA: the Game Boy's Palette (BGB by src/db.c's rows), the Color's
+ * colour correction (on by them, for the Game Boy too) and the Advance's,
+ * and LCD ghosting as the Interframe Blending */
+#define ARG_BLEND { "armgba_lcd_ghosting", "Interframe Blending", "disabled", N(ov_arg_blend), ov_arg_blend }
 static const plat_opt opts_armgba_gb[] = {
-	{ "armgba_gb_screen", "Palette", "measured", N(ov_arg_gb), ov_arg_gb },
+	{ "rikugame_gb_palette", "Palette", "bgb", N(ov_gb_color), ov_gb_color },
+	{ "armgba_gb_color_correction", "GBC Color Correction", "enabled", N(ov_arg_onoff), ov_arg_onoff },
+	ARG_BLEND,
 };
 static const plat_opt opts_armgba_gbc[] = {
-	{ "armgba_gb_color_correction", "Color Correction", "disabled", N(ov_arg_onoff), ov_arg_onoff },
+	{ "armgba_gb_color_correction", "GBC Color Correction", "enabled", N(ov_arg_onoff), ov_arg_onoff },
+	ARG_BLEND,
 };
 static const plat_opt opts_armgba[] = {
 	{ "armgba_color_correction", "Color Correction", "disabled", N(ov_arg_onoff), ov_arg_onoff },
+	ARG_BLEND,
 };
+#undef ARG_BLEND
 static const plat_opt opts_rg_ntsc[] = { RG_NTSC };
 static const plat_opt opts_sat[] = {
 	RG_NTSC,
@@ -357,7 +385,13 @@ static const rg_core_preset out_presets[] = {
 	{ "PCECD", "rikugame_ntsc", "composite" },
 	{ "PS", "rikugame_ntsc", "svideo" },
 	{ "SCD", "rikugame_ntsc", "svideo" },
-	{ "GB", "armgba_gb_screen", "measured" },
+	{ "GB", "rikugame_gb_palette", "bgb" },
+	{ "GB", "armgba_gb_color_correction", "disabled" },
+	{ "GB", "armgba_lcd_ghosting", "disabled" },
+	{ "GBC", "armgba_gb_color_correction", "enabled" },
+	{ "GBC", "armgba_lcd_ghosting", "disabled" },
+	{ "GBA", "armgba_color_correction", "disabled" },
+	{ "GBA", "armgba_lcd_ghosting", "disabled" },
 };
 
 bool rg_core_handheld(const char *tag)
