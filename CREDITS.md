@@ -219,6 +219,13 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
   They come from Genesis Plus GX, with EkeEke's changes, and from Snes9x.
   They are the Video Signal of the 32X, the PC Engine, the PlayStation and
   the Saturn.
+- **Super-Bit-Shader** by Digiflower5 (AshleyPikachu), on base code by
+  hunterk (https://github.com/AshleyPikachu/Super-Bit-Shader), public domain.
+  Its Frost, Jade, Sunset and Avocado palettes are the Game Boy's and the Neo
+  Geo Pocket's, drawn by diatom's `src/rikugame_lcd.c`.
+- **gbc-color, gba-color and vba-color** by Pokefan531 and hunterk, public
+  domain, as Super-Bit-Shader ships them. They are the Color Correction of
+  the Neo Geo Pocket Color and the Game Gear.
 - **Mesen2** (https://github.com/SourMesen/Mesen2): the idea of using
   `snes_ntsc` on every PC Engine mode. No code comes from it.
 - **The 4-player adapter lists**, `res/multitap/`:
