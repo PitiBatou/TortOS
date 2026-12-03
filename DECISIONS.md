@@ -278,6 +278,12 @@ buttons.
   Boy, so SGB is gone. Auto and GBC run the game on a Game Boy Color.
 - **The cores' own button combos are off.** MENU and the hotkeys do that
   work, and a combo could fire in play.
+- **The arm cores' Frame Skip stays Off.** diatom reports an underrun for the
+  frames fast forward hides. armPSX's Auto skips the buffer drawn after that
+  report, which the game shows a frame later, in the frame diatom shows. The
+  picture freezes: on the ARC-S, Sexy Parodius gives 0 new pictures in 240
+  shown frames at 2x, 3x and 4x on Auto, and 240 on Off. armSNES and armGBA
+  give the same pictures at about the same speed either way.
 - **The PlayStation shelf takes no .iso or .img.** armPSX opens .cue, .chd,
   .ccd, .pbp, .ecm, .mds and .m3u.
 
