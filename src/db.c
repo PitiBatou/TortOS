@@ -74,13 +74,10 @@ static const db_default library_defaults[] = {
 	{ "coreopt..genesis_plus_gx_frameskip", "auto" },
 	/* RikuGame: the same for PicoDrive (32X) and PCSX ReARMed (PlayStation);
 	 * Snes9x and FBNeo skip by GET_AUDIO_VIDEO_ENABLE instead (Diatom's
-	 * env.c). armSNES, armGBA and armPSX skip drawing on Auto when the sound
-	 * is about to run short. */
+	 * env.c). The arm cores' frame skips stay on their default, Off
+	 * (DECISIONS.md). */
 	{ "coreopt..picodrive_frameskip",         "auto" },
 	{ "coreopt..pcsx_rearmed_frameskip_type", "auto" },
-	{ "coreopt..armsnes_frame_skip",          "Auto" },
-	{ "coreopt..armgba_frame_skip",           "auto" },
-	{ "coreopt..armpsx_frame_skip",           "Auto" },
 	/* RikuGame: the arm cores' own button combos are off. MENU and the
 	 * device's hotkeys do their work, and a combo would fire in play. */
 	{ "coreopt..armnes_gm_switch_controller", "off" },

@@ -877,7 +877,7 @@ Text files in `/tmp` are written whole (`arcs_write_whole`).
 | File | Change |
 |---|---|
 | `src/config.h` | `CFG_MAX_SYSTEMS` is 24. There are nineteen shelves, plus Favorites and Muse. |
-| `src/db.c` | PicoDrive's, PCSX ReARMed's, armSNES's, armGBA's and armPSX's frame skip are on auto. The arm cores' own button combos are off, and armPSX skips the BIOS intro. The rows both editions share start at BGB on the Game Boy, the Color's colours corrected, and Royaltea with no signal on the NES and FDS. armNES draws 8:7 pixels, armSNES 4:3. |
+| `src/db.c` | PicoDrive's and PCSX ReARMed's frame skip are on auto. The arm cores' frame skips stay Off, their default. The arm cores' own button combos are off, and armPSX skips the BIOS intro. The rows both editions share start at BGB on the Game Boy, the Color's colours corrected, and Royaltea with no signal on the NES and FDS. armNES draws 8:7 pixels, armSNES 4:3. |
 | `src/resident.c` | It sends `plat_input_map(tag, core)` to diatom in place of `turbo.<TAG>`. |
 | `src/platform.c` | The core option cache grows with library.db. `make check-coreopts` checks it. |
 | `src/audioout.[ch]` | `AOUT_HDMI` sits between Bluetooth and the speaker in both policies. `tools/audioout-check.c` checks it. |

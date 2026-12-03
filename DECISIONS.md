@@ -253,8 +253,7 @@ buttons.
   Both core sets ship. The arm cores run the NES, Famicom Disk System, SNES,
   Game Boy, Color, Advance and PlayStation shelves. Headless on the ARC-S,
   armNES, armSNES and armGBA run 1.4 to 3.4 times as fast as Nestopia, Snes9x
-  and mGBA. armSAT is 3.5 to 4.4 times slower than Yabanjin, so the Saturn
-  stays on Yabanjin in both.
+  and mGBA. The Saturn stays on Yabanjin in both.
 - **Legacy Cores is the default.** An updated card plays as it did until the
   player chooses.
 - **Feature parity: both editions show the same rows.** A look is diatom's
@@ -296,6 +295,12 @@ buttons.
   armGBA, each built twice, gave the same file.
 - **The arm cores' own button combos are off.** MENU and the hotkeys do that
   work, and a combo could fire in play.
+- **The arm cores' Frame Skip stays Off.** diatom reports an underrun for the
+  frames fast forward hides. armPSX's Auto skips the buffer drawn after that
+  report, which the game shows a frame later, in the frame diatom shows. The
+  picture freezes: on the ARC-S, Sexy Parodius gives 0 new pictures in 240
+  shown frames at 2x, 3x and 4x on Auto, and 240 on Off. armSNES and armGBA
+  give the same pictures at about the same speed either way.
 
 ## Defaults
 
