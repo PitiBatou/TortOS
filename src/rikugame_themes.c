@@ -5,7 +5,7 @@
 #include <math.h>
 #include <string.h>
 
-/* TortOS's own colours: the values ui.h and main.c name. The Console Logos
+/* TortOS's own colours: the values ui.h and main.c name. The Black Belt
  * sets draw in them. */
 static const rg_palette TORTOS = {
 	.cards     = "",

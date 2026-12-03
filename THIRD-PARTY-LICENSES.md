@@ -71,7 +71,7 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 | `pcsx_rearmed_libretro.so` | PlayStation | GPL-2.0 | https://github.com/libretro/pcsx_rearmed at 7b0e8f8, **modified**: built by RikuGame with `patches/pcsx_rearmed`, by `mk/build-pcsx_rearmed.sh` |
 | `fbneo_libretro.so` | Arcade | **Non-commercial** | https://github.com/libretro/FBNeo at 384609f |
 
-`res/cards/logos-jp`, `-eu` and `-us`, the Console Logos card sets, carry Dan
+`res/cards/logos-jp`, `-eu` and `-us`, the Black Belt card sets, carry Dan
 Patrick's platform logos (v2.1, Light - Color). `res/cards/segata-white-jp`,
 `-eu` and `-us`, the Segata White sets, carry the same pack's Dark - Color
 versions. The pack:

@@ -38,7 +38,7 @@
  * survive contact with the photographs: measured over their opaque pixels the
  * hardware runs 0-13% saturation, Genesis at 0, because consoles are gray and
  * black plastic. There is no color in them to sample. */
-#ifdef RG_CARDS_DEFAULT            /* RikuGame: Console Logos (EU) (src/rikugame_cards.h) */
+#ifdef RG_CARDS_DEFAULT            /* RikuGame: Black Belt (EU) (src/rikugame_cards.h) */
 #define CARDS_DEFAULT RG_CARDS_DEFAULT
 #else
 #define CARDS_DEFAULT "classic"
