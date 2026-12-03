@@ -270,6 +270,11 @@ buttons.
   numbers don't apply as such. RGB has no artifacts, fringing or bleed:
   S-Video's luma and each pixel's own colour. Monochrome has no colour: the
   composite luma alone.
+- **armNES's RF is Composite with diatom's RF changes, as far as its filter
+  goes.** It is less sharp, and what the carrier leaves at edges is 1.3 times
+  as strong. Flat colours stay Composite's. Chroma bleeds no further: its
+  filter already fills armNES's tables. The other four signals are unchanged,
+  bit for bit over 900 frames of Super Mario Bros.
 - **The NES palettes are Nestopia's on both.** armNES's own CXA2025AS (US) and
   Digital Prime are other tables, the first up to 26 levels a channel away. A
   patch gives armNES Nestopia's, US, JP and Digital Prime. Royaltea's table is
