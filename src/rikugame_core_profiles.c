@@ -10,16 +10,20 @@
  * replaces turbo.<TAG>. Each map comes from its pinned core's source (listed
  * in DECISIONS.md). */
 static const struct { const char *tag, *core, *map; } input_maps[] = {
-	/* NES and its disk system: A, B -> B, A; turbo B, A */
-	{ "NES",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },
-	{ "FDS",  "nestopia",          "a:b,b:a,x:b~3,y:a~3" },
-	{ "GB",   "gambatte",          "a:b,b:a,x:b~3,y:a~3" },
-	{ "GBC",  "gambatte",          "a:b,b:a,x:b~3,y:a~3" },
-	/* GBA: the same, its L and R where the ARC's are */
-	{ "GBA",  "mgba",              "a:b,b:a,x:b~3,y:a~3" },
+	/* NES and its disk system: A, B -> B, A; turbo B, A. armNES's own X and
+	 * Y turbo stays unused, as diatom's turbo is on X and Y. Z (L3) turns the
+	 * Disk System's disk to its next side. */
+	{ "NES",  "armnes",            "a:b,b:a,x:b~3,y:a~3" },
+	{ "FDS",  "armnes",            "a:b,b:a,x:b~3,y:a~3" },
+	/* Game Boy, Color and Advance: the same; the Advance's L and R where the
+	 * ARC's are */
+	{ "GB",   "armgba",            "a:b,b:a,x:b~3,y:a~3" },
+	{ "GBC",  "armgba",            "a:b,b:a,x:b~3,y:a~3" },
+	{ "GBA",  "armgba",            "a:b,b:a,x:b~3,y:a~3" },
 	/* SNES: Y B along the bottom, X A above (A and C: B, A; X and Y: Y, X),
-	 * and its L and R on C and Z as well as on the shoulders */
-	{ "SFC",  "snes9x",            "a:b,b:a,x:y,y:x,c:r1,z:l1" },
+	 * and its L and R on C and Z as well as on the shoulders. armSNES's L3
+	 * and R3 are its turbo L and R, so C and Z go to L and R. */
+	{ "SFC",  "armsnes",           "a:b,b:a,x:y,y:x,c:r1,z:l1" },
 	/* Genesis and Sega CD as labelled: A B C, X Y Z. L1 and R1 stay the
 	 * core's L and R, an extra X and Z */
 	{ "MD",   "genesis_plus_gx",   "a:y,b:b,c:a,x:l1,y:x,z:r1" },
@@ -37,8 +41,8 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "NGP",  "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 	/* PlayStation: Cross and Circle along the bottom, Square and Triangle
-	 * above; C and Z (L3, R3) unused on its digital pad */
-	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:none,z:none" },
+	 * above; C and Z (L3, R3) off, as on the digital pad armPSX starts with */
+	{ "PS",   "armpsx",            "a:b,b:a,x:y,y:x,c:none,z:none" },
 	/* Saturn as labelled: A B C, X Y Z; L1 and R1 its L and R, as L2 and R2 */
 	{ "SAT",  "yabanjin",          "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
 	/* ST-V: Yabanjin with the cabinet's switches where the Saturn pad has its buttons */
@@ -47,102 +51,104 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "ARC",  "fbneo",             "a:b,b:a,c:r1,x:y,y:x,z:l1" },
 };
 
-/* The in-game Options: a few of each core's options, keys and values
- * from each core's libretro_core_options.h at the commit shipped. */
+/* The in-game Options: a few of each core's options, keys and values from
+ * each core's option definitions at the commit shipped (armNES's and
+ * armSNES's libretro/libretro.c, armGBA's libretro/options.c, Genesis Plus
+ * GX's libretro_core_options.h). */
 #define V(v, l) { v, l, NULL }
-static const plat_opt_value ov_mgba_cc[]     = { V("OFF", "Off"), V("GBA", "On") };
-static const plat_opt_value ov_mgba_blend[]  = { V("OFF", "Off"), V("mix", "Simple"), V("mix_smart", "Smart"),
-                                                 V("lcd_ghosting", "LCD Ghosting"),
-                                                 V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
-static const plat_opt_value ov_nst_pal[]     = { V("royaltea", "Royaltea"), V("cxa2025as", "CXA2025AS (US)"),
-                                                 V("cxa2025as_jp", "CXA2025AS (JP)"),
-                                                 V("digital-prime-fbx", "Digital Prime") };
-static const plat_opt_value ov_nst_ntsc[]    = { V("disabled", "Off"), V("composite", "Composite"),
-                                                 V("svideo", "S-Video"), V("rgb", "RGB"),
-                                                 V("monochrome", "Monochrome") };
-static const plat_opt_value ov_gb_cc[]       = { V("GBC only", "On"), V("disabled", "Off") };
-static const plat_opt_value ov_gb_blend[]    = { V("disabled", "Off"), V("mix", "Simple"),
-                                                 V("lcd_ghosting", "LCD Ghosting"),
-                                                 V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
-/* A palette preset expands into Gambatte colorization, internal-palette and
- * optional palette-pack settings; persist the preset under a launcher-only
- * key. Super-Bit-Shader's palettes are diatom's (rikugame_palette, its
- * src/rikugame_lcd.h), on Gambatte's greys; every other preset turns them
- * off. */
-#define GB_COLOR(c) "gambatte_gb_colorization=" c ";rikugame_palette=off"
-#define GB_SBS(p)   "gambatte_gb_colorization=disabled;rikugame_palette=" p
-#define GB_OWN(p)   GB_COLOR("internal") ";gambatte_gb_internal_palette=" p
-#define GB_PACK(p, k, v) GB_OWN(p) ";gambatte_gb_palette_" k "=" v
-static const plat_opt_value ov_gb_color[]    = {
-	{ "off",     "Off",         GB_COLOR("disabled") },
-	{ "auto",    "Auto",        GB_COLOR("auto") },
-	{ "gbc",     "GBC",         GB_COLOR("GBC") },
-	{ "sgb",     "SGB",         GB_COLOR("SGB") },
-	{ "dmg",     "DMG",         GB_OWN("GB - DMG") },
-	{ "pocket",  "Pocket",      GB_OWN("GB - Pocket") },
-	{ "light",   "Light",       GB_OWN("GB - Light") },
-	{ "ogre",    "Swampy Ogre", GB_PACK("TWB64 - Pack 2", "twb64_2", "TWB64 168 - Swampy Ogre Green") },
-	{ "gold",    "DMG-GOLD",    GB_PACK("TWB64 - Pack 3", "twb64_3", "TWB64 201 - DMG-GOLD") },
-	{ "bgb",     "BGB",         GB_PACK("PixelShift - Pack 1", "pixelshift_1", "PixelShift 03 - BGB 0.3 Emulator") },
-	{ "frost",   "Frost",       GB_SBS("frost") },
-	{ "jade",    "Jade",        GB_SBS("jade") },
-	{ "sunset",  "Sunset",      GB_SBS("sunset") },
-	{ "avocado", "Avocado",     GB_SBS("avocado") },
+/* armNES's palettes by its own names */
+static const plat_opt_value ov_arn_pal[]   = { V("armNES NTSC", "armNES NTSC"),
+                                               V("Royaltea palette (PVM-2530)", "Royaltea"),
+                                               V("Sony CXA2025AS US palette", "CXA2025AS (US)"),
+                                               V("FBX's Digital Prime palette", "Digital Prime") };
+/* armNES's crop preset expands to its two crop options */
+#define ARN_CROP(t, s) "armnes_crop_vertical=" t ";armnes_crop_horizontal=" s
+static const plat_opt_value ov_arn_crop[]  = { { "off", "Off", ARN_CROP("0", "0") },
+                                               { "tb", "Top & Bottom", ARN_CROP("8", "0") },
+                                               { "all", "All Sides", ARN_CROP("8", "8") } };
+#undef ARN_CROP
+/* armSNES hides the 15 lines overscan games draw below the picture, as an
+ * NTSC TV did */
+static const plat_opt_value ov_ars_crop[]  = { V("Shown", "Off"), V("Hidden", "On") };
+static const plat_opt_value ov_arg_onoff[] = { V("disabled", "Off"), V("enabled", "On") };
+/* The Game Boy's Palette: a preset of armGBA's model and screen. Auto and GBC
+ * run the game on a Game Boy Color, which colours it as its boot ROM does;
+ * the rest run it on a Game Boy, in Gambatte's palettes (patches/armgba). */
+#define ARG_GB(screen) "armgba_gb_model=Game Boy;armgba_gb_screen=" screen
+static const plat_opt_value ov_gb_color[]  = {
+	{ "off",    "Off",         ARG_GB("grayscale") },
+	{ "auto",   "Auto",        "armgba_gb_model=Game Boy Color" },
+	{ "gbc",    "GBC",         "armgba_gb_model=Game Boy Color" },
+	{ "dmg",    "DMG",         ARG_GB("gambatte dmg") },
+	{ "pocket", "Pocket",      ARG_GB("gambatte pocket") },
+	{ "light",  "Light",       ARG_GB("gambatte light") },
+	{ "ogre",   "Swampy Ogre", ARG_GB("twb64 168") },
+	{ "gold",   "DMG-GOLD",    ARG_GB("twb64 201") },
+	{ "bgb",    "BGB",         ARG_GB("pixelshift 03") },
 };
-#undef GB_SBS
-#undef GB_PACK
-#undef GB_OWN
-#undef GB_COLOR
-static const plat_opt_value ov_snes_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
-                                                 V("s-video", "S-Video"), V("rgb", "RGB"), V("rf", "RF"),
-                                                 V("monochrome", "Monochrome") };
-static const plat_opt_value ov_gpgx_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
-                                                 V("svideo", "S-Video"), V("rgb", "RGB"),
-                                                 V("monochrome", "Monochrome") };
-/* Selected core crop options. Nestopia's preset expands to four edge-mask
- * settings; the shipped core defaults stay. */
-static const plat_opt_value ov_snes_crop[]   = { V("disabled", "Off"), V("enabled", "8 px"),
-                                                 V("auto", "Auto") };
-static const plat_opt_value ov_sms_border[]  = { V("disabled", "Off"), V("left border", "Left"),
-                                                 V("left & right borders", "Left & Right") };
-#define NST_CROP(t, s) "nestopia_overscan_v_top=" t ";nestopia_overscan_v_bottom=" t \
-                       ";nestopia_overscan_h_left=" s ";nestopia_overscan_h_right=" s
-static const plat_opt_value ov_nst_crop[]    = { { "off", "Off", NST_CROP("0", "0") },
-                                                 { "tb", "Top & Bottom", NST_CROP("8", "0") },
-                                                 { "all", "All Sides", NST_CROP("8", "8") } };
-#undef NST_CROP
+#undef ARG_GB
+/* armGBA's LCD ghosting, which its LCD Effects switch turns on */
+#define ARG_FX(on) "armgba_lcd_effects=" on
+static const plat_opt_value ov_arg_blend[] = { { "disabled", "Off", ARG_FX("disabled") },
+                                               { "25", "25%", ARG_FX("enabled") },
+                                               { "half", "50%", ARG_FX("enabled") },
+                                               { "75", "75%", ARG_FX("enabled") },
+                                               { "enabled", "100%", ARG_FX("enabled") } };
+#undef ARG_FX
+/* armNES's own NTSC filter: the PPU's signal made from each pixel's palette
+ * entry and emphasis bits, and decoded as a TV did. RGB and Monochrome come
+ * with patches/armnes, after blargg's nes_ntsc setups. */
+static const plat_opt_value ov_arn_ntsc[]  = { V("Off", "Off"), V("Composite", "Composite"),
+                                               V("S-Video", "S-Video"), V("RGB", "RGB"),
+                                               V("Monochrome", "Monochrome") };
+static const plat_opt_value ov_sms_border[] = { V("disabled", "Off"), V("left border", "Left"),
+                                                V("left & right borders", "Left & Right") };
+/* Diatom's NTSC look (diatom's src/rikugame_ntsc.h), the Video Signal of
+ * every console shelf but the NES's: blargg's signals by name. The cores'
+ * own filters are held off (rg_core_held). */
+static const plat_opt_value ov_rg_ntsc[]   = { V("disabled", "Off"), V("composite", "Composite"),
+                                               V("svideo", "S-Video"), V("rgb", "RGB"),
+                                               V("monochrome", "Monochrome") };
+/* The Saturn's 480-line interlaced screens: Weave shows both fields, combed
+ * in motion; Bob the field just drawn */
+static const plat_opt_value ov_sat_deint[] = { V("weave", "Weave"), V("bob", "Bob") };
 #undef V
 #define N(a) (int)(sizeof a / sizeof a[0])
-static const plat_opt opts_mgba[] = {
-	{ "mgba_color_correction", "Color Correction", "OFF", N(ov_mgba_cc), ov_mgba_cc },
-	{ "mgba_interframe_blending", "Interframe Blending", "OFF", N(ov_mgba_blend), ov_mgba_blend },
+#define RG_NTSC { "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc }
+/* armNES's palette is Royaltea and its picture 8:7 by src/db.c's rows; the
+ * crop stays the core's own, 8 lines top and bottom. Its Video Signal is its
+ * own filter, which needs the palette entries only the core has; the
+ * palette is set aside while the filter draws. */
+static const plat_opt opts_armnes[] = {
+	{ "armnes_palette", "Palette", "Royaltea palette (PVM-2530)", N(ov_arn_pal), ov_arn_pal },
+	{ "armnes_filter", "Video Signal", "Off", N(ov_arn_ntsc), ov_arn_ntsc },
+	{ "rikugame_armnes_crop", "Crop Overscan", "tb", N(ov_arn_crop), ov_arn_crop },
 };
-static const plat_opt opts_nestopia[] = {
-	{ "nestopia_palette", "Palette", "royaltea", N(ov_nst_pal), ov_nst_pal },
-	{ "nestopia_blargg_ntsc_filter", "Video Signal", "composite", N(ov_nst_ntsc), ov_nst_ntsc },
-	{ "rikugame_nestopia_crop", "Crop Overscan", "tb", N(ov_nst_crop), ov_nst_crop },
+static const plat_opt opts_armsnes[] = {
+	RG_NTSC,
+	{ "armsnes_overscan", "Crop Overscan", "Hidden", N(ov_ars_crop), ov_ars_crop },
 };
-static const plat_opt opts_gb[] = {
-	{ "rikugame_gb_palette", "Palette", "off", N(ov_gb_color), ov_gb_color },
-	{ "gambatte_gbc_color_correction", "GBC Color Correction", "GBC only", N(ov_gb_cc), ov_gb_cc },
-	{ "gambatte_mix_frames", "Interframe Blending", "disabled", N(ov_gb_blend), ov_gb_blend },
+/* armGBA: the Game Boy's Palette (BGB by src/db.c's rows), the Color's
+ * colour correction (on by them, for the Game Boy too) and the Advance's,
+ * and LCD ghosting as the Interframe Blending */
+#define ARG_BLEND { "armgba_lcd_ghosting", "Interframe Blending", "disabled", N(ov_arg_blend), ov_arg_blend }
+static const plat_opt opts_armgba_gb[] = {
+	{ "rikugame_gb_palette", "Palette", "bgb", N(ov_gb_color), ov_gb_color },
+	{ "armgba_gb_color_correction", "GBC Color Correction", "enabled", N(ov_arg_onoff), ov_arg_onoff },
+	ARG_BLEND,
 };
-/* Diatom's own NTSC look, for PicoDrive, Beetle SuperGrafx, PCSX ReARMed and
- * Yabanjin, which have none (diatom's src/rikugame_ntsc.h): blargg's
- * signals by name */
-static const plat_opt_value ov_rg_ntsc[]   = { { "disabled", "Off", NULL },
-                                                 { "composite", "Composite", NULL },
-                                                 { "svideo", "S-Video", NULL }, { "rgb", "RGB", NULL },
-                                                 { "monochrome", "Monochrome", NULL } };
-static const plat_opt opts_rg_ntsc[] = {
-	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
+static const plat_opt opts_armgba_gbc[] = {
+	{ "armgba_gb_color_correction", "GBC Color Correction", "enabled", N(ov_arg_onoff), ov_arg_onoff },
+	ARG_BLEND,
 };
-/* The Saturn: the NTSC look and Yabanjin's deinterlacing of its 480-line
-   interlaced screens (Weave: both fields, combed in motion; Bob: the field
-   just drawn) */
-static const plat_opt_value ov_sat_deint[] = { { "weave", "Weave", NULL }, { "bob", "Bob", NULL } };
+static const plat_opt opts_armgba[] = {
+	{ "armgba_color_correction", "Color Correction", "disabled", N(ov_arg_onoff), ov_arg_onoff },
+	ARG_BLEND,
+};
+#undef ARG_BLEND
+static const plat_opt opts_rg_ntsc[] = { RG_NTSC };
 static const plat_opt opts_sat[] = {
-	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
+	RG_NTSC,
 	{ "yabanjin_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
 };
 /* The Neo Geo Pocket's grey games in Super-Bit-Shader's palettes, the Neo
@@ -157,23 +163,70 @@ static const plat_opt opts_ngp[] = {
 static const plat_opt opts_lcd_cc[] = {
 	{ "rikugame_color_correction", "Color Correction", "off", N(ov_rg_cc), ov_rg_cc },
 };
-static const plat_opt opts_snes9x[] = {
-	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
-	{ "snes9x_overscan", "Crop Overscan", "enabled", N(ov_snes_crop), ov_snes_crop },
-};
 static const plat_opt opts_gpgx[] = {
-	{ "genesis_plus_gx_blargg_ntsc_filter", "Video Signal", "disabled", N(ov_gpgx_ntsc), ov_gpgx_ntsc },
+	RG_NTSC,
 	/* The Master System's only: last, so the others take the first one */
 	{ "genesis_plus_gx_left_border", "Hide Side Borders", "disabled", N(ov_sms_border), ov_sms_border },
 };
+#undef RG_NTSC
+
+/* The cores' own NTSC filters, held off on every output so that diatom's is
+ * the only one: sent after every stored option (plat_output_coreopts) */
+static const rg_core_preset held[] = {
+	{ "SFC", "armsnes_filter", "Off" },
+	{ "MD",  "genesis_plus_gx_blargg_ntsc_filter", "disabled" },
+	{ "SCD", "genesis_plus_gx_blargg_ntsc_filter", "disabled" },
+	{ "SMS", "genesis_plus_gx_blargg_ntsc_filter", "disabled" },
+	{ "GG",  "genesis_plus_gx_blargg_ntsc_filter", "disabled" },
+};
+
+int rg_core_held(const rg_core_preset **presets)
+{
+	*presets = held;
+	return N(held);
+}
+
+/* A Video Signal saved under the key of a core that is gone or held off, as
+ * the option that now draws it: Nestopia's under armNES's own filter, the
+ * rest under diatom's look. NULL for any other key, and for a signal the new
+ * option doesn't have (Snes9x's RF). */
+const char *rg_core_ntsc_from(const char *key, const char *value, const char **to)
+{
+	static const char *const look[] = { "snes9x_blargg", "genesis_plus_gx_blargg_ntsc_filter",
+	                                    "armsnes_filter" };
+	static const char *const to_look[][2] = {
+		{ "disabled", "disabled" }, { "Off", "disabled" },
+		{ "composite", "composite" }, { "Composite", "composite" },
+		{ "svideo", "svideo" }, { "s-video", "svideo" }, { "S-Video", "svideo" },
+		{ "rgb", "rgb" }, { "monochrome", "monochrome" },
+	};
+	static const char *const to_armnes[][2] = {
+		{ "disabled", "Off" }, { "composite", "Composite" }, { "svideo", "S-Video" },
+		{ "rgb", "RGB" }, { "monochrome", "Monochrome" },
+	};
+	size_t i;
+
+	if (!key || !value) return NULL;
+	if (!strcmp(key, "nestopia_blargg_ntsc_filter")) {
+		*to = "armnes_filter";
+		for (i = 0; i < sizeof to_armnes / sizeof to_armnes[0]; i++)
+			if (!strcmp(value, to_armnes[i][0])) return to_armnes[i][1];
+		return NULL;
+	}
+	for (i = 0; i < sizeof look / sizeof look[0]; i++)
+		if (!strcmp(key, look[i])) break;
+	if (i == sizeof look / sizeof look[0]) return NULL;
+	*to = "rikugame_ntsc";
+	for (i = 0; i < sizeof to_look / sizeof to_look[0]; i++)
+		if (!strcmp(value, to_look[i][0])) return to_look[i][1];
+	return NULL;
+}
 
 /* Adapter presets use core options or rikugame_port<N> device IDs,
  * depending on the core. Device values must match the pinned core
  * definitions; see diatom/src/rikugame_ports.h. No 32X: none of its games
  * plays four. */
 #define V(v, l) { v, l, NULL }
-static const plat_opt_value pv_nes[]  = { V("auto", "Auto"), V("ntsc", "Four Score"),
-                                          V("famicom", "Famicom") };
 /* Auto: the adapter a listed game uses (res/multitap, plat_game_starting),
  * else none. What Auto sets is the running game's, so stepping onto it in a
  * game gives that game's adapter (a fixed "none" turned it off) */
@@ -222,31 +275,36 @@ const char *rg_core_pad6_options(bool six)
 {
 	return six ? PAD6_SIX : PAD6_TWO;
 }
-static const plat_opt_value pv_ps[]   = { V("disabled", "Off"), V("port 1", "On") };
+/* armNES's 4 Players: Auto follows an NES 2.0 header. armPSX's Multitap on
+ * port 1. */
+static const plat_opt_value pv_armnes[] = { V("Auto", "Auto"), V("Off", "Off"), V("Four Score", "Four Score"),
+                                            V("Famicom adapter", "Famicom") };
+static const plat_opt_value pv_armpsx[] = { V("Off", "Off"), V("Port 1", "On") };
 /* The Saturn's 6Player on port 1: Yabanjin's Auto plugs it in for a disc whose
  * boot header lists it */
 static const plat_opt_value pv_sat[]  = { V("auto", "Auto"), V("disabled", "Off"), V("enabled", "6Player") };
 #undef V
-static const plat_opt pads_nes[]  = { { "nestopia_select_adapter", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
 static const plat_opt pads_snes[] = { { "rikugame_snes_tap", "4-Player Adapter", "auto", N(pv_snes), pv_snes } };
 static const plat_opt pads_md[]   = { { "rikugame_md_tap", "4-Player Adapter", "auto", N(pv_md), pv_md } };
 /* No Auto for the Sega CD: res/multitap has no list for it */
 static const plat_opt pads_scd[]  = { { "rikugame_md_tap", "4-Player Adapter", "off", N(pv_md) - 1, pv_md + 1 } };
 static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "enabled", N(pv_pce), pv_pce },
                                       { "rikugame_pce_pad", "6-Button Pad", "auto", N(pv_pce_pad), pv_pce_pad } };
-static const plat_opt pads_ps[]   = { { "pcsx_rearmed_multitap", "4-Player Adapter", "disabled", N(pv_ps), pv_ps } };
+static const plat_opt pads_armnes[] = { { "armnes_four_players", "4-Player Adapter", "Auto", N(pv_armnes), pv_armnes } };
+static const plat_opt pads_armpsx[] = { { "armpsx_multitap", "4-Player Adapter", "Off", N(pv_armpsx), pv_armpsx } };
 static const plat_opt pads_sat[]  = { { "yabanjin_multitap_port1", "4-Player Adapter", "auto", N(pv_sat), pv_sat } };
 
 const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 {
 	*count = 1;
-	if (!strcmp(core, "nestopia"))                         return pads_nes;
-	if (!strcmp(core, "snes9x"))                           return pads_snes;
+	/* armSNES's Super Multitap is a port device (DEV_SNES_MULTITAP) */
+	if (!strcmp(core, "armsnes"))                          return pads_snes;
+	if (!strcmp(core, "armnes"))                           return pads_armnes;
+	if (!strcmp(core, "armpsx"))                           return pads_armpsx;
 	if (!strcmp(core, "genesis_plus_gx") &&
 	    !strcmp(tag, "MD"))                                 return pads_md;
 	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SCD")) return pads_scd;
 	if (!strcmp(core, "mednafen_supergrafx"))              { *count = N(pads_pce); return pads_pce; }
-	if (!strcmp(core, "pcsx_rearmed"))                     return pads_ps;
 	if (!strcmp(core, "yabanjin"))                         return pads_sat;
 	*count = 0;
 	return NULL;
@@ -255,16 +313,15 @@ const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 {
 	*count = 0;
-	if (!strcmp(core, "mgba") && !strcmp(tag, "GBA"))    { *count = N(opts_mgba);     return opts_mgba; }
-	if (!strcmp(core, "nestopia"))                       { *count = N(opts_nestopia); return opts_nestopia; }
-	/* GB Colorization only means something on a Game Boy's shelf */
-	if (!strcmp(core, "gambatte") && !strcmp(tag, "GB")) { *count = N(opts_gb);       return opts_gb; }
-	if (!strcmp(core, "gambatte"))                       { *count = N(opts_gb) - 1;   return opts_gb + 1; }
-	if (!strcmp(core, "snes9x"))                         { *count = N(opts_snes9x);   return opts_snes9x; }
+	if (!strcmp(core, "armnes"))                         { *count = N(opts_armnes);   return opts_armnes; }
+	if (!strcmp(core, "armsnes"))                        { *count = N(opts_armsnes);  return opts_armsnes; }
+	if (!strcmp(core, "armgba") && !strcmp(tag, "GB"))   { *count = N(opts_armgba_gb);  return opts_armgba_gb; }
+	if (!strcmp(core, "armgba") && !strcmp(tag, "GBC"))  { *count = N(opts_armgba_gbc); return opts_armgba_gbc; }
+	if (!strcmp(core, "armgba") && !strcmp(tag, "GBA"))  { *count = N(opts_armgba);   return opts_armgba; }
 	if (!strcmp(core, "yabanjin"))                       { *count = N(opts_sat);      return opts_sat; }
-	/* Diatom's NTSC look (32X, PC Engine, PlayStation) */
+	/* Diatom's NTSC look alone (32X, PC Engine, PlayStation) */
 	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx") ||
-	    !strcmp(core, "pcsx_rearmed")) {
+	    !strcmp(core, "armpsx")) {
 		*count = N(opts_rg_ntsc);
 		return opts_rg_ntsc;
 	}
@@ -282,8 +339,9 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
  * own, under "hdmi.<key>"; the panel's stay as they were. These are the
  * Display screen's options. */
 static const struct { const plat_opt *o; int n; } out_tables[] = {
-	{ opts_mgba, N(opts_mgba) }, { opts_nestopia, N(opts_nestopia) }, { opts_gb, N(opts_gb) },
-	{ opts_snes9x, N(opts_snes9x) }, { opts_gpgx, N(opts_gpgx) },
+	{ opts_armnes, N(opts_armnes) }, { opts_armsnes, N(opts_armsnes) },
+	{ opts_armgba_gb, N(opts_armgba_gb) }, { opts_armgba_gbc, N(opts_armgba_gbc) },
+	{ opts_armgba, N(opts_armgba) }, { opts_gpgx, N(opts_gpgx) },
 	{ opts_rg_ntsc, N(opts_rg_ntsc) }, { opts_sat, N(opts_sat) },
 	{ opts_ngp, N(opts_ngp) }, { opts_lcd_cc, N(opts_lcd_cc) },
 };
@@ -331,29 +389,28 @@ bool rg_core_output_option(const char *name)
  * core options. Values as in the option tables above. */
 static const char *const out_handheld[] = { "GB", "GBC", "GBA", "GG", "NGP", "NGPC" };
 static const rg_core_preset out_presets[] = {
-	{ "NES", "nestopia_palette", "royaltea" },
-	{ "NES", "nestopia_blargg_ntsc_filter", "composite" },
-	{ "NES", "rikugame_nestopia_crop", "tb" },
-	{ "FDS", "nestopia_palette", "royaltea" },
-	{ "FDS", "nestopia_blargg_ntsc_filter", "composite" },
-	{ "FDS", "rikugame_nestopia_crop", "tb" },
-	{ "SMS", "genesis_plus_gx_blargg_ntsc_filter", "composite" },
+	{ "NES", "armnes_palette", "Royaltea palette (PVM-2530)" },
+	{ "NES", "armnes_filter", "Composite" },
+	{ "NES", "rikugame_armnes_crop", "tb" },
+	{ "FDS", "armnes_palette", "Royaltea palette (PVM-2530)" },
+	{ "FDS", "armnes_filter", "Composite" },
+	{ "FDS", "rikugame_armnes_crop", "tb" },
+	{ "SMS", "rikugame_ntsc", "composite" },
 	{ "SMS", "genesis_plus_gx_left_border", "left border" },
-	{ "SFC", "snes9x_blargg", "s-video" },
-	{ "SFC", "snes9x_overscan", "auto" },
-	{ "MD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
+	{ "SFC", "rikugame_ntsc", "svideo" },
+	{ "MD", "rikugame_ntsc", "svideo" },
 	{ "32X", "rikugame_ntsc", "svideo" },
 	{ "PCE", "rikugame_ntsc", "composite" },
 	{ "PCECD", "rikugame_ntsc", "composite" },
 	{ "PS", "rikugame_ntsc", "svideo" },
-	{ "SCD", "genesis_plus_gx_blargg_ntsc_filter", "svideo" },
+	{ "SCD", "rikugame_ntsc", "svideo" },
 	{ "GB", "rikugame_gb_palette", "bgb" },
-	{ "GB", "gambatte_gbc_color_correction", "disabled" },
-	{ "GB", "gambatte_mix_frames", "disabled" },
-	{ "GBC", "gambatte_gbc_color_correction", "GBC only" },
-	{ "GBC", "gambatte_mix_frames", "disabled" },
-	{ "GBA", "mgba_color_correction", "OFF" },
-	{ "GBA", "mgba_interframe_blending", "OFF" },
+	{ "GB", "armgba_gb_color_correction", "disabled" },
+	{ "GB", "armgba_lcd_ghosting", "disabled" },
+	{ "GBC", "armgba_gb_color_correction", "enabled" },
+	{ "GBC", "armgba_lcd_ghosting", "disabled" },
+	{ "GBA", "armgba_color_correction", "disabled" },
+	{ "GBA", "armgba_lcd_ghosting", "disabled" },
 };
 
 bool rg_core_handheld(const char *tag)
@@ -406,15 +463,15 @@ const char *rg_core_input_map(const char *tag, const char *core)
 
 /* The cores that report their drive light, each by our patch (patches/):
  * Beetle SuperGrafx (on the TurboGrafx-16 shelf too, which takes CD games),
- * Nestopia (with the side in the drive: the Famicom Disk System's card),
- * Genesis Plus GX (its Mega-CD LED for data reads only) and PCSX ReARMed;
- * and Yabanjin by its own. */
+ * armNES (with the side in the drive: the Famicom Disk System's card),
+ * Genesis Plus GX (its Mega-CD LED for data reads only) and armPSX; and
+ * Yabanjin by its own. */
 static const struct { const char *tag, *core; int kind; } disc_marks[] = {
 	{ "PCE",   "mednafen_supergrafx", 1 },
 	{ "PCECD", "mednafen_supergrafx", 1 },
-	{ "FDS",   "nestopia",            2 },
+	{ "FDS",   "armnes",              2 },
+	{ "PS",    "armpsx",              1 },
 	{ "SCD",   "genesis_plus_gx",     1 },
-	{ "PS",    "pcsx_rearmed",        1 },
 	{ "SAT",   "yabanjin",            1 },
 };
 

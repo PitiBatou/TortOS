@@ -13,7 +13,7 @@
 
 /* Libretro device ids sent as rikugame_port<N>, from the cores' sources */
 #define DEV_JOYPAD         "1"     /* RETRO_DEVICE_JOYPAD */
-#define DEV_SNES_MULTITAP  "257"   /* snes9x libretro.cpp: RETRO_DEVICE_JOYPAD_MULTITAP */
+#define DEV_SNES_MULTITAP  "257"   /* armSNES libretro.c: DEVICE_LR_MULTITAP */
 #define DEV_MD_EA_4WAY     "1025"  /* Genesis Plus GX libretro.c: RETRO_DEVICE_MDPAD_3B_WAYPLAY */
 #define DEV_MD_TEAMPLAYER  "1537"  /* Genesis Plus GX libretro.c: RETRO_DEVICE_MDPAD_3B_TEAMPLAYER */
 
@@ -57,5 +57,12 @@ int rg_core_disc_mark(const char *tag, const char *core);
 /* HDMI's starting core options: a system's tag, option and value each */
 typedef struct { const char *tag, *key, *value; } rg_core_preset;
 int rg_core_hdmi_presets(const rg_core_preset **presets);
+/* The core options held on every output, after every stored one: the cores'
+ * own NTSC filters, off, where diatom's look is the Video Signal */
+int rg_core_held(const rg_core_preset **presets);
+/* The value a Video Signal saved under an old core's NTSC option takes under
+ * the option that now draws it, named in *to; NULL when the key isn't such
+ * an option or the signal has no match */
+const char *rg_core_ntsc_from(const char *key, const char *value, const char **to);
 
 #endif
