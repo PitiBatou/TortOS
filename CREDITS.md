@@ -185,10 +185,10 @@ SuperGrafx, PCSX ReARMed, armNES and armPSX. Each patch says what it changes.
   list's product codes come from Mednafen's and Ymir's databases.
 - **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn and FinalBurn Alpha.
-- **armNES** (https://github.com/MagnominusGit/armNES), **armSNES**
-  (https://github.com/MagnominusGit/armSNES), **armGBA**
-  (https://github.com/MagnominusGit/armGBA) and **armPSX**
-  (https://github.com/MagnominusGit/armPSX): Magnominus. RikuGame builds
+- **armNES** (https://github.com/Armulation/armNES), **armSNES**
+  (https://github.com/Armulation/armSNES), **armGBA**
+  (https://github.com/Armulation/armGBA) and **armPSX**
+  (https://github.com/Armulation/armPSX): Magnominus. RikuGame builds
   armNES and armPSX with patches of its own (`patches/armnes`,
   `patches/armpsx`). armNES's RGB and Monochrome follow
   the setups of blargg's `nes_ntsc` (Shay Green, LGPL 2.1), as Nestopia

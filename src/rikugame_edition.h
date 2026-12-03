@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The two editions in one card: Legacy Cores and Armulator (MagnominusGit's
+/* The two editions in one card: Legacy Cores and Armulator (Magnominus's
  * arm cores). Settings' Cores row chooses. A shelf whose core differs names
  * both in systems.cfg's core field, Legacy's first: `nestopia,armnes`. */
 #ifndef RIKUGAME_EDITION_H

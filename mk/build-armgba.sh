@@ -9,7 +9,7 @@ OUT=${OUT:-$ROOT/vendor/cores-arcs}
 COMMIT=a70182a
 WANT=72d930468b639a1e965242b641352f8daef96e4a9f446005fa15191e41981925
 TMP=$(mktemp -d)
-git clone -q https://github.com/MagnominusGit/armGBA "$TMP/core"
+git clone -q https://github.com/Armulation/armGBA "$TMP/core"
 git -C "$TMP/core" checkout -q "$COMMIT"
 docker run --rm -u "$(id -u):$(id -g)" -v plastron-work:/work:ro -v "$TMP/core":/src \
 	plastron-builder sh -c 'H=/work/output-arcs/host &&

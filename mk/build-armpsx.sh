@@ -11,7 +11,7 @@ OUT=${OUT:-$ROOT/vendor/cores-arcs}
 COMMIT=69a7b43
 WANT=bcccd5799290b95fdfa6f9320a58b9652f9456f288dc42cfef64602bae0ca4b4
 TMP=$(mktemp -d)
-git clone -q https://github.com/MagnominusGit/armPSX "$TMP/core"
+git clone -q https://github.com/Armulation/armPSX "$TMP/core"
 git -C "$TMP/core" checkout -q "$COMMIT"
 for p in "$ROOT"/patches/armpsx/*.patch; do
 	git -C "$TMP/core" apply "$p"

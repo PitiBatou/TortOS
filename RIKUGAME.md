@@ -325,8 +325,8 @@ theme. A set without a palette draws in TortOS's colours.
 ### Cores: the edition
 
 Settings' Cores row chooses Legacy Cores, the default, or Armulator,
-MagnominusGit's arm cores. `sd/arcs/systems.cfg` names both cores of a shelf
-that has two, Legacy's first (`nestopia,armnes`), and the reader keeps the
+Magnominus's arm cores (github.com/Armulation). `sd/arcs/systems.cfg` names
+both cores of a shelf that has two, Legacy's first (`nestopia,armnes`), and the reader keeps the
 edition's. TortOS names the edition's cores to diatom (`PREMAP cores=`), which
 opens no others. A change starts TortOS and diatom again, on the same shelf,
 so nothing of the other edition stays in memory. diatom keeps each core's save
@@ -939,10 +939,10 @@ a short archive. So these hashes record what ships.
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own: v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin. Built with PGO and LTO, on the profile from 95379c01's training run. The two commits differ only in the version string. |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325). It carries the ST-V port. |
-| `6331daea9c22c5673cf59ef67d26d61ca972b552d6646882b16bb01b06d6148c` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
-| `61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2` | armsnes | built here, `mk/build-armsnes.sh`: github.com/MagnominusGit/armSNES v1.1 (eae880e) |
-| `72d930468b639a1e965242b641352f8daef96e4a9f446005fa15191e41981925` | armgba | built here, `mk/build-armgba.sh`: github.com/MagnominusGit/armGBA v2.1.1 (a70182a) |
-| `bcccd5799290b95fdfa6f9320a58b9652f9456f288dc42cfef64602bae0ca4b4` | armpsx | built here, `mk/build-armpsx.sh`: github.com/MagnominusGit/armPSX v1.1 (69a7b43), with `patches/armpsx/` |
+| `6331daea9c22c5673cf59ef67d26d61ca972b552d6646882b16bb01b06d6148c` | armnes | built here, `mk/build-armnes.sh`: github.com/Armulation/armNES v1.5 (12655bb), with `patches/armnes/` |
+| `61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2` | armsnes | built here, `mk/build-armsnes.sh`: github.com/Armulation/armSNES v1.1 (eae880e) |
+| `72d930468b639a1e965242b641352f8daef96e4a9f446005fa15191e41981925` | armgba | built here, `mk/build-armgba.sh`: github.com/Armulation/armGBA v2.1.1 (a70182a) |
+| `bcccd5799290b95fdfa6f9320a58b9652f9456f288dc42cfef64602bae0ca4b4` | armpsx | built here, `mk/build-armpsx.sh`: github.com/Armulation/armPSX v1.1 (69a7b43), with `patches/armpsx/` |
 
 The arm cores' scripts use plastron's toolchain with CMake from its
 Buildroot host. Each pins its release tag. An `OUT` folder in the

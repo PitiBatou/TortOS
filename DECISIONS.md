@@ -140,10 +140,10 @@ buttons.
 | pcsx_rearmed | B = Cross, A = Circle, X = Triangle, Y = Square | pcsx_rearmed 7b0e8f8, frontend/libretro.c |
 | yabanjin | B = A, A = B, R = C, Y = X, X = Y, L = Z, L2 = L, R2 = R | PitiBatou/yabanjin e2dfc325 (v0.5.3), yabause/src/libretro/libretro.c |
 | yabanjin_stv | the Saturn's places: B, A, R switches 1-3; Y, X, L switches 4-6; Select the coin; L3, R3 Test and Service | PitiBatou/yabanjin e2dfc325 (v0.5.3), yabause/src/libretro/libretro.c |
-| armnes | A = A, B = B, X and Y its own turbo, L3 the Disk System's next side | MagnominusGit/armNES 12655bb (v1.5), libretro/libretro.c |
-| armsnes | the SNES's own names, L3 and R3 its turbo L and R | MagnominusGit/armSNES eae880e (v1.1), libretro/libretro.c |
-| armgba | A = A, B = B, L = L, R = R, X and Y its own turbo | MagnominusGit/armGBA a70182a (v2.1.1), libretro/libretro.c |
-| armpsx | B = Cross, A = Circle, X = Triangle, Y = Square | MagnominusGit/armPSX 69a7b43 (v1.1), libretro/libretro.c |
+| armnes | A = A, B = B, X and Y its own turbo, L3 the Disk System's next side | Armulation/armNES 12655bb (v1.5), libretro/libretro.c |
+| armsnes | the SNES's own names, L3 and R3 its turbo L and R | Armulation/armSNES eae880e (v1.1), libretro/libretro.c |
+| armgba | A = A, B = B, L = L, R = R, X and Y its own turbo | Armulation/armGBA a70182a (v2.1.1), libretro/libretro.c |
+| armpsx | B = Cross, A = Circle, X = Triangle, Y = Square | Armulation/armPSX 69a7b43 (v1.1), libretro/libretro.c |
 
 ## The disc mark
 

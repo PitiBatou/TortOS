@@ -9,7 +9,7 @@ OUT=${OUT:-$ROOT/vendor/cores-arcs}
 COMMIT=eae880e
 WANT=61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2
 TMP=$(mktemp -d)
-git clone -q https://github.com/MagnominusGit/armSNES "$TMP/core"
+git clone -q https://github.com/Armulation/armSNES "$TMP/core"
 git -C "$TMP/core" checkout -q "$COMMIT"
 docker run --rm -u "$(id -u):$(id -g)" -v plastron-work:/work:ro -v "$TMP/core":/src \
 	plastron-builder sh -c 'H=/work/output-arcs/host &&
