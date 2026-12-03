@@ -281,7 +281,7 @@ name. This holds in a Box Art run and on Down To The Wire's page.
 A UI theme is a card set with a palette. The User Interface page's UI Theme
 row picks both. There are eight:
 
-- **Console Logos (EU), (JP) and (US).** Dan Patrick's Light - Color logos on
+- **Black Belt (EU), (JP) and (US).** Dan Patrick's Light - Color logos on
   Plain Jane's dark frame, in TortOS's colours. EU is the default.
 - **Segata White (JP), (EU) and (US).** The white Sega Saturn's look: Dan
   Patrick's Dark - Color logos on light cards, a light grey ground and dark
@@ -345,15 +345,20 @@ theme. A set without a palette draws in TortOS's colours.
 Settings' Cores row chooses Legacy Cores, the default, or Armulator,
 MagnominusGit's arm cores. `sd/arcs/systems.cfg` names both cores of a shelf
 that has two, Legacy's first (`nestopia,armnes`), and the reader keeps the
-edition's. The shelves are read again after a change. diatom keeps each
-core's save states apart (its RIKUGAME.md), and sends `STATES` when they
+edition's. TortOS names the edition's cores to diatom (`PREMAP cores=`), which
+opens no others. A change starts TortOS and diatom again, on the same shelf,
+so nothing of the other edition stays in memory. diatom keeps each core's save
+states apart (its RIKUGAME.md), and sends `STATES` when they
 moved, so the quick-save slot is read again.
 
 - **Ours:** `src/rikugame_edition.[ch]`.
 - **Hooks:**
   - `src/config.c`: `rg_edition_core`, as each system's core is read.
   - `src/main.c`: `rg_edition_load` before `systems.cfg` is read;
-    `rg_edition_step` in `sysmenu_key`.
+    `rg_edition_premap` in `PREMAP`; `rg_edition_step` and
+    `rg_edition_restart` in `sysmenu_key`.
+  - `sd/arcs/launch.sh`: `/tmp/tortos_restart` starts both again, and
+    `DIATOM_CORES_NAMED`.
   - `src/rikugame_menu.c`: the row, on the Settings page (`RG_EDITION`).
   - `src/resident.c`: `STATES` goes to the quick saves.
   - `mk/payload.sh`: both cores of a shelf must be on the card.

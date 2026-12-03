@@ -288,8 +288,10 @@ buttons.
   changed and changed back loses none.
 - **CD systems take .cue, .chd and .m3u.** Those are Redump's and MAME's
   formats, and every CD core opens them. ST-V and Arcade keep MAME's zips.
-- **Both editions together are sixteen cores, diatom's resident limit.**
-  `make check-profiles` fails past it.
+- **Only the edition in use is in memory.** TortOS names its cores in `PREMAP`
+  and diatom opens no others. Changing the edition starts both again, so no
+  core of the other one stays. `make check-profiles` holds each edition to
+  diatom's limit of sixteen.
 - **Built from their release tags with plastron's toolchain.** CMake comes
   from plastron's Buildroot host, with the arm cores' own -O3. armNES and
   armGBA, each built twice, gave the same file.
@@ -314,7 +316,7 @@ buttons.
 - **HDMI starts consoles and arcade at Aspect with Scanlines.** It starts
   handhelds at Integer with LCD Grid. The core options are in
   rikugame_core_profiles.c.
-- **Console Logos replace Plain Jane and Fancy Pants.** EU is first, so the
+- **The Black Belt themes replace Plain Jane and Fancy Pants.** EU is first, so the
   setting of an unknown or removed set lands on it.
 
 ## Themes

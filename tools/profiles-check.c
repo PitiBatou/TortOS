@@ -72,7 +72,7 @@ int main(void)
 	char line[512];
 	const rg_core_preset *pr;
 	const plat_opt *o, *o2;
-	int i, j, n, n2, np, distinct = 0;
+	int i, j, k2, n, n2, np, distinct = 0, most = 0;
 	const char *seen[64];
 
 	if (!f) { printf("profiles-check: no sd/arcs/systems.cfg (run from TortOS's folder)\n"); return 1; }
@@ -107,20 +107,26 @@ int main(void)
 		CHECK(o == o2 && n == n2, "%s: %s's adapters aren't %s's", sys[i].tag, sys[i].arm, sys[i].core);
 		CHECK(rg_core_disc_mark(sys[i].tag, sys[i].core) == rg_core_disc_mark(sys[i].tag, sys[i].arm),
 		      "%s: one edition has the disc mark", sys[i].tag);
-		for (j = 0; j < distinct; j++) if (!strcmp(seen[j], sys[i].core)) break;
-		if (j == distinct) seen[distinct++] = sys[i].core;
-		for (j = 0; j < distinct; j++) if (!strcmp(seen[j], sys[i].arm)) break;
-		if (j == distinct) seen[distinct++] = sys[i].arm;
 	}
-	/* diatom keeps no more resident (DIATOM_MAX_CORES); past it MENU quits */
-	CHECK(distinct <= 16, "%d cores in both editions, over diatom's 16", distinct);
+	/* diatom keeps no more resident (DIATOM_MAX_CORES); past it MENU quits.
+	 * Only one edition's are open at a time. */
+	for (k2 = 0; k2 < 2; k2++) {
+		for (distinct = i = 0; i < nsys; i++) {
+			const char *core = k2 ? sys[i].arm : sys[i].core;
+
+			for (j = 0; j < distinct; j++) if (!strcmp(seen[j], core)) break;
+			if (j == distinct) seen[distinct++] = core;
+		}
+		CHECK(distinct <= 16, "%d cores in an edition, over diatom's 16", distinct);
+		if (distinct > most) most = distinct;
+	}
 
 	for (arm = 0; arm < 2; arm++) edition();
 
 	np = rg_core_hdmi_presets(&pr);
 	if (fails) { printf("%d core profile check(s) failed\n", fails); return 1; }
-	printf("ok: the cores' profiles hold together (%d systems, %d cores, two editions, %d HDMI presets)\n",
-	       nsys, distinct, np);
+	printf("ok: the cores' profiles hold together (%d systems, two editions of at most %d cores, %d HDMI presets)\n",
+	       nsys, most, np);
 	return 0;
 }
 

@@ -8480,12 +8480,24 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
 	}
 
-	/* RikuGame: the shelves' order and the edition, stepped where they stand.
-	 * The shelves are read again, the cursor kept on its system. */
+	/* RikuGame: the other edition. TortOS and diatom start again with its
+	 * cores alone, on the same shelf (src/rikugame_edition.h). */
+	if (sel == RG_EDITION) {
+		if (!d && key != IN_ACCEPT) return MENU_STAY;
+		rg_edition_step();
+		wait_panel(a, "Cores", rg_edition_name());
+		remember_place(a);
+		rg_edition_restart();
+		plat_resident_line("QUIT");
+		a->running = false;
+		return MENU_DONE;
+	}
+
+	/* RikuGame: the shelves' order, stepped where it stands. The shelves are
+	 * read again in the new order, the cursor kept on its system. */
 	if (rg_menu_setting(sel)) {
 		if (d || key == IN_ACCEPT) {
-			if (sel == RG_EDITION) rg_edition_step();
-			else rg_shelves_step(d ? d : 1);
+			rg_shelves_step(d ? d : 1);
 			rescan_all(a);
 		}
 		return MENU_STAY;
@@ -14538,7 +14550,7 @@ int main(int argc, char *argv[])
 				 * them at once anyway; none at all, and this does nothing. */
 				if (!last_render) {
 					t_mark("first frame");
-					plat_resident_line("PREMAP");
+					plat_resident_line("PREMAP%s", rg_edition_premap(&a.sys));   /* RikuGame: only the edition's cores */
 				}
 				last_render = plat_now_ms();
 			} else {

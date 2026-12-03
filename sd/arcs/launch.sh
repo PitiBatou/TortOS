@@ -14,6 +14,8 @@ export SHARED_USERDATA_PATH=$SDCARD/.userdata/shared
 export LOGS_PATH=$USERDATA_PATH/logs
 export HOME=$USERDATA_PATH
 export TORTOS_DIATOM_SOCKET=/tmp/diatom.sock
+# diatom opens only the cores TortOS names, the edition's in use
+export DIATOM_CORES_NAMED=1
 # External pads' layouts, read by SDL in TortOS and diatom alike
 # (src/device/arcs_pads.h)
 export SDL_GAMECONTROLLERCONFIG_FILE=$TORTOS_DIR/res/controllers/gamecontrollerdb.txt
@@ -320,6 +322,19 @@ while : ; do
 	now_s; START=$NOW
 	./tortos.elf >> "$LOG" 2>&1
 	[ -f /tmp/tortos_poweroff ] && break
+	# The other edition was chosen (src/rikugame_edition.h): diatom, told to
+	# quit, has 3 seconds to be gone, then both start again
+	if [ -f /tmp/tortos_restart ]; then
+		rm -f /tmp/tortos_restart
+		i=0
+		while [ $i -lt 30 ] && diatom_running; do
+			sleep 0.1
+			i=$((i + 1))
+		done
+		FAILS=0
+		start_resident
+		continue
+	fi
 	now_s; END=$NOW
 	if [ $((END - START)) -lt 5 ]; then
 		FAILS=$((FAILS + 1))
