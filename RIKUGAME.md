@@ -166,8 +166,8 @@ of ours that sets each edition's core option with it:
   both cores have (`rikugame_nes_palette`).
 - **NES and FDS Crop Overscan:** Off, Top & Bottom, All Sides
   (`rikugame_nes_crop`).
-- **SNES Crop Overscan:** Off, On (`rikugame_snes_crop`). On hides the lines
-  overscan games draw past the usual 224.
+- **SNES Crop Overscan:** Off, On (`rikugame_snes_crop`). Off shows the
+  239 lines of a game that draws them, On the usual 224 always.
 - **Master System Hide Side Borders.**
 - **Game Boy Palette:** Off, Auto, GBC, DMG, Pocket, Light, Swampy Ogre,
   DMG-GOLD, BGB, Frost, Jade, Sunset, Avocado. Auto and GBC colour the game as

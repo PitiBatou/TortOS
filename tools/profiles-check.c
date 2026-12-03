@@ -276,6 +276,8 @@ static void edition(void)
 
 		CHECK(m && strstr(m, "nestopia_overscan_h_right=8;armnes_crop_vertical=8;armnes_crop_horizontal=8"),
 		      "All Sides crops 8 each side on both cores");
+		m = rg_core_value_more("rikugame_snes_crop", "off");
+		CHECK(m && !strcmp(m, "snes9x_overscan=auto;armsnes_overscan=Shown"), "SNES crop Off: an overscan game's lines on both");
 		m = rg_core_value_more("rikugame_ps_tap", "on");
 		CHECK(m && !strcmp(m, "pcsx_rearmed_multitap=port 1;armpsx_multitap=Port 1"), "the Multitap on port 1 of both");
 	}

@@ -90,9 +90,11 @@ static const plat_opt_value ov_nes_crop[]  = { { "off", "Off", NES_CROP("0", "0"
                                                { "tb", "Top & Bottom", NES_CROP("8", "0") },
                                                { "all", "All Sides", NES_CROP("8", "8") } };
 #undef NES_CROP
-/* On hides the lines overscan games draw below the usual 224 */
+/* Off shows the 239 lines of an overscan game, and the usual 224 of any other:
+ * Snes9x's Auto, armSNES's Shown. Snes9x's own Off adds black lines to every
+ * other game. On is 224 always. */
 static const plat_opt_value ov_snes_crop[] = {
-	{ "off", "Off", "snes9x_overscan=disabled;armsnes_overscan=Shown" },
+	{ "off", "Off", "snes9x_overscan=auto;armsnes_overscan=Shown" },
 	{ "on",  "On",  "snes9x_overscan=enabled;armsnes_overscan=Hidden" },
 };
 /* The Game Boy's Palette. Auto and GBC colour the game as a Game Boy Color's
@@ -228,7 +230,7 @@ const char *rg_core_choice_from(const char *key, const char *value, const char *
 		{ "snes9x_blargg", NULL, "rikugame_ntsc", NULL },
 		{ "snes9x_overscan", "disabled", "rikugame_snes_crop", "off" },
 		{ "snes9x_overscan", "enabled", "rikugame_snes_crop", "on" },
-		{ "snes9x_overscan", "auto", "rikugame_snes_crop", "on" },
+		{ "snes9x_overscan", "auto", "rikugame_snes_crop", "off" },
 		{ "genesis_plus_gx_blargg_ntsc_filter", NULL, "rikugame_ntsc", NULL },
 		{ "rikugame_gb_palette", "sgb", "rikugame_gb_palette", "auto" },
 		{ "gambatte_gbc_color_correction", "GBC only", "rikugame_color_correction", "gbc" },
@@ -436,7 +438,7 @@ static const rg_core_preset out_presets[] = {
 	{ "SMS", "rikugame_ntsc", "composite" },
 	{ "SMS", "genesis_plus_gx_left_border", "left border" },
 	{ "SFC", "rikugame_ntsc", "svideo" },
-	{ "SFC", "rikugame_snes_crop", "on" },
+	{ "SFC", "rikugame_snes_crop", "off" },
 	{ "MD", "rikugame_ntsc", "svideo" },
 	{ "32X", "rikugame_ntsc", "svideo" },
 	{ "PCE", "rikugame_ntsc", "composite" },
