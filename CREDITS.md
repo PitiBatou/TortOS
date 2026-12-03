@@ -228,10 +228,6 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
 - **Turan Kent**, "Modern Web" icons (Apache 2.0). They are the star and the
   music note on every set's Favorites and Muse cards. Muse's is
   recoloured.
-- **SkyWalker541**, ChaOS (https://github.com/SkyWalker541/ChaOS,
-  GPL-3.0-or-later): the ChaOS Pixel Cards theme. Its code is his
-  (`src/pixname.[ch]`, `src/pixfont.[ch]`, `tools/pixfont-check.c`), and so
-  are the pixel letters, after the ChaOS logo. The light version is ours.
 - **NextUI** (https://github.com/LoveRetro/NextUI): the `map.txt` form for a
   game's display name. A line is a file, a tab and the name. A leading dot
   hides the file. It is read the same way here. Only its format is used, no

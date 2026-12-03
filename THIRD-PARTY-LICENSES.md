@@ -126,11 +126,6 @@ glibc. Their versions and licenses are in plastron's package list,
   Reserved Font Name "Fira"; shipped unmodified, its license beside it
   (`res/fonts/FiraSans-OFL.txt`, on the card as `TortOS/FiraSans-OFL.txt`).
   The face of diatom's performance overlay on the RG ARC-S.
-- `src/pixname.c`, `src/pixname.h`, `src/pixfont.c`, `src/pixfont.h` and
-  `tools/pixfont-check.c` - **ChaOS** by SkyWalker541
-  (https://github.com/SkyWalker541/ChaOS, at 69c8a3b), GPL-3.0-or-later, as
-  TortOS. The ChaOS Pixel Cards theme and its pixel letters, built into
-  `tortos.elf`. `pixname.c` is changed; its top says how.
 - `res/ssl/cacert.pem`, shipped as `TortOS/cacert.pem` - **Mozilla's root
   certificate list**, as the curl project publishes it
   (https://curl.se/ca/cacert.pem), Mozilla Public License 2.0. It lets TortOS

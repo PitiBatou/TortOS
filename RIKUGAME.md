@@ -279,7 +279,7 @@ name. This holds in a Box Art run and on Down To The Wire's page.
 ### Themes
 
 A UI theme is a card set with a palette. The User Interface page's UI Theme
-row picks both. There are eight:
+row picks both. There are six:
 
 - **Black Belt (EU), (JP) and (US).** Dan Patrick's Light - Color logos on
   Plain Jane's dark frame, in TortOS's colours. EU is the default.
@@ -293,16 +293,6 @@ row picks both. There are eight:
   - The pad's grey is the rest.
   - On the shelf, side cards are shaded toward grey instead of faded, and
     every card casts a soft shadow.
-- **ChaOS Pixel Cards, and its Light version.** SkyWalker541's theme from
-  ChaOS. Each system's card is drawn, not loaded: its name in the ChaOS
-  logo's pixel letters, the last word in the system's colour. The name flies
-  together on the card under the cursor and scatters on the others, in 0.95 s.
-  - The dark version keeps ChaOS's ground and cream letters, and its orange
-    menus.
-  - The light version takes the logo's cream as its ground and its dark
-    outline colour for the letters and the text. Its side cards are shaded,
-    with a shadow, as Segata White's.
-  - Its shelves run Horizontal or Vertical. Cubic is skipped, as in ChaOS.
 
 Upstream's Plain Jane and Fancy Pants stay in the tree for merging. The
 payload ships neither.
@@ -317,10 +307,6 @@ theme. A set without a palette draws in TortOS's colours.
   - `src/rikugame_themes.[ch]`: the palettes, the frame's gradient, the
     shelf's shade and shadow. The frame and the shadow are drawn once into
     textures, freed with the renderer.
-  - `src/pixname.[ch]`, `src/pixfont.[ch]` and `tools/pixfont-check.c`:
-    ChaOS's files, at ChaOS 69c8a3b. `pixname.c` lists its changes at its
-    top: the ground's and the letters' colours are set by `pn_ground`, and
-    `pn_release` frees the ground.
   - `res/cards/logos-*` and `res/cards/segata-white-*`. The cards are made
     by the workspace's `shelf-art/cards/genlogocards.py`.
 - **Hooks:**
@@ -331,14 +317,10 @@ theme. A set without a palette draws in TortOS's colours.
   - `src/main.c`: `MENU_ACCENT`, the selection plate, the heading's rule,
     the list's arrows, a value that is on, the slider's track, the scroll
     fade, and `rg_theme_apply` where the set is read and where it changes.
-    For the pixel cards: `sys_get_tex` draws them, the loader and the boot's
-    wait skip them, the shelf redraws while a name moves, and Cubic is
-    stepped over.
   - `src/coverflow.c`: a card's colour and shadow (`draw_card`).
   - `mk/payload.sh`: the payload's cards.
 - **Checks:** the card-set checks in `tools/menu-check.c`, run by
-  `make check-menus`. ChaOS's `make check-pixfont`: every system's name fits
-  in the pixel letters.
+  `make check-menus`.
 
 ### Cores: the edition
 

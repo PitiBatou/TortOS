@@ -755,15 +755,6 @@ static void sys_card_load_now(app *a, int i)
 static SDL_Texture *sys_get_tex(void *ctx, int i, int *w, int *h, float *cb)
 {
 	app *a = ctx;
-	if (rg_pal->pixel) {   /* RikuGame: ChaOS Pixel Cards, drawn rather than loaded */
-		rg_theme_pixel_card(a->r, &a->sys_tex[i], a->sys.systems[i].name,
-		                    a->sys.systems[i].accent, i == a->sys_cursor, w, h);
-		a->sys_w[i] = *w;
-		a->sys_h[i] = *h;
-		a->sys_cb[i] = 1.0f;
-		if (cb) *cb = 1.0f;
-		return a->sys_tex[i];
-	}
 	if (!a->sys_tex[i]) {
 		char set[CFG_STR * 2], def[CFG_STR * 2];
 		bool other = sys_card_paths(a, i, set, def, sizeof set);
@@ -1056,8 +1047,7 @@ static void texload_drain(app *a)
 		sysview *v;
 
 		if (s == SYS_CARDS_SHELF) {
-			if (i >= 0 && i < a->sys.count && !a->sys_tex[i] &&
-			    !rg_pal->pixel) {   /* RikuGame: asked for before a pixel theme */
+			if (i >= 0 && i < a->sys.count && !a->sys_tex[i]) {
 				if (surf) {
 					a->sys_cb[i] = content_bottom(surf);
 					a->sys_tex[i] = SDL_CreateTextureFromSurface(a->r, surf);
@@ -1231,7 +1221,6 @@ static void sys_cards_ask_visible(app *a)
 	char set[CFG_STR * 2], def[CFG_STR * 2];
 	int n, i;
 
-	if (rg_pal->pixel) return;   /* RikuGame: drawn, nothing to load */
 	for (n = 0; sys_card_visible(a, n, &i); n++) {
 		bool other = sys_card_paths(a, i, set, def, sizeof set);
 		texload_want(SYS_CARDS_SHELF, i, set, other ? def : NULL);
@@ -1246,7 +1235,6 @@ static void sys_cards_wait_visible(app *a, unsigned cap_ms)
 {
 	unsigned t0 = plat_now_ms();
 
-	if (rg_pal->pixel) return;   /* RikuGame: drawn, nothing to wait for */
 	for (;;) {
 		bool all = true;
 		int n, i;
@@ -3276,7 +3264,6 @@ static void draw_systems(app *a)
 	if (cf_draw(&a->cf_sys, a->r, TORTOS_SCREEN_W, TORTOS_SCREEN_H, a->sys.count,
 	            sys_get_tex, a, &lay))
 		redraw_now();
-	if (rg_pal->pixel && rg_theme_pixel_moving()) redraw_now();   /* RikuGame: a name still forming */
 
 	/* WHICH SYSTEM THE WORDS BELOW DESCRIBE, and how visible they are.
 	 *
@@ -8559,10 +8546,6 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		if (k != g_cards) {
 			g_cards = k;
 			rg_theme_apply(CARD_SETS[g_cards].id);   /* RikuGame: its colours */
-			if (rg_pal->pixel && CARD_DIRS[g_dir].both) {   /* RikuGame: no Cubic */
-				g_dir = cards_dir_index(CARDS_DIR_DEFAULT);
-				db_set_str(db_dev(), "cards_dir", CARD_DIRS[g_dir].id);
-			}
 			free_all_textures(a);
 			prime_sys_window(a);
 			db_set_str(db_dev(), "cards", CARD_SETS[g_cards].id);
@@ -8574,8 +8557,6 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 	 * textures, so nothing is dropped and there is nothing to rebuild. */
 	if (sel == PM_DIR && (d || key == IN_ACCEPT)) {
 		g_dir = cards_dir_step(g_dir, d ? d : 1);
-		if (rg_pal->pixel && CARD_DIRS[g_dir].both)   /* RikuGame: Pixel Cards have no Cubic */
-			g_dir = cards_dir_step(g_dir, d ? d : 1);
 		db_set_str(db_dev(), "cards_dir", CARD_DIRS[g_dir].id);
 		return MENU_STAY;
 	}
@@ -14177,8 +14158,6 @@ int main(int argc, char *argv[])
 		rg_theme_apply(CARD_SETS[g_cards].id);   /* RikuGame: its colours */
 		db_get_str(db_dev(), "cards_dir", set, sizeof set, CARDS_DIR_DEFAULT);
 		g_dir = cards_dir_index(set);
-		if (rg_pal->pixel && CARD_DIRS[g_dir].both)   /* RikuGame: Pixel Cards have no Cubic */
-			g_dir = cards_dir_index(CARDS_DIR_DEFAULT);
 	}
 	a.sys_cursor = 0;
 	db_get_str(db_lib(), "startup_system", startup, sizeof startup, "");
