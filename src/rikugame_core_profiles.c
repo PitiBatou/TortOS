@@ -47,9 +47,9 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "NGP",  "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 	{ "NGPC", "mednafen_ngp",      "a:b,b:a,x:b~3,y:a~3" },
 	/* PlayStation: Cross and Circle along the bottom, Square and Triangle
-	 * above; C and Z (L3, R3) off, as on the digital pad armPSX starts with */
-	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:none,z:none" },
-	{ "PS",   "armpsx",            "a:b,b:a,x:y,y:x,c:none,z:none" },
+	 * above; R1 and L1 on C and Z as well as on the shoulders */
+	{ "PS",   "pcsx_rearmed",      "a:b,b:a,x:y,y:x,c:r1,z:l1" },
+	{ "PS",   "armpsx",            "a:b,b:a,x:y,y:x,c:r1,z:l1" },
 	/* Saturn as labelled: A B C, X Y Z; L1 and R1 its L and R, as L2 and R2 */
 	{ "SAT",  "yabanjin",          "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
 	/* ST-V: Yabanjin with the cabinet's switches where the Saturn pad has its buttons */
