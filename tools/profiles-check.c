@@ -243,6 +243,12 @@ static void edition(void)
 		CHECK(v && !strcmp(v, "rf") && !strcmp(to, "rikugame_ntsc"), "Snes9x's RF: diatom's");
 		v = rg_core_choice_from("nestopia_blargg_ntsc_filter", "composite", &to);
 		CHECK(v && !strcmp(v, "composite") && !strcmp(to, "rikugame_nes_signal"), "Nestopia's Composite: the NES's row");
+		v = rg_core_choice_from("mgba_interframe_blending", "mix_smart", &to);
+		CHECK(v && !strcmp(v, "smart") && !strcmp(to, "rikugame_blend"), "mGBA's Smart blending: diatom's");
+		v = rg_core_choice_from("gambatte_mix_frames", "lcd_ghosting", &to);
+		CHECK(v && !strcmp(v, "ghost") && !strcmp(to, "rikugame_blend"), "Gambatte's LCD Ghosting: diatom's");
+		v = rg_core_choice_from("nestopia_palette", "cxa2025as_jp", &to);
+		CHECK(v && !strcmp(v, "cxa2025as_jp") && !strcmp(to, "rikugame_nes_palette"), "the Japanese CXA2025AS kept");
 		v = rg_core_choice_from("rikugame_gb_palette", "sgb", &to);
 		CHECK(v && !strcmp(v, "auto") && !strcmp(to, "rikugame_gb_palette"), "the Super Game Boy's palette: Auto");
 		CHECK(!rg_core_choice_from("armnes_filter", "Composite", &to) &&

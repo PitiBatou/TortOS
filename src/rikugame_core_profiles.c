@@ -64,12 +64,14 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
  * a choice holds in both: a core ignores the other's keys. Keys and values
  * are from each core's option definitions at the commit shipped. */
 #define V(v, l) { v, l, NULL }
-/* The NES's palettes both cores have: Nestopia's and armNES's names */
+/* The NES's palettes, the same colours on both: Nestopia's and armNES's names.
+ * All but Royaltea come to armNES with patches/armnes, from Nestopia. */
 #define NES_PAL(n, a) "nestopia_palette=" n ";armnes_palette=" a
 static const plat_opt_value ov_nes_pal[]   = {
 	{ "royaltea",  "Royaltea",       NES_PAL("royaltea", "Royaltea palette (PVM-2530)") },
-	{ "cxa2025as", "CXA2025AS (US)", NES_PAL("cxa2025as", "Sony CXA2025AS US palette") },
-	{ "digital",   "Digital Prime",  NES_PAL("digital-prime-fbx", "FBX's Digital Prime palette") },
+	{ "cxa2025as", "CXA2025AS (US)", NES_PAL("cxa2025as", "Nestopia CXA2025AS US") },
+	{ "cxa2025as_jp", "CXA2025AS (JP)", NES_PAL("cxa2025as_jp", "Nestopia CXA2025AS JP") },
+	{ "digital",   "Digital Prime",  NES_PAL("digital-prime-fbx", "Nestopia Digital Prime") },
 };
 #undef NES_PAL
 /* The NES's signal is the core's: it is made from each pixel's palette entry
@@ -128,7 +130,8 @@ static const plat_opt_value ov_ngp_pal[]   = { V("off", "Off"), V("frost", "Fros
 static const plat_opt_value ov_cc_on[]     = { V("off", "Off"), V("on", "On") };
 static const plat_opt_value ov_cc_gbc[]    = { V("off", "Off"), V("gbc", "On") };
 static const plat_opt_value ov_cc_gba[]    = { V("off", "Off"), V("gba", "On") };
-static const plat_opt_value ov_blend[]     = { V("off", "Off"), V("25", "25%"), V("50", "50%"), V("75", "75%") };
+static const plat_opt_value ov_blend[]     = { V("off", "Off"), V("simple", "Simple"), V("smart", "Smart"),
+                                               V("ghost", "LCD Ghosting"), V("ghost_fast", "LCD Ghosting (Fast)") };
 static const plat_opt_value ov_sms_border[] = { V("disabled", "Off"), V("left border", "Left"),
                                                 V("left & right borders", "Left & Right") };
 /* Diatom's NTSC look (diatom's src/rikugame_ntsc.h), the Video Signal of
@@ -217,7 +220,7 @@ const char *rg_core_choice_from(const char *key, const char *value, const char *
 	static const struct { const char *key, *value, *to, *now; } CHOICES[] = {
 		{ "nestopia_palette", "royaltea", "rikugame_nes_palette", "royaltea" },
 		{ "nestopia_palette", "cxa2025as", "rikugame_nes_palette", "cxa2025as" },
-		{ "nestopia_palette", "cxa2025as_jp", "rikugame_nes_palette", "cxa2025as" },
+		{ "nestopia_palette", "cxa2025as_jp", "rikugame_nes_palette", "cxa2025as_jp" },
 		{ "nestopia_palette", "digital-prime-fbx", "rikugame_nes_palette", "digital" },
 		{ "nestopia_blargg_ntsc_filter", NULL, "rikugame_nes_signal", NULL },
 		{ "rikugame_nestopia_crop", NULL, "rikugame_nes_crop", NULL },
@@ -236,11 +239,16 @@ const char *rg_core_choice_from(const char *key, const char *value, const char *
 		{ "gambatte_gbc_color_correction", "GBC only", "rikugame_color_correction", "gbc" },
 		{ "gambatte_gbc_color_correction", "disabled", "rikugame_color_correction", "off" },
 		{ "gambatte_mix_frames", "disabled", "rikugame_blend", "off" },
-		{ "gambatte_mix_frames", NULL, "rikugame_blend", "50" },
+		{ "gambatte_mix_frames", "mix", "rikugame_blend", "simple" },
+		{ "gambatte_mix_frames", "lcd_ghosting", "rikugame_blend", "ghost" },
+		{ "gambatte_mix_frames", "lcd_ghosting_fast", "rikugame_blend", "ghost_fast" },
 		{ "mgba_color_correction", "GBA", "rikugame_color_correction", "gba" },
 		{ "mgba_color_correction", "OFF", "rikugame_color_correction", "off" },
 		{ "mgba_interframe_blending", "OFF", "rikugame_blend", "off" },
-		{ "mgba_interframe_blending", NULL, "rikugame_blend", "50" },
+		{ "mgba_interframe_blending", "mix", "rikugame_blend", "simple" },
+		{ "mgba_interframe_blending", "mix_smart", "rikugame_blend", "smart" },
+		{ "mgba_interframe_blending", "lcd_ghosting", "rikugame_blend", "ghost" },
+		{ "mgba_interframe_blending", "lcd_ghosting_fast", "rikugame_blend", "ghost_fast" },
 	};
 	size_t i;
 

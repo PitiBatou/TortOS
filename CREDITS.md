@@ -192,7 +192,9 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
   armNES, armGBA and armPSX with patches of its own (`patches/armnes`,
   `patches/armgba`, `patches/armpsx`). armNES's RGB and Monochrome follow
   the setups of blargg's `nes_ntsc` (Shay Green, LGPL 2.1), as Nestopia
-  carries it; no code comes from it. Each core credits what it is built
+  carries it; no code comes from it. Its CXA2025AS (US and JP) and
+  Digital Prime palettes are Nestopia's: Martin Freij's palette generator, and
+  FirebrandX's palette as Nestopia's libretro port carries it. Each core credits what it is built
   on:
   - armNES: TriCNES (Chris Siebert), FCEUmm (Xodnizel, CaH4e3, NewRisingSun,
     the libretro team and others), emu2413 (Mitsutaka Okazaki), MAME, and
@@ -244,6 +246,9 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
   They come from Genesis Plus GX, with EkeEke's changes, and from Snes9x.
   They are the Video Signal of the Sega consoles, the 32X, the SNES, the PC
   Engine, the PlayStation and the Saturn.
+- **Interframe Blending** follows the methods of mGBA's and Gambatte's libretro
+  ports (jdgleaver and the libretro team). Its LCD Ghosting is after Harlequin's
+  Game Boy Classic Shader. diatom's `src/rikugame_lcd.c` draws it.
 - **Super-Bit-Shader** by Digiflower5 (AshleyPikachu), on base code by
   hunterk (https://github.com/AshleyPikachu/Super-Bit-Shader), public domain.
   Its Frost, Jade, Sunset and Avocado palettes are the Game Boy's and the Neo

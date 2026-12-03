@@ -261,7 +261,7 @@ buttons.
   wherever diatom can draw it, and the cores run plain. A row only a core can
   do sets both cores' options at once, so one choice holds in both. A feature
   one edition lacks is dropped from both: the Super Game Boy, which armGBA
-  doesn't have, and the NES palettes one core lacks.
+  doesn't have.
 - **The NES's signal is the core's.** nes_ntsc and armNES's filter make the
   picture from each pixel's palette entry and emphasis bits, which only the
   core has. Every other console's Video Signal is diatom's, on frames its
@@ -271,6 +271,17 @@ buttons.
   numbers don't apply as such. RGB has no artifacts, fringing or bleed:
   S-Video's luma and each pixel's own colour. Monochrome has no colour: the
   composite luma alone.
+- **The NES palettes are Nestopia's on both.** armNES's own CXA2025AS (US) and
+  Digital Prime are other tables, the first up to 26 levels a channel away. A
+  patch gives armNES Nestopia's, US, JP and Digital Prime. Royaltea's table is
+  the same in both.
+- **Interframe Blending is diatom's, after mGBA's libretro port.** Simple and
+  Smart give mGBA's pixels exactly, the two ghostings within one step of 31.
+  Gambatte's accurate LCD Ghosting weighs the picture three frames back as if
+  it were the last one (77f2567, its history ring steps the wrong way), so
+  mGBA's order is the one used.
+- **SNES Crop Overscan's Off is Snes9x's Auto.** armSNES's Shown gives the
+  same picture. Snes9x's own Off adds black lines to most games.
 - **The Game Boy's Auto and GBC are the core's.** The Color's boot ROM picks
   the colours. The other palettes are diatom's, on either core's greys.
 - **Save states are kept by core.** diatom puts another core's states aside

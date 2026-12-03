@@ -162,8 +162,9 @@ of ours that sets each edition's core option with it:
   core's own filter (`rikugame_nes_signal`). It needs each pixel's palette
   entry and emphasis bits, which only the core has. armNES's RGB and
   Monochrome come with `patches/armnes`, after blargg's `nes_ntsc` setups.
-- **NES and FDS Palette:** Royaltea, CXA2025AS (US), Digital Prime, the three
-  both cores have (`rikugame_nes_palette`).
+- **NES and FDS Palette:** Royaltea, CXA2025AS (US), CXA2025AS (JP), Digital
+  Prime (`rikugame_nes_palette`), the same colours on both cores. All but
+  Royaltea come to armNES with `patches/armnes`, from Nestopia.
 - **NES and FDS Crop Overscan:** Off, Top & Bottom, All Sides
   (`rikugame_nes_crop`).
 - **SNES Crop Overscan:** Off, On (`rikugame_snes_crop`). Off shows the
@@ -176,8 +177,9 @@ of ours that sets each edition's core option with it:
 - **GBC Color Correction**, on the Game Boy and Game Boy Color shelves, and
   the Advance's **Color Correction**. diatom draws them
   (`rikugame_color_correction`).
-- **Interframe Blending** on every handheld: Off, 25%, 50%, 75%. diatom draws
-  it (`rikugame_blend`).
+- **Interframe Blending** on every handheld: Off, Simple, Smart, LCD Ghosting,
+  LCD Ghosting (Fast). diatom draws it (`rikugame_blend`), as mGBA's libretro
+  port does.
 - **Neo Geo Pocket Palette:** Off, Frost, Jade, Sunset, for its grey games.
   These are Super-Bit-Shader's, drawn by diatom (`rikugame_palette`).
 - **Color Correction** for the Neo Geo Pocket Color and the Game Gear: Off,
@@ -950,7 +952,7 @@ a short archive. So these hashes record what ships.
 | `8e4c50b5e723ff5d429584e0a3a77578b85f3a08aefcf888a5094a7f867ccbf7` | fbneo | buildbot, built from 384609f |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin | RikuGame's own: v0.5.3 (e2dfc325) of github.com/PitiBatou/yabanjin. Built with PGO and LTO, on the profile from 95379c01's training run. The two commits differ only in the version string. |
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325). It carries the ST-V port. |
-| `5e4a599b07ed13ba588add5c1e763923107f3254d3eb551d30ae5b0d88ed40a4` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
+| `6331daea9c22c5673cf59ef67d26d61ca972b552d6646882b16bb01b06d6148c` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
 | `61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2` | armsnes | built here, `mk/build-armsnes.sh`: github.com/MagnominusGit/armSNES v1.1 (eae880e) |
 | `e604a2d6c305db5ac71e6da9a388ce0985681e3e1b48f3021c784ab1a4f5bb27` | armgba | built here, `mk/build-armgba.sh`: github.com/MagnominusGit/armGBA v2.1.1 (a70182a), with `patches/armgba/` |
 | `bcccd5799290b95fdfa6f9320a58b9652f9456f288dc42cfef64602bae0ca4b4` | armpsx | built here, `mk/build-armpsx.sh`: github.com/MagnominusGit/armPSX v1.1 (69a7b43), with `patches/armpsx/` |
