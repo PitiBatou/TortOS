@@ -75,7 +75,7 @@ built by the libretro buildbot unless noted; sha256 and sources in `RIKUGAME.md`
 | `armgba_libretro.so` | Game Boy, Color and Advance | GPL-2.0-or-later | https://github.com/MagnominusGit/armGBA at v2.1.1 (a70182a), **modified**: built by RikuGame with `patches/armgba`, by `mk/build-armgba.sh`. The patch adds Game Boy palettes from Gambatte's libretro port (https://github.com/libretro/gambatte-libretro at 77f2567, GPL-2.0), TheWolfBunny64's and PixelShift's among them; they state no terms of their own. Its Advance side follows mGBA (MPL-2.0); its Game Boy side carries parts of SameBoy (MIT) and Super Junior SameDuck (Expat); libretro-common and the LZMA SDK (MIT, public domain) |
 | `armpsx_libretro.so` | PlayStation | GPL-2.0-or-later | https://github.com/MagnominusGit/armPSX at v1.1 (69a7b43), **modified**: built by RikuGame with `patches/armpsx`, by `mk/build-armpsx.sh`. It ports Mednafen 1.32.1's PS1 module (GPL-2.0-or-later) and Beetle PSX's PGXP (GPL-2.0-or-later); its open BIOS takes notes from PCSX-Redux's OpenBIOS (MIT) and carries the Shinonome font (public domain) and Chakra Petch (OFL-1.1); libchdr (BSD-3-Clause), miniz and the LZMA SDK (MIT, public domain), LZ4 (BSD-2-Clause), glslang (Khronos's licenses) and the Vulkan headers (Apache-2.0 OR MIT) |
 
-`res/cards/logos-jp`, `-eu` and `-us`, the Console Logos card sets, carry Dan
+`res/cards/logos-jp`, `-eu` and `-us`, the Black Belt card sets, carry Dan
 Patrick's platform logos (v2.1, Light - Color). `res/cards/segata-white-jp`,
 `-eu` and `-us`, the Segata White sets, carry the same pack's Dark - Color
 versions. The pack:

@@ -219,7 +219,7 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
     game table, as Yabanjin's ST-V port carries them.
 - **Dan Patrick**, platform logos (Professionally Redrawn + Official Versions,
   v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/).
-  They are every logo on the Console Logos card sets (JP, EU, US),
+  They are every logo on the Black Belt card sets (JP, EU, US),
   `res/cards/logos-*`, from the pack's Light - Color folder, and on the
   Segata White sets, `res/cards/segata-white-*`, from its Dark - Color
   folder. The workspace's `shelf-art/cards/genlogocards.py`

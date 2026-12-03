@@ -1,6 +1,6 @@
 # Where this art came from
 
-Console Logos (North America): Plain Jane's card (640x820, its stock and corners) with
+Black Belt (North America): Plain Jane's card (640x820, its stock and corners) with
 each system's logo fitted 600 px wide where the mark is, and the system's
 accent as a short rule under it. Made by the workspace's `shelf-art/cards/genlogocards.py`.
 
