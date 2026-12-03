@@ -941,7 +941,7 @@ a short archive. So these hashes record what ships.
 | `22f8bfbb352df7ad0ac78059f302501655497841dad28784a23d23d6d8391576` | yabanjin_stv | The same file as `yabanjin` (v0.5.3, e2dfc325). It carries the ST-V port. |
 | `6331daea9c22c5673cf59ef67d26d61ca972b552d6646882b16bb01b06d6148c` | armnes | built here, `mk/build-armnes.sh`: github.com/MagnominusGit/armNES v1.5 (12655bb), with `patches/armnes/` |
 | `61c00d1675b099637568d0a2ba642996a06e3edf27fe097bdf23796bff5f2da2` | armsnes | built here, `mk/build-armsnes.sh`: github.com/MagnominusGit/armSNES v1.1 (eae880e) |
-| `e604a2d6c305db5ac71e6da9a388ce0985681e3e1b48f3021c784ab1a4f5bb27` | armgba | built here, `mk/build-armgba.sh`: github.com/MagnominusGit/armGBA v2.1.1 (a70182a), with `patches/armgba/` |
+| `72d930468b639a1e965242b641352f8daef96e4a9f446005fa15191e41981925` | armgba | built here, `mk/build-armgba.sh`: github.com/MagnominusGit/armGBA v2.1.1 (a70182a) |
 | `bcccd5799290b95fdfa6f9320a58b9652f9456f288dc42cfef64602bae0ca4b4` | armpsx | built here, `mk/build-armpsx.sh`: github.com/MagnominusGit/armPSX v1.1 (69a7b43), with `patches/armpsx/` |
 
 The arm cores' scripts use plastron's toolchain with CMake from its

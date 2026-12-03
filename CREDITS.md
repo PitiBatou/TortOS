@@ -152,9 +152,9 @@ mainline. RikuGame's battery reporting relies on them.
   plastron's `scripts/third-party.py` lists them with their licenses.
 
 The list below names the libretro cores the ARC-S ships. It names their
-authors as their projects credit them. Seven cores are built here with
+authors as their projects credit them. Six cores are built here with
 RikuGame's patches (`patches/`): Nestopia, Genesis Plus GX, Beetle
-SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it changes.
+SuperGrafx, PCSX ReARMed, armNES and armPSX. Each patch says what it changes.
 
 - **Nestopia** (https://github.com/libretro/nestopia): Martin Freij's
   Nestopia, by way of the Nestopia JG fork (https://gitlab.com/jgemu/nestopia).
@@ -189,8 +189,8 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
   (https://github.com/MagnominusGit/armSNES), **armGBA**
   (https://github.com/MagnominusGit/armGBA) and **armPSX**
   (https://github.com/MagnominusGit/armPSX): Magnominus. RikuGame builds
-  armNES, armGBA and armPSX with patches of its own (`patches/armnes`,
-  `patches/armgba`, `patches/armpsx`). armNES's RGB and Monochrome follow
+  armNES and armPSX with patches of its own (`patches/armnes`,
+  `patches/armpsx`). armNES's RGB and Monochrome follow
   the setups of blargg's `nes_ntsc` (Shay Green, LGPL 2.1), as Nestopia
   carries it; no code comes from it. Its CXA2025AS (US and JP) and
   Digital Prime palettes are Nestopia's: Martin Freij's palette generator, and
@@ -203,7 +203,7 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
   - armSNES: ares (the ares team, Near et al), and Gambatte-Speedrun (sinamas
     and its contributors) for the Super Game Boy;
   - armGBA: mGBA (Jeffrey Pfau and contributors), SameBoy (Lior Halphon) and
-    Super Junior SameDuck (bbbbbr). Our patch adds Game Boy palettes as
+    Super Junior SameDuck (bbbbbr). diatom draws the Game Boy palettes, as
     Gambatte's libretro port carries them (Sindre Aamås and the libretro
     team): TheWolfBunny64's TWB64 palettes
     (https://www.deviantart.com/thewolfbunny64/gallery/69987002/game-boy-palettes)
