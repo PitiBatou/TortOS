@@ -66,8 +66,11 @@ static const plat_opt_value ov_gb_blend[]    = { V("disabled", "Off"), V("mix", 
                                                  V("lcd_ghosting_fast", "LCD Ghosting (Fast)") };
 /* A palette preset expands into Gambatte colorization, internal-palette and
  * optional palette-pack settings; persist the preset under a launcher-only
- * key. */
-#define GB_COLOR(c) "gambatte_gb_colorization=" c
+ * key. Super-Bit-Shader's palettes are diatom's (rikugame_palette, its
+ * src/rikugame_lcd.h), on Gambatte's greys; every other preset turns them
+ * off. */
+#define GB_COLOR(c) "gambatte_gb_colorization=" c ";rikugame_palette=off"
+#define GB_SBS(p)   "gambatte_gb_colorization=disabled;rikugame_palette=" p
 #define GB_OWN(p)   GB_COLOR("internal") ";gambatte_gb_internal_palette=" p
 #define GB_PACK(p, k, v) GB_OWN(p) ";gambatte_gb_palette_" k "=" v
 static const plat_opt_value ov_gb_color[]    = {
@@ -81,7 +84,12 @@ static const plat_opt_value ov_gb_color[]    = {
 	{ "ogre",    "Swampy Ogre", GB_PACK("TWB64 - Pack 2", "twb64_2", "TWB64 168 - Swampy Ogre Green") },
 	{ "gold",    "DMG-GOLD",    GB_PACK("TWB64 - Pack 3", "twb64_3", "TWB64 201 - DMG-GOLD") },
 	{ "bgb",     "BGB",         GB_PACK("PixelShift - Pack 1", "pixelshift_1", "PixelShift 03 - BGB 0.3 Emulator") },
+	{ "frost",   "Frost",       GB_SBS("frost") },
+	{ "jade",    "Jade",        GB_SBS("jade") },
+	{ "sunset",  "Sunset",      GB_SBS("sunset") },
+	{ "avocado", "Avocado",     GB_SBS("avocado") },
 };
+#undef GB_SBS
 #undef GB_PACK
 #undef GB_OWN
 #undef GB_COLOR
@@ -136,6 +144,18 @@ static const plat_opt_value ov_sat_deint[] = { { "weave", "Weave", NULL }, { "bo
 static const plat_opt opts_sat[] = {
 	{ "rikugame_ntsc", "Video Signal", "disabled", N(ov_rg_ntsc), ov_rg_ntsc },
 	{ "yabanjin_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
+};
+/* The Neo Geo Pocket's grey games in Super-Bit-Shader's palettes, the Neo
+ * Geo Pocket Color and the Game Gear with their LCDs' colours (Pokefan531's,
+ * with SBS's settings): diatom's, src/rikugame_lcd.h */
+static const plat_opt_value ov_rg_palette[] = { { "off", "Off", NULL }, { "frost", "Frost", NULL },
+                                                { "jade", "Jade", NULL }, { "sunset", "Sunset", NULL } };
+static const plat_opt_value ov_rg_cc[]      = { { "off", "Off", NULL }, { "on", "On", NULL } };
+static const plat_opt opts_ngp[] = {
+	{ "rikugame_palette", "Palette", "off", N(ov_rg_palette), ov_rg_palette },
+};
+static const plat_opt opts_lcd_cc[] = {
+	{ "rikugame_color_correction", "Color Correction", "off", N(ov_rg_cc), ov_rg_cc },
 };
 static const plat_opt opts_snes9x[] = {
 	{ "snes9x_blargg", "Video Signal", "disabled", N(ov_snes_ntsc), ov_snes_ntsc },
@@ -248,6 +268,9 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 		*count = N(opts_rg_ntsc);
 		return opts_rg_ntsc;
 	}
+	if (!strcmp(core, "mednafen_ngp") && !strcmp(tag, "NGP"))  { *count = N(opts_ngp);    return opts_ngp; }
+	if (!strcmp(core, "mednafen_ngp") && !strcmp(tag, "NGPC")) { *count = N(opts_lcd_cc); return opts_lcd_cc; }
+	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "GG")) { *count = N(opts_lcd_cc); return opts_lcd_cc; }
 	/* Not the Game Gear: a handheld's LCD had no NTSC */
 	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SMS")) { *count = N(opts_gpgx); return opts_gpgx; }
 	if (!strcmp(core, "genesis_plus_gx") && strcmp(tag, "GG")) { *count = N(opts_gpgx) - 1; return opts_gpgx; }
@@ -262,6 +285,7 @@ static const struct { const plat_opt *o; int n; } out_tables[] = {
 	{ opts_mgba, N(opts_mgba) }, { opts_nestopia, N(opts_nestopia) }, { opts_gb, N(opts_gb) },
 	{ opts_snes9x, N(opts_snes9x) }, { opts_gpgx, N(opts_gpgx) },
 	{ opts_rg_ntsc, N(opts_rg_ntsc) }, { opts_sat, N(opts_sat) },
+	{ opts_ngp, N(opts_ngp) }, { opts_lcd_cc, N(opts_lcd_cc) },
 };
 
 /* An option of the Display screen, or one a value there sets with it */

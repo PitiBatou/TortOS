@@ -149,7 +149,8 @@ TortOS tells diatom the game's rect in `/tmp/arcs-bezel` and
 
 ### Core options in Display
 
-The Display screen shows crops, the Game Boy's palette and the NTSC look.
+The Display screen shows crops, palettes, colour correction and the NTSC
+look.
 They come from each core's options at the shipped commit:
 
 - **SNES Crop Overscan:** Off, 8 px, Auto.
@@ -157,7 +158,13 @@ They come from each core's options at the shipped commit:
   stands for Nestopia's four Mask Overscan options.
 - **Master System Hide Side Borders.**
 - **Game Boy Palette:** Off, Auto, GBC, SGB, DMG, Pocket, Light, Swampy Ogre,
-  DMG-GOLD, BGB. These are Gambatte's colorization and its palette packs.
+  DMG-GOLD, BGB, Frost, Jade, Sunset, Avocado. The first ten are Gambatte's
+  colorization and its palette packs. The last four are Super-Bit-Shader's,
+  which diatom draws on Gambatte's greys (`rikugame_palette`).
+- **Neo Geo Pocket Palette:** Off, Frost, Jade, Sunset, for its grey games.
+  These are Super-Bit-Shader's too, drawn by diatom (`rikugame_palette`).
+- **Color Correction** for the Neo Geo Pocket Color and the Game Gear: Off,
+  On. diatom draws it (`rikugame_color_correction`).
 - **Video Signal**, for the 32X, PC Engine, PlayStation and Saturn. diatom
   draws it (`rikugame_ntsc`).
 - **Saturn Deinterlacing:** Weave, Bob. This is Yabanjin's
