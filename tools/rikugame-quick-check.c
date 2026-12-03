@@ -128,6 +128,18 @@ int main(void)
 	menu_slot(1, p, sizeof p);
 	CHECK(g_nsent == 1 && strstr(g_sent[0], p), "Next Slot past the last: %s", g_sent[0]);
 
+	/* diatom moved another core's states aside: the slot is the newest of what
+	 * is left, and slot 1 when nothing is */
+	rg_quick_used(5);
+	rg_quick_line("STATES");
+	clear();
+	rg_quick_next_set(false);
+	rg_quick_line("HOTKEY\tkey=save");
+	menu_slot(GM_SLOTS, q, sizeof q);
+	CHECK(g_nsent == 1 && strstr(g_sent[0], q), "STATES: the newest state's slot: %s", g_sent[0]);
+	rg_quick_next_set(true);
+	rg_quick_used(1);
+
 	/* A load: the current slot's, refused when it is empty; a failure said */
 	clear();
 	rg_quick_line("HOTKEY\tkey=load");

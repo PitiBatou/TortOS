@@ -5,6 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* RikuGame: the edition's core of the two (src/rikugame_edition.h). Weak, so a
+ * check links without it. */
+void rg_edition_core(char *core) __attribute__((weak));
+
 static void strip(char *s)
 {
 	char *e = s + strlen(s);
@@ -48,6 +52,7 @@ bool cfg_load_systems(const char *path, systems_cfg *out)
 		snprintf(s->name, CFG_STR, "%s", fld[1]);
 		snprintf(s->folder, CFG_STR, "%s", fld[2]);
 		snprintf(s->core, CFG_STR, "%s", fld[3]);
+		if (rg_edition_core) rg_edition_core(s->core);   /* RikuGame */
 		snprintf(s->tag, sizeof s->tag, "%s", fld[4]);
 		if (n > 5) snprintf(s->card, CFG_STR, "%s", fld[5]);
 		s->accent = 0x3DD6FF;

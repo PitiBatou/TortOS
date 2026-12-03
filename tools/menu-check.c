@@ -1192,7 +1192,7 @@ static void grouped_menu(void)
 		{ RG_UI,       { "Theme", "Direction", "Shelf Order" } },   /* RikuGame: the order, ours */
 		{ RG_ACCOUNTS, { "RetroAchievements", "ScreenScraper" } },
 		{ RG_LIBRARY,  { "Box Art", "Play Time" } },
-		{ RG_SETTINGS, { "Date & Time", "Auto Off", "HDMI" } },
+		{ RG_SETTINGS, { "Date & Time", "Auto Off", "HDMI", "Cores" } },   /* RikuGame: the edition, ours */
 		{ RG_ABOUT,    { "About TortOS", "System Update", "Button Guide" } },
 	};
 	sys_ui u;
@@ -1272,7 +1272,7 @@ static void grouped_menu(void)
 		   "no Accounts or Wi-Fi without a radio");
 	rg_menu_page = RG_SETTINGS;
 	n = sys_menu_build(&u, rows, &b, &heading);
-	ck(n == 2 && !strcmp(heading, "Settings"), "Settings without HDMI");
+	ck(n == 3 && !strcmp(heading, "Settings"), "Settings without HDMI");   /* RikuGame: Cores */
 	rg_menu_page = 0;
 
 	/* The system menu: Sort By, Display >, Box Art, Rescan Folder, and the

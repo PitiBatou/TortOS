@@ -125,7 +125,7 @@ cp "$CORES/"*.so "$P/cores/"   # RikuGame
 missing=
 # RikuGame: the device's own systems.cfg
 for core in $(awk -F'|' '$1=="sys"{gsub(/^[ \t]+|[ \t]+$/,"",$4); print $4}' \
-              "$SYSTEMS" | sort -u); do
+              "$SYSTEMS" | tr ',' '\n' | sort -u); do
 	[ -f "$P/cores/${core}_libretro.so" ] || missing="$missing $core"
 done
 if [ -n "$missing" ]; then

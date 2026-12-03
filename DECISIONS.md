@@ -161,7 +161,8 @@ buttons.
   access LED on while CD audio plays. In Bari-Arm it is on throughout. So
   Genesis Plus GX's own LED report is replaced: the mark follows its drive
   playing or seeking on a data track.
-- **The PlayStation's mark from armPSX's Mednafen drive.** Beetle PSX
+- **The PlayStation's mark leaves out streams.** PCSX ReARMed's report leaves
+  out reads with XA sound on. armPSX's comes from its Mednafen drive. Beetle PSX
   lights its drive whenever it isn't stopped. Ours counts a read, or a seek
   to one, and leaves out reads with XA sound on and CD audio. Those are the
   music and movies a game streams as it plays.
@@ -170,18 +171,14 @@ buttons.
 - **A turning disc, steady.** Two bands of light sweep round it. A still
   stripe on the disc looks off. A flickering disc hides its turning.
 - **The Famicom Disk System's card is yellow and flickers, with the side on
-  its label.** armNES turns the disk to the side the BIOS asks for, and Z
+  its label.** Nestopia has auto-insert: disk 1 side A at start. It has no
+  auto-flip, and L1 changes the side. armNES turns the disk to the side the BIOS asks for, and Z
   (L3) turns it by hand. The light is on while the drive's motor runs with a
   disk in it. The card is the medium, not Nintendo's Disk-kun.
-- **Genesis Plus GX and Beetle SuperGrafx are built here, at the commits of
-  the prebuilt binaries they replace.** Each carries a patch.
-
-  Core time a frame, over 30 s of the same game:
-
-  | Game | Built here | Prebuilt |
-  |---|---|---|
-  | Bari-Arm | 7.98 ms | 7.88 ms |
-  | Gunstar Heroes | 12.01 ms | 12.07 ms |
+- **Four cores are built here, at the commits of the prebuilt binaries they
+  replace.** They are Nestopia, Genesis Plus GX, PCSX ReARMed and Beetle
+  SuperGrafx. Each carries a patch. PCSX ReARMed is built as the buildbot
+  builds it (ari64 dynarec, NEON GPU), with GCC 15.2 in place of 12.3.
 
   Core time a frame, over 30 s of the same game:
 
@@ -250,36 +247,44 @@ buttons.
   the option as set. Per-output defaults and the adapters' Auto add more
   options.
 
-## The arm cores
+## Two editions
 
-- **armNES, armSNES, armGBA and armPSX run the NES, Famicom Disk System,
-  SNES, Game Boy, Color, Advance and PlayStation shelves.** Headless on the
-  ARC-S, armNES, armSNES and armGBA run 1.4 to 3.4 times as fast as
-  Nestopia, Snes9x and mGBA. armSAT is 3.5 to 4.4 times slower than
-  Yabanjin, so the Saturn stays on Yabanjin.
-- **Built from their release tags with plastron's toolchain.** CMake comes
-  from plastron's Buildroot host, with the cores' own -O3. armNES and armGBA,
-  each built twice, gave the same file.
-- **The NES keeps armNES's own NTSC filter.** It makes the signal from each
-  pixel's palette entry and emphasis bits, as blargg's nes_ntsc does, and
-  only the core has them. Every other console's Video Signal is diatom's
-  look.
+- **Legacy Cores and Armulator are one card, chosen by Settings' Cores row.**
+  Both core sets ship. The arm cores run the NES, Famicom Disk System, SNES,
+  Game Boy, Color, Advance and PlayStation shelves. Headless on the ARC-S,
+  armNES, armSNES and armGBA run 1.4 to 3.4 times as fast as Nestopia, Snes9x
+  and mGBA. armSAT is 3.5 to 4.4 times slower than Yabanjin, so the Saturn
+  stays on Yabanjin in both.
+- **Legacy Cores is the default.** An updated card plays as it did until the
+  player chooses.
+- **Feature parity: both editions show the same rows.** A look is diatom's
+  wherever diatom can draw it, and the cores run plain. A row only a core can
+  do sets both cores' options at once, so one choice holds in both. A feature
+  one edition lacks is dropped from both: the Super Game Boy, which armGBA
+  doesn't have, and the NES palettes one core lacks.
+- **The NES's signal is the core's.** nes_ntsc and armNES's filter make the
+  picture from each pixel's palette entry and emphasis bits, which only the
+  core has. Every other console's Video Signal is diatom's, on frames its
+  check holds to blargg's pixels.
 - **armNES's RGB and Monochrome follow nes_ntsc's setups by what each
   parameter does.** armNES models the signal its own way, so nes_ntsc's
   numbers don't apply as such. RGB has no artifacts, fringing or bleed:
   S-Video's luma and each pixel's own colour. Monochrome has no colour: the
   composite luma alone.
-- **The SNES takes diatom's snes_ntsc, not a filter in the core.** armSNES
-  hands over RGB565, the same pixels Snes9x fed snes_ntsc. diatom's kernels
-  draw blargg's pixels bit for bit, at 512 wide too. Only Snes9x's RF is
-  gone.
-- **The Game Boy keeps Gambatte's palettes.** A patch adds them to armGBA's
-  Game Boy Screen, in Gambatte's 15-bit colours. armGBA has no Super Game
-  Boy, so SGB is gone. Auto and GBC run the game on a Game Boy Color.
-- **The cores' own button combos are off.** MENU and the hotkeys do that
+- **The Game Boy's Auto and GBC are the core's.** The Color's boot ROM picks
+  the colours. The other palettes are diatom's, on either core's greys.
+- **Save states are kept by core.** diatom puts another core's states aside
+  at a game's start and brings this one's back (its RIKUGAME.md). An edition
+  changed and changed back loses none.
+- **CD systems take .cue, .chd and .m3u.** Those are Redump's and MAME's
+  formats, and every CD core opens them. ST-V and Arcade keep MAME's zips.
+- **Both editions together are sixteen cores, diatom's resident limit.**
+  `make check-profiles` fails past it.
+- **Built from their release tags with plastron's toolchain.** CMake comes
+  from plastron's Buildroot host, with the arm cores' own -O3. armNES and
+  armGBA, each built twice, gave the same file.
+- **The arm cores' own button combos are off.** MENU and the hotkeys do that
   work, and a combo could fire in play.
-- **The PlayStation shelf takes no .iso or .img.** armPSX opens .cue, .chd,
-  .ccd, .pbp, .ecm, .mds and .m3u.
 
 ## Defaults
 

@@ -48,6 +48,7 @@
 #include "sys_menu.h"
 #include "rikugame_menu.h"   /* RikuGame: the menu in groups */
 #include "rikugame_shelves.h"   /* RikuGame: the shelves' order */
+#include "rikugame_edition.h"   /* RikuGame: Legacy Cores or Armulator */
 #include "rikugame_controllers.h" /* RikuGame: the Controllers page's decisions */
 #include "rikugame_core_profiles.h" /* RikuGame: rg_more_next */
 #include "rikugame_names.h"  /* RikuGame: names from a list */
@@ -8479,11 +8480,12 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		sel = sel >= 0 && sel < n ? (int)ids[sel] : PM_ROWS;
 	}
 
-	/* RikuGame: the shelves' order, stepped where it stands. The shelves are
-	 * read again in the new order, the cursor kept on its system. */
+	/* RikuGame: the shelves' order and the edition, stepped where they stand.
+	 * The shelves are read again, the cursor kept on its system. */
 	if (rg_menu_setting(sel)) {
 		if (d || key == IN_ACCEPT) {
-			rg_shelves_step(d ? d : 1);
+			if (sel == RG_EDITION) rg_edition_step();
+			else rg_shelves_step(d ? d : 1);
 			rescan_all(a);
 		}
 		return MENU_STAY;
@@ -14078,6 +14080,7 @@ int main(int argc, char *argv[])
 		plat_clock_zone(tz);
 	}
 	t_mark("databases");
+	rg_edition_load();   /* RikuGame: before systems.cfg */
 
 	snprintf(path, sizeof path, "%s/systems.cfg", P_ROOT);
 	if (!cfg_load_systems(path, &a.sys)) {

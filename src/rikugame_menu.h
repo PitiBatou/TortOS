@@ -14,6 +14,7 @@ enum {
 	RG_SOUND = PM_ROWS + 1, RG_UI, RG_ACCOUNTS, RG_LIBRARY,
 	RG_SETTINGS, RG_ABOUT,
 	RG_SHELVES,   /* a setting of ours, not a group: the shelves' order */
+	RG_EDITION,   /* the same: Legacy Cores or Armulator */
 	RG_END
 };
 

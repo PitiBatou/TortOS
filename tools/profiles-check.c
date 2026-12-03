@@ -17,15 +17,18 @@
 static int fails;
 #define CHECK(c, ...) do { if (!(c)) { fails++; printf("FAIL "); printf(__VA_ARGS__); printf("\n"); } } while (0)
 
-static struct { char tag[16], core[32]; } sys[64];
+static struct { char tag[16], core[32], arm[32]; } sys[64];
 static int nsys;
+
+/* The edition checked: each system's core in it */
+static int arm;
 
 static const char *core_of(const char *tag)
 {
 	int i;
 
 	for (i = 0; i < nsys; i++)
-		if (!strcmp(sys[i].tag, tag)) return sys[i].core;
+		if (!strcmp(sys[i].tag, tag)) return arm ? sys[i].arm : sys[i].core;
 	return NULL;
 }
 
@@ -61,13 +64,16 @@ static void sound(const plat_opt *o, int n, const char *what)
 	}
 }
 
+static void edition(void);
+
 int main(void)
 {
 	FILE *f = fopen("sd/arcs/systems.cfg", "r");
 	char line[512];
 	const rg_core_preset *pr;
-	const plat_opt *o;
-	int i, n, np;
+	const plat_opt *o, *o2;
+	int i, j, n, n2, np, distinct = 0;
+	const char *seen[64];
 
 	if (!f) { printf("profiles-check: no sd/arcs/systems.cfg (run from TortOS's folder)\n"); return 1; }
 	while (fgets(line, sizeof line, f) && nsys < 64) {
@@ -77,19 +83,59 @@ int main(void)
 		if (strncmp(line, "sys|", 4)) continue;
 		for (k = 0; k < 6 && p; k++) { fld[k] = p; p = strchr(p, '|'); if (p) *p++ = '\0'; }
 		if (k < 6) continue;
-		snprintf(sys[nsys].core, sizeof sys[nsys].core, "%s", fld[3]);
+		{
+			char *comma = strchr(fld[3], ',');
+
+			if (comma) *comma = '\0';
+			snprintf(sys[nsys].core, sizeof sys[nsys].core, "%s", fld[3]);
+			snprintf(sys[nsys].arm, sizeof sys[nsys].arm, "%s", comma ? comma + 1 : fld[3]);
+		}
 		snprintf(sys[nsys].tag, sizeof sys[nsys].tag, "%s", fld[4]);
 		nsys++;
 	}
 	fclose(f);
 	CHECK(nsys >= 17, "systems.cfg: %d systems read", nsys);
 
+	/* Both editions: the same rows, adapters and disc mark on every shelf, and
+	 * a button map for each core */
 	for (i = 0; i < nsys; i++) {
-		CHECK(rg_core_input_map(sys[i].tag, sys[i].core) != NULL,
-		      "%s (%s) has no button map: a core needs its own line, from its source", sys[i].tag, sys[i].core);
 		o = rg_core_options(sys[i].tag, sys[i].core, &n);
-		sound(o, n, sys[i].tag);
+		o2 = rg_core_options(sys[i].tag, sys[i].arm, &n2);
+		CHECK(o == o2 && n == n2, "%s: %s's Options aren't %s's", sys[i].tag, sys[i].arm, sys[i].core);
 		o = rg_core_adapters(sys[i].tag, sys[i].core, &n);
+		o2 = rg_core_adapters(sys[i].tag, sys[i].arm, &n2);
+		CHECK(o == o2 && n == n2, "%s: %s's adapters aren't %s's", sys[i].tag, sys[i].arm, sys[i].core);
+		CHECK(rg_core_disc_mark(sys[i].tag, sys[i].core) == rg_core_disc_mark(sys[i].tag, sys[i].arm),
+		      "%s: one edition has the disc mark", sys[i].tag);
+		for (j = 0; j < distinct; j++) if (!strcmp(seen[j], sys[i].core)) break;
+		if (j == distinct) seen[distinct++] = sys[i].core;
+		for (j = 0; j < distinct; j++) if (!strcmp(seen[j], sys[i].arm)) break;
+		if (j == distinct) seen[distinct++] = sys[i].arm;
+	}
+	/* diatom keeps no more resident (DIATOM_MAX_CORES); past it MENU quits */
+	CHECK(distinct <= 16, "%d cores in both editions, over diatom's 16", distinct);
+
+	for (arm = 0; arm < 2; arm++) edition();
+
+	np = rg_core_hdmi_presets(&pr);
+	if (fails) { printf("%d core profile check(s) failed\n", fails); return 1; }
+	printf("ok: the cores' profiles hold together (%d systems, %d cores, two editions, %d HDMI presets)\n",
+	       nsys, distinct, np);
+	return 0;
+}
+
+static void edition(void)
+{
+	const rg_core_preset *pr;
+	const plat_opt *o;
+	int i, n, np;
+
+	for (i = 0; i < nsys; i++) {
+		CHECK(rg_core_input_map(sys[i].tag, (arm ? sys[i].arm : sys[i].core)) != NULL,
+		      "%s (%s) has no button map: a core needs its own line, from its source", sys[i].tag, (arm ? sys[i].arm : sys[i].core));
+		o = rg_core_options(sys[i].tag, core_of(sys[i].tag), &n);
+		sound(o, n, sys[i].tag);
+		o = rg_core_adapters(sys[i].tag, core_of(sys[i].tag), &n);
 		sound(o, n, sys[i].tag);
 	}
 	CHECK(rg_core_input_map("SFC", "bsnes") == NULL, "a map for a core it wasn't written for");
@@ -102,7 +148,7 @@ int main(void)
 	CHECK(rg_core_disc_mark("SFC", core_of("SFC")) == 0, "nor on a cartridge shelf");
 	CHECK(rg_core_disc_mark("FDS", core_of("FDS")) == 2, "the Famicom Disk System's shelf has the card");
 	CHECK(rg_core_disc_mark("SCD", core_of("SCD")) == 1, "the Sega CD's has the disc");
-	CHECK(rg_core_disc_mark("PS", core_of("PS")) == 1, "and the PlayStation's, with armPSX");
+	CHECK(rg_core_disc_mark("PS", core_of("PS")) == 1, "and the PlayStation's");
 	/* The Saturn's row comes with Yabanjin's release, so its core is named */
 	CHECK(rg_core_disc_mark("SAT", "yabanjin") == 1, "and the Saturn's, with Yabanjin");
 	CHECK(rg_core_disc_mark("MD", core_of("MD")) == 0, "but not the Genesis', though the core is the Sega CD's");
@@ -110,29 +156,26 @@ int main(void)
 
 	/* Which Options each system shows */
 	o = rg_core_options("GB", core_of("GB"), &n);
-	CHECK(o && find(o, n, "rikugame_gb_palette") && find(o, n, "armgba_lcd_ghosting") &&
-	      !find(o, n, "armgba_color_correction"), "the Game Boy: its Palette and blending, not the Advance's correction");
-	CHECK(o && !strcmp(o[0].dflt, "bgb") && o[0].nvalues == 9, "nine palettes, BGB first chosen");
+	CHECK(o && find(o, n, "rikugame_gb_palette") && find(o, n, "rikugame_blend"), "the Game Boy: its Palette and blending");
+	CHECK(o && !strcmp(o[0].dflt, "bgb") && o[0].nvalues == 13 && !has_value(&o[0], "sgb"),
+	      "thirteen palettes, BGB first chosen, no Super Game Boy");
 	o = rg_core_options("GBC", core_of("GBC"), &n);
-	CHECK(o && !find(o, n, "rikugame_gb_palette") && find(o, n, "armgba_gb_color_correction") &&
-	      find(o, n, "armgba_lcd_ghosting"), "the Game Boy Color: no Palette, its correction and blending");
+	CHECK(o && !find(o, n, "rikugame_gb_palette") && find(o, n, "rikugame_color_correction") &&
+	      find(o, n, "rikugame_blend"), "the Game Boy Color: no Palette, its correction and blending");
 	o = rg_core_options("GBA", core_of("GBA"), &n);
-	CHECK(o && find(o, n, "armgba_color_correction") && find(o, n, "armgba_lcd_ghosting"),
-	      "the Advance: its correction and blending");
+	CHECK(o && has_value(find(o, n, "rikugame_color_correction"), "gba") && find(o, n, "rikugame_blend"),
+	      "the Advance: its own correction and blending");
 	{
 		const char *m = rg_core_value_more("rikugame_gb_palette", "bgb");
 
-		CHECK(m && !strcmp(m, "armgba_gb_model=Game Boy;armgba_gb_screen=pixelshift 03"),
-		      "BGB: a Game Boy in the patch's PixelShift 03");
+		CHECK(m && strstr(m, "gambatte_gb_colorization=disabled;") && strstr(m, "armgba_gb_screen=grayscale;") &&
+		      strstr(m, ";rikugame_palette=bgb"), "BGB: either core's plain grey, diatom's palette");
 		m = rg_core_value_more("rikugame_gb_palette", "gbc");
-		CHECK(m && !strcmp(m, "armgba_gb_model=Game Boy Color"), "GBC: the Color's own colouring");
-		m = rg_core_value_more("armgba_lcd_ghosting", "half");
-		CHECK(m && !strcmp(m, "armgba_lcd_effects=enabled"), "ghosting turns LCD Effects on");
-		m = rg_core_value_more("armgba_lcd_ghosting", "disabled");
-		CHECK(m && !strcmp(m, "armgba_lcd_effects=disabled"), "and off again");
+		CHECK(m && strstr(m, "gambatte_gb_colorization=GBC;armgba_gb_model=Game Boy Color;") &&
+		      strstr(m, ";rikugame_palette=off"), "GBC: the core's own colouring, no palette over it");
 	}
 	o = rg_core_options("FDS", core_of("FDS"), &n);
-	CHECK(o && find(o, n, "armnes_palette") && find(o, n, "rikugame_armnes_crop"),
+	CHECK(o && find(o, n, "rikugame_nes_palette") && find(o, n, "rikugame_nes_crop"),
 	      "the Disk System: the NES's rows");
 	o = rg_core_options("GG", core_of("GG"), &n);
 	CHECK(!o || !find(o, n, "rikugame_ntsc"), "the Game Gear has no Video Signal");
@@ -149,14 +192,14 @@ int main(void)
 		for (i = 0; i < (int)(sizeof consoles / sizeof consoles[0]); i++) {
 			o = rg_core_options(consoles[i], core_of(consoles[i]), &n);
 			CHECK(o && find(o, n, "rikugame_ntsc") && !find(o, n, "genesis_plus_gx_blargg_ntsc_filter") &&
-			      !find(o, n, "armnes_filter") && !find(o, n, "armsnes_filter"),
-			      "%s: diatom's Video Signal, not the core's", consoles[i]);
+			      has_value(find(o, n, "rikugame_ntsc"), "rf"),
+			      "%s: diatom's Video Signal with RF, not the core's", consoles[i]);
 		}
 		for (i = 0; i < 2; i++) {
 			o = rg_core_options(nes[i], core_of(nes[i]), &n);
-			CHECK(o && find(o, n, "armnes_filter") && !find(o, n, "rikugame_ntsc") &&
-			      find(o, n, "armnes_filter")->nvalues == 5,
-			      "%s: armNES's own Video Signal, its five signals, not diatom's", nes[i]);
+			CHECK(o && find(o, n, "rikugame_nes_signal") && !find(o, n, "rikugame_ntsc") &&
+			      find(o, n, "rikugame_nes_signal")->nvalues == 5,
+			      "%s: the core's own Video Signal, its five signals, not diatom's", nes[i]);
 		}
 		for (i = 0; i < (int)(sizeof handhelds / sizeof handhelds[0]); i++) {
 			o = rg_core_options(handhelds[i], core_of(handhelds[i]), &n);
@@ -173,7 +216,11 @@ int main(void)
 		CHECK(core_of(pr[i].tag) != NULL, "held %s.%s, which isn't a system", pr[i].tag, pr[i].key);
 	{
 		static const char *const held_of[][2] = {
-			{ "SFC", "armsnes_filter" },
+			{ "SFC", "armsnes_filter" }, { "SFC", "snes9x_blargg" },
+			{ "GB", "gambatte_mix_frames" }, { "GB", "armgba_lcd_ghosting" },
+			{ "GBC", "gambatte_gbc_color_correction" }, { "GBC", "armgba_gb_color_correction" },
+			{ "GBA", "mgba_color_correction" }, { "GBA", "mgba_interframe_blending" },
+			{ "GBA", "armgba_color_correction" }, { "GBA", "armgba_lcd_effects" },
 			{ "MD", "genesis_plus_gx_blargg_ntsc_filter" }, { "SMS", "genesis_plus_gx_blargg_ntsc_filter" },
 			{ "SCD", "genesis_plus_gx_blargg_ntsc_filter" }, { "GG", "genesis_plus_gx_blargg_ntsc_filter" },
 		};
@@ -188,19 +235,21 @@ int main(void)
 	{
 		const char *to = "", *v;
 
-		v = rg_core_ntsc_from("genesis_plus_gx_blargg_ntsc_filter", "rgb", &to);
+		v = rg_core_choice_from("genesis_plus_gx_blargg_ntsc_filter", "rgb", &to);
 		CHECK(v && !strcmp(v, "rgb") && !strcmp(to, "rikugame_ntsc"), "Genesis Plus GX's RGB: diatom's");
-		v = rg_core_ntsc_from("snes9x_blargg", "s-video", &to);
+		v = rg_core_choice_from("snes9x_blargg", "s-video", &to);
 		CHECK(v && !strcmp(v, "svideo") && !strcmp(to, "rikugame_ntsc"), "Snes9x's S-Video: diatom's");
-		v = rg_core_ntsc_from("nestopia_blargg_ntsc_filter", "composite", &to);
-		CHECK(v && !strcmp(v, "Composite") && !strcmp(to, "armnes_filter"), "Nestopia's Composite: armNES's");
-		v = rg_core_ntsc_from("nestopia_blargg_ntsc_filter", "monochrome", &to);
-		CHECK(v && !strcmp(v, "Monochrome") && !strcmp(to, "armnes_filter"), "Nestopia's Monochrome: armNES's");
-		CHECK(!rg_core_ntsc_from("snes9x_blargg", "rf", &to) &&
-		      !rg_core_ntsc_from("armnes_filter", "Composite", &to) &&
-		      !rg_core_ntsc_from("rikugame_ntsc", "rgb", &to) &&
-		      !rg_core_ntsc_from("genesis_plus_gx_left_border", "disabled", &to),
-		      "nothing for a signal with no match, a current option or another option");
+		v = rg_core_choice_from("snes9x_blargg", "rf", &to);
+		CHECK(v && !strcmp(v, "rf") && !strcmp(to, "rikugame_ntsc"), "Snes9x's RF: diatom's");
+		v = rg_core_choice_from("nestopia_blargg_ntsc_filter", "composite", &to);
+		CHECK(v && !strcmp(v, "composite") && !strcmp(to, "rikugame_nes_signal"), "Nestopia's Composite: the NES's row");
+		v = rg_core_choice_from("rikugame_gb_palette", "sgb", &to);
+		CHECK(v && !strcmp(v, "auto") && !strcmp(to, "rikugame_gb_palette"), "the Super Game Boy's palette: Auto");
+		CHECK(!rg_core_choice_from("armnes_filter", "Composite", &to) &&
+		      !rg_core_choice_from("rikugame_gb_palette", "bgb", &to) &&
+		      !rg_core_choice_from("rikugame_ntsc", "rgb", &to) &&
+		      !rg_core_choice_from("genesis_plus_gx_left_border", "disabled", &to),
+		      "nothing for a current option or another option");
 	}
 
 	/* HDMI's presets */
@@ -220,12 +269,15 @@ int main(void)
 		               pr[i].tag, pr[i].key, pr[i].value);
 	}
 	CHECK(rg_core_output_option("armnes_crop_horizontal"), "what the Crop sets is kept per output too");
-	CHECK(!rg_core_output_option("armnes_four_players"), "the adapter is shared, not per output");
+	CHECK(!rg_core_output_option("rikugame_nes_tap") && !rg_core_output_option("armnes_four_players"), "the adapter is shared, not per output");
 	CHECK(!rg_core_output_option("armsnes_filter"), "a held filter is not per output");
 	{
-		const char *m = rg_core_value_more("rikugame_armnes_crop", "all");
+		const char *m = rg_core_value_more("rikugame_nes_crop", "all");
 
-		CHECK(m && !strcmp(m, "armnes_crop_vertical=8;armnes_crop_horizontal=8"), "All Sides crops 8 each side");
+		CHECK(m && strstr(m, "nestopia_overscan_h_right=8;armnes_crop_vertical=8;armnes_crop_horizontal=8"),
+		      "All Sides crops 8 each side on both cores");
+		m = rg_core_value_more("rikugame_ps_tap", "on");
+		CHECK(m && !strcmp(m, "pcsx_rearmed_multitap=port 1;armpsx_multitap=Port 1"), "the Multitap on port 1 of both");
 	}
 	CHECK(rg_core_handheld("GBA") && rg_core_handheld("NGPC") && !rg_core_handheld("SFC"), "handhelds");
 
@@ -246,11 +298,11 @@ int main(void)
 	o = rg_core_adapters("SFC", core_of("SFC"), &n);
 	CHECK(n == 1 && !strcmp(o->key, "rikugame_snes_tap"), "the SNES: the Multitap as a port device");
 	o = rg_core_adapters("NES", core_of("NES"), &n);
-	CHECK(n == 1 && !strcmp(o->key, "armnes_four_players") && has_value(o, "Four Score"),
-	      "the NES: armNES's own 4 Players");
+	CHECK(n == 1 && !strcmp(o->key, "rikugame_nes_tap") && has_value(o, "four"),
+	      "the NES: the cores' own 4 players");
 	o = rg_core_adapters("PS", core_of("PS"), &n);
-	CHECK(n == 1 && !strcmp(o->key, "armpsx_multitap") && has_value(o, "Port 1"),
-	      "the PlayStation: armPSX's Multitap");
+	CHECK(n == 1 && !strcmp(o->key, "rikugame_ps_tap") && has_value(o, "on"),
+	      "the PlayStation: its Multitap");
 	/* The Saturn: Yabanjin's 6Player, Auto by the disc's header; none on ST-V */
 	o = rg_core_adapters("SAT", "yabanjin", &n);
 	CHECK(n == 1 && !strcmp(o->key, "yabanjin_multitap_port1") && !strcmp(o->dflt, "auto") &&
@@ -287,12 +339,9 @@ int main(void)
 		      rg_more_next("", k, sizeof k, v, sizeof v) == NULL, "nothing in NULL or empty");
 		m = rg_more_next("long_key_name_here=1", k, 8, v, sizeof v);
 		CHECK(m && !strcmp(k, "long_ke") && !strcmp(v, "1"), "a long key cut to its buffer");
-		m = rg_core_value_more("rikugame_armnes_crop", "tb");
-		CHECK((m = rg_more_next(m, k, sizeof k, v, sizeof v)) && !strcmp(k, "armnes_crop_ver"),
+		m = rg_core_value_more("rikugame_nes_crop", "tb");
+		CHECK((m = rg_more_next(m, k, sizeof k, v, sizeof v)) && !strcmp(k, "nestopia_oversc"),
 		      "the first of a real value's pairs (cut): %s", k);
 	}
 
-	if (fails) { printf("%d core profile check(s) failed\n", fails); return 1; }
-	printf("ok: the cores' profiles hold together (%d systems, %d HDMI presets)\n", nsys, np);
-	return 0;
 }

@@ -250,7 +250,8 @@ SuperGrafx, PCSX ReARMed, armNES, armGBA and armPSX. Each patch says what it cha
   Geo Pocket's, drawn by diatom's `src/rikugame_lcd.c`.
 - **gbc-color, gba-color and vba-color** by Pokefan531 and hunterk, public
   domain, as Super-Bit-Shader ships them. They are the Color Correction of
-  the Neo Geo Pocket Color and the Game Gear.
+  the Game Boy Color, the Advance, the Neo Geo Pocket Color and the Game
+  Gear.
 - **Mesen2** (https://github.com/SourMesen/Mesen2): the idea of using
   `snes_ntsc` on every PC Engine mode. No code comes from it.
 - **The 4-player adapter lists**, `res/multitap/`:

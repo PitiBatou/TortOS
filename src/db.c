@@ -72,10 +72,12 @@ static const db_default library_defaults[] = {
 	 * Donkey Kong Country 1.55x to 1.63x and Sonic 2.05x at 3x and 4x. */
 	{ "coreopt..snes9x_2010_frameskip",     "auto" },
 	{ "coreopt..genesis_plus_gx_frameskip", "auto" },
-	/* RikuGame: the same for PicoDrive (32X); FBNeo skips by
-	 * GET_AUDIO_VIDEO_ENABLE instead (Diatom's env.c). armSNES, armGBA and
-	 * armPSX skip drawing on Auto when the sound is about to run short. */
+	/* RikuGame: the same for PicoDrive (32X) and PCSX ReARMed (PlayStation);
+	 * Snes9x and FBNeo skip by GET_AUDIO_VIDEO_ENABLE instead (Diatom's
+	 * env.c). armSNES, armGBA and armPSX skip drawing on Auto when the sound
+	 * is about to run short. */
 	{ "coreopt..picodrive_frameskip",         "auto" },
+	{ "coreopt..pcsx_rearmed_frameskip_type", "auto" },
 	{ "coreopt..armsnes_frame_skip",          "Auto" },
 	{ "coreopt..armgba_frame_skip",           "auto" },
 	{ "coreopt..armpsx_frame_skip",           "Auto" },
@@ -90,18 +92,22 @@ static const db_default library_defaults[] = {
 	{ "coreopt..armpsx_analog_combo",         "Off" },
 	/* RikuGame: armPSX skips the BIOS intro */
 	{ "coreopt..armpsx_fast_boot",            "On" },
-	/* RikuGame: the Game Boy shelf runs a Game Boy in BGB's greens (its
-	 * Palette row's preset), and the Color's colours are corrected */
-	{ "coreopt.GB.rikugame_gb_palette",       "bgb" },
-	{ "coreopt.GB.armgba_gb_model",           "Game Boy" },
-	{ "coreopt.GB.armgba_gb_screen",          "pixelshift 03" },
-	{ "coreopt.GB.armgba_gb_color_correction",  "enabled" },
-	{ "coreopt.GBC.armgba_gb_color_correction", "enabled" },
-	/* RikuGame: the NES and the Disk System in Royaltea's colours at the
-	 * console's 8:7 pixels, and the SNES at 4:3 */
-	{ "coreopt.NES.armnes_palette",           "Royaltea palette (PVM-2530)" },
+	/* RikuGame: the rows both editions share (src/rikugame_core_profiles.c);
+	 * what each sets in the cores is written at start. The Game Boy in BGB's
+	 * greens, the Color's colours corrected, the NES and the Disk System in
+	 * Royaltea's colours with no signal: overlays and shaders are the CRT. */
+	{ "coreopt.GB.rikugame_gb_palette",        "bgb" },
+	{ "coreopt.GB.rikugame_color_correction",  "gbc" },
+	{ "coreopt.GBC.rikugame_color_correction", "gbc" },
+	{ "coreopt.NES.rikugame_nes_palette",      "royaltea" },
+	{ "coreopt.NES.rikugame_nes_signal",       "disabled" },
+	{ "coreopt.NES.rikugame_nes_crop",         "tb" },
+	{ "coreopt.FDS.rikugame_nes_palette",      "royaltea" },
+	{ "coreopt.FDS.rikugame_nes_signal",       "disabled" },
+	{ "coreopt.FDS.rikugame_nes_crop",         "tb" },
+	{ "coreopt.SFC.rikugame_snes_crop",        "on" },
+	/* RikuGame: armNES at the console's 8:7 pixels, armSNES at 4:3 */
 	{ "coreopt.NES.armnes_aspect",            "8:7 PAR" },
-	{ "coreopt.FDS.armnes_palette",           "Royaltea palette (PVM-2530)" },
 	{ "coreopt.FDS.armnes_aspect",            "8:7 PAR" },
 	{ "coreopt.SFC.armsnes_aspect",           "4:3" },
 };

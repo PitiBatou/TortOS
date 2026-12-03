@@ -14,10 +14,12 @@ int  rg_menu_page;
 /* The shelves' order's name (src/rikugame_shelves.c). Weak, so check-menus
  * links without it and shows the default. */
 const char *rg_shelves_name(void) __attribute__((weak));
+/* The edition's (src/rikugame_edition.c), weak for the same reason */
+const char *rg_edition_name(void) __attribute__((weak));
 
 bool rg_menu_setting(int id)
 {
-	return id == RG_SHELVES;
+	return id == RG_SHELVES || id == RG_EDITION;
 }
 
 /* Each page, in order. Group rows sit on the top level only. */
@@ -29,7 +31,7 @@ static const int PAGE_SOUND[]    = { PM_AUDIO, PM_CHANNELS, END };
 static const int PAGE_UI[]       = { PM_THEME, PM_DIR, RG_SHELVES, END };
 static const int PAGE_ACCOUNTS[] = { PM_ACHIEVEMENTS, PM_SS, END };
 static const int PAGE_LIBRARY[]  = { PM_SCRAPE, PM_STATS, END };
-static const int PAGE_SETTINGS[] = { PM_CLOCK, PM_SLEEP, PM_HDMI, END };
+static const int PAGE_SETTINGS[] = { PM_CLOCK, PM_SLEEP, PM_HDMI, RG_EDITION, END };
 static const int PAGE_ABOUT[]    = { PM_ABOUT, PM_UPDATE, PM_CONTROLS, END };
 
 static const struct { int id; const char *name; const int *rows; } GROUPS[] = {
@@ -130,6 +132,10 @@ void rg_menu_row(const sys_ui *u, int id, menu_row *r)
 	if (id == RG_SHELVES) {
 		*r = (menu_row){ "Shelf Order", rg_shelves_name ? rg_shelves_name() : "Release Date",
 		                 true };
+		return;
+	}
+	if (id == RG_EDITION) {
+		*r = (menu_row){ "Cores", rg_edition_name ? rg_edition_name() : "Legacy Cores", true };
 		return;
 	}
 	switch (id) {
