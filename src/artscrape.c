@@ -23,6 +23,10 @@
 #include "ssrun.h"
 
 #define BASE "https://thumbnails.libretro.com"
+/* RikuGame: covers from libretro-thumbnails on GitHub, as the web page's
+ * (res/web/app.js, GH_RAW): the same files, and thumbnails.libretro.com's
+ * folders can be empty. The catalog stays the server's. */
+#define RG_GH_RAW "https://raw.githubusercontent.com/libretro-thumbnails"
 
 /* No-Intro's list for a collection, as libretro-database carries it: every dump
  * with its CRC32, under the name libretro files its covers by. Fetched when a
@@ -1308,9 +1312,14 @@ static bool start_image(const char *remote, const char *name, const char *dest)
 {
 	char url[ARTURL_MAX], er[384], en[NAME_MAX_ * 3 + 1];
 
-	urlenc(remote, er, sizeof er);
+	char repo[384];   /* RikuGame: the collection's repo, spaces as '_' */
+	size_t k;
+
+	snprintf(repo, sizeof repo, "%s", remote);
+	for (k = 0; repo[k]; k++) if (repo[k] == ' ') repo[k] = '_';
+	urlenc(repo, er, sizeof er);
 	urlenc(name, en, sizeof en);
-	snprintf(url, sizeof url, BASE "/%s/Named_Boxarts/%s.png", er, en);
+	snprintf(url, sizeof url, RG_GH_RAW "/%s/master/Named_Boxarts/%s.png", er, en);
 	snprintf(g_pending, sizeof g_pending, "%s", dest);
 	snprintf(g_asked, sizeof g_asked, "%s", name);
 	return net_get_async(url, g_pending, 60);
