@@ -22,11 +22,12 @@
 #include "ss.h"
 #include "ssrun.h"
 
-#define BASE "https://thumbnails.libretro.com"
-/* RikuGame: covers from libretro-thumbnails on GitHub, as the web page's
- * (res/web/app.js, GH_RAW): the same files, and thumbnails.libretro.com's
- * folders can be empty. The catalog stays the server's. */
-#define RG_GH_RAW "https://raw.githubusercontent.com/libretro-thumbnails"
+/* Covers from libretro-thumbnails on GitHub, as the web page's (res/web/app.js,
+ * GH_RAW), and the catalog from GitHub's tree of the same folder: one call a
+ * collection, within the 60 an hour GitHub allows a caller that does not sign
+ * in. thumbnails.libretro.com no longer serves either. */
+#define GH_RAW  "https://raw.githubusercontent.com/libretro-thumbnails"
+#define GH_TREE "https://api.github.com/repos/libretro-thumbnails"
 
 /* No-Intro's list for a collection, as libretro-database carries it: every dump
  * with its CRC32, under the name libretro files its covers by. Fetched when a
@@ -43,7 +44,7 @@
  * the only place it shows up. */
 #define NAME_MAX_   192
 #define ARTPATH_MAX (LIB_PATH + NAME_MAX_ * 2 + 32)
-#define ARTURL_MAX  (sizeof BASE + 384 + NAME_MAX_ * 3 + 32)
+#define ARTURL_MAX  (sizeof GH_RAW + 384 + NAME_MAX_ * 3 + 32)   /* RikuGame */
 
 /* MEASURED, 2026-08-30, not guessed:
  *
@@ -374,6 +375,7 @@ static void urlenc(const char *in, char *out, size_t outn)
 	net_urlencode(in, out, outn);
 }
 
+/* RikuGame: a hex digit's value, for json_str's \u escapes */
 static int hexval(int c)
 {
 	if (c >= '0' && c <= '9') return c - '0';
@@ -382,32 +384,12 @@ static int hexval(int c)
 	return -1;
 }
 
-static void urldec(const char *in, char *out, size_t outn)
-{
-	size_t o = 0;
-
-	while (*in && o + 1 < outn) {
-		if (*in == '%' && hexval(in[1]) >= 0 && hexval(in[2]) >= 0) {
-			out[o++] = (char)(hexval(in[1]) * 16 + hexval(in[2]));
-			in += 3;
-		} else {
-			out[o++] = *in++;
-		}
-	}
-	out[o] = '\0';
-}
-
 /* ---- state -------------------------------------------------------------- */
 
-/* The whole index, held as it arrived.
- *
- * Two parallel arrays of decoded and normalized names used to sit beside this.
- * Once the real index sizes were known they would have been 13418 x 192 bytes
- * each - five megabytes of copies of strings already in the buffer, and an
- * entry cap that was the other half of the truncation bug. match() scans the
- * HTML instead: one pass per ROM, normalizing each candidate as it goes. That
- * is 13418 short normalizations per ROM on the worst system, which is
- * microseconds, and there is nothing left to overflow. */
+/* RikuGame: the catalog: GitHub's reply as it arrives, then the names it lists, one a
+ * line, in the same buffer. match() reads the list once per ROM, normalizing
+ * each name as it goes: 13418 short normalizations on the largest collection,
+ * which is microseconds, and no second copy of the names. */
 static char   *g_html;
 static int     g_nnames;      /* what the index held; for the message only */
 
@@ -560,6 +542,8 @@ static long g_run_t0, g_sys_t0;
 static int  g_sys_found0, g_sys_missing0;
 static bool g_sys_on;                  /* a system's work has begun */
 static char g_asked[NAME_MAX_];        /* the name the image in flight was asked by */
+static char g_asked_from[384];         /* RikuGame: and the collection it was asked of */
+static bool g_linked;                  /* RikuGame: it is a link's target */
 
 static long now_ms(void)
 {
@@ -663,31 +647,85 @@ static void read_roms(const char *dir, const char *exts)
 
 /* ---- the index ---------------------------------------------------------- */
 
-/* Every .png href in one directory listing.
- *
- * A scan for `href="..."` ending in .png rather than an HTML parse, which is
- * what the Python does and is all this needs: the page is a generated file
- * listing, not a document. */
 #define INDEX_TMP "/tmp/tortos-artindex"
+
+/* RikuGame: a collection's repo on GitHub, its name with spaces as '_', encoded */
+static void repo_enc(const char *remote, char *out, size_t outn)
+{
+	char repo[384];
+	size_t k;
+
+	snprintf(repo, sizeof repo, "%s", remote);
+	for (k = 0; repo[k]; k++) if (repo[k] == ' ') repo[k] = '_';
+	urlenc(repo, out, outn);
+}
 
 static bool start_index(const char *remote)
 {
-	char url[ARTURL_MAX], enc[384];
+	char url[ARTURL_MAX], er[384];
 
-	urlenc(remote, enc, sizeof enc);
-	snprintf(url, sizeof url, BASE "/%s/Named_Boxarts/", enc);
+	repo_enc(remote, er, sizeof er);
+	snprintf(url, sizeof url, GH_TREE "/%s/git/trees/master:Named_Boxarts", er);
 	return net_get_async(url, INDEX_TMP, 60);
 }
 
-/* Every .png href in one directory listing.
- *
- * A scan for `href="..."` ending in .png rather than an HTML parse, which is
- * what the Python does and is all this needs: the page is a generated file
- * listing, not a document. */
+/* RikuGame: one JSON string's text, from just past its opening quote: unescaped into
+ * `out`, with the end of the string returned (NULL if it does not end). */
+static const char *json_str(const char *p, char *out, size_t outn)
+{
+	size_t o = 0;
+
+	while (*p && *p != '"') {
+		unsigned c = (unsigned char)*p++;
+
+		if (c == '\\') {
+			c = (unsigned char)*p++;
+			if (c == 'u') {
+				int i;
+
+				c = 0;
+				for (i = 0; i < 4; i++) {
+					int h = hexval(*p);
+
+					if (h < 0) return NULL;
+					c = c * 16 + (unsigned)h;
+					p++;
+				}
+				/* Outside the Basic Multilingual Plane a name is not one
+				 * libretro files: such a character comes out as '?'. */
+				if (c >= 0xD800 && c < 0xE000) c = '?';
+				if (c >= 0x800 && o + 3 < outn) {
+					out[o++] = (char)(0xE0 | c >> 12);
+					out[o++] = (char)(0x80 | (c >> 6 & 0x3F));
+					out[o++] = (char)(0x80 | (c & 0x3F));
+				} else if (c >= 0x80 && o + 2 < outn) {
+					out[o++] = (char)(0xC0 | c >> 6);
+					out[o++] = (char)(0x80 | (c & 0x3F));
+				} else if (c < 0x80 && o + 1 < outn) {
+					out[o++] = (char)c;
+				}
+				continue;
+			}
+			if (!c) return NULL;
+			c = c == 'n' ? '\n' : c == 't' ? '\t' : c == 'r' ? '\r' :
+			    c == 'b' ? '\b' : c == 'f' ? '\f' : c;
+		}
+		if (o + 1 < outn) out[o++] = (char)c;
+	}
+	out[o] = '\0';
+	return *p == '"' ? p : NULL;
+}
+
+/* RikuGame: the catalog, from GitHub's tree of a collection's Named_Boxarts: every
+ * entry's path ending in .png, without it, one a line, over the reply in
+ * g_html. Each name is no longer than its JSON text, so the list never
+ * overtakes what is still to be read. */
 static bool parse_index(void)
 {
 	FILE *f = fopen(INDEX_TMP, "rb");
+	char name[NAME_MAX_ * 2];
 	const char *p;
+	char *w;
 	size_t n;
 
 	g_nnames = 0;
@@ -702,15 +740,29 @@ static bool parse_index(void)
 	 * against a fraction of the catalog and report the difference as
 	 * missing art. */
 	if (n >= INDEX_MAX - 1) return false;
+	/* RikuGame: GitHub cuts a tree it finds too big, and says so */
+	if (strstr(g_html, "\"truncated\": true") || strstr(g_html, "\"truncated\":true"))
+		return false;
 
-	for (p = g_html; (p = strstr(p, "href=\"")); ) {
-		const char *q;
+	/* RikuGame: each path, without .png, one a line */
+	w = g_html;
+	for (p = g_html; (p = strstr(p, "\"path\"")); ) {
+		size_t len;
 
 		p += 6;
-		q = strchr(p, '"');
-		if (!q) break;
-		if (q - p >= 5 && !strncmp(q - 4, ".png", 4)) g_nnames++;
+		while (*p == ' ' || *p == ':' || *p == '\n' || *p == '\r' || *p == '\t') p++;
+		if (*p != '"') continue;
+		if (!(p = json_str(p + 1, name, sizeof name))) break;
+		p++;
+		len = strlen(name);
+		if (len < 5 || strcmp(name + len - 4, ".png") || strchr(name, '\n')) continue;
+		len -= 4;
+		memmove(w, name, len);
+		w += len;
+		*w++ = '\n';
+		g_nnames++;
 	}
+	*w = '\0';
 	return g_nnames > 0;
 }
 
@@ -718,13 +770,11 @@ static bool parse_index(void)
  * unambiguous and a normalized one can collide - two dumps of the same game
  * normalize alike, and the first is as good an answer as any.
  *
- * One pass over the index per ROM, decoding and normalizing candidates as it
- * goes. `out` takes the winning name exactly as libretro spells it, because
- * that is what the download URL needs. */
-/* One catalog name weighed against the ROM: true for an exact hit, which ends
- * the search; a normalized one is kept in `out` if it scores best so far. The
- * rule both index forms share - libretro's listing page here, a list of names
- * from the web page in art_match_list - so there is one copy of it. */
+ * RikuGame: one catalog name weighed against the ROM: true for an exact hit,
+ * which ends the search; a normalized one is kept in `out` if it scores best
+ * so far, spelled as libretro spells it, as the download URL needs. A run's
+ * catalog and the web page's list are both read through art_match_list, so
+ * there is one copy of the rule. */
 static bool consider(const char *base, const char *nb, const char *cand,
                      char *out, size_t outn, bool *have_norm, int *best)
 {
@@ -753,32 +803,10 @@ static bool consider(const char *base, const char *nb, const char *cand,
 	return false;
 }
 
+/* RikuGame: the catalog's names against the ROM's, as the web page's list is read */
 static bool match(const char *base, char *out, size_t outn)
 {
-	char nb[NAME_MAX_], cand[NAME_MAX_];
-	const char *p;
-	bool have_norm = false;
-	int best = 0;
-
-	art_norm(base, nb, sizeof nb);
-
-	for (p = g_html; (p = strstr(p, "href=\"")); ) {
-		const char *q;
-		size_t len;
-		char raw[NAME_MAX_ * 2];
-
-		p += 6;
-		q = strchr(p, '"');
-		if (!q) break;
-		len = (size_t)(q - p);
-		if (len < 5 || len >= sizeof raw) continue;
-		if (strncmp(q - 4, ".png", 4) != 0) continue;
-
-		snprintf(raw, sizeof raw, "%.*s", (int)(len - 4), p);   /* drop .png */
-		urldec(raw, cand, sizeof cand);
-		if (consider(base, nb, cand, out, outn, &have_norm, &best)) return true;
-	}
-	return have_norm;
+	return art_match_list(base, g_html, out, outn);
 }
 
 /* ---- the loose pass ------------------------------------------------------
@@ -878,31 +906,10 @@ static void consider_loose(const char *base, const char *lb, const char *cand,
 	}
 }
 
-/* The loose pass against libretro's listing page, as match() reads it. */
+/* RikuGame: the loose pass against the catalog, as match() reads it */
 static bool match_loose(const char *base, char *out, size_t outn)
 {
-	char lb[NAME_MAX_], cand[NAME_MAX_];
-	const char *p;
-	bool have = false;
-	int best = 0;
-
-	art_norm_loose(base, lb, sizeof lb);
-	for (p = g_html; p && (p = strstr(p, "href=\"")); ) {
-		const char *q;
-		size_t len;
-		char raw[NAME_MAX_ * 2];
-
-		p += 6;
-		q = strchr(p, '"');
-		if (!q) break;
-		len = (size_t)(q - p);
-		if (len < 5 || len >= sizeof raw) continue;
-		if (strncmp(q - 4, ".png", 4) != 0) continue;
-		snprintf(raw, sizeof raw, "%.*s", (int)(len - 4), p);
-		urldec(raw, cand, sizeof cand);
-		consider_loose(base, lb, cand, out, outn, &have, &best);
-	}
-	return have;
+	return art_match_loose(base, g_html, out, outn);
 }
 
 bool art_match_loose(const char *base, const char *names, char *out, size_t outn)
@@ -1312,17 +1319,44 @@ static bool start_image(const char *remote, const char *name, const char *dest)
 {
 	char url[ARTURL_MAX], er[384], en[NAME_MAX_ * 3 + 1];
 
-	char repo[384];   /* RikuGame: the collection's repo, spaces as '_' */
-	size_t k;
-
-	snprintf(repo, sizeof repo, "%s", remote);
-	for (k = 0; repo[k]; k++) if (repo[k] == ' ') repo[k] = '_';
-	urlenc(repo, er, sizeof er);
+	repo_enc(remote, er, sizeof er);   /* RikuGame */
 	urlenc(name, en, sizeof en);
-	snprintf(url, sizeof url, RG_GH_RAW "/%s/master/Named_Boxarts/%s.png", er, en);
+	snprintf(url, sizeof url, GH_RAW "/%s/master/Named_Boxarts/%s.png", er, en);
 	snprintf(g_pending, sizeof g_pending, "%s", dest);
 	snprintf(g_asked, sizeof g_asked, "%s", name);
+	snprintf(g_asked_from, sizeof g_asked_from, "%s", remote);   /* RikuGame */
+	g_linked = false;
 	return net_get_async(url, g_pending, 60);
+}
+
+/* RikuGame: what a finished image fetch brought: 1 a cover, 0 none, -1 a link being
+ * followed, the wait going on. libretro-thumbnails files a duplicate cover as
+ * a symbolic link, and GitHub's raw files answer with the link's text: the
+ * name of the cover it points at, in the same folder. That cover is asked for
+ * once, to the same file. */
+static int fetched(int r)
+{
+	char link[NAME_MAX_], dest[ARTPATH_MAX];
+	FILE *f;
+	size_t n = 0, i;
+
+	if (r <= 0) return 0;
+	if (is_cover(g_pending)) return 1;
+	if (!g_linked && (f = fopen(g_pending, "rb"))) {
+		n = fread(link, 1, sizeof link - 1, f);
+		fclose(f);
+	}
+	remove(g_pending);
+	while (n && (link[n - 1] == '\n' || link[n - 1] == '\r')) n--;
+	link[n] = '\0';
+	if (n < 5 || strcmp(link + n - 4, ".png") || strchr(link, '/')) return 0;
+	for (i = 0; i < n; i++) if ((unsigned char)link[i] < 0x20) return 0;
+	link[n - 4] = '\0';
+	say("art: \"%s\" is a link to \"%s\"\n", g_asked, link);
+	snprintf(dest, sizeof dest, "%s", g_pending);
+	if (!start_image(g_asked_from, link, dest)) return 0;
+	g_linked = true;
+	return -1;
 }
 
 /* Finish with this system and move to the next, saying why.
@@ -1519,6 +1553,7 @@ int art_step(void)
 		int r = net_async_poll();
 
 		if (r == 0) return 1;
+		if ((r = fetched(r)) < 0) return 1;   /* RikuGame: a link, followed */
 		say("art: %s from libretro by its own name: %s, %s\n", g_roms[g_ri],
 		    r > 0 ? "found" : "not there", answer());
 		/* A miss here is ordinary - it means libretro spells this game
@@ -1617,6 +1652,7 @@ int art_step(void)
 		int r = net_async_poll();
 
 		if (r == 0) return 1;
+		if ((r = fetched(r)) < 0) return 1;   /* RikuGame: a link, followed */
 		say("art: %s from libretro as \"%s\": %s, %s\n", g_roms[g_retry[g_qi]],
 		    g_asked, r > 0 ? "found" : "not there", answer());
 		if (r > 0) { art_shrink(g_pending); g_st.found++; }
@@ -1691,6 +1727,7 @@ int art_step(void)
 		int r = net_async_poll();
 
 		if (r == 0) return 1;
+		if ((r = fetched(r)) < 0) return 1;   /* RikuGame: a link, followed */
 		say("art: %s from libretro as \"%s\": %s, %s\n", g_roms[g_retry[g_qi]],
 		    g_asked, r > 0 ? "found" : "not there", answer());
 		if (r > 0) { art_shrink(g_pending); g_st.found++; }

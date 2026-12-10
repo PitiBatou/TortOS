@@ -59,8 +59,13 @@ void art_shrink(const char *path) { (void)path; }
 static const char *g_serve_image;    /* "Hit%20Game" is served, or NULL */
 static const char *g_serve_also;     /* and a second, or NULL */
 static const char *g_serve_dat;      /* the No-Intro list, or NULL for a 404 */
+static const char *g_link_from;      /* RikuGame: a name answered with a link's text, */
+static const char *g_link_to;        /* this text, or NULL */
+/* RikuGame: the catalog as GitHub's tree of Named_Boxarts answers it */
 static const char *INDEX_OTHER =
-	"<a href=\"Unrelated%20Title%20%28USA%29.png\">x</a>\n";
+	"{\n  \"sha\": \"0\",\n  \"tree\": [\n"
+	"    {\n      \"path\": \"Unrelated Title (USA).png\",\n      \"mode\": \"100644\",\n"
+	"      \"type\": \"blob\"\n    }\n  ],\n  \"truncated\": false\n}\n";
 static const char *g_index = NULL;   /* the catalog; INDEX_OTHER when NULL */
 static char g_pend_url[2048], g_pend_path[2048];
 static bool g_pending;
@@ -119,12 +124,14 @@ int net_async_poll(void)
 	if (!g_pending) return -1;
 	g_pending = false;
 
-	if (n && g_pend_url[n - 1] == '/') {
+	if (strstr(g_pend_url, "/git/trees/master:Named_Boxarts")) {   /* RikuGame */
 		/* The catalog: by default other games only, so a fuzzy pass finds
 		 * nothing. */
 		body = g_index ? g_index : INDEX_OTHER;
 	} else if (n > 4 && !strcmp(g_pend_url + n - 4, ".dat")) {
 		body = g_serve_dat;
+	} else if (g_link_from && strstr(g_pend_url, g_link_from)) {   /* RikuGame */
+		body = g_link_to;
 	} else if ((g_serve_image && strstr(g_pend_url, g_serve_image)) ||
 	           (g_serve_also && strstr(g_pend_url, g_serve_also))) {
 		body = "NEW";
@@ -375,6 +382,31 @@ int main(void)
 	      "a link's text passed for a cover and was skipped:\n%s", g_urls);
 	CHECK(!strcmp(cover(), "NEW"), "the cover reads \"%s\", wanted NEW", cover());
 
+	/* RikuGame: the same link's text as the answer to a fetch: the cover it names is
+	 * asked for in its place, under the game's own file. */
+	printf("  a cover filed as a link is fetched by the name it points at:\n");
+	set_cover("OLD");
+	g_serve_image = "Linked%20Target";
+	g_link_from = "Other%20Game";
+	g_link_to = "Linked Target (USA).png";
+	CHECK(run(NULL, &st) == 0, "the run did not finish");
+	CHECK(strstr(g_urls, "Named_Boxarts/Linked%20Target%20%28USA%29.png") != NULL,
+	      "the link was not followed:\n%s", g_urls);
+	CHECK(!strcmp(cover_of("Other Game"), "NEW"),
+	      "the cover reads \"%s\", wanted NEW", cover_of("Other Game"));
+	{
+		char p[512];
+
+		snprintf(p, sizeof p, "%s/Other Game.png", g_media);
+		remove(p);
+	}
+	printf("  a link to a cover that is not there leaves no file:\n");
+	g_serve_image = NULL;
+	CHECK(run(NULL, &st) == 0, "the run did not finish");
+	CHECK(!strcmp(cover_of("Other Game"), "(none)"),
+	      "a link's text stayed as a cover: \"%s\"", cover_of("Other Game"));
+	g_link_from = g_link_to = NULL;
+
 	printf("  a name too long to hold is refused, not widened to the shelf:\n");
 	memset(big, 'x', sizeof big - 1);
 	big[sizeof big - 1] = '\0';
@@ -395,9 +427,11 @@ int main(void)
 			"\trom ( name \"Readme Decoy (USA).gb\" size 4 crc DEADBEEF md5 00 )\n)\n"
 			"game (\n\tname \"New Name - Subtitle (USA)\"\n"
 			"\trom ( name \"New Name - Subtitle (USA).gb\" size 4 crc 1234ABCD md5 00 )\n)\n";
-		const char *CATALOG =
-			"<a href=\"Readme%20Decoy%20%28USA%29.png\">x</a>\n"
-			"<a href=\"New%20Name%20-%20Subtitle%20%28USA%29.png\">x</a>\n";
+		const char *CATALOG =   /* RikuGame: as GitHub's tree */
+			"{\"sha\":\"0\",\"tree\":["
+			"{\"path\":\"Readme Decoy (USA).png\",\"mode\":\"100644\",\"type\":\"blob\"},"
+			"{\"path\":\"New Name - Subtitle (USA).png\",\"mode\":\"120000\",\"type\":\"blob\"}"
+			"],\"truncated\":false}";
 
 		snprintf(p, sizeof p, "%s/Old Name (USA).zip", g_shelf);
 		write_zip(p, 2, names, crcs);
