@@ -48,6 +48,7 @@
 #include "sys_menu.h"
 #include "rikugame_menu.h"   /* RikuGame: the menu in groups */
 #include "rikugame_shelves.h"   /* RikuGame: the shelves' order */
+#include "rikugame_premap.h"   /* RikuGame: the shelves' cores, opened at start */
 #include "rikugame_controllers.h" /* RikuGame: the Controllers page's decisions */
 #include "rikugame_core_profiles.h" /* RikuGame: rg_more_next */
 #include "rikugame_names.h"  /* RikuGame: names from a list */
@@ -14514,7 +14515,7 @@ int main(int argc, char *argv[])
 				 * them at once anyway; none at all, and this does nothing. */
 				if (!last_render) {
 					t_mark("first frame");
-					plat_resident_line("PREMAP");
+					plat_resident_line("PREMAP%s", rg_premap(&a.sys));   /* RikuGame: only the shelves' cores */
 				}
 				last_render = plat_now_ms();
 			} else {

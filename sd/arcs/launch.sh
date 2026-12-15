@@ -14,6 +14,8 @@ export SHARED_USERDATA_PATH=$SDCARD/.userdata/shared
 export LOGS_PATH=$USERDATA_PATH/logs
 export HOME=$USERDATA_PATH
 export TORTOS_DIATOM_SOCKET=/tmp/diatom.sock
+# diatom opens only the cores TortOS names, its shelves'
+export DIATOM_CORES_NAMED=1
 # External pads' layouts, read by SDL in TortOS and diatom alike
 # (src/device/arcs_pads.h)
 export SDL_GAMECONTROLLERCONFIG_FILE=$TORTOS_DIR/res/controllers/gamecontrollerdb.txt
