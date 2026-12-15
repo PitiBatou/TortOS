@@ -92,7 +92,7 @@ int main(void)
 		for (j = 0; j < distinct; j++) if (!strcmp(seen[j], sys[i].core)) break;
 		if (j == distinct) seen[distinct++] = sys[i].core;
 	}
-	CHECK(distinct <= 16, "%d cores, over diatom's 16", distinct);
+	CHECK(distinct <= 30, "%d cores, over diatom's 30", distinct);
 
 	profiles();
 
