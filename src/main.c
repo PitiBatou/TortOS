@@ -43,6 +43,8 @@
 #include "musec.h"
 #include "museart.h"
 #include "muselib.h"
+#include "epub.h"
+#include "readpage.h"
 #include "ss.h"
 #include "ssrun.h"
 #include "sys_menu.h"
@@ -136,6 +138,10 @@ typedef struct {
 	 * the title is the order, and the jump goes by it as a games shelf's
 	 * does. */
 	bool jump_by_name;
+	/* Muse's two cards only: whether this one holds the books (Lore's) or
+	 * the music (Muse's). Each card is one kind, so the view knows it rather
+	 * than a setting. */
+	bool books;
 } sysview;
 
 /* Diatom's display modes, in the order TortOS offers them: the sensible
@@ -209,7 +215,7 @@ typedef enum { MUSE_BACK, MUSE_CLOSE, MUSE_REBUILT } muse_exit;
 static muse_exit muse_tracks(app *a, int album, bool now);
 /* Muse's shelf borrows the games shelf's cards and its letter jump, both of
  * which live down with the shelf code. */
-static void muse_shelf_screen(app *a, bool now);
+static void muse_shelf_screen(app *a, bool now, bool kind);
 static int  muse_artist_of(int al);
 static int  shelf_letter_jump(sysview *v, int dir);
 /* Whether a shelf is Muse's; sorting needs to know, well before Muse's code.
@@ -479,6 +485,9 @@ static int g_dir;
  * neither either, but its music is not a ROM folder at all, so an empty folder
  * is the honest value and the tag is what says which of the two it is. */
 #define MUSE_ACCENT 0x9CD345u
+/* And Lore's, the books' card: aged parchment, Eric's from the mockups of
+ * 2026-11-11 (tools/genlorecard.py draws its card from the same value). */
+#define LORE_ACCENT 0xD8BB8Cu
 static ml_lib g_muse;
 /* Where the scan read it from: the card, which holds Music and Audiobooks. */
 static char   g_muse_root[CFG_STR * 2];
@@ -486,9 +495,12 @@ static char   g_muse_root[CFG_STR * 2];
  * Rescan Folder replaced it while its menu was open - see muse_menu. */
 static unsigned g_muse_gen;
 
+/* Either of Muse's cards: Lore's books and Muse's music are one player with
+ * two shelves (Eric, 2026-11-12), so what is true of a shelf of albums is true
+ * of both. The view's `books` says which. */
 static bool is_muse(const system_cfg *s)
 {
-	return s && !strcmp(s->tag, "MUSE");
+	return s && (!strcmp(s->tag, "MUSE") || !strcmp(s->tag, "LORE"));
 }
 
 /* What is known about each album's cover: one per album in g_muse, rebuilt
@@ -500,35 +512,205 @@ static cover_state *g_cov;
 
 /* ---- Muse: books ------------------------------------------------------------ */
 
-/* Which kind Muse's shelf shows, music or books. Eric's, 2026-09-27: one Muse
- * card and a Show row in its menu, rather than a card for books beside it -
- * two ways into one player read as two players. Kept across restarts. */
-static bool g_muse_books;
+/* SELECT IS MUSE'S BUTTON AND START IS LORE'S (Eric, 2026-11-12). Each opens
+ * its own kind - its Now Playing when that kind is playing or paused, its
+ * shelf otherwise - from everywhere SELECT always opened Muse. Inside, the
+ * kind's own button closes it and the other one switches to the other kind.
+ * START was free on every one of those screens; the keyboard keeps its own.
+ *
+ * g_muse_kind is the kind open now (true for books); g_muse_switch is the kind
+ * to open next when the other button asked for it, or -1. */
+static bool g_muse_kind;
+static int g_muse_switch = -1;
 
 /* Whether each album is a book listened to the end: one per album in g_muse,
  * rebuilt with it, like g_cov. A finished book is marked and not forgotten,
  * and A on it starts it over. Eric's, 2026-09-27. */
 static bool *g_book_done;
 
-/* The kind the shelf really shows: the one chosen, unless there is none of it
- * and some of the other. */
-static bool muse_books_shown(void)
-{
-	int books = ml_count(&g_muse, true), music = ml_count(&g_muse, false);
+/* Each book's author, title and sort, one per album in g_muse like
+ * g_book_done, and empty for music (#103). See book_names_find. */
+static ml_book_names *g_book_names;
 
-	if (!books) return false;
-	if (!music) return true;
-	return g_muse_books;
+/* The card holding the books (Lore's) or the music (Muse's), or -1 when the
+ * card has none of that kind. */
+static int muse_card(const app *a, bool books)
+{
+	int i;
+
+	for (i = 0; i < a->sys.count; i++)
+		if (is_muse(&a->sys.systems[i]) && a->view[i].books == books) return i;
+	return -1;
 }
 
-/* Where book `al`'s place is kept: the settings, under its folder. */
+/* SELECT or START inside Muse or Lore: true when either was pressed, and the
+ * other kind's button also asks for that kind next. */
+static bool muse_kind_button(const app *a)
+{
+	bool sel = a->in.pressed[IN_SELECT], start = a->in.pressed[IN_START];
+
+	if (!sel && !start) return false;
+	if (g_muse_kind ? sel : start) g_muse_switch = !g_muse_kind;
+	return true;
+}
+
+/* Where book `al`'s place is kept: the settings, under its folder, which for
+ * a read-along book is the one its EPUB is in (#102) */
 static void book_key(int al, char *out, size_t n)
 {
-	const char *p = g_muse.tracks[g_muse.albums[al].first].path;
-	const char *slash = strrchr(p, '/');
+	const ml_album *b = &g_muse.albums[al];
 
-	snprintf(out, n, "book.%.*s", slash ? (int)(slash - p) : 0, p);
+	snprintf(out, n, "book.%.*s", b->folder, g_muse.tracks[b->first].path);
 }
+
+/* A BOOK'S NAMES (#103), for every book on the card, from its folders and
+ * its first file's tags (ml_book_name says which wins). The tags are kept in
+ * the card's library, under "booktags.<the book's folder>", with the first
+ * file's size and time: a book read once is not read again until that file
+ * changes, so the scan at power-on reads only books new to the card. Reading
+ * one cost about 1 ms on the Brick's card, 3 to 5 ms for an M4B whose tags
+ * come after its audio (2026-11-16).
+ *
+ * Kept as "<size>\t<time>\t<album artist>\t<artist>\t<album>\t<title>", a tab
+ * or a line break in a tag made a space so the fields stay apart. A book with
+ * no tags is kept too, with the four empty, so it is not read every time. */
+static void tag_field(char *out, size_t n, const char **p)
+{
+	const char *tab = strchr(*p, '\t');
+	size_t len = tab ? (size_t)(tab - *p) : strlen(*p);
+
+	snprintf(out, n, "%.*s", (int)len, *p);
+	*p = tab ? tab + 1 : *p + len;
+}
+
+static void tag_put(char *out, size_t n, size_t *k, const char *s)
+{
+	for (; *s && *k + 2 < n; s++) out[(*k)++] = (*s == '\t' || *s == '\n' || *s == '\r') ? ' ' : *s;
+	out[(*k)++] = '\t';
+	out[*k] = '\0';
+}
+
+/* A read-along book's EPUB on the card (#102), from its first file's path,
+ * which runs through it. False for any other album. */
+static bool read_along_epub(int al, char *out, size_t n)
+{
+	const ml_album *b = &g_muse.albums[al];
+	const char *p = g_muse.tracks[b->first].path, *end;
+
+	if (!b->read_along || !(end = strchr(p + b->folder + 1, '/'))) return false;
+	return snprintf(out, n, "%s/%.*s", g_muse_root, (int)(end - p), p) < (int)n;
+}
+
+/* A read-along book's names from its EPUB's package file, in the fields its
+ * files' tags would give them: the title as the album, the author as the
+ * artist, so ml_book_name takes them by the same rules */
+static void read_along_tags(const char *path, file_tags *t)
+{
+	epub *e = epub_open(path);
+	epub_book b;
+
+	if (!e) return;
+	if (epub_book_read(e, &b)) {
+		snprintf(t->album, sizeof t->album, "%s", b.title);
+		snprintf(t->artist, sizeof t->artist, "%s", b.author);
+		epub_book_free(&b);
+	}
+	epub_close(e);
+}
+
+/* Book `al`'s first file's tags, or a read-along book's names from its EPUB:
+ * remembered when that file is as it was, read and remembered when not. True
+ * when they were read just now. */
+static bool book_tags(int al, file_tags *t)
+{
+	const ml_album *b = &g_muse.albums[al];
+	const char *first = g_muse.tracks[b->first].path;
+	char path[LIB_PATH * 2], key[LIB_PATH + 16], val[1024], kept[64], now[64];
+	struct stat st;
+	const char *p = val;
+	size_t k;
+
+	memset(t, 0, sizeof *t);
+	if (!read_along_epub(al, path, sizeof path))
+		snprintf(path, sizeof path, "%s/%s", g_muse_root, first);
+	if (stat(path, &st) != 0) return false;
+	snprintf(key, sizeof key, "booktags.%.*s", b->folder, first);
+	snprintf(now, sizeof now, "%lld\t%lld", (long long)st.st_size, (long long)st.st_mtime);
+
+	/* The size and time it was kept with, then the four */
+	db_get_str(db_lib(), key, val, sizeof val, "");
+	tag_field(kept, sizeof kept, &p);
+	k = strlen(kept);
+	if (k + 1 < sizeof kept) kept[k++] = '\t';
+	tag_field(kept + k, sizeof kept - k, &p);
+	if (val[0] && !strcmp(kept, now)) {
+		tag_field(t->album_artist, sizeof t->album_artist, &p);
+		tag_field(t->artist, sizeof t->artist, &p);
+		tag_field(t->album, sizeof t->album, &p);
+		tag_field(t->title, sizeof t->title, &p);
+		return false;
+	}
+
+	if (b->read_along) read_along_tags(path, t);
+	else tags_read(path, t);
+	k = 0;
+	snprintf(kept, sizeof kept, "%lld", (long long)st.st_size);
+	tag_put(val, sizeof val, &k, kept);
+	snprintf(kept, sizeof kept, "%lld", (long long)st.st_mtime);
+	tag_put(val, sizeof val, &k, kept);
+	tag_put(val, sizeof val, &k, t->album_artist);
+	tag_put(val, sizeof val, &k, t->artist);
+	tag_put(val, sizeof val, &k, t->album);
+	tag_put(val, sizeof val, &k, t->title);
+	if (k) val[k - 1] = '\0';                 /* no tab after the last */
+	db_set_str(db_lib(), key, val);
+	return true;
+}
+
+/* Book `al`'s names, or NULL when it is music or has none yet */
+static const ml_book_names *book_names(int al)
+{
+	if (!g_book_names || al < 0 || al >= g_muse.nalbums || !g_muse.albums[al].book ||
+	    !g_book_names[al].title[0])
+		return NULL;
+	return &g_book_names[al];
+}
+
+/* Every book's names, after a scan */
+static void book_names_find(void)
+{
+	unsigned t0 = plat_now_ms();
+	int i, books = 0, read = 0;
+
+	free(g_book_names);
+	g_book_names = calloc((size_t)g_muse.nalbums, sizeof *g_book_names);
+	if (!g_book_names) return;
+	for (i = 0; i < g_muse.nalbums; i++) {
+		const ml_album *b = &g_muse.albums[i];
+		const char *first = g_muse.tracks[b->first].path, *p;
+		int slashes = 0;
+		file_tags t;
+
+		if (!b->book) continue;
+		books++;
+		if (book_tags(i, &t)) read++;
+		/* Audiobooks/<author>/<book>: filed under its author, whose folder
+		 * is the book's artist in the scan. The folder's, not the file's,
+		 * which inside a read-along book's EPUB is further down (#102). */
+		for (p = first; p < first + b->folder; p++) if (*p == '/') slashes++;
+		ml_book_name(b->name, slashes >= 2 ? g_muse.artists[muse_artist_of(i)].name : NULL,
+		             &t, b->n, &g_book_names[i]);
+	}
+	fprintf(stderr, "scan: %-16s %d books named, %d read from their tags, in %u ms\n", "Lore",
+	        books, read, plat_now_ms() - t0);
+}
+
+/* Lore's last book (#92), so START can open on it paused after power-on or
+ * after music: one of its tracks, relative to the card, which is all it takes
+ * to find the book. Its place and speed stay in the book's own keys. Written
+ * when a different book starts, not with every place, and dropped when the
+ * book is finished, so a finished book opens Lore on its shelf. */
+#define LORE_LAST "lore.last"
 
 /* A place is "<seconds>\t<file>", the file by its name rather than its number
  * so a file added to the folder later moves nothing, or "finished". */
@@ -549,6 +731,7 @@ static void book_finish(int al)
 
 	book_key(al, key, sizeof key);
 	db_set_str(db_dev(), key, "finished");
+	db_del(db_dev(), LORE_LAST);
 	g_book_done[al] = true;
 	fprintf(stderr, "muse: finished %s\n", g_muse.albums[al].name);
 }
@@ -575,9 +758,39 @@ static int book_place(int al, double *at)
 	return 0;
 }
 
-/* KEEPING A BOOK'S PLACE, wherever Muse is polled: on its screens, over the
- * shelf and the menus, and through a game, which is where a book is likely to
- * be heard.
+/* MUSIC'S PLACE (#92): the last song and how far into it, so after power-on
+ * Muse can open on it paused. One for all of music, where a book has one of
+ * its own, since a music queue is one album and the track names it: "<seconds>
+ * \t<track>", the track relative to the card. Kept as a book's place is, and
+ * dropped when the album plays out, so a finished album opens on the shelf. */
+#define MUSIC_PLACE "muse.place"
+static struct { char track[LIB_PATH]; mu_state st; double at; } g_mk;
+
+static void music_keep(bool now, bool ran_out)
+{
+	const mu_now *mn = musec_now();
+	const char *track = musec_track(mn->index);
+	char val[LIB_PATH + 32];
+
+	if (ran_out) {
+		db_del(db_dev(), MUSIC_PLACE);
+		g_mk.track[0] = '\0';
+		return;
+	}
+	if (!track || (mn->state != MU_PLAYING && mn->state != MU_PAUSED)) return;
+	if (now || strcmp(track, g_mk.track) || mn->state != g_mk.st ||
+	    fabs(mn->at - g_mk.at) >= 30) {
+		snprintf(val, sizeof val, "%.1f\t%s", mn->at, track);
+		db_set_str(db_dev(), MUSIC_PLACE, val);
+		snprintf(g_mk.track, sizeof g_mk.track, "%s", track);
+		g_mk.st = mn->state;
+		g_mk.at = mn->at;
+	}
+}
+
+/* KEEPING A BOOK'S PLACE, and music's, wherever Muse is polled: on its
+ * screens, over the shelf and the menus, and through a game, which is where a
+ * book is likely to be heard.
  *
  * Written when the file changes, when it pauses or stops, and every thirty
  * seconds of listening in between, so a Brick that loses its battery goes back
@@ -585,14 +798,15 @@ static int book_place(int al, double *at)
  * and for a new queue about to replace this one. */
 static struct { int al, index; mu_state st; double at; } g_bk = { -1, -1, MU_OFF, 0 };
 
-static void book_keep(bool now)
+static void place_keep(bool now)
 {
 	const mu_now *mn = musec_now();
 	const char *track;
 	bool ran_out = musec_take_ran_out();
 	int al;
 
-	if (!musec_is_book() || !g_book_done) { g_bk.al = -1; return; }
+	if (!musec_is_book()) { g_bk.al = -1; music_keep(now, ran_out); return; }
+	if (!g_book_done) { g_bk.al = -1; return; }
 	track = musec_track(mn->index);
 	al = ml_album_of(&g_muse, track);
 	if (al < 0 || !g_muse.albums[al].book) { g_bk.al = -1; return; }
@@ -600,6 +814,7 @@ static void book_keep(bool now)
 	if (mn->state != MU_PLAYING && mn->state != MU_PAUSED) return;
 	if (now || al != g_bk.al || mn->index != g_bk.index || mn->state != g_bk.st ||
 	    fabs(mn->at - g_bk.at) >= 30) {
+		if (al != g_bk.al) db_set_str(db_dev(), LORE_LAST, track);
 		book_write(al, track, mn->at);
 		g_bk.al = al;
 		g_bk.index = mn->index;
@@ -613,7 +828,7 @@ static void book_keep(bool now)
 static void muse_poll(void)
 {
 	musec_poll();
-	book_keep(false);
+	place_keep(false);
 }
 
 /* A book's speed, kept beside its place: the last one chosen on it, 1x for a
@@ -621,10 +836,9 @@ static void muse_poll(void)
  * a place written before speeds existed still reads. */
 static void book_speed_key(int al, char *out, size_t n)
 {
-	const char *p = g_muse.tracks[g_muse.albums[al].first].path;
-	const char *slash = strrchr(p, '/');
+	const ml_album *b = &g_muse.albums[al];
 
-	snprintf(out, n, "bookspeed.%.*s", slash ? (int)(slash - p) : 0, p);
+	snprintf(out, n, "bookspeed.%.*s", b->folder, g_muse.tracks[b->first].path);
 }
 
 static double book_speed(int al)
@@ -661,12 +875,12 @@ static void book_cycle_speed(void)
 	db_set_str(db_dev(), key, val);
 }
 
-/* A new queue. Whatever book it replaces has its place written first, since
- * the queue is the only record of where that was. */
+/* A new queue. Whatever book or music it replaces has its place written
+ * first, since the queue is the only record of where that was. */
 static void muse_play(const char *const *paths, int n, int start, double at,
                       bool book, double speed, const char *artist, const char *album)
 {
-	book_keep(true);
+	place_keep(true);
 	g_bk.al = -1;
 	musec_play(paths, n, start, at, book, speed, artist, album);
 }
@@ -961,7 +1175,7 @@ static bool has_box_art(const char *folder, const char *name)
 
 /* Muse's half of the card machinery, defined with the rest of Muse. */
 static void muse_card_want(app *a, int s, int i);
-static void cover_shape(SDL_Surface **s);
+static void cover_shape(SDL_Surface **s, bool whole);
 
 static SDL_Texture *game_get_tex(void *ctx, int i, int *w, int *h, float *cb)
 {
@@ -1084,7 +1298,7 @@ static void texload_drain(app *a)
 		}
 		/* A cover is squared and given a card's corners, the way Now
 		 * Playing draws it, so one album looks the same in both places. */
-		if (surf && is_muse(&a->sys.systems[s])) cover_shape(&surf);
+		if (surf && is_muse(&a->sys.systems[s])) cover_shape(&surf, v->books);
 		if (surf) {
 			v->cb[i] = content_bottom(surf);
 			v->tex[i] = SDL_CreateTextureFromSurface(a->r, surf);
@@ -1338,19 +1552,6 @@ static void free_view_textures(sysview *v)
 		if (v->cb) v->cb[k] = 0.0f;
 	}
 	faces_stale();
-}
-
-/* Muse's shelf onto the other kind: music or books, from the first card. The
- * textures go first, while the count is still the old kind's, since every card
- * is about to be a different album. */
-static void muse_show(sysview *v, bool books)
-{
-	g_muse_books = books;
-	db_set_str(db_dev(), "muse.show", books ? "books" : "music");
-	free_view_textures(v);
-	muse_order_view(v);
-	v->cursor = 0;
-	cf_reset(&v->cf, 0);
 }
 
 /* ---- The update toast (#69 step 4) -----------------------------------------
@@ -3304,14 +3505,13 @@ static void draw_systems(app *a)
 	}
 
 	if (is_muse(label)) {
-		/* Muse has albums and books rather than games, each counted, and a
-		 * kind the card has none of left out. */
-		int albums = ml_count(&g_muse, false), books = ml_count(&g_muse, true);
-		char al[32] = "", bk[32] = "";
+		/* Each of Muse's cards is one kind, counted: Lore's books, Muse's
+		 * albums. */
+		bool books = a->view[(int)(label - a->sys.systems)].books;
+		int c = ml_count(&g_muse, books);
 
-		if (albums) snprintf(al, sizeof al, "%d album%s", albums, albums == 1 ? "" : "s");
-		if (books)  snprintf(bk, sizeof bk, "%d book%s", books, books == 1 ? "" : "s");
-		snprintf(line, sizeof line, "%s%s%s", al, al[0] && bk[0] ? ", " : "", bk);
+		snprintf(line, sizeof line, "%d %s%s", c, books ? "book" : "album",
+		         c == 1 ? "" : "s");
 	} else {
 		int gc = a->view[(int)(label - a->sys.systems)].list.count;
 
@@ -3537,12 +3737,10 @@ static void draw_game_text(app *a, sysview *v, const system_cfg *s, int idx)
 			const char *under = g->name;
 			int al = v->album && idx >= 0 && idx < v->list.count ? v->album[idx] : -1;
 
-			/* A book says it is finished there, and says nothing rather than
-			 * its own name again when it is a folder with no author above it. */
-			if (al >= 0 && g_muse.albums[al].book) {
-				if (g_book_done && g_book_done[al]) under = "Finished";
-				else if (!strcmp(g->name, g->title)) under = "";
-			}
+			/* A book says it is finished there, and nothing else: its author
+			 * is in its label already (#103), or it has none. */
+			if (al >= 0 && g_muse.albums[al].book)
+				under = g_book_done && g_book_done[al] ? "Finished" : "";
 			ui_fit_text(ui_font(UI_F_MENU), under, afit, sizeof afit, boxw);
 			ui_text(a->r, ui_font(UI_F_MENU), afit, tx, 40 + line + 4, 0,
 			        UI_TEXT_DIM);
@@ -3854,7 +4052,7 @@ static void anim_poweroff(app *a)
 static void power_off(app *a)
 {
 	remember_place(a);
-	book_keep(true);
+	place_keep(true);
 	plat_request_poweroff();
 	anim_poweroff(a);
 	/* And dark the moment it ends. The rest of the shutdown is not instant -
@@ -4924,8 +5122,7 @@ static int menu_build(app *a, screen_id screen, int sys,
 		u.fav        = !u.muse && sc->core[0] == '\0' && sc->folder[0] == '\0';
 		u.game_count = a->view[sys].list.count;
 		u.dmode      = DMODES[a->view[sys].dmode].label;
-		u.muse_books = u.muse && muse_books_shown();
-		u.muse_both  = u.muse && ml_count(&g_muse, true) && ml_count(&g_muse, false);
+		u.muse_books = u.muse && a->view[sys].books;
 		u.muse_playing = u.muse && lock_allowed();
 		u.sort       = u.muse ? ml_order_label((ml_order)a->view[sys].sort, u.muse_books)
 		                      : SORTS[a->view[sys].sort].label;
@@ -5174,6 +5371,7 @@ typedef struct {
 /* SELECT: Muse, over whatever is on screen. Declared here, after menu_style,
  * because it borrows two of its hooks. */
 static bool muse_open(app *a, const menu_style *over, void *ctx);
+static bool lore_open(app *a, const menu_style *over, void *ctx);
 static void video_down(app *a);
 static bool video_up(app *a);
 static bool screen_moved(app *a);
@@ -5254,6 +5452,10 @@ static menu_exit menu_run_body(app *a, const menu_style *st,
 		 * Muse covered it - a Bluetooth headset connecting, for one. */
 		if (a->in.pressed[IN_SELECT]) {
 			if (muse_open(a, st, ctx)) return MENU_LEFT_GONE;
+			continue;
+		}
+		if (a->in.pressed[IN_START]) {
+			if (lore_open(a, st, ctx)) return MENU_LEFT_GONE;
 			continue;
 		}
 
@@ -5659,6 +5861,12 @@ static void hare_head(char *out, size_t n, const char *addr, const char *pin)
 	snprintf(out, n, "%s\nPIN %s", addr, pin);
 }
 
+/* The status rows, and under a rule what to do with the address: a player
+ * looked for the device in File Explorer, as nothing on the screen said the
+ * address goes in a browser. A footer, as the Bluetooth and Wi-Fi screens
+ * have, and short enough to sit still: "Open the address in a web browser"
+ * was wider than the panel and scrolled. */
+#define HARE_ROWS 5
 static int hare_rows(menu_row *out, const char *who, const char *moved,
                      const char *now)
 {
@@ -5670,7 +5878,9 @@ static int hare_rows(menu_row *out, const char *who, const char *moved,
 	 * "1.2 GB / 413.5 MB". */
 	out[1] = (menu_row){ "In / out", moved, false };
 	out[2] = (menu_row){ "Now",      now,   false };
-	return 3;
+	out[3] = MENU_RULE;
+	out[4] = MENU_NOTE("Open in a web browser");
+	return HARE_ROWS;
 }
 
 /* One frame of it, for the shot harness. The rows come from the same
@@ -5679,7 +5889,7 @@ static int hare_rows(menu_row *out, const char *who, const char *moved,
 void hare_preview(app *a, const char *addr, const char *pin, const char *who,
                   const char *moved, const char *now)
 {
-	menu_row rows[3];
+	menu_row rows[HARE_ROWS];
 	char head[192];
 	int n = hare_rows(rows, who, moved, now);
 
@@ -5744,8 +5954,9 @@ static bool pack_logs(char *path, size_t pn, char *name, size_t nn)
 		const system_cfg *sc = &g_logs_app->sys.systems[i];
 
 		if (is_muse(sc))
-			ABOUT("  %-22s %d albums, %d books, %d tracks\n", sc->name,
-			      ml_count(&g_muse, false), ml_count(&g_muse, true), g_muse.ntracks);
+			ABOUT("  %-22s %d %s\n", sc->name,
+			      ml_count(&g_muse, g_logs_app->view[i].books),
+			      g_logs_app->view[i].books ? "books" : "albums");
 		else
 			ABOUT("  %-22s %d\n", sc->name, g_logs_app->view[i].list.count);
 	}
@@ -5869,9 +6080,17 @@ static void muse_after_rename(const char *from, const char *to, bool tidied)
 	fl = strlen(frel);
 	/* A file renamed by hand: its track, and a book's place if it was there */
 	if (stat(to, &st) == 0 && !S_ISDIR(st.st_mode)) {
-		for (k = 0; k < g_muse.ntracks; k++)
-			if (!strcmp(g_muse.tracks[k].path, frel))
-				snprintf(g_muse.tracks[k].path, sizeof g_muse.tracks[k].path, "%s", trel);
+		for (k = 0; k < g_muse.ntracks; k++) {
+			ml_track *t = &g_muse.tracks[k];
+			char np[LIB_PATH];
+
+			if (!strcmp(t->path, frel))
+				snprintf(t->path, sizeof t->path, "%s", trel);
+			/* A read-along book's EPUB (#102): the files inside it */
+			else if (!strncmp(t->path, frel, fl) && t->path[fl] == '/' &&
+			         snprintf(np, sizeof np, "%s%s", trel, t->path + fl) < (int)sizeof np)
+				snprintf(t->path, sizeof t->path, "%s", np);
+		}
 		/* A rename names a sibling, so the folder is the same on both */
 		snprintf(cfrom, sizeof cfrom, "%.*s", (int)(fbase - frel), frel);
 		book_file_follows(cfrom, fbase + 1, tbase + 1);
@@ -5946,7 +6165,7 @@ static void xfer_screen_over(app *a, bool over_cable)
 {
 	char       ssid[WIFI_SSID_MAX], ip[64];
 	char       addr[96], pinbuf[32], who[64], moved[64], head[192];
-	menu_row   rows[3];
+	menu_row   rows[HARE_ROWS];
 	hare_stats st;
 	unsigned long long total_in = 0, total_out = 0;
 	bool       done = false;
@@ -6228,7 +6447,7 @@ static void xfer_screen_over(app *a, bool over_cable)
 			snprintf(ask, sizeof ask, "Update to %s?", g_wu_offer.version);
 			menu_draw(a, ask, confirm, 7, wu_sel, menu_std_width(a), MENU_ACCENT);
 		} else {
-			menu_draw(a, head, rows, 3, -1, menu_std_width(a), MENU_ACCENT);
+			menu_draw(a, head, rows, HARE_ROWS, -1, menu_std_width(a), MENU_ACCENT);
 		}
 		plat_draw_osd(a->r);
 		plat_present();
@@ -6919,6 +7138,7 @@ static void bt_screen(app *a)
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
 		if (menu_leaving(a)) done = true;
 		if (a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 
 		if (in_repeat(&a->in, IN_DOWN) && sel < u.n) sel++;
 		if (in_repeat(&a->in, IN_UP)   && sel > 0)   sel--;
@@ -6975,6 +7195,10 @@ static void bt_screen(app *a)
 					if (want && u.state == BT_NO_ADAPTER)
 						bt_asoundrc(P_ROOT, P_USERDATA);
 					bt_power(want);
+					/* And the reconnect loop, asleep since a boot with
+					 * Bluetooth off: without it a headset connects and the
+					 * sound stays on the speaker. */
+					if (want && u.state == BT_NO_ADAPTER) bt_loop_wake();
 					if (!want) bt_down();
 					snprintf(u.note, sizeof u.note, "%s", want ? "On" : "Off");
 				}
@@ -7213,6 +7437,7 @@ static bool stats_screen(app *a)
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return false; }
 		if (menu_leaving(a)) done = true;
 		if (a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 
 		/* A goes to the row under the cursor: the game on its own shelf, or in
 		 * by-system mode that system's. Not a launch.
@@ -7966,6 +8191,7 @@ static void about_screen(app *a)
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); return; }
 		if (menu_leaving(a)) done = true;
 		if (a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 
 		if (in_repeat(&a->in, IN_VOLUP))    plat_volume_nudge(+1);
 		if (in_repeat(&a->in, IN_VOLDN))    plat_volume_nudge(-1);
@@ -8018,6 +8244,7 @@ static void controls_screen(app *a)
 		/* SELECT opens Muse here as it does on every other menu screen -
 		 * which is one of the things this page exists to tell you. */
 		if (a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 
 		if (in_repeat(&a->in, IN_RIGHT)) page = (ctl_page)((page + 1) % CTL_PAGES);
 		if (in_repeat(&a->in, IN_LEFT))
@@ -8101,7 +8328,7 @@ static int menu_shelf_width(app *a)
 	for (i = 0; i < a->sys.count; i++) {
 		bool muse = is_muse(&a->sys.systems[i]);
 		bool own  = muse || a->view[i].owner;
-		int  srow = own ? 1 : SM_SORT, show = -1;
+		int  srow = own ? 1 : SM_SORT;
 
 		/* RikuGame: locate Sort By in the custom order; shelf Display
 		 * has no Scaling value. */
@@ -8110,23 +8337,10 @@ static int menu_shelf_width(app *a)
 		n = menu_build(a, SCREEN_GAMES, i, rows, &bufs, &heading);
 		if (muse) {
 			sm_muse_row ids[SM_MUSE_ROWS];
-			int both = ml_count(&g_muse, true) && ml_count(&g_muse, false);
-			int nn = sys_menu_muse_rows(muse_books_shown(), both,
-			                            !plat_has_wifi(), ids);
+			int nn = sys_menu_muse_rows(a->view[i].books, !plat_has_wifi(), ids);
 
-			for (k = 0; k < nn; k++) {
+			for (k = 0; k < nn; k++)
 				if (ids[k] == SMM_SORT) srow = k;
-				if (ids[k] == SMM_SHOW) show = k;
-			}
-			/* The longer of Show's two values, so turning it over does not
-			 * change the menu's width under the cursor. */
-			if (show >= 0) {
-				int mw;
-
-				rows[show].value = "Audiobooks";
-				mw = menu_measure(rows, n, heading);
-				if (mw > w) w = mw;
-			}
 		}
 		for (k = 0; !own && !rg_menu_on && k < DMODE_COUNT; k++) {   /* RikuGame */
 			int mw;
@@ -8323,8 +8537,7 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 		 * the network, and the runner does not land on dead rows. */
 		if (is_muse(&a->sys.systems[a->sys_cursor])) {
 			sm_muse_row ids[SM_MUSE_ROWS];
-			int n = sys_menu_muse_rows(muse_books_shown(),
-			                           ml_count(&g_muse, true) && ml_count(&g_muse, false),
+			int n = sys_menu_muse_rows(a->view[a->sys_cursor].books,
 			                           !plat_has_wifi(), ids);
 			sm_muse_row id = sel >= 0 && sel < n ? ids[sel] : SMM_COUNT;
 
@@ -8335,11 +8548,6 @@ static menu_result sysmenu_key(app *a, void *ctx, in_button key, int sel)
 				if (key != IN_ACCEPT) return MENU_STAY;
 				muse_ask_lock();
 				return MENU_DONE;
-			} else if (id == SMM_SHOW) {
-				/* Two values, so left, right and A all turn it over. */
-				if (d || key == IN_ACCEPT)
-					muse_show(&a->view[a->sys_cursor], !muse_books_shown());
-				return MENU_STAY;
 			} else {
 				if (key != IN_ACCEPT) return MENU_STAY;
 				if (id == SMM_ART) { album_art_screen(a); return MENU_STAY; }
@@ -9146,6 +9354,7 @@ static bool cheevo_detail_screen(app *a, SDL_Texture *bg, bool over_shelf,
 		 * and Muse would need that menu's power rule, which this screen does
 		 * not have to give it. SELECT from the in-game menu itself works. */
 		if (over_shelf && a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (over_shelf && a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 		/* Same reasoning as the list below: this screen is not inside
 		 * plat_resident_wait, so nothing else is watching power for it. Over
 		 * the shelf there is no game to stop, and stopping one is not what
@@ -9244,6 +9453,38 @@ static bool file_nonempty(const char *p)
 	return stat(p, &st) == 0 && st.st_size > 0;
 }
 
+/* A read-along book's cover (#102), copied out of its EPUB to where a cover
+ * is kept, `base` and its extension, the way the daemon copies out the one an
+ * audio file carries: COV_JPG or COV_PNG, or COV_NONE when its EPUB names
+ * none in either. Once, the copy then being on the card: a few milliseconds. */
+static int read_along_cover(int al, const char *base)
+{
+	char path[LIB_PATH * 2], out[LIB_PATH * 2 + 8], media[LIB_PATH * 2];
+	const char *dot, *slash;
+	int st = COV_NONE;
+	epub_book b;
+	epub *e;
+
+	if (!read_along_epub(al, path, sizeof path) || !(e = epub_open(path))) return COV_NONE;
+	if (epub_book_read(e, &b)) {
+		dot = strrchr(b.cover, '.');
+		if (dot && (!strcasecmp(dot, ".jpg") || !strcasecmp(dot, ".jpeg") || !strcasecmp(dot, ".png"))) {
+			bool png = !strcasecmp(dot, ".png");
+
+			/* The .media folder beside the book's, made if this is its first */
+			if ((slash = strrchr(base, '/'))) {
+				snprintf(media, sizeof media, "%.*s", (int)(slash - base), base);
+				mkdir(media, 0755);
+			}
+			snprintf(out, sizeof out, "%s.%s", base, png ? "png" : "jpg");
+			if (epub_extract(e, b.cover, out)) st = png ? COV_PNG : COV_JPG;
+		}
+		epub_book_free(&b);
+	}
+	epub_close(e);
+	return st;
+}
+
 /* Album `al`'s cover, when there is one on the card: true, with where in
  * `out`.
  *
@@ -9283,6 +9524,17 @@ static bool cover_file(int al, char *out, size_t n)
 	if (file_nonempty(out)) { c->st = COV_JPG; return true; }
 	snprintf(out, n, "%s.png", base);
 	if (file_nonempty(out)) { c->st = COV_PNG; return true; }
+	/* A read-along book's is in its EPUB, which the daemon does not open,
+	 * and failing that a picture in its folder (#102) */
+	if (g_muse.albums[al].read_along) {
+		c->st = read_along_cover(al, base);
+		if (c->st != COV_NONE) {
+			snprintf(out, n, "%s.%s", base, c->st == COV_PNG ? "png" : "jpg");
+			return true;
+		}
+		if (ml_folder_image(g_muse_root, &g_muse, al, out, n)) c->st = COV_FOLDER;
+		return c->st == COV_FOLDER;
+	}
 	if (musec_cover_ask(g_muse.tracks[g_muse.albums[al].first].path, base)) {
 		c->st = COV_ASKED;
 		c->asked_ms = now;
@@ -9344,30 +9596,42 @@ static bool cover_answers(void)
 
 /* A cover's shape, wherever it is drawn: square, and square-cornered - Eric's
  * call, 2026-09-18; a sleeve is a square. An ARGB8888 surface, replaced when
- * it had to be cropped.
+ * it had to be reshaped.
  *
- * Square by taking the middle of it. Covers are square nearly always, and the
- * ones that are not are a scan with a few pixels of scanner either side - the
- * first card has one, 245 by 225 - which cropping loses and stretching would
- * put into the picture. */
-static void cover_shape(SDL_Surface **ps)
+ * Music is squared by taking the middle of it. Covers are square nearly
+ * always, and the ones that are not are a scan with a few pixels of scanner
+ * either side - the first card has one, 245 by 225 - which cropping loses and
+ * stretching would put into the picture.
+ *
+ * A book is `whole`: centered on a transparent square as big as its long
+ * edge, so a tall cover shows top to bottom with clear sides and the card is
+ * still the size of every other (Eric, 2026-11-12). A book is about two
+ * thirds as wide as it is tall, so cropping cut a sixth off its top and its
+ * bottom, which is where a title and an author usually are. */
+static void cover_shape(SDL_Surface **ps, bool whole)
 {
 	SDL_Surface *s = *ps, *sq;
-	int side = s->w < s->h ? s->w : s->h;
+	int side = whole ? (s->w > s->h ? s->w : s->h)
+	                 : (s->w < s->h ? s->w : s->h);
 
 	if (s->w != s->h &&
 	    (sq = SDL_CreateRGBSurfaceWithFormat(0, side, side, 32,
 	                                         SDL_PIXELFORMAT_ARGB8888))) {
 		SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_NONE);
-		SDL_BlitSurface(s, &(SDL_Rect){ (s->w - side) / 2, (s->h - side) / 2,
-		                                side, side }, sq, NULL);
+		if (whole)                           /* new surfaces start clear */
+			SDL_BlitSurface(s, NULL, sq, &(SDL_Rect){ (side - s->w) / 2,
+			                                          (side - s->h) / 2,
+			                                          s->w, s->h });
+		else
+			SDL_BlitSurface(s, &(SDL_Rect){ (s->w - side) / 2, (s->h - side) / 2,
+			                                side, side }, sq, NULL);
 		SDL_FreeSurface(s);
 		*ps = sq;
 	}
 }
 
 /* A cover as Now Playing draws it. NULL when the file will not decode. */
-static SDL_Texture *load_cover(SDL_Renderer *r, const char *path)
+static SDL_Texture *load_cover(SDL_Renderer *r, const char *path, bool whole)
 {
 	SDL_Surface *raw = IMG_Load(path), *s;
 	SDL_Texture *t;
@@ -9376,7 +9640,7 @@ static SDL_Texture *load_cover(SDL_Renderer *r, const char *path)
 	s = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
 	SDL_FreeSurface(raw);
 	if (!s) return NULL;
-	cover_shape(&s);
+	cover_shape(&s, whole);
 	t = SDL_CreateTextureFromSurface(r, s);
 	SDL_FreeSurface(s);
 	if (t) SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
@@ -9403,14 +9667,19 @@ static void np_cover(app *a, int al)
 	if (cover_file(al, path, sizeof path)) {
 		unsigned t0 = plat_now_ms();
 
-		g_np.tex = load_cover(a->r, path);
+		g_np.tex = load_cover(a->r, path, g_muse.albums[al].book);
 		fprintf(stderr, "muse: cover for %s in %u ms\n", g_muse.albums[al].name,
 		        plat_now_ms() - t0);
 		/* There, and not a picture: the card, as for an album with none. */
 		if (!g_np.tex) g_cov[al].st = COV_NONE;
 	}
 	if (!g_np.tex && g_cov[al].st == COV_NONE) {
-		g_np.tex = ui_make_cover(a->r, g_muse.albums[al].name, MUSE_ACCENT, &w, &h);
+		const ml_book_names *bn = book_names(al);
+
+		g_np.tex = bn ? ui_make_book_cover(a->r, bn->author, bn->title, LORE_ACCENT, &w, &h)
+		              : ui_make_cover(a->r, g_muse.albums[al].name,
+		                              g_muse.albums[al].book ? LORE_ACCENT : MUSE_ACCENT,
+		                              &w, &h);
 	}
 	g_np.done = g_np.tex != NULL;
 }
@@ -9431,7 +9700,7 @@ static void muse_card_want(app *a, int s, int i)
 	if (cover_file(al, path, sizeof path)) {
 		if (texload_want(s, i, path, NULL)) return;
 		/* No worker - a shot - so here, as game_get_tex does without one. */
-		v->tex[i] = load_cover(a->r, path);
+		v->tex[i] = load_cover(a->r, path, v->books);
 		if (v->tex[i]) {
 			SDL_QueryTexture(v->tex[i], NULL, NULL, &v->tw[i], &v->th[i]);
 			v->cb[i] = 1.0f;
@@ -9440,8 +9709,13 @@ static void muse_card_want(app *a, int s, int i)
 		g_cov[al].st = COV_NONE;             /* there, and not a picture */
 	}
 	if (g_cov && g_cov[al].st == COV_NONE) {
-		v->tex[i] = ui_make_cover(a->r, v->list.items[i].title, MUSE_ACCENT,
-		                          &v->tw[i], &v->th[i]);
+		const ml_book_names *bn = book_names(al);
+
+		v->tex[i] = bn ? ui_make_book_cover(a->r, bn->author, bn->title, LORE_ACCENT,
+		                                    &v->tw[i], &v->th[i])
+		               : ui_make_cover(a->r, v->list.items[i].title,
+		                               v->books ? LORE_ACCENT : MUSE_ACCENT,
+		                               &v->tw[i], &v->th[i]);
 		v->cb[i] = 1.0f;
 	}
 }
@@ -9567,14 +9841,15 @@ static unsigned np_draw(app *a, const mu_now *mn, const char *next)
 	/* Muse's green for everything that is not the cover or the words - the
 	 * light, the bar, the mode's mark - the same green its shelf card and its
 	 * menus wear. It was the cover's own most vivid color once, which made one
-	 * mark two colors a screen apart; Eric's call, 2026-09-19. */
-	unsigned rgb = MUSE_ACCENT, wait = (unsigned)-1, phase;
+	 * mark two colors a screen apart; Eric's call, 2026-09-19. A book wears
+	 * Lore's parchment the same way (2026-11-13). */
+	unsigned rgb = musec_is_book() ? LORE_ACCENT : MUSE_ACCENT, wait = (unsigned)-1, phase;
 	SDL_Color acc = { (Uint8)(rgb >> 16), (Uint8)(rgb >> 8), (Uint8)rgb, 255 };
 	const char *state = mn->state == MU_PLAYING ? NULL
 	                  : mn->state == MU_PAUSED  ? "Paused" : "Stopped";
 	int book = musec_is_book() ? ml_album_of(&g_muse, musec_track(mn->index)) : -1;
 	double k = mn->len > 0 ? mn->at / mn->len : 0;
-	char t0[16], t1[16], line[200], fit[200];
+	char t0[16], t1[16], line[200];
 	int y, bar, fill, left, right;
 
 	/* A book played to its end says so, rather than that it stopped. */
@@ -9640,7 +9915,24 @@ static unsigned np_draw(app *a, const mu_now *mn, const char *next)
 	/* Room under it for the larger mark and for the title to stand clear of
 	 * the line above - which read as one block with it at 6px. */
 	y += ui_font_line(UI_F_META) + 24;
-	{
+	if (book >= 0 && book_names(book) && mn->index >= 0 && mn->index < g_muse.albums[book].n) {
+		/* A book (#103): its title, then where in it - a chapter with a
+		 * name of its own, or the file without the title in front ("01-03",
+		 * "disc 03"). No author: the cover beside it carries one, and so
+		 * does the card drawn when there is none. */
+		const ml_book_names *bn = book_names(book);
+		char chap[128], file[128];
+		const char *where = ml_drop_title(g_muse.tracks[g_muse.albums[book].first + mn->index].name,
+		                                  bn->title, file, sizeof file);
+
+		if (musec_chapters() > 1) {
+			chapter_label(musec_chapter_now() < 0 ? 0 : musec_chapter_now(), chap, sizeof chap);
+			if (strncmp(chap, "Chapter ", 8) != 0) where = chap;
+		}
+		np_line(r, ui_font(UI_F_TITLE), bn->title, y, phase, UI_TEXT, &wait);
+		y += ui_font_line(UI_F_TITLE) + 10;
+		np_line(r, ui_font(UI_F_MENU), where, y, phase, UI_TEXT_SOFT, &wait);
+	} else {
 		/* A chapter with a title of its own is what is playing; one that
 		 * is only a number leaves the book's title there. */
 		char chap[128];
@@ -9651,11 +9943,11 @@ static unsigned np_draw(app *a, const mu_now *mn, const char *next)
 			if (strncmp(chap, "Chapter ", 8) != 0) top = chap;
 		}
 		np_line(r, ui_font(UI_F_TITLE), top, y, phase, UI_TEXT, &wait);
+		y += ui_font_line(UI_F_TITLE) + 10;
+		np_line(r, ui_font(UI_F_MENU), mn->artist, y, phase, UI_TEXT_SOFT, &wait);
+		y += ui_font_line(UI_F_MENU);
+		np_line(r, ui_font(UI_F_MENU), mn->album, y, phase, UI_TEXT_DIM, &wait);
 	}
-	y += ui_font_line(UI_F_TITLE) + 10;
-	np_line(r, ui_font(UI_F_MENU), mn->artist, y, phase, UI_TEXT_SOFT, &wait);
-	y += ui_font_line(UI_F_MENU);
-	np_line(r, ui_font(UI_F_MENU), mn->album, y, phase, UI_TEXT_DIM, &wait);
 
 	/* Where in the track. What is left rather than the whole length on the
 	 * right, because the question is usually how long until the next one. */
@@ -9679,14 +9971,23 @@ static unsigned np_draw(app *a, const mu_now *mn, const char *next)
 	 * hours pushed them into: "16:54:47Stopped". */
 	if (state) ui_text(r, fs, state, (left + right) / 2, bar + 16, 0, acc);
 
+	/* Slides like the words above it when it is too long, rather than being
+	 * cut short where it can't be read */
 	if (next && next[0]) {
 		snprintf(line, sizeof line, "Next: %s", next);
-		ui_fit_text(fs, line, fit, sizeof fit, NP_TW);
-		ui_text(r, fs, fit, NP_TX, NP_Y + NP_SIDE - ui_font_height(UI_F_META), -1,
-		        UI_TEXT_DIM);
+		np_line(r, fs, line, NP_Y + NP_SIDE - ui_font_height(UI_F_META), phase,
+		        UI_TEXT_DIM, &wait);
 	}
 
-	ui_text(r, fs, musec_is_book()
+	/* A book with its text shows X, and has no room left to say that left
+	 * and right seek, which they still do: a fifth hint ran edge to edge. */
+	ui_text(r, fs, book >= 0 && g_muse.albums[book].read_along
+	        ? (musec_chapters() > 1
+	           ? (state ? "A: play    X: text    L1/R1: chapter    Y: speed"
+	                    : "A: pause    X: text    L1/R1: chapter    Y: speed")
+	           : (state ? "A: play    X: text    L1/R1: file    Y: speed"
+	                    : "A: pause    X: text    L1/R1: file    Y: speed"))
+	        : musec_is_book()
 	        ? (musec_chapters() > 1
 	           ? (state ? "A: play    L1/R1: chapter    Left/Right: seek    Y: speed"
 	                    : "A: pause    L1/R1: chapter    Left/Right: seek    Y: speed")
@@ -9821,6 +10122,545 @@ static muse_exit muse_menu(app *a)
 	return g_muse_gen != gen ? MUSE_REBUILT : MUSE_BACK;
 }
 
+/* ---- Lore: a read-along book's words (#102) -------------------------------
+ *
+ * X on a book's Now Playing, when the book has its text: the chapter being
+ * read, a page at a time, the words the voice is on bright and the rest dim.
+ * The page turns by itself. The book plays on underneath exactly as it does
+ * behind Now Playing; this only watches where it has got to. */
+#define RD_X   72
+#define RD_W   (TORTOS_SCREEN_W - 2 * RD_X)
+#define RD_TOP 92
+#define RD_BOT (TORTOS_SCREEN_H - 150)
+#define RD_PAGE_LINES 24
+
+/* A run of one chapter's pieces read from one audio file, which is how the
+ * chapter being read is found from the file playing and the place in it */
+typedef struct { int chapter; char audio[256]; double from, to; } rd_span;
+
+static struct {
+	epub      *e;
+	epub_book  book;
+	rd_span   *spans;
+	int        nspans;
+	/* the chapter laid out, -1 for none, and one that could not be, so it
+	 * is tried once and not at every pass */
+	int        chapter, unreadable;
+	epub_pair *pairs;
+	int        npairs;
+	epub_text  text;
+	rp_pages   pages;
+	bool      *starts;            /* the pieces that open a sentence */
+	char       heading[128];
+	/* the page on screen, a line a texture, in white to be tinted */
+	struct { SDL_Texture *tex; int w, h, line; } row[RD_PAGE_LINES];
+	int        nrows, row_page;
+} g_rd;
+
+static int rd_measure(void *ctx, const char *s, int n, bool heading)
+{
+	TTF_Font *f = heading ? ui_font(UI_F_LABEL) : ui_font_reading();
+	char buf[1024];
+	int w = 0;
+
+	(void)ctx;
+	if (n >= (int)sizeof buf) n = sizeof buf - 1;
+	memcpy(buf, s, (size_t)n);
+	buf[n] = '\0';
+	if (f) TTF_SizeUTF8(f, buf, &w, NULL);
+	return w;
+}
+
+static void rd_rows_free(void)
+{
+	int i;
+
+	for (i = 0; i < g_rd.nrows; i++)
+		if (g_rd.row[i].tex) SDL_DestroyTexture(g_rd.row[i].tex);
+	g_rd.nrows = 0;
+	g_rd.row_page = -1;
+}
+
+static void rd_chapter_free(void)
+{
+	rd_rows_free();
+	free(g_rd.starts);
+	g_rd.starts = NULL;
+	free(g_rd.pairs);
+	g_rd.pairs = NULL;
+	g_rd.npairs = 0;
+	if (g_rd.chapter >= 0) { epub_text_free(&g_rd.text); rp_free(&g_rd.pages); }
+	g_rd.chapter = -1;
+	g_rd.heading[0] = '\0';
+}
+
+static void rd_close(void)
+{
+	rd_chapter_free();
+	free(g_rd.spans);
+	if (g_rd.e) { epub_book_free(&g_rd.book); epub_close(g_rd.e); }
+	memset(&g_rd, 0, sizeof g_rd);
+	g_rd.chapter = g_rd.unreadable = g_rd.row_page = -1;
+}
+
+/* A piece that runs to the end of its audio says so with -1 */
+static double rd_end(double to) { return to < 0 ? 1e18 : to; }
+
+/* The book's EPUB, and which stretch of which audio file each chapter is read
+ * from. Every chapter's overlay is read once for that, and let go again: a
+ * long book's pieces all at once would be tens of megabytes. */
+static bool rd_open(int al)
+{
+	char path[LIB_PATH * 2];
+	Uint32 t0 = SDL_GetTicks();
+	int c, i, pieces = 0;
+
+	rd_close();
+	if (al < 0 || !read_along_epub(al, path, sizeof path) || !(g_rd.e = epub_open(path))) return false;
+	if (!epub_book_read(g_rd.e, &g_rd.book)) { epub_close(g_rd.e); g_rd.e = NULL; return false; }
+	for (c = 0; c < g_rd.book.nchapters; c++) {
+		epub_pair *pairs = NULL;
+		int n = epub_overlay(g_rd.e, &g_rd.book.chapters[c], &pairs);
+
+		for (i = 0; i < n; i++) {
+			rd_span *s = g_rd.nspans ? &g_rd.spans[g_rd.nspans - 1] : NULL;
+
+			if (!s || s->chapter != c || strcmp(s->audio, pairs[i].audio)) {
+				rd_span *more = realloc(g_rd.spans, (size_t)(g_rd.nspans + 1) * sizeof *more);
+
+				if (!more) break;
+				g_rd.spans = more;
+				s = &g_rd.spans[g_rd.nspans++];
+				s->chapter = c;
+				snprintf(s->audio, sizeof s->audio, "%s", pairs[i].audio);
+				s->from = pairs[i].from;
+				s->to = rd_end(pairs[i].to);
+			}
+			if (pairs[i].from < s->from) s->from = pairs[i].from;
+			if (rd_end(pairs[i].to) > s->to) s->to = rd_end(pairs[i].to);
+		}
+		if (n > 0) pieces += n;
+		free(pairs);
+	}
+	fprintf(stderr, "lore: text of %d chapters, %d pieces in %d runs, %u ms\n",
+	        g_rd.book.nchapters, pieces, g_rd.nspans, (unsigned)(SDL_GetTicks() - t0));
+	return true;
+}
+
+/* The chapter read at `at` seconds into `audio`: the one whose run started
+ * last, so a silence between two chapters stays on the one just read, and the
+ * moments before a file's first words are its first chapter's. -1 when no
+ * chapter is read from this file at all. */
+static int rd_chapter_at(const char *audio, double at)
+{
+	int i, got = -1;
+
+	for (i = 0; i < g_rd.nspans; i++) {
+		const rd_span *s = &g_rd.spans[i];
+
+		if (strcmp(s->audio, audio)) continue;
+		if (got < 0 || (s->from <= at && s->from >= g_rd.spans[got].from)) got = i;
+	}
+	return got < 0 ? -1 : g_rd.spans[got].chapter;
+}
+
+/* Lay a chapter out. False leaves none laid out. */
+static bool rd_chapter(int c)
+{
+	TTF_Font *body = ui_font_reading(), *head = ui_font(UI_F_LABEL);
+	Uint32 t0 = SDL_GetTicks();
+	rp_box box;
+	int i;
+
+	rd_chapter_free();
+	if (c < 0 || c >= g_rd.book.nchapters || !body || !head) return false;
+	g_rd.npairs = epub_overlay(g_rd.e, &g_rd.book.chapters[c], &g_rd.pairs);
+	if (g_rd.npairs <= 0 ||
+	    !epub_text_read(g_rd.e, &g_rd.book.chapters[c], g_rd.pairs, g_rd.npairs, &g_rd.text)) {
+		free(g_rd.pairs);
+		g_rd.pairs = NULL;
+		g_rd.npairs = 0;
+		return false;
+	}
+	box.width = RD_W;
+	box.height = RD_BOT - RD_TOP;
+	box.line_h = TTF_FontLineSkip(body) * 5 / 4;
+	box.head_h = TTF_FontLineSkip(head) * 3 / 2;
+	box.gap = box.line_h / 3;
+	if (!rp_layout(&g_rd.text, &box, rd_measure, NULL, &g_rd.pages)) {
+		epub_text_free(&g_rd.text);
+		free(g_rd.pairs);
+		g_rd.pairs = NULL;
+		g_rd.npairs = 0;
+		return false;
+	}
+	g_rd.chapter = c;
+	if ((g_rd.starts = malloc((size_t)g_rd.npairs * sizeof *g_rd.starts)))
+		rp_sentences(&g_rd.text, g_rd.npairs, g_rd.starts);
+	/* What the chapter calls itself, for the line over its later pages */
+	for (i = 0; i < g_rd.text.nparas; i++)
+		if (g_rd.text.paras[i].heading) {
+			int n = g_rd.text.paras[i].to - g_rd.text.paras[i].from;
+
+			if (n >= (int)sizeof g_rd.heading) n = sizeof g_rd.heading - 1;
+			memcpy(g_rd.heading, g_rd.text.text + g_rd.text.paras[i].from, (size_t)n);
+			g_rd.heading[n] = '\0';
+			for (n = 0; g_rd.heading[n]; n++) if (g_rd.heading[n] == '\n') g_rd.heading[n] = ' ';
+			break;
+		}
+	fprintf(stderr, "lore: chapter %d, %d pieces, %d lines on %d pages, %u ms\n", c + 1,
+	        g_rd.npairs, g_rd.pages.nlines, g_rd.pages.npages, (unsigned)(SDL_GetTicks() - t0));
+	return true;
+}
+
+/* The piece being read at `at` in `audio`, or -1 between two, before the
+ * first and after the last. `*page` is the page to show either way: where the
+ * voice is within the piece, by time, so a paragraph longer than a page turns
+ * partway through; with no piece, the page last read. */
+static int rd_piece_at(const char *audio, double at, int hint, int *page)
+{
+	int i, cur = -1, last = -1, byte = -1, line;
+
+	if (hint >= 0 && hint < g_rd.npairs && at >= g_rd.pairs[hint].from &&
+	    at < rd_end(g_rd.pairs[hint].to) && !strcmp(g_rd.pairs[hint].audio, audio))
+		cur = hint;
+	for (i = 0; cur < 0 && i < g_rd.npairs; i++) {
+		const epub_pair *p = &g_rd.pairs[i];
+
+		if (strcmp(p->audio, audio)) continue;
+		if (at >= p->from && at < rd_end(p->to)) cur = i;
+		else if (rd_end(p->to) <= at && g_rd.text.marks[i].from >= 0) last = i;
+	}
+	/* A piece being read that the text has no place for, as when a book's
+	 * timings name a word its text does not have: the same as nothing being
+	 * read, so the page stays with the last words that were found */
+	if (cur >= 0 && g_rd.text.marks[cur].from < 0) {
+		for (i = cur - 1, last = -1; i >= 0 && last < 0; i--)
+			if (g_rd.text.marks[i].from >= 0 && !strcmp(g_rd.pairs[i].audio, audio)) last = i;
+		cur = -1;
+	}
+	if (cur >= 0) {
+		const epub_mark *m = &g_rd.text.marks[cur];
+		double len = rd_end(g_rd.pairs[cur].to) - g_rd.pairs[cur].from;
+		double k = len > 0 && len < 1e9 ? (at - g_rd.pairs[cur].from) / len : 0;
+
+		byte = m->from + (int)(k * (m->to - m->from - 1));
+	} else if (cur < 0 && last >= 0) {
+		byte = g_rd.text.marks[last].to - 1;
+	}
+	line = byte >= 0 ? rp_line_of(&g_rd.pages, byte) : -1;
+	*page = line >= 0 ? g_rd.pages.lines[line].page : 0;
+	return cur;
+}
+
+/* L1 and R1: back to the start of the sentence being read, or of the one
+ * before when this one has only just begun, and on to the next. Past either
+ * end of the chapter it is the next chapter's start or the last one's when
+ * that is in the same file, and otherwise what L1 and R1 do on Now Playing.
+ *
+ * The daemon takes a seek to a tenth of a second and lands near it, not on
+ * it: asked for rounded up, so the place lands inside the sentence, and R1
+ * looks a little past where it is, so one press cannot ask for the sentence
+ * it has just reached. */
+static void rd_step(const char *audio, double at, int dir)
+{
+	double to = -1;
+	int i, here = -1;
+
+	for (i = 0; g_rd.starts && i < g_rd.npairs; i++) {
+		const epub_pair *p = &g_rd.pairs[i];
+
+		if (!g_rd.starts[i] || strcmp(p->audio, audio)) continue;
+		if (dir > 0) {
+			if (p->from > at + 0.3) { to = p->from; break; }
+		} else if (p->from <= at) {
+			if (here >= 0 && at - p->from < 1.5) to = g_rd.pairs[here].from;
+			else                                 to = p->from;
+			here = i;
+		}
+	}
+	/* L1 in the chapter's first sentence, just begun: nothing before it here */
+	if (dir < 0 && here >= 0 && to == g_rd.pairs[here].from && at - to < 1.5) {
+		int first = -1;
+
+		for (i = 0; i < g_rd.npairs && first < 0; i++)
+			if (g_rd.starts[i] && !strcmp(g_rd.pairs[i].audio, audio)) first = i;
+		if (first == here) to = -1;
+	}
+	if (to < 0) {
+		/* another chapter read from this same file */
+		for (i = 0; i < g_rd.nspans; i++) {
+			const rd_span *s = &g_rd.spans[i];
+
+			if (s->chapter == g_rd.chapter || strcmp(s->audio, audio)) continue;
+			if (dir > 0 && s->from > at && (to < 0 || s->from < to)) to = s->from;
+			if (dir < 0 && s->from < at && s->from > to) to = s->from;
+		}
+	}
+	if (to < 0) {
+		if (dir > 0) musec_next();
+		else         musec_prev();
+		return;
+	}
+	musec_seek_by(ceil(to * 10) / 10 - musec_now()->at);
+}
+
+/* The lines of a page as textures, made when the page is turned to */
+static void rd_rows(SDL_Renderer *r, int page)
+{
+	int i;
+
+	if (page == g_rd.row_page) return;
+	rd_rows_free();
+	g_rd.row_page = page;
+	for (i = 0; i < g_rd.pages.nlines && g_rd.nrows < RD_PAGE_LINES; i++) {
+		const rp_line *l = &g_rd.pages.lines[i];
+		char buf[1024];
+		SDL_Surface *s;
+		int n = l->to - l->from;
+
+		if (l->page != page) continue;
+		if (n >= (int)sizeof buf) n = sizeof buf - 1;
+		memcpy(buf, g_rd.text.text + l->from, (size_t)n);
+		buf[n] = '\0';
+		s = TTF_RenderUTF8_Blended(l->heading ? ui_font(UI_F_LABEL) : ui_font_reading(), buf,
+		                           (SDL_Color){ 255, 255, 255, 255 });
+		if (!s) continue;
+		g_rd.row[g_rd.nrows].tex = SDL_CreateTextureFromSurface(r, s);
+		g_rd.row[g_rd.nrows].w = s->w;
+		g_rd.row[g_rd.nrows].h = s->h;
+		g_rd.row[g_rd.nrows].line = i;
+		SDL_FreeSurface(s);
+		if (g_rd.row[g_rd.nrows].tex) g_rd.nrows++;
+	}
+}
+
+static void rd_strip(SDL_Renderer *r, SDL_Texture *t, int x, int y, int from, int to, int h, SDL_Color c)
+{
+	SDL_Rect src = { from, 0, to - from, h }, dst = { x + from, y, to - from, h };
+
+	if (to <= from) return;
+	SDL_SetTextureColorMod(t, c.r, c.g, c.b);
+	SDL_RenderCopy(r, t, &src, &dst);
+}
+
+/* `cur` is the piece being read, -1 for none; `page` -1 when this part of the
+ * book has no text. */
+static unsigned rd_draw(app *a, const mu_now *mn, const char *title, int cur, int page)
+{
+	SDL_Renderer *r = a->r;
+	TTF_Font *fs = ui_font(UI_F_META);
+	SDL_Color acc = { (Uint8)(LORE_ACCENT >> 16), (Uint8)(LORE_ACCENT >> 8), (Uint8)LORE_ACCENT, 255 };
+	bool paused = mn->state != MU_PLAYING;
+	int bar = TORTOS_SCREEN_H - 128, fill, i;
+	char t0[16], t1[20], line[400];
+
+	SDL_SetRenderDrawColor(r, UI_BG_R, UI_BG_G, UI_BG_B, 255);
+	SDL_RenderClear(r);
+	SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+	ui_glow(r, &(SDL_Rect){ 0, TORTOS_SCREEN_H - 240, TORTOS_SCREEN_W, 480 }, LORE_ACCENT, 34, 1.7f);
+
+	/* The book and the chapter, over every page but the one the chapter's
+	 * own heading opens. Cut short with dots when it is too long: it is a
+	 * label, and the words under it are what is being read. */
+	if (page != 0) {
+		size_t n;
+
+		if (page > 0 && g_rd.heading[0]) snprintf(line, sizeof line, "%s  -  %s", title, g_rd.heading);
+		else                             snprintf(line, sizeof line, "%s", title);
+		for (n = strlen(line); n > 4 && ui_text_width(fs, line) > RD_W; ) {
+			do n--; while (n > 4 && ((unsigned char)line[n] & 0xC0) == 0x80);
+			snprintf(line + n, sizeof line - n, "...");
+		}
+		ui_text(r, fs, line, RD_X, 30, -1, UI_TEXT_DIM);
+	}
+
+	if (page < 0) {
+		TTF_Font *f = ui_font(UI_F_LABEL);
+
+		ui_text(r, f, "No text for this part", TORTOS_SCREEN_W / 2,
+		        (RD_TOP + RD_BOT) / 2 - TTF_FontHeight(f) / 2, 0, UI_TEXT_DIM);
+	} else {
+		const epub_mark *m = cur >= 0 ? &g_rd.text.marks[cur] : NULL;
+
+		rd_rows(r, page);
+		for (i = 0; i < g_rd.nrows; i++) {
+			const rp_line *l = &g_rd.pages.lines[g_rd.row[i].line];
+			SDL_Texture *t = g_rd.row[i].tex;
+			int w = g_rd.row[i].w, h = g_rd.row[i].h, y = RD_TOP + l->y, x0 = 0, x1 = 0;
+			/* a heading wears Lore's parchment, lighter while it is read */
+			SDL_Color dim = l->heading ? acc : UI_TEXT_DIM;
+			SDL_Color lit = l->heading ? (SDL_Color){ 0xF0, 0xDC, 0xB8, 255 } : UI_TEXT;
+
+			if (m && m->from >= 0 && m->from < l->to && m->to > l->from) {
+				int from = m->from > l->from ? m->from : l->from;
+				int to = m->to < l->to ? m->to : l->to;
+
+				x0 = from > l->from ? rd_measure(NULL, g_rd.text.text + l->from, from - l->from, l->heading) : 0;
+				x1 = to < l->to ? rd_measure(NULL, g_rd.text.text + l->from, to - l->from, l->heading) : w;
+				if (x0 > w) x0 = w;
+				if (x1 > w) x1 = w;
+			}
+			rd_strip(r, t, RD_X, y, 0, x0, h, dim);
+			rd_strip(r, t, RD_X, y, x0, x1, h, lit);
+			rd_strip(r, t, RD_X, y, x1, w, h, dim);
+		}
+	}
+
+	/* Where in the file, as on Now Playing */
+	fill = mn->len > 0 ? (int)(RD_W * (mn->at / mn->len)) : 0;
+	if (fill > RD_W) fill = RD_W;
+	ui_round_rect(r, &(SDL_Rect){ RD_X, bar, RD_W, UI_BAR_H }, UI_BAR_H / 2, (SDL_Color){ 255, 255, 255, 34 });
+	if (fill > 0)
+		ui_round_rect(r, &(SDL_Rect){ RD_X, bar, fill, UI_BAR_H }, UI_BAR_H / 2,
+		              paused ? ui_fade(acc, 0.45f) : acc);
+	mmss(t0, sizeof t0, mn->at);
+	t1[0] = '-';
+	mmss(t1 + 1, sizeof t1 - 1, mn->len - mn->at);
+	ui_text(r, fs, t0, RD_X, bar + 16, -1, UI_TEXT_SOFT);
+	ui_text(r, fs, t1, RD_X + RD_W, bar + 16, 1, UI_TEXT_SOFT);
+	if (paused) ui_text(r, fs, mn->state == MU_PAUSED ? "Paused" : "Stopped", TORTOS_SCREEN_W / 2, bar + 16, 0, acc);
+	ui_text(r, fs, paused ? "A: play    L1/R1: sentence    Left/Right: seek    B: back"
+	                      : "A: pause    L1/R1: sentence    Left/Right: seek    B: back",
+	        TORTOS_SCREEN_W / 2, TORTOS_SCREEN_H - 72, 0, UI_TEXT_DIM);
+	return draw_battery_dot(r);
+}
+
+/* MUSE_BACK for B, which is Now Playing underneath, and for a book whose text
+ * cannot be read or a queue that has moved on to something without any;
+ * MUSE_CLOSE for SELECT and the power button, and MUSE_REBUILT when MENU's
+ * Rescan Folder replaced the library, as on Now Playing. */
+static muse_exit lore_read_screen(app *a)
+{
+	struct { mu_state st; int sec, len, index, chapter, cur, page; } shown, drawn;
+	/* The daemon says where it is once a second, to a tenth, and a word can
+	 * be a quarter of one: between two reports the place is carried forward
+	 * on the clock, at the book's speed. */
+	double base_at = -1, said_at = -1;
+	Uint32 base_ms = 0;
+	unsigned due = 0;
+	int al = ml_album_of(&g_muse, musec_track(musec_now()->index)), cur = -1;
+	const ml_book_names *bn = book_names(al);
+	muse_exit how = MUSE_BACK;
+
+	if (!rd_open(al)) return MUSE_BACK;
+	memset(&drawn, 0xff, sizeof drawn);
+	plat_input_flush();
+	memset(&a->in, 0, sizeof a->in);
+
+	while (!want_quit && a->running) {
+		const mu_now *mn;
+		const char *track, *audio;
+		bool touched = false;
+		double at;
+		unsigned now;
+		int b, c, page = -1;
+
+		muse_screen_poll();
+		mn = musec_now();
+		plat_input_poll(&a->in);
+		if (a->in.quit_requested) { a->running = false; how = MUSE_CLOSE; break; }
+		if (a->in.pressed[IN_POWER] || idle_due(a)) { muse_power(a); how = MUSE_CLOSE; break; }
+		/* X opened the words, so X puts them away too. The row names only B. */
+		if (a->in.pressed[IN_BACK] || a->in.pressed[IN_X]) break;
+		if (muse_kind_button(a)) { how = MUSE_CLOSE; break; }
+		if (a->in.pressed[IN_MENU]) {
+			how = muse_menu(a);
+			if (how != MUSE_BACK) break;
+			memset(&drawn, 0xff, sizeof drawn);  /* the menu drew over it */
+			continue;
+		}
+		if (a->in.pressed[IN_ACCEPT])    musec_toggle();
+		if (in_repeat(&a->in, IN_LEFT))  musec_seek_by(-seek_step(&a->in, IN_LEFT));
+		if (in_repeat(&a->in, IN_RIGHT)) musec_seek_by(+seek_step(&a->in, IN_RIGHT));
+		if (muse_keys(a)) {
+			muse_locked(a);
+			if (!a->running || g_muse_gone) { how = MUSE_CLOSE; break; }
+			memset(&drawn, 0xff, sizeof drawn);
+			continue;
+		}
+
+		/* The queue has left this book: there is nothing here to read */
+		track = musec_track(mn->index);
+		if (ml_album_of(&g_muse, track) != al || !(audio = strstr(track, ".epub/"))) break;
+		audio += 6;
+
+		now = plat_now_ms();
+		if (mn->at != said_at) {
+			double carried = base_at + (now - base_ms) / 1000.0 * musec_speed();
+
+			/* A report a little off where the clock had carried it to is
+			 * the tenth it is rounded to: leaned toward, so the words do
+			 * not step back. Anything more is a seek. */
+			said_at = mn->at;
+			base_at = base_at >= 0 && fabs(mn->at - carried) < 0.3 ? carried + (mn->at - carried) * 0.3
+			                                                       : mn->at;
+			base_ms = now;
+		}
+		at = base_at;
+		if (mn->state == MU_PLAYING) {
+			double since = (now - base_ms) / 1000.0;
+
+			at += (since < 1.5 ? since : 1.5) * musec_speed();
+		} else {
+			base_ms = now;
+		}
+
+		c = rd_chapter_at(audio, at);
+		if (c != g_rd.chapter && c >= 0 && c != g_rd.unreadable) {
+			if (!rd_chapter(c)) {
+				g_rd.unreadable = c;
+				fprintf(stderr, "lore: chapter %d's text cannot be read\n", c + 1);
+			}
+			cur = -1;
+		}
+		/* By sentence, in a part that has its words; by file, as on Now
+		 * Playing, in one that has none */
+		b = in_repeat(&a->in, IN_R1) ? +1 : in_repeat(&a->in, IN_L1) ? -1 : 0;
+		if (b) {
+			int dir = b;
+
+			if (c >= 0 && g_rd.chapter == c) rd_step(audio, at, dir);
+			else if (dir > 0)                musec_next();
+			else                             musec_prev();
+			base_at = said_at = -1;              /* where it lands is a new place */
+		}
+		if (c >= 0 && g_rd.chapter == c) cur = rd_piece_at(audio, at, cur, &page);
+		else                             cur = -1;
+
+		memset(&shown, 0, sizeof shown);
+		shown.st = mn->state;
+		shown.sec = (int)(mn->at + 0.5);
+		shown.len = (int)(mn->len + 0.5);
+		shown.index = mn->index;
+		shown.chapter = page < 0 ? -1 : g_rd.chapter;
+		shown.cur = cur;
+		shown.page = page;
+		for (b = 0; b < IN_COUNT && !touched; b++)
+			touched = a->in.pressed[b] || a->in.down[b];
+
+		if (touched || memcmp(&shown, &drawn, sizeof shown) || (int)(now - due) >= 0) {
+			unsigned wait = rd_draw(a, mn, bn && bn->title[0] ? bn->title : g_rd.book.title, cur, page);
+			Uint32 osd;
+
+			plat_draw_osd(a->r);
+			osd = plat_osd_until();
+			plat_present();
+			drawn = shown;
+			due = now + (wait < 1000 ? wait : 1000);
+			if (osd != UINT32_MAX && (int)(osd - due) < 0) due = osd;
+			SDL_Delay(8);
+		} else {
+			SDL_Delay(16);
+		}
+	}
+
+	rd_close();
+	plat_input_flush();
+	memset(&a->in, 0, sizeof a->in);
+	return how;
+}
+
 /* MUSE_CLOSE for SELECT and the power button, which leave Muse altogether;
  * MUSE_BACK for B, which is the album's tracks underneath; MUSE_REBUILT when
  * MENU's Rescan Folder replaced the library. MENU otherwise comes back here. */
@@ -9855,7 +10695,7 @@ static muse_exit muse_now_screen(app *a)
 		if (a->in.quit_requested) { a->running = false; how = MUSE_CLOSE; break; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { muse_power(a); how = MUSE_CLOSE; break; }
 		if (a->in.pressed[IN_BACK]) break;
-		if (a->in.pressed[IN_SELECT]) { how = MUSE_CLOSE; break; }
+		if (muse_kind_button(a)) { how = MUSE_CLOSE; break; }
 		if (a->in.pressed[IN_MENU]) {
 			how = muse_menu(a);
 			if (how != MUSE_BACK) break;
@@ -9867,6 +10707,17 @@ static muse_exit muse_now_screen(app *a)
 		 * which made one button mean two things a screen apart; it is left
 		 * free in Muse for something that needs it. Eric's call, 2026-09-19. */
 		if (a->in.pressed[IN_ACCEPT])       musec_toggle();
+		/* What X was left free for: a book that has its text shows it (#102) */
+		if (a->in.pressed[IN_X]) {
+			int al = ml_album_of(&g_muse, musec_track(mn->index));
+
+			if (musec_is_book() && al >= 0 && g_muse.albums[al].read_along) {
+				how = lore_read_screen(a);
+				if (how != MUSE_BACK) break;
+				memset(&drawn, 0, sizeof drawn);
+				continue;
+			}
+		}
 		/* The mode, on music; on a book, which plays in order whatever the
 		 * mode says, its speed. */
 		if (a->in.pressed[IN_Y]) {
@@ -9893,9 +10744,27 @@ static muse_exit muse_now_screen(app *a)
 		if (musec_is_book() && musec_chapters() > 1 &&
 		    musec_chapter_now() + 1 < musec_chapters())
 			chapter_label(musec_chapter_now() + 1, next, sizeof next);
-		else if ((musec_is_book() || musec_mode() != MUQ_REPEAT_ONE) && (nt = musec_upcoming()))
+		else if ((musec_is_book() || musec_mode() != MUQ_REPEAT_ONE) && (nt = musec_upcoming())) {
+			int al = ml_album_of(&g_muse, nt), i;
+			const ml_book_names *bn = book_names(al);
+			char file[128];
+
+			/* The name its row in the files list has, which the start its
+			 * files all share is already gone from; the file's own name
+			 * if it isn't in the library */
 			ml_track_name(strrchr(nt, '/') ? strrchr(nt, '/') + 1 : nt,
 			              next, sizeof next);
+			for (i = 0; al >= 0 && i < g_muse.albums[al].n; i++) {
+				const ml_track *t = &g_muse.tracks[g_muse.albums[al].first + i];
+
+				if (!strcmp(t->path, nt)) {
+					snprintf(next, sizeof next, "%s", t->name);
+					break;
+				}
+			}
+			if (bn && ml_drop_title(next, bn->title, file, sizeof file) == file)
+				snprintf(next, sizeof next, "%s", file);
+		}
 
 		/* Drawn when what it shows has changed, not every pass. This is the
 		 * screen left open for the length of an album, and a present a frame
@@ -9988,15 +10857,19 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 	muse_exit how = MUSE_BACK;
 	menu_row *rows;
 	char (*vals)[24];
-	char heading[300], note[300], t0[16], t1[16];
+	char (*shown)[128];          /* a book's files, without its title in front */
+	char heading[300];
 	const ml_album *al;
+	const ml_book_names *bn;
 
 	if (album < 0 || album >= g_muse.nalbums || g_muse.nartists == 0) return MUSE_BACK;
 	al = &g_muse.albums[album];
 	art = muse_artist_of(album);
+	bn = book_names(album);
 	rows = calloc((size_t)al->n + 4, sizeof *rows);
 	vals = calloc((size_t)al->n + 4, sizeof *vals);
-	if (!rows || !vals) { free(rows); free(vals); return MUSE_BACK; }
+	shown = calloc((size_t)al->n + 1, sizeof *shown);
+	if (!rows || !vals || !shown) { free(rows); free(vals); free(shown); return MUSE_BACK; }
 
 	/* On the track that is playing, when it is one of these. */
 	if (muse_playing_album(&i) == album) sel = i;
@@ -10025,6 +10898,9 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 
 		snprintf(heading, sizeof heading, "%s\n%s", al->name,
 		         g_muse.artists[art].name);
+		/* A book: its title, then its author, or its title alone (#103) */
+		if (bn && bn->author[0]) snprintf(heading, sizeof heading, "%s\n%s", bn->title, bn->author);
+		else if (bn) snprintf(heading, sizeof heading, "%s", bn->title);
 		for (i = 0; i < al->n; i++, n++) {
 			const ml_track *t = &g_muse.tracks[al->first + i];
 			/* Every row a value, if only an empty one: a list with a value
@@ -10037,21 +10913,12 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 			if (playing[0] && !strcmp(playing, t->path))
 				v = mn->state == MU_PAUSED ? "paused" : "playing";
 			rows[n] = (menu_row){ t->name, v, true };
+			/* Under a heading that names the book, "The Hobbit 01-03" is
+			 * "01-03" */
+			if (bn) rows[n].label = ml_drop_title(t->name, bn->title, shown[i], sizeof shown[i]);
 		}
 		items = n;
 		if (sel >= items) sel = items ? items - 1 : 0;
-
-		/* What is playing, under a rule, even when it is another album's -
-		 * the list is a way to reach music, and the music is the point. */
-		if (loaded) {
-			mmss(t0, sizeof t0, mn->at);
-			mmss(t1, sizeof t1, mn->len);
-			snprintf(note, sizeof note, "%s%s  -  %s   %s / %s",
-			         mn->state == MU_PAUSED ? "Paused: " : "", mn->title,
-			         mn->artist[0] ? mn->artist : mn->album, t0, t1);
-			rows[n++] = MENU_RULE;
-			rows[n++] = MENU_NOTE(note);
-		}
 
 		if (items > 0) {
 			if (in_repeat(&a->in, IN_UP))   sel = (sel + items - 1) % items;
@@ -10087,7 +10954,7 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 			open_now = true;
 		}
 		if (a->in.pressed[IN_BACK]) done = 1;
-		if (a->in.pressed[IN_SELECT]) { how = MUSE_CLOSE; break; }
+		if (muse_kind_button(a)) { how = MUSE_CLOSE; break; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { muse_power(a); how = MUSE_CLOSE; break; }
 		/* After a rescan `al` is gone with the old library: not one more
 		 * frame from it. */
@@ -10107,7 +10974,8 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 		}
 
 		muse_backdrop(a);
-		menu_draw(a, heading, rows, n, sel, menu_std_width(a), MUSE_ACCENT);
+		menu_draw(a, heading, rows, n, sel, menu_std_width(a),
+		          al->book ? LORE_ACCENT : MUSE_ACCENT);   /* a book's files in Lore's */
 		plat_draw_osd(a->r);
 		plat_present();
 		SDL_Delay(8);
@@ -10115,6 +10983,7 @@ static muse_exit muse_tracks(app *a, int album, bool now)
 
 	free(rows);
 	free(vals);
+	free(shown);
 	plat_input_flush();
 	memset(&a->in, 0, sizeof a->in);
 	return how;
@@ -10127,22 +10996,99 @@ static muse_exit muse_tracks(app *a, int album, bool now)
  *
  * `over` is the menu it opened over, or NULL for the shelf and the screens
  * that draw it. True when that menu's power rule ended it too. */
-static bool muse_open(app *a, const menu_style *over, void *ctx)
+/* Each player where it was left (#92): Muse's last song or Lore's last book,
+ * cued paused at its place, so it opens on its Now Playing as it was left,
+ * after power-on or after the other player. Anything playing is left alone,
+ * as is one of this kind already paused; one of the other kind paused has its
+ * place written before it is replaced. A track no longer on the card or no
+ * longer that kind, or a finished book, leaves the player on its shelf. */
+static void muse_restore(bool books)
 {
 	const mu_now *mn = musec_now();
+	const ml_album *b;
+	const char **paths;
+	char val[LIB_PATH + 32];
+	const char *track = val;
+	double at = 0, speed = 1.0;
+	int al, i, start = -1;
 
+	if (mn->state == MU_PLAYING) return;
+	if (mn->state == MU_PAUSED && musec_is_book() == books) return;
+	db_get_str(db_dev(), books ? LORE_LAST : MUSIC_PLACE, val, sizeof val, "");
+	if (!books) {
+		const char *tab = strchr(val, '\t');
+
+		if (!tab) return;
+		track = tab + 1;
+	}
+	if (!*track || (al = ml_album_of(&g_muse, track)) < 0) return;
+	b = &g_muse.albums[al];
+	if (b->book != books) return;
+	if (books) {
+		if (!g_book_done || g_book_done[al]) return;
+		start = book_place(al, &at);
+		speed = book_speed(al);
+	} else {
+		for (i = 0; i < b->n; i++)
+			if (!strcmp(g_muse.tracks[b->first + i].path, track)) start = i;
+		at = atof(val);
+	}
+	if (start < 0 || !(paths = calloc((size_t)b->n, sizeof *paths))) return;
+	for (i = 0; i < b->n; i++) paths[i] = g_muse.tracks[b->first + i].path;
+	if (mn->state == MU_PAUSED) {
+		place_keep(true);
+		g_bk.al = -1;
+	}
+	fprintf(stderr, "muse: back to %s, file %d at %.1f\n", b->name, start + 1, at);
+	musec_cue(paths, b->n, start, at, books, speed,
+	          g_muse.artists[muse_artist_of(al)].name, b->name);
+	free(paths);
+}
+
+static bool muse_open_kind(app *a, const menu_style *over, void *ctx, bool kind)
+{
 	if (g_muse.ntracks == 0) return false;
 	g_muse_over = over;
 	g_muse_over_ctx = ctx;
 	g_muse_gone = false;
+	g_muse_switch = kind;
 	g_own_textures++;   /* RikuGame */
-	muse_shelf_screen(a, mn->state == MU_PLAYING || mn->state == MU_PAUSED);
-	g_own_textures--;
+	/* Round again for each switch: the other kind's button closed this one
+	 * and named the next. Each round brings that kind's last song or book
+	 * back first, so SELECT, START, A on either card and the switch inside
+	 * either all open it the same way. */
+	while (g_muse_switch >= 0 && !g_muse_gone && !want_quit && a->running) {
+		const mu_now *mn = musec_now();
+		bool k = g_muse_switch;
+
+		g_muse_switch = -1;
+		muse_restore(k);
+		muse_shelf_screen(a, mn->state == MU_PLAYING || mn->state == MU_PAUSED, k);
+	}
+	g_own_textures--;   /* RikuGame */
+	g_muse_switch = -1;
 	g_muse_over = NULL;
 	g_muse_over_ctx = NULL;
 	/* Nothing Muse did closes the menu it may have been opened over. */
 	g_menu_closing = false;
 	return g_muse_gone;
+}
+
+static bool muse_open(app *a, const menu_style *over, void *ctx)
+{
+	return muse_open_kind(a, over, ctx, false);
+}
+
+static bool lore_open(app *a, const menu_style *over, void *ctx)
+{
+	return muse_open_kind(a, over, ctx, true);
+}
+
+/* A on Lore's card or Muse's: that card's shelf, or its Now Playing when
+ * something of its kind is playing or paused. */
+static void muse_open_card(app *a, int sys)
+{
+	muse_open_kind(a, NULL, NULL, a->view[sys].books);
 }
 
 /* A on a book: where it was left, straight onto Now Playing with its files
@@ -10178,16 +11124,14 @@ static muse_exit muse_album(app *a, const sysview *v, int k)
 	return muse_tracks(a, v->album[k], false);
 }
 
-/* Muse's shelf again after its menu, whose Rescan Folder rebuilds every view
- * on the card, so the view being held is found again rather than trusted.
- * NULL when there is no Muse left to show. */
-static sysview *muse_shelf_refind(app *a)
+/* Muse's shelf of `books` or music again after its menu, whose Rescan Folder
+ * rebuilds every view on the card, so the view being held is found again
+ * rather than trusted. NULL when there is none of that kind left to show. */
+static sysview *muse_shelf_refind(app *a, bool books)
 {
 	sysview *v;
-	int i, muse = -1;
+	int muse = muse_card(a, books);
 
-	for (i = 0; i < a->sys.count; i++)
-		if (is_muse(&a->sys.systems[i])) { muse = i; break; }
 	if (muse < 0 || a->view[muse].list.count <= 0) return NULL;
 	a->sys_cursor = muse;
 	a->screen = SCREEN_GAMES;
@@ -10224,40 +11168,41 @@ static int muse_card_of(const sysview *v, int album)
  *
  * The screen and the cursor are put back on the way out, so whatever opened
  * Muse is still there when it closes. */
-static void muse_shelf_screen(app *a, bool now)
+static void muse_shelf_screen(app *a, bool now, bool kind)
 {
 	int prev_screen = a->screen, prev_sys = a->sys_cursor;
 	bool vert = CARD_DIRS[g_dir].vertical;
 	in_button back = vert ? IN_DOWN : IN_LEFT, fwd = vert ? IN_UP : IN_RIGHT;
 	in_button jup = vert ? IN_LEFT : IN_UP, jdn = vert ? IN_RIGHT : IN_DOWN;
 	sysview *v;
-	int muse = -1, i, playing;
-	bool done = false;
+	int muse, playing;
+	bool done = false, books, here;
 
-	for (i = 0; i < a->sys.count; i++)
-		if (is_muse(&a->sys.systems[i])) { muse = i; break; }
+	/* The card of the kind asked for: books for Lore, music for Muse. */
+	playing = muse_playing_album(NULL);
+	books = kind;
+	muse = muse_card(a, books);
 	if (muse < 0 || a->view[muse].list.count <= 0) return;
+	g_muse_kind = books;
 
 	a->sys_cursor = muse;
 	enter_system(a);                      /* the screen, the coverflow, the window */
 	v = &a->view[muse];
 
-	/* On the album that is playing, so SELECT lands where the music is - on
-	 * the books when it is a book. */
-	playing = muse_playing_album(NULL);
-	if (playing >= 0 && g_muse.albums[playing].book != muse_books_shown())
-		muse_show(v, g_muse.albums[playing].book);
-	if (playing >= 0) {
+	/* On the album that is playing when it is on this card, so SELECT lands
+	 * where the music is. */
+	here = playing >= 0 && g_muse.albums[playing].book == books;
+	if (here) {
 		int k = muse_card_of(v, playing);
 
 		if (k >= 0) { v->cursor = k; cf_reset(&v->cf, k); }
 	}
-	if (now && playing >= 0) {
+	if (now && here) {
 		muse_exit how = muse_tracks(a, playing, true);
 
 		if (how == MUSE_CLOSE || g_muse_gone) done = true;
 		else if (how == MUSE_REBUILT) {
-			sysview *nv = muse_shelf_refind(a);
+			sysview *nv = muse_shelf_refind(a, books);
 
 			if (nv) v = nv; else done = true;
 		}
@@ -10271,9 +11216,10 @@ static void muse_shelf_screen(app *a, bool now)
 		plat_input_poll(&a->in);
 		if (a->in.quit_requested) { a->running = false; break; }
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { muse_power(a); break; }
-		/* B and SELECT both leave, which is the rule everywhere in Muse: one
-		 * button in, the same button out, and B for the level below. */
-		if (a->in.pressed[IN_BACK] || a->in.pressed[IN_SELECT]) break;
+		/* B and the kind's own button both leave, which is the rule
+		 * everywhere in Muse: one button in, the same button out, and B for
+		 * the level below. The other kind's button switches to it. */
+		if (a->in.pressed[IN_BACK] || muse_kind_button(a)) break;
 
 		if (n > 0) {
 			if (in_repeat(&a->in, back)) { v->cursor = (v->cursor - 1 + n) % n; dir = -1; }
@@ -10297,7 +11243,7 @@ static void muse_shelf_screen(app *a, bool now)
 
 			if (how == MUSE_CLOSE || g_muse_gone) break;
 			if (how == MUSE_REBUILT) {
-				sysview *nv = muse_shelf_refind(a);
+				sysview *nv = muse_shelf_refind(a, books);
 
 				if (!nv) break;
 				v = nv;
@@ -10308,7 +11254,7 @@ static void muse_shelf_screen(app *a, bool now)
 			sysview *nv;
 
 			if (muse_menu(a) == MUSE_CLOSE) break;
-			if (!(nv = muse_shelf_refind(a))) break;
+			if (!(nv = muse_shelf_refind(a, books))) break;
 			v = nv;
 		}
 
@@ -10338,12 +11284,14 @@ static int muse_artist_of(int al)
 	return ar;
 }
 
+/* Album `al`'s folder: its tracks' folder, or for a read-along book the one
+ * its EPUB is in (#102) */
 static void muse_album_dir(int al, char *out, size_t n)
 {
-	const char *p = g_muse.albums[al].n > 0 ? g_muse.tracks[g_muse.albums[al].first].path : "";
-	const char *slash = strrchr(p, '/');
+	const ml_album *b = &g_muse.albums[al];
 
-	snprintf(out, n, "%.*s", slash ? (int)(slash - p) : 0, p);
+	if (b->n <= 0) { out[0] = '\0'; return; }
+	snprintf(out, n, "%.*s", b->folder, g_muse.tracks[b->first].path);
 }
 
 /* Which albums Album Art asks about: every one with no cover on the card, or
@@ -10655,6 +11603,7 @@ static void synopsis_screen(app *a, const char *title, const char *text,
 		if (a->in.quit_requested) break;
 		if (menu_leaving(a) || a->in.pressed[IN_ACCEPT] || a->in.pressed[IN_X]) done = 1;
 		if (a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 		/* Nothing else watches power for this screen, the same as every other
 		 * loop the launcher runs outside plat_resident_wait. */
 		if (a->in.pressed[IN_POWER] || idle_due(a)) { power_off(a); break; }
@@ -11034,6 +11983,7 @@ static void cheevos_screen(app *a, SDL_Texture *bg, bool over_shelf)
 		if (in_repeat(&a->in, IN_R1))   sel = sel < n - 9 ? sel + 8 : n - 1;
 		if (menu_leaving(a)) done = 1;
 		if (over_shelf && a->in.pressed[IN_SELECT]) muse_open(a, NULL, NULL);
+		if (over_shelf && a->in.pressed[IN_START]) lore_open(a, NULL, NULL);
 		/* A used to close this screen. It opens the achievement instead,
 		 * which is the only thing on it there was ever anything more to say
 		 * about; BACK and MENU still close, so nothing lost a way out. */
@@ -12264,7 +13214,7 @@ static void update_systems(app *a)
 	if (dir) load_ahead(a);
 	/* Muse's card opens Muse, the one SELECT opens - see update_games. */
 	if (a->in.pressed[IN_ACCEPT]) {
-		if (is_muse(&a->sys.systems[a->sys_cursor])) muse_open(a, NULL, NULL);
+		if (is_muse(&a->sys.systems[a->sys_cursor])) muse_open_card(a, a->sys_cursor);
 		else enter_system(a);
 	}
 	cf_set_cursor_dir(&a->cf_sys, a->sys_cursor, n, dir);
@@ -12350,7 +13300,7 @@ static void update_games(app *a)
 	 * comes back to the card on the systems row. */
 	if (is_muse(&a->sys.systems[a->sys_cursor])) {
 		a->screen = SCREEN_SYSTEMS;
-		muse_open(a, NULL, NULL);
+		muse_open_card(a, a->sys_cursor);
 		return;
 	}
 	/* The two axes trade roles with the shelf rather than one of them being
@@ -12709,16 +13659,25 @@ static void muse_order_view(sysview *v)
 {
 	int k;
 
-	/* The arrays hold every album; the shelf is the kind it shows. */
+	/* The arrays hold every album; the shelf is its card's kind. */
 	if (!v->album) return;
-	v->list.count = ml_shelf_order(&g_muse, (ml_order)v->sort, muse_books_shown(),
-	                               v->album);
+	v->list.count = ml_shelf_order(&g_muse, (ml_order)v->sort, v->books,
+	                               v->books ? g_book_names : NULL, v->album);
 	for (k = 0; k < v->list.count; k++) {
 		game_entry *e = &v->list.items[k];
 		int al = v->album[k];
+		const ml_book_names *bn = book_names(al);
 
 		snprintf(e->name, sizeof e->name, "%s", g_muse.artists[muse_artist_of(al)].name);
 		snprintf(e->title, sizeof e->title, "%s", g_muse.albums[al].name);
+		/* A book by its names (#103): "author - title" over the card, and
+		 * its sort for the letter jump, so B jumps to Banks however he is
+		 * shown */
+		if (bn) {
+			if (bn->author[0]) snprintf(e->title, sizeof e->title, "%s - %s", bn->author, bn->title);
+			else snprintf(e->title, sizeof e->title, "%s", bn->title);
+			snprintf(e->name, sizeof e->name, "%s", bn->sort[0] ? bn->sort : bn->title);
+		}
 		muse_album_dir(al, e->file, sizeof e->file);
 	}
 	v->jump_by_name = v->sort == ML_BY_ARTIST;
@@ -12957,7 +13916,32 @@ static void muse_file_albums(void)
 	}
 }
 
-/* Muse's card, at the end of the shelf, when there is music to play.
+/* One of Muse's two cards at the end of the shelf: Lore's for the books, in
+ * parchment, or Muse's for the music, in the iPod's green. Nothing when the
+ * card has none of that kind, or there is no room left for it. */
+static void muse_add_card(app *a, bool books)
+{
+	system_cfg *s;
+	int i = a->sys.count;
+
+	if (!ml_count(&g_muse, books) || i >= CFG_MAX_SYSTEMS) return;
+	s = &a->sys.systems[i];
+	memset(s, 0, sizeof *s);
+	snprintf(s->name, CFG_STR, "%s", books ? "Lore" : "Muse");
+	snprintf(s->tag, sizeof s->tag, "%s", books ? "LORE" : "MUSE");
+	snprintf(s->card, CFG_STR, "%s", books ? "LORE.png" : "MUSE.png");
+	s->accent = books ? LORE_ACCENT : MUSE_ACCENT;
+	memset(&a->view[i], 0, sizeof a->view[i]);
+	a->view[i].books = books;
+	muse_fill_view(&a->view[i]);
+	a->sys_tex[i] = NULL;
+	a->sys_w[i] = a->sys_h[i] = 0;
+	a->sys_cb[i] = 0;
+	a->sys.count++;
+}
+
+/* Muse's cards, at the end of the shelf: Lore's when there are books, then
+ * Muse's when there is music (Eric, 2026-11-12: two cards, one player).
  *
  * After Favorites and after the empty systems are hidden, so it is neither
  * compacted away for having no games nor shifted by Favorites being inserted
@@ -12970,7 +13954,6 @@ static void muse_file_albums(void)
  * and an empty Favorites shelf follow: a card should lead somewhere. */
 static void build_muse_shelf(app *a)
 {
-	system_cfg *s;
 	int i;
 
 	/* Everything indexed by album goes with the albums: a rescan can put a
@@ -12982,6 +13965,8 @@ static void build_muse_shelf(app *a)
 	g_cov = NULL;
 	free(g_book_done);
 	g_book_done = NULL;
+	free(g_book_names);
+	g_book_names = NULL;
 	np_forget();
 	snprintf(g_muse_root, sizeof g_muse_root, "%s", P_CARD);
 	muse_tidy_singles();
@@ -13001,26 +13986,9 @@ static void build_muse_shelf(app *a)
 		db_get_str(db_dev(), key, val, sizeof val, "");
 		g_book_done[i] = !strcmp(val, "finished");
 	}
-	{
-		char show[16];
-
-		db_get_str(db_dev(), "muse.show", show, sizeof show, "music");
-		g_muse_books = !strcmp(show, "books");
-	}
-	if (a->sys.count >= CFG_MAX_SYSTEMS) return;
-	i = a->sys.count;
-	s = &a->sys.systems[i];
-	memset(s, 0, sizeof *s);
-	snprintf(s->name, CFG_STR, "%s", "Muse");
-	snprintf(s->tag, sizeof s->tag, "%s", "MUSE");
-	snprintf(s->card, CFG_STR, "%s", "MUSE.png");
-	s->accent = MUSE_ACCENT;
-	memset(&a->view[i], 0, sizeof a->view[i]);
-	muse_fill_view(&a->view[i]);
-	a->sys_tex[i] = NULL;
-	a->sys_w[i] = a->sys_h[i] = 0;
-	a->sys_cb[i] = 0;
-	a->sys.count++;
+	book_names_find();
+	muse_add_card(a, true);
+	muse_add_card(a, false);
 	fprintf(stderr, "scan: %-16s %d artists, %d albums, %d books, %d tracks\n", "Muse",
 	        g_muse.nartists, ml_count(&g_muse, false), ml_count(&g_muse, true),
 	        g_muse.ntracks);
@@ -13325,9 +14293,11 @@ static void muse_covers_settle(void)
 		snprintf(p, sizeof p, "%s.jpg", base);
 		if (file_nonempty(p)) continue;
 		snprintf(p, sizeof p, "%s.png", base);
-		if (!file_nonempty(p))
-			g_cov[i].st = ml_folder_image(g_muse_root, &g_muse, i, p, sizeof p)
-			            ? COV_FOLDER : COV_NONE;
+		if (file_nonempty(p)) continue;
+		if (g_muse.albums[i].read_along && (g_cov[i].st = read_along_cover(i, base)) != COV_NONE)
+			continue;
+		g_cov[i].st = ml_folder_image(g_muse_root, &g_muse, i, p, sizeof p)
+		            ? COV_FOLDER : COV_NONE;
 	}
 }
 
@@ -14424,8 +15394,12 @@ int main(int argc, char *argv[])
 		/* Unlocks sent in the background: apply what the account answered. */
 		ra_flush_poll();
 
-		/* The release feed, asked in the background, and the toast */
-		if (plat_system_update()) upbg_poll(&a);   /* RikuGame */
+		/* The release feed, asked in the background, and the toast. Not
+		 * before the first frame: its first pass asks for the Wi-Fi state,
+		 * which starts wpa_cli from this process, and on the Brick that
+		 * held the first frame back 116 ms at every boot, Wi-Fi on or off
+		 * (measured 2026-11-24, twelve restarts each way). */
+		if (plat_system_update() && last_render) upbg_poll(&a);   /* RikuGame */
 
 		/* What Muse said since the last pass - including END, which is how
 		 * the next track of an album starts while nobody is on its screen -
@@ -14470,6 +15444,7 @@ int main(int argc, char *argv[])
 		 * game - see muse_open. Before the shelf's own keys, which do not use
 		 * it, so every layout gets it from this one line. */
 		if (a.in.pressed[IN_SELECT]) { muse_open(&a, NULL, NULL); continue; }
+		if (a.in.pressed[IN_START])  { lore_open(&a, NULL, NULL); continue; }
 
 		/* MENU on the shelf is TortOS's own menu, the counterpart to the one
 		 * MENU opens in a game. It draws over the shelf and returns here.

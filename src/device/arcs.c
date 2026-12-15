@@ -6,7 +6,6 @@
  * USB DAC keep independent volumes. Volume and backlight calibration is
  * inherited from the Pixel 2. */
 #include "audioout.h"
-#include "bt_menu.h"
 #include "db.h"
 #include "device.h"
 #include "platform.h"
@@ -2319,10 +2318,6 @@ void plat_brightness_set(int level)
  * even when hci0 is absent; bt_status owns the enabled state. */
 bool plat_has_wifi(void)      { return access("/sys/class/net/wlan0", F_OK) == 0; }
 bool plat_has_bluetooth(void) { return true; }
-
-/* Bluetooth starts immediately on ARC-S, so use off/turn-on labels rather
- * than reboot-required or missing-adapter labels. */
-bool plat_bt_on_needs_reboot(void) { return false; }
 
 /* FUNCTION with volume up or down (key_event). */
 bool plat_brightness_on_volume(void) { return true; }

@@ -45,6 +45,7 @@ static const float font_mul[UI_F_COUNT] = {
 static TTF_Font *fonts[UI_F_COUNT];
 static TTF_Font *f_mark;
 static TTF_Font *f_detail;   /* RikuGame: the card's bracketed part */
+static TTF_Font *f_over;   /* a book's author over its title on a card */
 static char font_path_kept[512];
 static SDL_Texture *glow_tex;
 
@@ -107,6 +108,19 @@ bool ui_init(SDL_Renderer *r, const char *font_path)
 	return fonts[UI_F_TITLE] != NULL;
 }
 
+#define READING_PT 40
+static TTF_Font *f_reading;
+
+TTF_Font *ui_font_reading(void)
+{
+	if (!f_reading && font_path_kept[0]) {
+		f_reading = TTF_OpenFont(font_path_kept, READING_PT);
+		if (!f_reading)
+			fprintf(stderr, "font %s @%d: %s\n", font_path_kept, READING_PT, TTF_GetError());
+	}
+	return f_reading;
+}
+
 static void glyphs_free(void);
 static void digits_free(void);
 
@@ -122,6 +136,8 @@ void ui_quit(void)
 		if (fonts[i]) { TTF_CloseFont(fonts[i]); fonts[i] = NULL; }
 	if (f_mark) { TTF_CloseFont(f_mark); f_mark = NULL; }
 	if (f_detail) { TTF_CloseFont(f_detail); f_detail = NULL; }   /* RikuGame */
+	if (f_over) { TTF_CloseFont(f_over); f_over = NULL; }
+	if (f_reading) { TTF_CloseFont(f_reading); f_reading = NULL; }
 	TTF_Quit();
 }
 
@@ -957,9 +973,9 @@ static void draw_watermark(SDL_Surface *dst, TTF_Font *mark, const char *title,
  * Drawn into a surface with the fonts it is handed and nothing else, so the
  * loader's workers can draw one with their own fonts (ui_card_surface) while
  * the main thread goes on drawing the shelf with its. */
-static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
+static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark, TTF_Font *over_font,
                                  TTF_Font *detail_font,   /* RikuGame */
-                                 const char *title, unsigned rgb,
+                                 const char *over, const char *title, unsigned rgb,
                                  int cw, int ch, bool round)
 {
 	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, cw, ch, 32,
@@ -994,14 +1010,23 @@ static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
 		 * card empty for the one-line titles that are most of a shelf, and the
 		 * bleed does not fill it - the face darkens toward the foot and takes
 		 * the letter's tail with it. Four lines still fit below this. */
+		int y;
 		/* RikuGame: bracketed region/date metadata goes below the rule
 		 * in at most two smaller lines, the title moved up to make
 		 * room. */
 		char name[256];
-		const char *detail = detail_font
+		const char *detail = detail_font && !(over && over[0])
 		                   ? rg_title_split(title, name, sizeof name) : NULL;
-		int y = draw_wrapped(s, title_font, detail ? name : title, cw - 96,
-		                     (int)(ch * (detail ? 0.24f : 0.38f)), 48);
+
+		/* A book's author over its title, smaller, and the title where it
+		 * would be a line or so lower (#103) */
+		if (over && over[0] && over_font) {
+			y = draw_wrapped(s, over_font, over, cw - 96, (int)(ch * 0.30f), 48);
+			y = draw_wrapped(s, title_font, title, cw - 96, y + 10, 48);
+		} else {
+			y = draw_wrapped(s, title_font, detail ? name : title, cw - 96,   /* RikuGame */
+			                 (int)(ch * (detail ? 0.24f : 0.38f)), 48);
+		}
 
 		SDL_FillRect(s, &(SDL_Rect){ 48, y + 12, 90, 3 },
 		             SDL_MapRGBA(s->format, (Uint8)(rgb >> 16),
@@ -1014,8 +1039,8 @@ static SDL_Surface *card_surface(TTF_Font *title_font, TTF_Font *mark,
 	return s;
 }
 
-static SDL_Texture *make_card(SDL_Renderer *r, const char *title, unsigned rgb,
-                              int cw, int ch, bool round, int *w, int *h)
+static SDL_Texture *make_card(SDL_Renderer *r, const char *over, const char *title,
+                              unsigned rgb, int cw, int ch, bool round, int *w, int *h)
 {
 	SDL_Surface *s;
 	SDL_Texture *t;
@@ -1025,8 +1050,10 @@ static SDL_Texture *make_card(SDL_Renderer *r, const char *title, unsigned rgb,
 	/* RikuGame */
 	if (!f_detail && font_path_kept[0])
 		f_detail = TTF_OpenFont(font_path_kept, RG_CARD_DETAIL_PT);
-	if (!(s = card_surface(fonts[UI_F_CARD], f_mark, round ? f_detail : NULL,
-	                       title, rgb, cw, ch, round)))
+	if (over && !f_over && font_path_kept[0])
+		f_over = TTF_OpenFont(font_path_kept, (int)(FONT_BASE * font_mul[UI_F_CARD] * 0.62f + 0.5f));
+	if (!(s = card_surface(fonts[UI_F_CARD], f_mark, f_over, round ? f_detail : NULL,   /* RikuGame */
+	                       over, title, rgb, cw, ch, round)))
 		return NULL;
 	t = SDL_CreateTextureFromSurface(r, s);
 	SDL_FreeSurface(s);
@@ -1037,13 +1064,19 @@ static SDL_Texture *make_card(SDL_Renderer *r, const char *title, unsigned rgb,
 SDL_Texture *ui_make_card(SDL_Renderer *r, const char *title, unsigned rgb,
                           int *w, int *h)
 {
-	return make_card(r, title, rgb, CARD_W, CARD_H, true, w, h);
+	return make_card(r, NULL, title, rgb, CARD_W, CARD_H, true, w, h);
 }
 
 SDL_Texture *ui_make_cover(SDL_Renderer *r, const char *title, unsigned rgb,
                            int *w, int *h)
 {
-	return make_card(r, title, rgb, CARD_W, CARD_W, false, w, h);
+	return make_card(r, NULL, title, rgb, CARD_W, CARD_W, false, w, h);
+}
+
+SDL_Texture *ui_make_book_cover(SDL_Renderer *r, const char *author, const char *title,
+                                unsigned rgb, int *w, int *h)
+{
+	return make_card(r, author, title, rgb, CARD_W, CARD_W, false, w, h);
 }
 
 /* A worker's own two fonts, the card's title size and the 560 pt letter.
@@ -1089,8 +1122,8 @@ SDL_Surface *ui_card_surface(ui_card_fonts *f, const char *title, unsigned rgb,
 {
 	if (!f) return NULL;
 	/* RikuGame */
-	return album ? card_surface(f->title, f->mark, NULL, title, rgb, CARD_W, CARD_W, false)
-	             : card_surface(f->title, f->mark, f->detail, title, rgb, CARD_W, CARD_H, true);
+	return album ? card_surface(f->title, f->mark, NULL, NULL, NULL, title, rgb, CARD_W, CARD_W, false)
+	             : card_surface(f->title, f->mark, NULL, f->detail, NULL, title, rgb, CARD_W, CARD_H, true);
 }
 
 

@@ -851,7 +851,6 @@ Text files in `/tmp` are written whole (`arcs_write_whole`).
 | `src/platform.c` | The core option cache grows with library.db. `make check-coreopts` checks it. |
 | `src/audioout.[ch]` | `AOUT_HDMI` sits between Bluetooth and the speaker in both policies. `tools/audioout-check.c` checks it. |
 | `src/main.c` | HDMI's sound is in `aout_now`, `aout_actual` and `aout_apply`. |
-| `src/bt_menu.[ch]` | `plat_bt_on_needs_reboot`: the device chooses the "at the next boot" wording. |
 | `src/keyboard.c` | A screen change cancels the keyboard, as MENU does. |
 | `src/artscrape.c` | It has box art catalogs for the extra shelves. Covers and each collection's catalog come from libretro-thumbnails on GitHub, the files and the git tree API, as thumbnails.libretro.com no longer serves them. A cover filed there as a link is followed once. `make check-artrun` checks it. |
 | `mk/payload.sh` | It has the `arcs` payload: its `systems.cfg`, `vendor/cores-arcs` and `bt-alsa.sh`. |

@@ -21,7 +21,7 @@ all: check
 CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-raset check-xfer check-menus check-artscrape check-artrun check-audioout \
          check-db check-stats check-sort check-bt check-ss \
-         check-muselib check-musequeue check-museart check-controls check-logpack \
+         check-muselib check-tags check-epub check-readpage check-musequeue check-museart check-controls check-logpack \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
@@ -64,7 +64,7 @@ check-asan:
 
 # One version number: plastron reads it from here for the card and the About
 # page (its package/tortos/tortos.mk).
-VERSION ?= 2.2.1
+VERSION ?= 2.3.0
 
 # The ScreenScraper developer pair, from .screenscraper.env in this directory
 # (gitignored, never committed). A value already in the environment wins, and
@@ -107,12 +107,12 @@ check-hare: build-native/hare-check
 	@./build-native/hare-check
 
 build-native/hare-check: tools/hare-check.c src/hare.c src/httpd.c src/xfer.c src/muselib.c \
-                         src/update.c src/rajson.c src/net.c src/atomic.c FORCE
+                         src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE -O1 -g \
 	      -DTORTOS_VERSION='"check"' \
 	      -o $@ tools/hare-check.c src/hare.c src/httpd.c src/xfer.c src/muselib.c \
-	      src/update.c src/rajson.c src/net.c src/atomic.c
+	      src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c -lz
 
 # Hare's transport, driven by a real client over a real socket. An HTTP parser
 # is where "looks right" and "is right" part company: every browser sends the
@@ -252,15 +252,15 @@ check-web: build-native/rikugame-web-check
 	@./build-native/rikugame-web-check
 
 build-native/rikugame-web-check: tools/rikugame-web-check.c src/rikugame_web.c src/rikugame_web.h \
-                                 src/hare.c src/httpd.c src/xfer.c src/muselib.c src/update.c \
+                                 src/hare.c src/httpd.c src/xfer.c src/muselib.c src/epub.c src/update.c \
                                  src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
                                  src/rikugame_names.c src/config.c src/cheevos.c FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE -O1 -g \
 	      -fsanitize=address,undefined -DTORTOS_VERSION='"check"' $$(pkg-config --cflags sdl2) \
 	      -o $@ tools/rikugame-web-check.c src/rikugame_web.c src/hare.c src/httpd.c src/xfer.c \
-	      src/muselib.c src/update.c src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
-	      src/rikugame_names.c src/config.c src/cheevos.c -lsqlite3 -lpthread
+	      src/muselib.c src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
+	      src/rikugame_names.c src/config.c src/cheevos.c -lsqlite3 -lpthread -lz
 
 # RikuGame: games on several discs: their playlists, the shelf, the Disc row
 .PHONY: check-discs
@@ -490,13 +490,40 @@ build-native/bt-check: tools/bt-check.c src/bt.c src/bt.h src/bt_menu.c src/bt_m
 
 # Muse's view of the Music folder: the two shapes it reads, the litter a Mac
 # leaves beside every track, and where an album's cover is kept.
+check-tags: build-native/tags-check
+	@./build-native/tags-check
+
+build-native/tags-check: tools/tags-check.c src/tags.c src/tags.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
+	      -o $@ tools/tags-check.c src/tags.c
+
+# Lore's read-along books (#102): an EPUB 3's chapters, its overlays' timings
+# and its words, from books built here. EPUB=path also reads a real one.
+check-epub: build-native/epub-check
+	@./build-native/epub-check $(EPUB)
+
+build-native/epub-check: tools/epub-check.c src/epub.c src/epub.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
+	      -o $@ tools/epub-check.c src/epub.c -lz
+
+# Lore's reading pages (#102): a chapter's words broken into lines and pages
+check-readpage: build-native/readpage-check
+	@./build-native/readpage-check
+
+build-native/readpage-check: tools/readpage-check.c src/readpage.c src/readpage.h src/epub.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
+	      -o $@ tools/readpage-check.c src/readpage.c
+
 check-muselib: build-native/muselib-check
 	@./build-native/muselib-check
 
-build-native/muselib-check: tools/muselib-check.c src/muselib.c src/muselib.h FORCE
+build-native/muselib-check: tools/muselib-check.c src/muselib.c src/muselib.h src/tags.h src/epub.c src/epub.h FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
-	      -o $@ tools/muselib-check.c src/muselib.c
+	      -o $@ tools/muselib-check.c src/muselib.c src/epub.c -lz
 
 # The logs pack: names and Bluetooth addresses masked, and a whole pack
 # unpacked with the same tar and read back.
