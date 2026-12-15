@@ -161,6 +161,10 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
 - **Snes9x** (https://github.com/libretro/snes9x): the Snes9x team (Gary
   Henderson, Jerremy Koot and many others).
 - **Gambatte** (https://github.com/libretro/gambatte-libretro): Sindre Aamås.
+  diatom draws the Game Boy palettes, as Gambatte's libretro port carries
+  them (Sindre Aamås and the libretro team): TheWolfBunny64's TWB64 palettes
+  (https://www.deviantart.com/thewolfbunny64/gallery/69987002/game-boy-palettes)
+  and PixelShift's (https://github.com/libretro/gambatte-libretro/issues/219).
 - **mGBA** (https://mgba.io): Vicki Pfau and its contributors.
 - **Genesis Plus GX** (https://github.com/libretro/Genesis-Plus-GX):
   Eke-Eke, from Charles MacDonald's Genesis Plus.
@@ -213,15 +217,19 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
 - **blargg's NTSC filters** by Shay Green (http://www.slack.net/~ant/), LGPL
   2.1: `md_ntsc`, `sms_ntsc` and `snes_ntsc`, in diatom's `vendor/blargg`.
   They come from Genesis Plus GX, with EkeEke's changes, and from Snes9x.
-  They are the Video Signal of the 32X, the PC Engine, the PlayStation and
-  the Saturn.
+  They are the Video Signal of the Sega consoles, the 32X, the SNES, the PC
+  Engine, the PlayStation and the Saturn.
+- **Interframe Blending** follows the methods of mGBA's and Gambatte's libretro
+  ports (jdgleaver and the libretro team). Its LCD Ghosting is after Harlequin's
+  Game Boy Classic Shader. diatom's `src/rikugame_lcd.c` draws it.
 - **Super-Bit-Shader** by Digiflower5 (AshleyPikachu), on base code by
   hunterk (https://github.com/AshleyPikachu/Super-Bit-Shader), public domain.
   Its Frost, Jade, Sunset and Avocado palettes are the Game Boy's and the Neo
   Geo Pocket's, drawn by diatom's `src/rikugame_lcd.c`.
 - **gbc-color, gba-color and vba-color** by Pokefan531 and hunterk, public
   domain, as Super-Bit-Shader ships them. They are the Color Correction of
-  the Neo Geo Pocket Color and the Game Gear.
+  the Game Boy Color, the Advance, the Neo Geo Pocket Color and the Game
+  Gear.
 - **Mesen2** (https://github.com/SourMesen/Mesen2): the idea of using
   `snes_ntsc` on every PC Engine mode. No code comes from it.
 - **The 4-player adapter lists**, `res/multitap/`:

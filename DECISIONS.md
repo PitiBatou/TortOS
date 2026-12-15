@@ -156,17 +156,20 @@ buttons.
 - **Data reads, not each console's own light.** The Mega-CD's BIOS keeps its
   access LED on while CD audio plays. In Bari-Arm it is on throughout. So
   Genesis Plus GX's own LED report is replaced: the mark follows its drive
-  playing or seeking on a data track. PCSX ReARMed's report leaves out reads
-  with XA sound on. Those are the music and movies a game streams as it
-  plays.
+  playing or seeking on a data track.
+- **The PlayStation's mark leaves out streams.** PCSX ReARMed's report leaves
+  out reads with XA sound on. Beetle PSX
+  lights its drive whenever it isn't stopped. Ours counts a read, or a seek
+  to one, and leaves out reads with XA sound on and CD audio. Those are the
+  music and movies a game streams as it plays.
 - **Shown 0.4 s past the last read.** A load comes in bursts. A mark that
   went out between them would flash rather than say "loading".
 - **A turning disc, steady.** Two bands of light sweep round it. A still
   stripe on the disc looks off. A flickering disc hides its turning.
 - **The Famicom Disk System's card is yellow and flickers, with the side on
   its label.** Nestopia has auto-insert: disk 1 side A at start. It has no
-  auto-flip, and L1 changes the side. The card is the medium, not Nintendo's
-  Disk-kun.
+  auto-flip, and L1 changes the side. Z (L3) turns it by hand. The light is
+  on while the drive's motor runs with a disk in it. The card is the medium, not Nintendo's Disk-kun.
 - **Four cores are built here, at the commits of the prebuilt binaries they
   replace.** They are Nestopia, Genesis Plus GX, PCSX ReARMed and Beetle
   SuperGrafx. Each carries a patch. PCSX ReARMed is built as the buildbot
@@ -239,6 +242,32 @@ buttons.
   the option as set. Per-output defaults and the adapters' Auto add more
   options.
 
+## The cores' rows
+
+- **A look is diatom's wherever diatom can draw it**, and the cores run
+  plain. Their own looks are held off.
+- **The NES's signal is the core's.** nes_ntsc makes the picture from each
+  pixel's palette entry and emphasis bits, which only the core has. Every
+  other console's Video Signal is diatom's, on frames its check holds to
+  blargg's pixels.
+- **Interframe Blending is diatom's, after mGBA's libretro port.** Simple and
+  Smart give mGBA's pixels exactly, the two ghostings within one step of 31.
+  Gambatte's accurate LCD Ghosting weighs the picture three frames back as if
+  it were the last one (77f2567, its history ring steps the wrong way), so
+  mGBA's order is the one used.
+- **SNES Crop Overscan's Off is Snes9x's Auto.** Snes9x's own Off adds black
+  lines to most games.
+- **The Game Boy's Auto and GBC are the core's.** The Color's boot ROM picks
+  the colours. The other palettes are diatom's, on the core's greys.
+- **Save states are kept by core.** diatom puts another core's states aside
+  at a game's start and brings this one's back (its RIKUGAME.md). A core
+  changed and changed back loses none.
+- **CD systems take .cue, .chd and .m3u.** Those are Redump's and MAME's
+  formats, and every CD core opens them. ST-V and Arcade keep MAME's zips.
+- **Only the shelves' cores are in memory.** TortOS names them in `PREMAP`
+  and diatom opens no others. `make check-profiles` holds them to diatom's
+  limit of sixteen.
+
 ## Defaults
 
 - **Overlays on the panel are on until chosen otherwise.** The default is
@@ -251,7 +280,7 @@ buttons.
 - **HDMI starts consoles and arcade at Aspect with Scanlines.** It starts
   handhelds at Integer with LCD Grid. The core options are in
   rikugame_core_profiles.c.
-- **Console Logos replace Plain Jane and Fancy Pants.** EU is first, so the
+- **The Black Belt themes replace Plain Jane and Fancy Pants.** EU is first, so the
   setting of an unknown or removed set lands on it.
 
 ## Themes

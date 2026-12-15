@@ -57,5 +57,11 @@ int rg_core_disc_mark(const char *tag, const char *core);
 /* HDMI's starting core options: a system's tag, option and value each */
 typedef struct { const char *tag, *key, *value; } rg_core_preset;
 int rg_core_hdmi_presets(const rg_core_preset **presets);
+/* The core options held on every output, after every stored one: the cores'
+ * own looks, off, where diatom's are used */
+int rg_core_held(const rg_core_preset **presets);
+/* The value a choice saved under a core's own key by an earlier release takes
+ * under the row that now holds it, named in *to; NULL when there is none */
+const char *rg_core_choice_from(const char *key, const char *value, const char **to);
 
 #endif

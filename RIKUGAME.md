@@ -149,37 +149,58 @@ TortOS tells diatom the game's rect in `/tmp/arcs-bezel` and
 
 ### Core options in Display
 
-The Display screen shows crops, palettes, colour correction and the NTSC
-look.
-They come from each core's options at the shipped commit:
+What diatom can draw on the Display screen is diatom's, and the cores' own
+looks are held off (`rg_core_held`), sent after every stored option on both
+outputs. What only a core can do is one row of ours that sets the core's
+option with it:
 
-- **SNES Crop Overscan:** Off, 8 px, Auto.
-- **NES and FDS Crop Overscan:** Off, Top & Bottom, All Sides. This one row
-  stands for Nestopia's four Mask Overscan options.
+- **Video Signal:** Off, RF, Composite, S-Video, RGB, Monochrome. It is
+  diatom's NTSC look (`rikugame_ntsc`) on every console shelf but the NES's:
+  the Master System, Genesis, Sega CD, 32X, SNES, PC Engine, PlayStation and
+  Saturn.
+- **NES and FDS Video Signal:** Off, Composite, S-Video, RGB, Monochrome, the
+  core's own filter (`rikugame_nes_signal`). It needs each pixel's palette
+  entry and emphasis bits, which only the core has.
+- **NES and FDS Palette:** Royaltea, CXA2025AS (US), CXA2025AS (JP), Digital
+  Prime (`rikugame_nes_palette`), Nestopia's.
+- **NES and FDS Crop Overscan:** Off, Top & Bottom, All Sides
+  (`rikugame_nes_crop`).
+- **SNES Crop Overscan:** Off, On (`rikugame_snes_crop`). Off shows the
+  239 lines of a game that draws them, On the usual 224 always.
 - **Master System Hide Side Borders.**
-- **Game Boy Palette:** Off, Auto, GBC, SGB, DMG, Pocket, Light, Swampy Ogre,
-  DMG-GOLD, BGB, Frost, Jade, Sunset, Avocado. The first ten are Gambatte's
-  colorization and its palette packs. The last four are Super-Bit-Shader's,
-  which diatom draws on Gambatte's greys (`rikugame_palette`).
+- **Game Boy Palette:** Off, Auto, GBC, DMG, Pocket, Light, Swampy Ogre,
+  DMG-GOLD, BGB, Frost, Jade, Sunset, Avocado. Auto and GBC colour the game as
+  a Game Boy Color does, which is the core's. The others are diatom's
+  (`rikugame_palette`), on Gambatte's greys.
+- **GBC Color Correction**, on the Game Boy and Game Boy Color shelves, and
+  the Advance's **Color Correction**. diatom draws them
+  (`rikugame_color_correction`).
+- **Interframe Blending** on every handheld: Off, Simple, Smart, LCD Ghosting,
+  LCD Ghosting (Fast). diatom draws it (`rikugame_blend`), as mGBA's libretro
+  port does.
 - **Neo Geo Pocket Palette:** Off, Frost, Jade, Sunset, for its grey games.
-  These are Super-Bit-Shader's too, drawn by diatom (`rikugame_palette`).
+  These are Super-Bit-Shader's, drawn by diatom (`rikugame_palette`).
 - **Color Correction** for the Neo Geo Pocket Color and the Game Gear: Off,
   On. diatom draws it (`rikugame_color_correction`).
-- **Video Signal**, for the 32X, PC Engine, PlayStation and Saturn. diatom
-  draws it (`rikugame_ntsc`).
 - **Saturn Deinterlacing:** Weave, Bob. This is Yabanjin's
   `yabanjin_deinterlace`.
 
 A value can set other options with it, through the `more` field of
-`plat_opt_value`.
+`plat_opt_value`. At start, every saved value sets its `more` options again
+where they differ. Once, a choice an earlier release saved under a core's own
+key moves to the row that now holds it.
 
-- **Ours:** `src/rikugame_core_profiles.c` holds every core's option tables.
+- **Ours:**
+  - `src/rikugame_core_profiles.c` holds the option tables, the held options
+    and the moved choices (`rg_core_choice_from`).
+  - `src/device/arcs.c`: `choices_move` and `preset_sync`, from
+    `plat_settings_init`, and `held_coreopts` in `plat_output_coreopts`.
 - **Hooks:**
   - `src/platform.h`: `plat_options` and `plat_opt_value`.
     `src/device/arcs.c` hands them over.
   - `src/main.c`: `display_screen`, `opt_current` and `opt_step`.
 - **Checks:** `make check-profiles` checks the tables against
-  `sd/arcs/systems.cfg`.
+  `sd/arcs/systems.cfg`, the held looks and the moved choices.
 
 ### Display settings per output
 
@@ -257,7 +278,7 @@ name. This holds in a Box Art run and on Down To The Wire's page.
 A UI theme is a card set with a palette. The User Interface page's UI Theme
 row picks both. There are six:
 
-- **Console Logos (EU), (JP) and (US).** Dan Patrick's Light - Color logos on
+- **Black Belt (EU), (JP) and (US).** Dan Patrick's Light - Color logos on
   Plain Jane's dark frame, in TortOS's colours. EU is the default.
 - **Segata White (JP), (EU) and (US).** The white Sega Saturn's look: Dan
   Patrick's Dark - Color logos on light cards, a light grey ground and dark
@@ -297,6 +318,19 @@ theme. A set without a palette draws in TortOS's colours.
   - `mk/payload.sh`: the payload's cards.
 - **Checks:** the card-set checks in `tools/menu-check.c`, run by
   `make check-menus`.
+
+### The cores opened at start
+
+TortOS names its shelves' cores to diatom (`PREMAP cores=`), which opens no
+others. diatom keeps each core's save states apart (its RIKUGAME.md), and
+sends `STATES` when they moved, so the quick-save slot is read again.
+
+- **Ours:** `src/rikugame_premap.[ch]`.
+- **Hooks:**
+  - `src/main.c`: `rg_premap` in `PREMAP`.
+  - `sd/arcs/launch.sh`: `DIATOM_CORES_NAMED`.
+  - `src/resident.c`: `STATES` goes to the quick saves.
+- **Checks:** `make check-quick` has `STATES`.
 
 ### Shelf Order
 
@@ -388,12 +422,14 @@ The core's multitap is one row, 4-Player Adapter. The row is on the
 Controllers page and on the shelf's Controllers >. It is saved per shelf.
 Its values:
 
-- **NES and FDS:** Auto, Four Score, Famicom. This is Nestopia's own option.
+- **NES and FDS:** Auto, Four Score, Famicom. This is the core's own option
+  (`rikugame_nes_tap`). Nestopia's Auto follows its database.
 - **SNES:** Auto, Off, Multitap. The multitap is on port 2.
 - **Mega Drive:** Auto, Off, Team Player, EA 4-Way Play.
 - **Sega CD:** the same as the Mega Drive, without Auto.
 - **PC Engine:** On, Off.
-- **PlayStation:** Off, On. The adapter is on port 1.
+- **PlayStation:** Off, On. The adapter is on port 1
+  (`rikugame_ps_tap`).
 - **Saturn:** Auto, Off, 6Player. The 6Player is on port 1. Yabanjin decides
   Auto from the disc's boot header. The header lists the 6Player for the
   games that take it.
@@ -623,7 +659,8 @@ script:
 - **Beetle SuperGrafx:**
   `patches/mednafen_supergrafx/0004-report-cd-reads-on-led-1.patch`, for the
   TurboGrafx-16 and TurboGrafx-CD shelves.
-- **Nestopia:** `patches/nestopia`, with the disk and side on LED 2.
+- **Nestopia:** `patches/nestopia`, for the Famicom Disk System, with the
+  disk and side on LED 2.
 - **Genesis Plus GX:** `patches/genesis_plus_gx`, for the Sega CD.
 - **PCSX ReARMed:** `patches/pcsx_rearmed`, for the PlayStation.
 
@@ -809,7 +846,7 @@ Text files in `/tmp` are written whole (`arcs_write_whole`).
 | File | Change |
 |---|---|
 | `src/config.h` | `CFG_MAX_SYSTEMS` is 24. There are nineteen shelves, plus Favorites and Muse. |
-| `src/db.c` | Nestopia runs without its composite filter. PicoDrive's and PCSX ReARMed's frameskip are on auto. |
+| `src/db.c` | PicoDrive's and PCSX ReARMed's frame skip are on auto. The shelves' own rows start at BGB on the Game Boy, the Color's colours corrected, and Royaltea with no signal on the NES and FDS. |
 | `src/resident.c` | It sends `plat_input_map(tag, core)` to diatom in place of `turbo.<TAG>`. |
 | `src/platform.c` | The core option cache grows with library.db. `make check-coreopts` checks it. |
 | `src/audioout.[ch]` | `AOUT_HDMI` sits between Bluetooth and the speaker in both policies. `tools/audioout-check.c` checks it. |

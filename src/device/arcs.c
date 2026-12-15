@@ -1022,6 +1022,20 @@ static void mt_coreopts(void (*add)(const char *tag, const char *kv))
 	}
 }
 
+/* The cores' own looks, off: last of all, so that no stored row turns one on
+ * under diatom's */
+static void held_coreopts(void (*add)(const char *tag, const char *kv))
+{
+	const rg_core_preset *pr;
+	char kv[192];
+	int i, np = rg_core_held(&pr);
+
+	for (i = 0; i < np; i++) {
+		snprintf(kv, sizeof kv, "%s=%s", pr[i].key, pr[i].value);
+		add(pr[i].tag, kv);
+	}
+}
+
 void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 {
 	char key[160], val[64], kv[192], k[64], v[128];
@@ -1039,7 +1053,10 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 			add(p6_tag, okv);
 		}
 	}
-	if (!on_hdmi) return;
+	if (!on_hdmi) {
+		held_coreopts(add);
+		return;
+	}
 	db_each_prefix(db_lib(), "hdmi.coreopt.", out_row, (void *)add);
 	np = rg_core_hdmi_presets(&pr);
 	for (i = 0; i < np; i++) {
@@ -1055,6 +1072,85 @@ void plat_output_coreopts(void (*add)(const char *tag, const char *kv))
 			add(pr[i].tag, kv);
 		}
 	}
+	held_coreopts(add);
+}
+
+/* A choice saved by an earlier release under a core's own key moves, once, to
+ * the row that now holds it (rg_core_choice_from), on the panel and on HDMI.
+ * It replaces the default seeded there. */
+#define MOVES 96
+#define MOVED_KEY "rikugame.choices_moved"
+static struct { char from[160], to[160], value[40]; } moves[MOVES];
+static int n_moves;
+
+static bool move_row(const char *key, const char *value, void *ctx)
+{
+	const char *pre = ctx, *rest = key + strlen(pre), *dot = strchr(rest, '.'), *now, *to = "";
+
+	if (!dot || n_moves == MOVES || !(now = rg_core_choice_from(dot + 1, value, &to))) return true;
+	snprintf(moves[n_moves].from, sizeof moves[0].from, "%s", key);
+	snprintf(moves[n_moves].to, sizeof moves[0].to, "%s%.*s.%s", pre, (int)(dot - rest), rest, to);
+	snprintf(moves[n_moves].value, sizeof moves[0].value, "%s", now);
+	n_moves++;
+	return true;
+}
+
+static void choices_move(void)
+{
+	int i;
+
+	if (db_get_int(db_lib(), MOVED_KEY, 0)) return;
+	n_moves = 0;
+	db_each_prefix(db_lib(), "coreopt.", move_row, (void *)"coreopt.");
+	db_each_prefix(db_lib(), "hdmi.coreopt.", move_row, (void *)"hdmi.coreopt.");
+	for (i = 0; i < n_moves; i++) {
+		db_set_str(db_lib(), moves[i].to, moves[i].value);
+		if (strcmp(moves[i].from, moves[i].to)) db_del(db_lib(), moves[i].from);
+	}
+	db_set_int(db_lib(), MOVED_KEY, 1);
+	if (n_moves) plat_coreopts_changed();
+}
+
+/* What a saved preset sets with it (its value's `more`) is written again at
+ * start where it differs, so a seeded or moved choice reaches the core: the
+ * NES's Palette sets Nestopia's. */
+#define PRESET_ROWS 96
+static struct { char key[160], more_of[64], value[64]; } preset_rows[PRESET_ROWS];
+static int n_preset_rows;
+
+static bool preset_row(const char *key, const char *value, void *ctx)
+{
+	const char *pre = ctx, *rest = key + strlen(pre), *dot = strchr(rest, '.');
+
+	if (!dot || n_preset_rows == PRESET_ROWS || !rg_core_value_more(dot + 1, value)) return true;
+	snprintf(preset_rows[n_preset_rows].key, sizeof preset_rows[0].key, "%s%.*s.", pre,
+	         (int)(dot - rest), rest);
+	snprintf(preset_rows[n_preset_rows].more_of, sizeof preset_rows[0].more_of, "%s", dot + 1);
+	snprintf(preset_rows[n_preset_rows].value, sizeof preset_rows[0].value, "%s", value);
+	n_preset_rows++;
+	return true;
+}
+
+static void preset_sync(void)
+{
+	char k[64], v[128], was[128], key[240];
+	bool changed = false;
+	int i;
+
+	n_preset_rows = 0;
+	db_each_prefix(db_lib(), "coreopt.", preset_row, (void *)"coreopt.");
+	db_each_prefix(db_lib(), "hdmi.coreopt.", preset_row, (void *)"hdmi.coreopt.");
+	for (i = 0; i < n_preset_rows; i++) {
+		const char *m = rg_core_value_more(preset_rows[i].more_of, preset_rows[i].value);
+
+		while ((m = rg_more_next(m, k, sizeof k, v, sizeof v))) {
+			snprintf(key, sizeof key, "%.159s%.63s", preset_rows[i].key, k);
+			if (db_get_str(db_lib(), key, was, sizeof was, NULL) && !strcmp(was, v)) continue;
+			db_set_str(db_lib(), key, v);
+			changed = true;
+		}
+	}
+	if (changed) plat_coreopts_changed();
 }
 
 /* Claimed players come from PADS_FILE, their connection checked
@@ -1848,6 +1944,8 @@ void plat_settings_init(void)
 
 	ctl_set_game_page(rg_controls_game);   /* Select's hotkeys */
 	governor_restore();
+	choices_move();
+	preset_sync();
 
 	mixer_fd = mixer_open();
 	if (mixer_fd < 0) fprintf(stderr, "settings: no rk817ext sound card\n");

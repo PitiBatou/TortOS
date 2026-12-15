@@ -73,13 +73,24 @@ static const db_default library_defaults[] = {
 	{ "coreopt..snes9x_2010_frameskip",     "auto" },
 	{ "coreopt..genesis_plus_gx_frameskip", "auto" },
 	/* RikuGame: the same for PicoDrive (32X) and PCSX ReARMed (PlayStation);
-	 * Snes9x and FBNeo skip by GET_AUDIO_VIDEO_ENABLE instead (Diatom's env.c) */
+	 * Snes9x and FBNeo skip by GET_AUDIO_VIDEO_ENABLE instead (Diatom's
+	 * env.c). */
 	{ "coreopt..picodrive_frameskip",         "auto" },
 	{ "coreopt..pcsx_rearmed_frameskip_type", "auto" },
-	/* RikuGame: Nestopia's composite filtering is off; overlays and
-	 * shaders provide the CRT effect. */
-	{ "coreopt.NES.nestopia_blargg_ntsc_filter", "disabled" },
-	{ "coreopt.FDS.nestopia_blargg_ntsc_filter", "disabled" },
+	/* RikuGame: the shelves' own rows (src/rikugame_core_profiles.c);
+	 * what each sets in the cores is written at start. The Game Boy in BGB's
+	 * greens, the Color's colours corrected, the NES and the Disk System in
+	 * Royaltea's colours with no signal: overlays and shaders are the CRT. */
+	{ "coreopt.GB.rikugame_gb_palette",        "bgb" },
+	{ "coreopt.GB.rikugame_color_correction",  "gbc" },
+	{ "coreopt.GBC.rikugame_color_correction", "gbc" },
+	{ "coreopt.NES.rikugame_nes_palette",      "royaltea" },
+	{ "coreopt.NES.rikugame_nes_signal",       "disabled" },
+	{ "coreopt.NES.rikugame_nes_crop",         "tb" },
+	{ "coreopt.FDS.rikugame_nes_palette",      "royaltea" },
+	{ "coreopt.FDS.rikugame_nes_signal",       "disabled" },
+	{ "coreopt.FDS.rikugame_nes_crop",         "tb" },
+	{ "coreopt.SFC.rikugame_snes_crop",        "on" },
 };
 
 const db_default *db_defaults(db_scope scope, size_t *count)
