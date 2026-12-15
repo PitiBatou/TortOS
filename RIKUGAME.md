@@ -294,7 +294,8 @@ row picks both. There are six:
 Upstream's Plain Jane and Fancy Pants stay in the tree for merging. The
 payload ships neither.
 
-Each set has Favorites and Muse cards, made from Turan Kent's icons.
+Each set has Favorites and Muse cards, made from Turan Kent's icons, and a Lore card, a book
+drawn in their style.
 
 The palette is read through ui.h's colour names, so every screen follows the
 theme. A set without a palette draws in TortOS's colours.
@@ -845,7 +846,6 @@ Text files in `/tmp` are written whole (`arcs_write_whole`).
 
 | File | Change |
 |---|---|
-| `src/config.h` | `CFG_MAX_SYSTEMS` is 24. There are nineteen shelves, plus Favorites and Muse. |
 | `src/db.c` | PicoDrive's and PCSX ReARMed's frame skip are on auto. The shelves' own rows start at BGB on the Game Boy, the Color's colours corrected, and Royaltea with no signal on the NES and FDS. |
 | `src/resident.c` | It sends `plat_input_map(tag, core)` to diatom in place of `turbo.<TAG>`. |
 | `src/platform.c` | The core option cache grows with library.db. `make check-coreopts` checks it. |
