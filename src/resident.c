@@ -670,6 +670,7 @@ static int diatom_wait(void)
 			else if (strncmp(l, "HOTKEY\t", 7) == 0 ||
 			         strncmp(l, "SAVED\t", 6) == 0 ||
 			         strncmp(l, "LOADED\t", 7) == 0 ||
+			         strncmp(l, "STATES", 6) == 0 ||    /* RikuGame: the slots changed */
 			         strncmp(l, "DISCS\t", 6) == 0) {   /* RikuGame: and a game's discs */
 				if (d_on_quick) d_on_quick(l);
 			}

@@ -149,6 +149,15 @@ static bool is_pending(const char *line, const char *key)
 
 void rg_quick_line(const char *l)
 {
+	/* diatom put the other cores' states aside and this one's back: the slot
+	 * is the newest of what is there now */
+	if (!strncmp(l, "STATES", 6)) {
+		char prefix[sizeof g_prefix];
+
+		snprintf(prefix, sizeof prefix, "%s", g_prefix);
+		if (prefix[0]) rg_quick_begin(prefix);
+		return;
+	}
 	if (!g_prefix[0]) return;
 	if (!strncmp(l, "HOTKEY\tkey=", 11)) {
 		const char *k = l + 11;
