@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The order of the shelves on the systems row, chosen under User Interface:
  * by release date (systems.cfg's own order), A to Z, by maker, most played or
- * recently played. Favorites stays first and Muse last, as they are added
- * after the order is applied. */
+ * recently played. Favorites stays first, and Lore and Muse last, as they are
+ * added after the order is applied. */
 #ifndef RIKUGAME_SHELVES_H
 #define RIKUGAME_SHELVES_H
 

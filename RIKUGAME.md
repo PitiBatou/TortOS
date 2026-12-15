@@ -3,7 +3,7 @@
 This is the `arc-s` branch of TortOS. It is part of RikuGame
 ("ree-koo-gah-meh", リクガメ, Japanese for "tortoise"), a port of TortOS, diatom
 and plastron to the Anbernic RG ARC-S. The branch is based on upstream's
-v2.2.1.
+v2.3.0.
 
 This file maps where the branch differs from upstream. It is a guide for
 merging. [DECISIONS.md](DECISIONS.md) holds the reasons and measurements
@@ -76,8 +76,8 @@ This is a console's shelf menu. Its rows, in order:
 - the number of games and the core, as one quiet line ("245 games · mGBA").
 
 Display opens the in-game Display screen over the shelf. Its choices are
-saved for the next game, and nothing is sent. The menus of Favorites and
-Muse are upstream's.
+saved for the next game, and nothing is sent. The menus of Favorites, Lore
+and Muse are upstream's.
 
 - **Ours:** `src/rikugame_menu.c`.
 - **Hooks:**
@@ -344,7 +344,7 @@ By Maker, Most Played or Recently Played.
 - Most Played and Recently Played read Play Activity's sessions: all-time
   play time, and the last session's start. Systems never played follow in
   release order.
-- Favorites stays first and Muse last.
+- Favorites stays first, and Lore and Muse last.
 - A change reads the shelves again in the new order, as a rescan does. The
   cursor stays on its system. The order is kept in the device database
   (`shelf_order`).

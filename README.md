@@ -272,5 +272,5 @@ TortOS is free software under the GNU General Public License, version 3 or any l
 
 - About shows the system card's free space only. It doesn't show the second card's.
 - RetroAchievements doesn't identify PC Engine CD, Sega CD and PlayStation games. Their disc hashes need a CHD reader, which TortOS doesn't have.
-- A USB DAC plugged in with headphones already in it can freeze the device. This was seen once. Plugging the DAC in first avoids it.
+- A USB DAC plugged in with headphones already in it can freeze the device. Plugging the DAC in first avoids it.
 - Stopping TortOS through its init script leaves two background loops of `sd/arcs/launch.sh` running: Bluetooth reconnect and Wi-Fi.

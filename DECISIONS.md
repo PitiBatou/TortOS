@@ -201,7 +201,7 @@ buttons.
 - **The ARC-S has its own "In a game" Controls page.** Six rows fit. So
   three things give way to the hotkeys:
   - POWER, which is on Anywhere's page;
-  - SELECT's Muse in the menu;
+  - SELECT's Muse and START's Lore in the menu;
   - the turbo row's "for some systems" note.
 - **The performance overlay's rows are on the in-game Info page.** They sit
   beside the memory and battery that the overlay reports on. MENU+Up and
@@ -266,7 +266,7 @@ buttons.
   formats, and every CD core opens them. ST-V and Arcade keep MAME's zips.
 - **Only the shelves' cores are in memory.** TortOS names them in `PREMAP`
   and diatom opens no others. `make check-profiles` holds them to diatom's
-  limit of sixteen.
+  limit of 30 (`DIATOM_MAX_CORES`).
 
 ## Defaults
 
@@ -419,7 +419,6 @@ buttons.
   a callback adapter larger than the code moved. Both edit more of
   upstream's code than they remove.
 
-  A merge of upstream's v2.2.0 conflicts in three small hooks threaded
-  through its functions (menu_build, sysmenu_key, gm_build). It never
-  conflicts in these blocks: big blocks conflict only when upstream edits at
-  their edges. v2.2.1 merges with no conflict.
+  A merge of upstream conflicts only in three small hooks threaded through
+  its functions (menu_build, sysmenu_key, gm_build), never in these blocks:
+  big blocks conflict only when upstream edits at their edges.
