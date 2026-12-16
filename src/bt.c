@@ -208,6 +208,30 @@ int bt_sweep_cache(const char *root)
 	return gone;
 }
 
+/* RikuGame: a headset is a bond whose services hold A2DP's sink (0x110B) */
+bool bt_bond_sink(const char *root, const char *mac)
+{
+	DIR *ad;
+	struct dirent *a;
+	bool sink = false;
+
+	if (!root) root = BONDS;
+	if (!bt_mac_valid(mac) || !(ad = opendir(root))) return false;
+	while (!sink && (a = readdir(ad))) {
+		char path[700], line[1024];
+		FILE *f;
+
+		if (a->d_name[0] == '.') continue;
+		snprintf(path, sizeof path, "%s/%s/%.17s/info", root, a->d_name, mac);
+		if (!(f = fopen(path, "r"))) continue;
+		while (fgets(line, sizeof line, f))
+			if (!strncmp(line, "Services=", 9) && strstr(line, "0000110b-")) { sink = true; break; }
+		fclose(f);
+	}
+	closedir(ad);
+	return sink;
+}
+
 #ifdef __linux__
 
 #include <dirent.h>
@@ -602,11 +626,14 @@ bool bt_disconnect(const char *mac)
 int bt_disconnect_others(const char *keep)
 {
 	bt_device bonded[BT_MAX];
-	int n = bt_bonded(bonded, BT_MAX), i, gone = 0;
+	int n, i, gone = 0;   /* RikuGame: only headsets bump, and only headsets */
 
+	if (!bt_bond_sink(NULL, keep)) return 0;   /* RikuGame */
+	n = bt_bonded(bonded, BT_MAX);
 	bt_mark_connected_now(bonded, n);
 	for (i = 0; i < n; i++)
 		if (bonded[i].connected && strcasecmp(bonded[i].mac, keep) &&
+		    bt_bond_sink(NULL, bonded[i].mac) &&   /* RikuGame */
 		    bt_disconnect(bonded[i].mac))
 			gone++;
 	return gone;

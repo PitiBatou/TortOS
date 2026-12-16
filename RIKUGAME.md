@@ -370,7 +370,9 @@ Layouts come from SDL_GameControllerDB's Linux lines and from our
 corrections. Both are in `res/controllers/`.
 
 The Bluetooth scan is classic only, so LE lamps and beacons stay out of the
-list. The reconnect loop dials headsets and never a pad.
+list. The reconnect loop dials headsets and never a pad. Connecting a
+headset on the Bluetooth page bumps the other headsets and no pad
+(`bt_bond_sink`).
 
 A pad switched off at the shelf opens no menu. The shelf says whose pad
 went, in red.
@@ -381,10 +383,11 @@ went, in red.
   - `sd/arcs/launch.sh`: `SDL_GAMECONTROLLERCONFIG_FILE`, and the reconnect
     loop's HID skip.
   - `mk/payload.sh`: `res/controllers`.
-  - `src/bt.c`: the `bredr` in `bt_scan`.
+  - `src/bt.c`: the `bredr` in `bt_scan`; `bt_bond_sink` in
+    `bt_disconnect_others`, and in `src/main.c`'s `bt_screen`.
   - `src/platform.h`: `plat_pad_gone_note`.
-- **Checks:** `make check-pads` checks that the copies match. diatom has
-  `make check-padrules`.
+- **Checks:** `make check-pads` checks that the copies match, and `make
+  check-bt` tells headsets from pads. diatom has `make check-padrules`.
 
 ### Local multiplayer
 

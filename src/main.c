@@ -7241,7 +7241,8 @@ static void bt_screen(app *a)
 							 * Brick disconnecting it, so paired stays paired. */
 							int bumped;
 
-							bt_await_route(d->mac);
+							/* RikuGame: a pad has no audio route; only headsets are bumped */
+							if (bt_bond_sink(NULL, d->mac)) bt_await_route(d->mac);
 							bumped = bt_disconnect_others(d->mac);
 
 							d->connected = true;

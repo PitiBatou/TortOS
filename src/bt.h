@@ -116,7 +116,9 @@ void bt_loop_wake(void);
 
 bool bt_disconnect(const char *mac);
 /* Disconnect every connected bonded device but `keep`, and return how many.
- * For the Bluetooth screen, where connecting a headset means choosing it. */
+ * For the Bluetooth screen, where connecting a headset means choosing it.
+ * RikuGame: only when `keep` is a headset, and only other headsets go; pads
+ * stay connected, and a pad connected bumps nothing. */
 int  bt_disconnect_others(const char *keep);
 bool bt_forget(const char *mac);
 
@@ -152,5 +154,9 @@ bool bt_asoundrc(const char *tortos_dir, const char *userdata_dir);
  * this deletes files and a check should be able to point it somewhere safe.
  * Pass NULL for the real one. */
 int bt_sweep_cache(const char *root);
+
+/* RikuGame: whether the bond's services hold an audio sink (A2DP's 0x110B), as
+ * a headset's do. `root` as above, NULL for the real one. */
+bool bt_bond_sink(const char *root, const char *mac);
 
 #endif

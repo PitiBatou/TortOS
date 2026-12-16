@@ -386,6 +386,9 @@ buttons.
 - **Down To The Wire follows usb0's carrier and the cable's power.** Turning
   Wi-Fi off leaves an address on wlan0. Going by that address, Down To The
   Wire would never come.
+- **Connecting a headset bumps the other headsets, never a pad.** The
+  Bluetooth page chooses where the sound goes. A pad paired there leaves the
+  pads and the headset already connected alone.
 - **Bluetooth is always reported as present; hci0 means on.** plastron's stop
   removes hci0. A test for hci0 would hide the menu once Bluetooth is off,
   with no way to turn it on again.

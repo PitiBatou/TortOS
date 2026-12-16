@@ -287,6 +287,30 @@ static void sweep(void)
 	system("rm -rf " SWEEPROOT);
 }
 
+/* RikuGame: only a headset bumps the others off, and only headsets go */
+static void sinks(void)
+{
+	FILE *f;
+
+	printf("connecting a headset chooses it; pads stay:\n");
+	system("rm -rf " SWEEPROOT);
+	mk(SWEEPROOT); mk(ADAPTER);
+	mk(ADAPTER "/A8:F5:E1:4A:93:71");
+	mk(ADAPTER "/00:19:1D:00:00:01");
+	f = fopen(ADAPTER "/A8:F5:E1:4A:93:71/info", "w");
+	if (f) { fputs("[General]\nName=OpenRun Pro\nServices=0000110b-0000-1000-8000-00805f9b34fb;"
+	               "0000110e-0000-1000-8000-00805f9b34fb;\n", f); fclose(f); }
+	f = fopen(ADAPTER "/00:19:1D:00:00:01/info", "w");
+	if (f) { fputs("[General]\nName=Nintendo RVL-CNT-01\nServices=00001124-0000-1000-8000-00805f9b34fb;"
+	               "00001200-0000-1000-8000-00805f9b34fb;\n", f); fclose(f); }
+	ck(bt_bond_sink(SWEEPROOT, "A8:F5:E1:4A:93:71"), "a headset is a sink");
+	ck(!bt_bond_sink(SWEEPROOT, "00:19:1D:00:00:01"), "a Wii Remote is not");
+	ck(!bt_bond_sink(SWEEPROOT, "11:22:33:44:55:66"), "nor a device with no bond");
+	ck(!bt_bond_sink(SWEEPROOT, "A8:F5:E1:4A:93:7"), "nor a short address");
+	ck(!bt_bond_sink("/tmp/tortos-bt-nosuchdir", "A8:F5:E1:4A:93:71"), "no bonds root is not a crash");
+	system("rm -rf " SWEEPROOT);
+}
+
 int main(void)
 {
 	addresses();
@@ -295,6 +319,7 @@ int main(void)
 	labels();
 	rows_are_shaped_like_the_others();
 	sweep();
+	sinks();   /* RikuGame */
 	if (fails) { printf("\n%d FAILED\n", fails); return 1; }
 	printf("\nok: addresses are validated and names are only ever data\n");
 	return 0;
