@@ -1047,7 +1047,8 @@ static void preview_path(app *a, int s, const game_entry *g, char *out, size_t n
  * litter beside every save. */
 static void pause_preview_path(char *out, size_t n)
 {
-	snprintf(out, n, "%s/pause.bmp", P_USERDATA);
+	/* RikuGame: in RAM, so opening the menu writes nothing to the card */
+	snprintf(out, n, "/tmp/tortos-pause.bmp");
 }
 
 /* The Diatom transport takes explicit paths rather than a slot number, so the
