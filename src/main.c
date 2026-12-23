@@ -58,6 +58,7 @@
 #include "rikugame_quicksave.h" /* RikuGame: quick saves */
 #include "rikugame_perf.h"      /* RikuGame: the performance overlay */
 #include "rikugame_replay.h"    /* RikuGame: a recording replayed */
+#include "rikugame_arcade.h"    /* RikuGame: the Arcade shelf's boards */
 #include "rikugame_web.h"       /* RikuGame: unlock times */
 #include "rikugame_discs.h"     /* RikuGame: games on several discs */
 #include "controls.h"
@@ -400,6 +401,7 @@ static void sort_shelf(app *a, int sys)
 		return;
 	}
 	sort_apply(v->list.items, v->list.count, v->sort, a->sys.systems[sys].tag);
+	rg_arcade_pin(&v->list);   /* RikuGame: the board cards stay in front */
 }
 
 static void sort_all(app *a)
@@ -1160,6 +1162,13 @@ static sysview *owner_view(app *a)
  * and draw another. */
 static void box_art_path(const char *folder, const char *name, char *out, size_t n)
 {
+	char card[64];
+
+	/* RikuGame: a board card's art is the card set's (src/rikugame_arcade.h) */
+	if (rg_arcade_card_file(name, card, sizeof card)) {
+		snprintf(out, n, "%s/cards/%s/%s", P_ROOT, CARD_SETS[g_cards].dir, card);
+		return;
+	}
 	snprintf(out, n, "%s/%s/.media/%s.png", P_ROMS, folder, name);
 }
 
@@ -1553,6 +1562,82 @@ static void free_view_textures(sysview *v)
 		if (v->cb) v->cb[k] = 0.0f;
 	}
 	faces_stale();
+}
+
+/* RikuGame: the Arcade shelf's boards (src/rikugame_arcade.h). Shows a level
+ * on shelf `si`: the boards' row, every set, or one board's sets. */
+static void rg_arcade_show(app *a, int si, int level, bool prime)
+{
+	sysview *v = &a->view[si];
+	int cursor = 0, n;
+
+	free_view_textures(v);
+	free(v->tex); free(v->tw); free(v->th); free(v->cb);
+	v->tex = NULL; v->tw = NULL; v->th = NULL; v->cb = NULL;
+	lib_free(&v->list);
+	if (!rg_arcade_fill(&v->list, level, &cursor)) return;
+	sort_shelf(a, si);
+	n = v->list.count;
+	v->tex = calloc((size_t)n, sizeof *v->tex);
+	v->tw = calloc((size_t)n, sizeof *v->tw);
+	v->th = calloc((size_t)n, sizeof *v->th);
+	v->cb = calloc((size_t)n, sizeof *v->cb);
+	if (!v->tex || !v->tw || !v->th || !v->cb) {
+		free(v->tex); free(v->tw); free(v->th); free(v->cb);
+		v->tex = NULL; v->tw = NULL; v->th = NULL; v->cb = NULL;
+		lib_free(&v->list);
+		return;
+	}
+	v->cursor = cursor < n ? cursor : 0;
+	cf_reset(&v->cf, v->cursor);
+	if (prime) prime_window(a, si);
+}
+
+/* RikuGame: before shelf `si` is searched for `file`, the Arcade shelf shows
+ * the board that holds it */
+static void rg_arcade_seek(app *a, int si, const char *file)
+{
+	const game_list *sets;
+
+	if (!rg_arcade_is(P_ROOT, &a->sys.systems[si])) return;
+	sets = rg_arcade_sets();
+	for (int k = 0; k < sets->count; k++) {
+		const char *f = sets->items[k].file, *b = strrchr(f, '/'), *w = strrchr(file, '/');
+
+		if (!strcmp(f, file) || !strcmp(b ? b + 1 : f, w ? w + 1 : file)) {
+			int level = rg_arcade_board_of(f);
+
+			if (rg_arcade_level() != level)
+				rg_arcade_show(a, si, level, false);
+			return;
+		}
+	}
+}
+
+/* RikuGame: the games on shelf `si`, every set for the Arcade shelf */
+static const game_list *rg_arcade_games(app *a, int si)
+{
+	return rg_arcade_is(P_ROOT, &a->sys.systems[si]) ? rg_arcade_sets() : &a->view[si].list;
+}
+
+/* RikuGame: A on a board card opens its level, and B in a board goes back to
+ * the boards; X and Y do nothing on a board card. True when the key is used. */
+static bool rg_arcade_keys(app *a, sysview *v, bool back)
+{
+	int level;
+
+	if (!rg_arcade_is(P_ROOT, &a->sys.systems[a->sys_cursor]) || v->list.count <= 0)
+		return false;
+	if (back && a->in.pressed[IN_BACK] && rg_arcade_level() != RG_ARC_BOARDS) {
+		rg_arcade_show(a, a->sys_cursor, RG_ARC_BOARDS, true);
+		return true;
+	}
+	if (!rg_arcade_card_opens(&v->list.items[v->cursor], &level)) return false;
+	if (a->in.pressed[IN_ACCEPT]) {
+		rg_arcade_show(a, a->sys_cursor, level, true);
+		return true;
+	}
+	return a->in.pressed[IN_X] || a->in.pressed[IN_Y];
 }
 
 /* ---- The update toast (#69 step 4) -----------------------------------------
@@ -2809,6 +2894,7 @@ static bool playing_restore(app *a)
 
 	for (i = 0; i < a->sys.count; i++) {
 		if (strcmp(a->sys.systems[i].tag, tag) != 0) continue;
+		rg_arcade_seek(a, i, file);   /* RikuGame */
 		for (k = 0; k < a->view[i].list.count; k++) {
 			if (strcmp(a->view[i].list.items[k].file, file) != 0) continue;
 
@@ -2842,6 +2928,7 @@ static void restore_place(app *a)
 	for (int i = 0; i < a->sys.count; i++) {
 		if (strcmp(a->sys.systems[i].tag, tag) != 0) continue;
 		a->sys_cursor = i;
+		rg_arcade_seek(a, i, file);   /* RikuGame */
 		for (int k = 0; k < a->view[i].list.count; k++)
 			if (strcmp(a->view[i].list.items[k].file, file) == 0) {
 				a->view[i].cursor = k;
@@ -3515,6 +3602,8 @@ static void draw_systems(app *a)
 		         c == 1 ? "" : "s");
 	} else {
 		int gc = a->view[(int)(label - a->sys.systems)].list.count;
+
+		if (rg_arcade_is(P_ROOT, label)) gc = rg_arcade_sets()->count;   /* RikuGame */
 
 		/* A shelf of one read "1 games". Favorites hits it first because it
 		 * starts empty and grows one at a time, but any system with a single
@@ -5122,6 +5211,7 @@ static int menu_build(app *a, screen_id screen, int sys,
 		u.muse       = is_muse(sc);
 		u.fav        = !u.muse && sc->core[0] == '\0' && sc->folder[0] == '\0';
 		u.game_count = a->view[sys].list.count;
+		if (rg_arcade_is(P_ROOT, sc)) u.game_count = rg_arcade_sets()->count;   /* RikuGame */
 		u.dmode      = DMODES[a->view[sys].dmode].label;
 		u.muse_books = u.muse && a->view[sys].books;
 		u.muse_playing = u.muse && lock_allowed();
@@ -7466,6 +7556,7 @@ static bool stats_screen(app *a)
 					a->sys_cursor = si;
 					/* By system there is no file to look for, so the shelf
 					 * keeps whichever game it was already on. */
+					if (!by_sys) rg_arcade_seek(a, si, file);   /* RikuGame */
 					if (!by_sys)
 						for (gi = 0; gi < a->view[si].list.count; gi++)
 							if (!strcmp(a->view[si].list.items[gi].file, file)) {
@@ -13152,6 +13243,7 @@ static void update_both(app *a)
 		if (a->in.pressed[IN_ACCEPT]) muse_album(a, v, v->cursor);
 		return;
 	}
+	if (rg_arcade_keys(a, v, false)) return;   /* RikuGame: the Arcade shelf's boards */
 
 	if (a->in.pressed[IN_X]) { game_info_screen(a); return; }
 	if (a->in.pressed[IN_Y]) {
@@ -13345,6 +13437,7 @@ static void update_games(app *a)
 	 * move the cursor without a direction, and cf_set_cursor_dir works out the
 	 * rest itself. It returns immediately when the cursor has not moved. */
 	cf_set_cursor_dir(&v->cf, v->cursor, n, dir);
+	if (rg_arcade_keys(a, v, true)) return;   /* RikuGame: the Arcade shelf's boards */
 	if (a->in.pressed[IN_BACK]) {
 		a->screen = SCREEN_SYSTEMS;
 		evict_far(v, TEX_KEEP_FAR);
@@ -13443,9 +13536,12 @@ static void build_favorites_shelf(app *a)
 		if (!fav_at(i, &tag, &file)) continue;
 		for (si = 0; si < real; si++) {
 			if (strcmp(a->sys.systems[si].tag, tag)) continue;
-			for (k = 0; k < a->view[si].list.count; k++) {
-				if (strcmp(a->view[si].list.items[k].file, file)) continue;
-				items[n] = a->view[si].list.items[k];
+			/* RikuGame: the Arcade shelf's sets, whatever level it shows */
+			const game_list *gl = rg_arcade_games(a, si);
+
+			for (k = 0; k < gl->count; k++) {
+				if (strcmp(gl->items[k].file, file)) continue;
+				items[n] = gl->items[k];
 				owner[n] = si;
 				n++;
 				found = true;
@@ -14008,6 +14104,8 @@ static void scan_all(app *a)
 			rg_names_load(nd, P_ROMS, a->sys.systems[i].folder, a->sys.systems[i].tag);
 		}
 		lib_scan(P_ROMS, a->sys.systems[i].folder, a->sys.systems[i].exts, &v->list);
+		/* RikuGame: the Arcade shelf opens on its boards */
+		if (rg_arcade_is(P_ROOT, &a->sys.systems[i])) rg_arcade_take(&v->list);
 		if (v->list.count > 0) {
 			v->tex = calloc((size_t)v->list.count, sizeof *v->tex);
 			v->tw = calloc((size_t)v->list.count, sizeof *v->tw);
@@ -15268,6 +15366,7 @@ int main(int argc, char *argv[])
 			snprintf(file, sizeof file, "%s", bar + 1);
 			for (si = 0; si < a.sys.count && !found; si++) {
 				if (strcmp(a.sys.systems[si].tag, tag) != 0) continue;
+				rg_arcade_seek(&a, si, file);   /* RikuGame */
 				for (gi = 0; gi < a.view[si].list.count; gi++) {
 					const char *b = strrchr(a.view[si].list.items[gi].file, '/');
 					b = b ? b + 1 : a.view[si].list.items[gi].file;

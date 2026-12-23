@@ -1,0 +1,8522 @@
+# The Arcade Edition's shelves: each FBNeo set's shelf, from FinalBurn Neo's
+# drivers at libretro/FBNeo 384609f (the workspace's workbench/names/arcade-shelves.py).
+# A board shelf by the driver's hardware, else its maker, else its year; a clone
+# takes its parent's. One per line: the set, a tab, its shelf. A set not listed
+# goes to the shelf on the line starting with *. A BIOS set's shelf is -: it
+# is on none, only on a plain Arcade shelf.
+*	More arcade, 1990 on
+005	Sega
+10yard	Irem
+10yard85	Irem
+10yardj	Irem
+119	Classics, before 1990
+1941	CPS
+1941j	CPS
+1941r1	CPS
+1941u	CPS
+1942	Capcom
+1942a	Capcom
+1942abl	Capcom
+1942b	Capcom
+1942c64	Capcom
+1942h	Capcom
+1942w	Capcom
+1943	Capcom
+1943b	Capcom
+1943b2	Capcom
+1943bj	Capcom
+1943j	Capcom
+1943ja	Capcom
+1943jah	Capcom
+1943jaha	Capcom
+1943kai	Capcom
+1943mii	Capcom
+1943u	Capcom
+1943ua	Capcom
+1944	CPS
+1944ad	CPS
+1944d	CPS
+1944j	CPS
+1944u	CPS
+1945kiii	More arcade, 1990 on
+1945kiiin	More arcade, 1990 on
+1945kiiio	More arcade, 1990 on
+1945kiiipt	More arcade, 1990 on
+19xx	CPS
+19xxa	CPS
+19xxar1	CPS
+19xxb	CPS
+19xxd	CPS
+19xxh	CPS
+19xxj	CPS
+19xxjr1	CPS
+19xxjr2	CPS
+19xxu	CPS
+19yy	Neo Geo
+19yyo	Neo Geo
+2020bb	Neo Geo
+2020bba	Neo Geo
+2020bbcd	Neo Geo
+2020bbh	Neo Geo
+20pacgal	Namco
+20pacgalr0	Namco
+20pacgalr1	Namco
+20pacgalr2	Namco
+20pacgalr3	Namco
+20pacgalr4	Namco
+25pacman	Namco
+25pacmano	Namco
+3countb	Neo Geo
+3countba	Neo Geo
+3in1semi	SemiCom
+3in1semia	SemiCom
+3kokushi	More arcade, 1990 on
+3on3dunk	More arcade, 1990 on
+3stooges	Classics, before 1990
+3stoogesa	Classics, before 1990
+3wonders	CPS
+3wondersb	CPS
+3wondersh	CPS
+3wondersha	CPS
+3wondersr1	CPS
+3wondersu	CPS
+3x3puzzl	More arcade, 1990 on
+3x3puzzla	More arcade, 1990 on
+4dwarrio	Classics, before 1990
+4enraya	More arcade, 1990 on
+4enrayaa	More arcade, 1990 on
+4in1	Classics, before 1990
+4in1boot	More arcade, 1990 on
+4play	Neo Geo
+600	Konami
+64street	Jaleco
+64streetj	Jaleco
+64streetja	Jaleco
+720	Atari
+720g	Atari
+720gr1	Atari
+720r1	Atari
+720r2	Atari
+720r3	Atari
+7ordi	More arcade, 1990 on
+7toitsu	Classics, before 1990
+800fath	Classics, before 1990
+800fatha	Classics, before 1990
+88games	Konami
+8ballact	Classics, before 1990
+8bpm	Classics, before 1990
+99lstwar	Classics, before 1990
+99lstwara	Classics, before 1990
+99lstwarb	Classics, before 1990
+99lstwark	Classics, before 1990
+aa	More arcade, 1990 on
+abcop	Sega
+abcopd	Sega
+abcopj	Sega
+abcopjd	Sega
+ablast	More arcade, 1990 on
+abscam	Namco
+aburner	Sega
+aburner131	Sega
+aburner2	Sega
+aburner2g	Sega
+abyssali	Neo Geo
+aceattac	Sega
+aceattaca	Sega
+acitya	Classics, before 1990
+acrobatm	More arcade, 1990 on
+actfancr	Data East
+actfancr1	Data East
+actfancr2	Data East
+actfancrj	Data East
+actionhw	More arcade, 1990 on
+ad2083	Classics, before 1990
+adcanoe	Taito
+adkw	Neo Geo
+aerfboo2	More arcade, 1990 on
+aerfboot	More arcade, 1990 on
+aeroboto	Jaleco
+aerofgt	More arcade, 1990 on
+aerofgtb	More arcade, 1990 on
+aerofgtc	More arcade, 1990 on
+aerolitol	Atari
+aerolitos	Atari
+afighter	Sega
+afightera	Sega
+afighterb	Sega
+afighterc	Sega
+afighterd	Sega
+afightere	Sega
+afighterf	Sega
+afighterg	Sega
+afighterh	Sega
+afterwar	More arcade, 1990 on
+agallet	Cave
+agalleta	Cave
+agalletah	Cave
+agalletaj	Cave
+agalletak	Cave
+agalletat	Cave
+agalletau	Cave
+agalleth	Cave
+agalletj	Cave
+agalletk	Cave
+agallett	Cave
+agalletu	Cave
+agentx1	Atari
+agentx2	Atari
+agentx3	Atari
+agentx4	Atari
+agress	More arcade, 1990 on
+agressb	More arcade, 1990 on
+airass	Irem
+airattck	More arcade, 1990 on
+airattcka	More arcade, 1990 on
+airbustr	Kaneko
+airbustrb	Kaneko
+airbustrj	Kaneko
+airduel	Irem
+airdueljm72	Irem
+airduelm72	Irem
+airduelu	Irem
+airwolf	Classics, before 1990
+airwolfa	Classics, before 1990
+ajax	Konami
+ajaxj	Konami
+akatana	Cave
+akazukin	Classics, before 1990
+akiss	Jaleco
+akkaarrh	Atari
+akkanvdr	Taito
+akumajou	Konami
+akumajoun	Konami
+alcon	Toaplan
+alexkidd	Sega
+alexkidd1	Sega
+alibaba	Sega
+alibabab	Sega
+alien3	Sega
+alien3j	Sega
+alien3u	Sega
+alienar	Classics, before 1990
+aliencha	More arcade, 1990 on
+alienchac	More arcade, 1990 on
+alienres	More arcade, 1990 on
+aliens	Konami
+aliens2	Konami
+aliens3	Konami
+aliens4	Konami
+aliensa	Konami
+aliensec	Namco
+aliensj	Konami
+aliensj2	Konami
+aliensu	Konami
+aliensu2	Konami
+aliensyn	Sega
+aliensyn2	Sega
+aliensyn3	Sega
+aliensyn5	Sega
+aliensyn7	Sega
+aliensynj	Sega
+aliensynjo	Sega
+aligator	More arcade, 1990 on
+aligators	More arcade, 1990 on
+aligatorun	More arcade, 1990 on
+aligatoruna	More arcade, 1990 on
+alinvade	Classics, before 1990
+alpha1v	Classics, before 1990
+alpham2	Neo Geo
+alpham2p	Neo Geo
+alphamis	Classics, before 1990
+alphaone	Atari
+alphaonea	Atari
+alphaxz	Classics, before 1990
+alpine	Taito
+alpinea	Taito
+altbeast	Sega
+altbeast2	Sega
+altbeast4	Sega
+altbeast5	Sega
+altbeast5d	Sega
+altbeast6	Sega
+altbeastj	Sega
+altbeastj1	Sega
+altbeastj3	Sega
+altbeastj3d	Sega
+altbeastng	Neo Geo
+amatelas	Classics, before 1990
+amazon	Classics, before 1990
+amazoneo	Neo Geo
+amazont	Classics, before 1990
+ambush	Classics, before 1990
+ambushh	Classics, before 1990
+ambushj	Classics, before 1990
+ambushv	Classics, before 1990
+amidar	Konami
+amidar1	Konami
+amidarb	Konami
+amidaro	Konami
+amidars	Konami
+amidaru	Konami
+amigo	Konami
+amspdwy	Classics, before 1990
+amspdwya	Classics, before 1990
+androdun	Neo Geo
+androidp	Classics, before 1990
+androidpo	Classics, before 1990
+angelkds	Sega
+anteater	Classics, before 1990
+anteaterg	Classics, before 1990
+anteateruk	Classics, before 1990
+aodk	Neo Geo
+aof	Neo Geo
+aof2	Neo Geo
+aof2a	Neo Geo
+aof2bh	Neo Geo
+aof2bhs	Neo Geo
+aof3	Neo Geo
+aof3bh	Neo Geo
+aof3k	Neo Geo
+aofbr	Neo Geo
+aoh	More arcade, 1990 on
+apb	Atari
+apb1	Atari
+apb2	Atari
+apb3	Atari
+apb4	Atari
+apb5	Atari
+apb6	Atari
+apbf	Atari
+apbg	Atari
+aponow	Classics, before 1990
+appoooh	Classics, before 1990
+aquajack	Taito
+aquajackj	Taito
+aquajacku	Taito
+aquario	Sega
+aquarium	More arcade, 1990 on
+aquariumj	More arcade, 1990 on
+arabfgt	Sega
+arabfgtj	Sega
+arabfgtu	Sega
+arabian	Classics, before 1990
+arabiana	Classics, before 1990
+arabianm	Taito
+arabianmj	Taito
+arabianmu	Taito
+aracnis	Classics, before 1990
+arbalest	Classics, before 1990
+arcadecl	Atari
+arcadian	More arcade, 1990 on
+archrivl	Williams / Midway
+archrivla	Williams / Midway
+archrivlb	Williams / Midway
+area88	CPS
+area88r	CPS
+arena2	Neo Geo
+arescue	Sega
+arescuej	Sega
+arescueu	Sega
+argus	Classics, before 1990
+argusg	Classics, before 1990
+arian	Classics, before 1990
+ark1ball	Taito
+ark1balla	Taito
+arkaboot	Taito
+arkangc	Taito
+arkangc2	Taito
+arkanoid	Taito
+arkanoidj	Taito
+arkanoidja	Taito
+arkanoidjb	Taito
+arkanoidjbl	Taito
+arkanoidjbl2	Taito
+arkanoidjbla	Taito
+arkanoidpe	Taito
+arkanoidu	Taito
+arkanoiduo	Taito
+arkarea	Classics, before 1990
+arkatayt	Taito
+arkatour	Taito
+arkatour2	Taito
+arkbloc2	Taito
+arkblock	Taito
+arkgcbl	Taito
+arkgcbla	Taito
+arknoid2	Taito
+arknoid2b	Taito
+arknoid2j	Taito
+arknoid2u	Taito
+arkretrn	Taito
+arkretrnj	Taito
+arkretrnu	Taito
+arktayt2	Taito
+arlingtn	More arcade, 1990 on
+arlingtna	More arcade, 1990 on
+arlingtni	More arcade, 1990 on
+armchmp2	Jaleco
+armchmp2o	Jaleco
+armchmp2o2	Jaleco
+armedf	Classics, before 1990
+armedff	Classics, before 1990
+armorcar	Classics, before 1990
+armorcar2	Classics, before 1990
+armwar	CPS
+armwar1d	CPS
+armwara	CPS
+armwarar1	CPS
+armwarb	CPS
+armwarr1	CPS
+armwaru	CPS
+armwaru1	CPS
+armwrest	Nintendo
+ashnojoe	Taito
+ashura	Taito
+ashuraj	Taito
+ashurau	Taito
+asideral	Irem
+aso	Classics, before 1990
+assault	Namco
+assaultj	Namco
+assaultp	Namco
+astdelux	Atari
+astdelux1	Atari
+astdelux2	Atari
+asterix	Konami
+asterixaad	Konami
+asterixeaa	Konami
+asterixeac	Konami
+asterixj	Konami
+asterock	Atari
+asterockv	Atari
+asteroid	Atari
+asteroid1	Atari
+asteroid2	Atari
+asteroidb1	Atari
+asteroidb2	Atari
+astorm	Sega
+astorm3	Sega
+astorm3d	Sega
+astormj	Sega
+astormjd	Sega
+astormu	Sega
+astormud	Sega
+astrians	Namco
+astrob	Sega
+astrob2	Sega
+astrob2a	Sega
+astrob2b	Sega
+astrob2h	Sega
+astrobf	Sega
+astrobg	Sega
+astrofl	Sega
+astyanax	Jaleco
+astyanaxa	Jaleco
+asuka	Taito
+asukaj	Taito
+asukaja	Taito
+asurabld	More arcade, 1990 on
+asurabus	More arcade, 1990 on
+asurabusj	More arcade, 1990 on
+asurabusja	More arcade, 1990 on
+asurabusjr	More arcade, 1990 on
+ataqandr	Classics, before 1990
+atarisy1	-
+atehate	More arcade, 1990 on
+atetris	Atari
+atetrisa	Atari
+atetrisb	Atari
+atetrisb2	Atari
+atetrisc	Atari
+atetrisc2	Atari
+athena	Classics, before 1990
+athenab	Classics, before 1990
+atlantis	Classics, before 1990
+atlantis2	Classics, before 1990
+atlantisb	Classics, before 1990
+atlantol	Konami
+atombjt	More arcade, 1990 on
+atomboy	Irem
+atomboya	Irem
+atomicp	More arcade, 1990 on
+atompunk	Irem
+attackf	Williams / Midway
+au	Classics, before 1990
+aurail	Sega
+aurail1	Sega
+aurail1d	Sega
+aurailj	Sega
+aurailjd	Sega
+avefenix	Classics, before 1990
+avefenixl	Classics, before 1990
+avefenixrf	Classics, before 1990
+avengers	Capcom
+avengersa	Capcom
+avengersb	Capcom
+avengersc	Capcom
+avengrgs	Data East
+avengrgsbh	Data East
+avengrgsj	Data East
+avsp	CPS
+avspa	CPS
+avspd	CPS
+avsph	CPS
+avspirit	Jaleco
+avspj	CPS
+avspu	CPS
+aztarac	Classics, before 1990
+azurian	Classics, before 1990
+b2b	Neo Geo
+b2b2	Neo Geo
+bace	More arcade, 1990 on
+backfire	Data East
+backfirea	Data East
+backfirt	Classics, before 1990
+backfirtb	Classics, before 1990
+badapple	Neo Geo
+baddudes	Data East
+badlands	Atari
+bagman	Classics, before 1990
+bagmanj	Classics, before 1990
+bagmanm2	Classics, before 1990
+bagmans	Classics, before 1990
+bagmans3	Classics, before 1990
+bagmans4	Classics, before 1990
+bagnard	Classics, before 1990
+bagnarda	Classics, before 1990
+bagnardi	Classics, before 1990
+bagnardio	Classics, before 1990
+bakatono	Neo Geo
+bakubrkr	Kaneko
+bakutotu	Namco
+balcube	More arcade, 1990 on
+ballboy	More arcade, 1990 on
+ballboy3p	More arcade, 1990 on
+ballbros	More arcade, 1990 on
+baluba	Classics, before 1990
+banbam	Classics, before 1990
+bang	More arcade, 1990 on
+banga	More arcade, 1990 on
+bangb	More arcade, 1990 on
+bangball	More arcade, 1990 on
+bangbead	Neo Geo
+bangbedp	Neo Geo
+bangj	More arcade, 1990 on
+bangja	More arcade, 1990 on
+bangjb	More arcade, 1990 on
+bankp	Classics, before 1990
+bankpt	Classics, before 1990
+baracuda	Namco
+baraduke	Namco
+baryon	SemiCom
+baryona	SemiCom
+basketbal	Williams / Midway
+batcir	CPS
+batcira	CPS
+batcird	CPS
+batcirj	CPS
+batlball	More arcade, 1990 on
+batlballa	More arcade, 1990 on
+batlballe	More arcade, 1990 on
+batlballo	More arcade, 1990 on
+batlballpt	More arcade, 1990 on
+batlballu	More arcade, 1990 on
+batlbubl	More arcade, 1990 on
+batlzone	Classics, before 1990
+batman	Atari
+batman2	Classics, before 1990
+batrider	Toaplan
+batriderc	Toaplan
+batriderhk	Toaplan
+batriderj	Toaplan
+batriderja	Toaplan
+batriderk	Toaplan
+batridert	Toaplan
+batrideru	Toaplan
+batsugun	Toaplan
+batsuguna	Toaplan
+batsugunb	Toaplan
+batsugunc	Toaplan
+batsugunsp	Toaplan
+battlane	Technos
+battlane2	Technos
+battlane3	Technos
+battlex	Classics, before 1990
+battlnts	Konami
+battlntsa	Konami
+battlntsj	Konami
+battroad	Irem
+bayroute	Classics, before 1990
+bayroute1	Classics, before 1990
+bayrouted	Classics, before 1990
+bayroutej	Classics, before 1990
+bayroutejd	Classics, before 1990
+bbakraid	Toaplan
+bbakraidc	Toaplan
+bbakraidj	Toaplan
+bbakraidja	Toaplan
+bballs	More arcade, 1990 on
+bballsa	More arcade, 1990 on
+bbbxing	Jaleco
+bbmanw	Irem
+bbmanwj	Irem
+bbmanwja	Irem
+bbredux	Taito
+bbros	Classics, before 1990
+bbusters	Classics, before 1990
+bbustersj	Classics, before 1990
+bbustersja	Classics, before 1990
+bbustersu	Classics, before 1990
+bbustersua	Classics, before 1990
+bchopper	Irem
+bcrusher	Classics, before 1990
+bcruzm12	Classics, before 1990
+bcstry	SemiCom
+bcstrya	SemiCom
+bdudes	Neo Geo
+beast	Neo Geo
+beastfp	Classics, before 1990
+beastfpa	Classics, before 1990
+benberob	Taito
+berabohm	Namco
+berabohmb	Namco
+berlwall	Kaneko
+berlwallk	Kaneko
+berlwallt	Kaneko
+bermudat	Classics, before 1990
+bermudata	Classics, before 1990
+bermudatj	Classics, before 1990
+berzerk	Classics, before 1990
+berzerka	Classics, before 1990
+berzerkb	Classics, before 1990
+berzerkf	Classics, before 1990
+berzerkg	Classics, before 1990
+berzerks	Classics, before 1990
+bestbest	More arcade, 1990 on
+bestleag	Jaleco
+bestleaw	Jaleco
+bestri	More arcade, 1990 on
+bestria	More arcade, 1990 on
+bgaregga	Toaplan
+bgareggabl	Toaplan
+bgareggabla	Toaplan
+bgareggablj	Toaplan
+bgareggacn	Toaplan
+bgareggahk	Toaplan
+bgareggak	Toaplan
+bgaregganv	Toaplan
+bgareggat	Toaplan
+bgareggat2	Toaplan
+bgareggatw	Toaplan
+bgareggaz	Toaplan
+bigbang	More arcade, 1990 on
+bigbanga	More arcade, 1990 on
+bigbucks	Classics, before 1990
+bigfghtr	Classics, before 1990
+bigfight	More arcade, 1990 on
+bigfightj	More arcade, 1990 on
+bigkarnk	More arcade, 1990 on
+bigkarnka	More arcade, 1990 on
+bigkong	Classics, before 1990
+bigprowr	Technos
+bigprowra	Technos
+bigrun	Jaleco
+bigrunu	Jaleco
+bigstrik	Jaleco
+bigstrkb	Jaleco
+bigstrkba	Jaleco
+bigtwin	More arcade, 1990 on
+bigtwinb	More arcade, 1990 on
+bigtwinc	More arcade, 1990 on
+bikkuric	Classics, before 1990
+billiard	Konami
+bilyard	Classics, before 1990
+bioatack	Taito
+biomtoy	More arcade, 1990 on
+biomtoya	More arcade, 1990 on
+biomtoyb	More arcade, 1990 on
+biomtoyc	More arcade, 1990 on
+bionicc	Capcom
+bionicc1	Capcom
+bionicc2	Capcom
+bioniccbl	Capcom
+bioniccbl2	Capcom
+bioplayc	More arcade, 1990 on
+bioship	More arcade, 1990 on
+birdiy	Classics, before 1990
+birdtry	Data East
+birdtrya	Data East
+birdtryb	Data East
+bishi	Konami
+bjourney	Neo Geo
+bjourneyh	Neo Geo
+bjtwin	More arcade, 1990 on
+bjtwina	More arcade, 1990 on
+bjtwinp	More arcade, 1990 on
+bjtwinpa	More arcade, 1990 on
+bkrtmaq	Namco
+blackt96	More arcade, 1990 on
+bladestl	Konami
+bladestle	Konami
+bladestll	Konami
+blandia	More arcade, 1990 on
+blandiap	More arcade, 1990 on
+blasted	Williams / Midway
+blaster	Williams / Midway
+blasterkit	Williams / Midway
+blastero	Williams / Midway
+blasto	Classics, before 1990
+blastoff	Namco
+blazeon	More arcade, 1990 on
+blazeonj	More arcade, 1990 on
+blazer	Namco
+blazstar	Neo Geo
+blazstarcm	Neo Geo
+blkbustr	Classics, before 1990
+blkdrgon	Capcom
+blkdrgonb	Capcom
+blkheart	More arcade, 1990 on
+blkheartj	More arcade, 1990 on
+blkhole	Classics, before 1990
+blkpnthr	Konami
+blktiger	Capcom
+blktigera	Capcom
+blktigerb1	Capcom
+blktigerb2	Capcom
+blktigerb3	Capcom
+blmbycar	More arcade, 1990 on
+blmbycaru	More arcade, 1990 on
+block	Capcom
+blockade	Classics, before 1990
+blockbl	Capcom
+blockcar	Visco
+blocken	Visco
+blockgal	Sega
+blockhl	Konami
+blockj	Capcom
+blockout	Technos
+blockout2	Technos
+blockout3	Technos
+blockoutj	Technos
+blockr1	Capcom
+blockr2	Capcom
+bloodbro	More arcade, 1990 on
+bloodbroj	More arcade, 1990 on
+bloodbroja	More arcade, 1990 on
+bloodbrok	More arcade, 1990 on
+bloodbrom	More arcade, 1990 on
+bloodbrou	More arcade, 1990 on
+bloodstm	More arcade, 1990 on
+bloodstm104	More arcade, 1990 on
+bloodstm110	More arcade, 1990 on
+bloodstm210	More arcade, 1990 on
+bloodstm216	More arcade, 1990 on
+bloodstm220	More arcade, 1990 on
+bloodstm221	More arcade, 1990 on
+bloodwar	Kaneko
+blox16b	Sega
+bloxeed	Sega
+bloxeeda	Sega
+bloxeedc	Sega
+bloxeedd	Sega
+bloxeedu	Sega
+blstroid	Atari
+blstroid2	Atari
+blstroid3	Atari
+blstroidg	Atari
+blstroidh	Atari
+blswhstl	Konami
+blswhstla	Konami
+blueandr	Neo Geo
+bluehawk	More arcade, 1990 on
+bluehawkn	More arcade, 1990 on
+bluehawkna	More arcade, 1990 on
+blueprnt	Classics, before 1990
+blueprntj	Classics, before 1990
+blzntrnd	More arcade, 1990 on
+bmaster	Irem
+bngotime	Classics, before 1990
+bnj	Data East
+bnstars	Jaleco
+bnstars1	Jaleco
+bnzabros	Sega
+bnzabrosj	Sega
+boblbobl	Taito
+boblcave	Taito
+bodyslam	Sega
+bogeyman	Technos
+boggy84	Kaneko
+boggy84b	Kaneko
+bombbee	Namco
+bomber	Konami
+bombjack	Classics, before 1990
+bombjack2	Classics, before 1990
+bombjackbl	Classics, before 1990
+bombjackt	Classics, before 1990
+bombkick	More arcade, 1990 on
+bombkicka	More arcade, 1990 on
+bombrman	Irem
+bongo	Classics, before 1990
+bonkadv	Kaneko
+bonusstage	Neo Geo
+bonzeadv	Taito
+bonzeadvo	Taito
+bonzeadvp	Taito
+bonzeadvp2	Taito
+bonzeadvu	Taito
+boobhack	Classics, before 1990
+boogwing	Data East
+boogwinga	Data East
+boogwingu	Data East
+boomrang	Data East
+boomranga	Data East
+boonggab	More arcade, 1990 on
+borench	Sega
+borencha	Sega
+borenchj	Sega
+bosco	Namco
+bosco1	Namco
+bosco1o	Namco
+bosco3	Namco
+boscomd	Namco
+boscomdo	Namco
+botanic	Classics, before 1990
+botanic2	Classics, before 1990
+botanicf	Classics, before 1990
+bottom9	Konami
+bottom9n	Konami
+bouldash	Data East
+bouldashj	Data East
+bounty	Classics, before 1990
+bounty2	Classics, before 1990
+bowlrama	More arcade, 1990 on
+boxyboy	Namco
+boxyboya	Namco
+bpanicdx	Neo Geo
+bradley	Atari
+brain	Classics, before 1990
+brapboys	Kaneko
+brapboysp	Kaneko
+brapboysp2	Kaneko
+brapboyspj	Kaneko
+brapboyspu	Kaneko
+brdrlinb	Sega
+brdrline	Sega
+brdrlins	Sega
+breakers	Neo Geo
+breakrev	Neo Geo
+breakrevbh	Neo Geo
+breywood	Data East
+brickzn	More arcade, 1990 on
+brickzn11	More arcade, 1990 on
+brickznv4	More arcade, 1990 on
+brickznv5	More arcade, 1990 on
+brival	Sega
+brivalj	Sega
+brix	Classics, before 1990
+brkblast	Classics, before 1990
+brkrevext	Neo Geo
+brkrevjq	Neo Geo
+brkthru	Data East
+brkthruj	Data East
+brkthrut	Data East
+brkthruu	Data East
+bronx	Taito
+brubber	Data East
+bs_gradius	Konami
+bs_gwarrior	Konami
+bs_rf2	Konami
+bs_twinbee	Konami
+bshark	Taito
+bsharkj	Taito
+bsharkjjs	Taito
+bsharku	Taito
+bsharkuo	Taito
+bssoccer	More arcade, 1990 on
+bssoccera	More arcade, 1990 on
+bstars	Neo Geo
+bstars2	Neo Geo
+bstarsh	Neo Geo
+btime	Data East
+btime2	Data East
+btime3	Data East
+btimem	Data East
+btlfield	Classics, before 1990
+btlfieldb	Classics, before 1990
+btlkroad	Psikyo
+btlkroadk	Psikyo
+btoads	More arcade, 1990 on
+bub68705	Taito
+bub68705a	Taito
+bubblem	Taito
+bubblembe	Taito
+bubblemj	Taito
+bubblemu	Taito
+bubbleopen	Neo Geo
+bubbles	Williams / Midway
+bubblesp	Williams / Midway
+bubblesr	Williams / Midway
+bubbletr	Namco
+bubbletrj	Namco
+bubl2000	More arcade, 1990 on
+bubl2000a	More arcade, 1990 on
+bublbob2	Taito
+bublbob2o	Taito
+bublbob2p	Taito
+bublbobl	Taito
+bublbobl1	Taito
+bublboblb	Taito
+bublboblp	Taito
+bublboblr	Taito
+bublboblr1	Taito
+bublboblu	Taito
+bublbust	Taito
+bublcave	Taito
+bublcave10	Taito
+bublcave11	Taito
+bublpong	More arcade, 1990 on
+bubsymphe	Taito
+bubsymphj	Taito
+bubsymphu	Taito
+bubsys	-
+bucaner	Namco
+bucanera	Namco
+buccanrs	Classics, before 1990
+buccanrsa	Classics, before 1990
+buccanrsb	Classics, before 1990
+buckrog	Sega
+buckrogn	Sega
+buckrogn2	Sega
+bucky	Konami
+buckyaa	Konami
+buckyaab	Konami
+buckyea	Konami
+buckyjaa	Konami
+buckyuab	Konami
+buggyboy	Classics, before 1990
+buggyboyb	Classics, before 1990
+buggyboyjr	Classics, before 1990
+buggychl	Taito
+buggychlt	Taito
+bullet	Sega
+bulletd	Sega
+bullfgt	Classics, before 1990
+bullfgtr	Classics, before 1990
+bullfgtrs	Classics, before 1990
+bumba	Classics, before 1990
+bupacman	Namco
+buraiken	Capcom
+burglarx	More arcade, 1990 on
+burnforc	Namco
+burnforco	Namco
+burningf	Neo Geo
+burningfh	Neo Geo
+burningfp	Neo Geo
+burningfpa	Neo Geo
+burningfpb	Neo Geo
+butasan	Classics, before 1990
+butasanj	Classics, before 1990
+buzzard	Classics, before 1990
+bwcasino	Classics, before 1990
+bwidow	Atari
+bwings	Data East
+bwingsa	Data East
+bwingso	Data East
+bygone	Taito
+bzone	Atari
+bzonea	Atari
+bzonec	Atari
+cabal	Classics, before 1990
+cabala	Classics, before 1990
+cabalexsv	Classics, before 1990
+cabalng	Neo Geo
+cabaluk	Classics, before 1990
+cabalukj	Classics, before 1990
+cabalus	Classics, before 1990
+cabalus2	Classics, before 1990
+cachat	Taito
+cactus	More arcade, 1990 on
+cadanglr	Data East
+cadash	Taito
+cadashf	Taito
+cadashg	Taito
+cadashgo	Taito
+cadashi	Taito
+cadashj	Taito
+cadashj1	Taito
+cadashjo	Taito
+cadashp	Taito
+cadashs	Taito
+cadashso	Taito
+cadashu	Taito
+cadashu1	Taito
+cairblad	More arcade, 1990 on
+cakefght	Neo Geo
+calibr50	Classics, before 1990
+calipso	Classics, before 1990
+calorie	Sega
+calorieb	Sega
+cameltry	Taito
+cameltrya	Taito
+cameltryau	Taito
+cameltryj	Taito
+cameltryu	Taito
+candance	More arcade, 1990 on
+candory	Classics, before 1990
+candy	More arcade, 1990 on
+cannball	More arcade, 1990 on
+cannballv	More arcade, 1990 on
+cannonb	Classics, before 1990
+cannonb2	Classics, before 1990
+cannonb3	Classics, before 1990
+cannonbp	Classics, before 1990
+canvas	Classics, before 1990
+canyon	Atari
+canyonp	Atari
+capbowl	Classics, before 1990
+capbowl2	Classics, before 1990
+capbowl3	Classics, before 1990
+capbowl4	Classics, before 1990
+capitol	Classics, before 1990
+captainbarrel	Neo Geo
+captaven	Data East
+captavena	Data East
+captavene	Data East
+captavenj	Data East
+captavenu	Data East
+captavenua	Data East
+captavenuu	Data East
+captc1v4	CPS
+captcm2y	CPS
+captcmcr	CPS
+captcmdw	CPS
+captcmjy	CPS
+captcmjyb	CPS
+captcmmy	CPS
+captcmsc	CPS
+captcmsh	CPS
+captcmwx	CPS
+captcmzs	CPS
+captcmzt	CPS
+captcomm	CPS
+captcommb	CPS
+captcommb2	CPS
+captcommb3	CPS
+captcommc	CPS
+captcommj	CPS
+captcommjr1	CPS
+captcommr1	CPS
+captcommu	CPS
+captre	CPS
+carjmbre	Classics, before 1990
+carket	SemiCom
+carnival	Sega
+carnivalc	Sega
+carnivalmm	Sega
+casanova	More arcade, 1990 on
+cashquiz	Classics, before 1990
+castfant	Data East
+catacomb	Classics, before 1990
+catch22	Classics, before 1990
+catt	More arcade, 1990 on
+cavelon	Classics, before 1990
+cavenger	Classics, before 1990
+cawing	CPS
+cawingb2	CPS
+cawingbl	CPS
+cawingj	CPS
+cawingjr	CPS
+cawingr1	CPS
+cawingu	CPS
+cawingur1	CPS
+cbasebal	Capcom
+cbdash	Data East
+cbnj	Data East
+cbombers	Taito
+cbombersj	Taito
+cbombersp	Taito
+cbtime	Data East
+cburnrub	Data East
+cburnrub2	Data East
+cbuster	Data East
+cbusterj	Data East
+cbusterw	Data East
+ccastles	Atari
+ccastles1	Atari
+ccastles2	Atari
+ccastles3	Atari
+ccastlesf	Atari
+ccastlesg	Atari
+ccastlesj	Atari
+ccastlesp	Atari
+ccboot	Classics, before 1990
+ccboot2	Classics, before 1990
+ccbootmm	Classics, before 1990
+ccbootmr	Classics, before 1990
+cchip	-
+cclimber	Classics, before 1990
+cclimbera	Classics, before 1990
+cclimberj	Classics, before 1990
+cclimbr2	Classics, before 1990
+cclimbr2a	Classics, before 1990
+cclimbroper	Classics, before 1990
+cclimbrrod	Classics, before 1990
+cdiscon1	Data East
+cdsteljn	Data East
+cencourt	Sega
+centiped	Atari
+centiped3	Atari
+cexplore	Data East
+cfboy0a1	Data East
+cfghtice	Data East
+cfishing	Data East
+cflyball	Data East
+cgangpzl	Namco
+cgangpzlj	Namco
+cgraplop	Data East
+cgraplop2	Data East
+chainrec	Data East
+chaknpop	Taito
+chamburger	Data East
+chameleo	Jaleco
+champbas	Classics, before 1990
+champbasj	Classics, before 1990
+champbasja	Classics, before 1990
+champbasjb	Classics, before 1990
+champbb2	Classics, before 1990
+champbb2j	Classics, before 1990
+champwr	Taito
+champwrj	Taito
+champwru	Taito
+chanbara	Data East
+changes	Classics, before 1990
+changesa	Classics, before 1990
+charlien	More arcade, 1990 on
+chasehq	Taito
+chasehqj	Taito
+chasehqju	Taito
+chasehqu	Taito
+checkman	Classics, before 1990
+checkmanj	Classics, before 1990
+cheekyms	Classics, before 1990
+cheesech	More arcade, 1990 on
+chelnov	Data East
+chelnovj	Data East
+chelnovu	Data East
+chewing	Classics, before 1990
+cheyenne	Classics, before 1990
+chikij	CPS
+chiller	Classics, before 1990
+chimerab	Jaleco
+chimeraba	Jaleco
+chinagat	Technos
+chinatwn	Data East
+chinhero	Classics, before 1990
+chinhero2	Classics, before 1990
+chinhero3	Classics, before 1990
+chinherot	Classics, before 1990
+chkun	Classics, before 1990
+chokchok	SemiCom
+choko	CPS
+chokop	CPS
+choplift	Sega
+chopliftbl	Sega
+chopliftu	Sega
+chopper	Classics, before 1990
+choppera	Classics, before 1990
+chopperb	Classics, before 1990
+chqflag	Konami
+chqflagj	Konami
+chuckieegg	More arcade, 1990 on
+chukatai	Taito
+chukataij	Taito
+chukataija	Taito
+chukataiu	Taito
+chwy	Data East
+circus	Classics, before 1990
+circusc	Konami
+circusc2	Konami
+circusc3	Konami
+circusc4	Konami
+circuscc	Konami
+circusce	Konami
+circuso	Classics, before 1990
+cischeat	Jaleco
+cityatta	Classics, before 1990
+citybomb	Konami
+citybombj	Konami
+citycon	Jaleco
+citycona	Jaleco
+cityconbl	Jaleco
+ckong	Classics, before 1990
+ckongalc	Classics, before 1990
+ckongdks	Classics, before 1990
+ckongg	Classics, before 1990
+ckongmc	Classics, before 1990
+ckongo	Classics, before 1990
+ckongpt2	Classics, before 1990
+ckongpt2a	Classics, before 1990
+ckongpt2b	Classics, before 1990
+ckongpt2b2	Classics, before 1990
+ckongpt2j	Classics, before 1990
+ckongpt2jeu	Classics, before 1990
+ckongpt2ss	Classics, before 1990
+ckongs	Classics, before 1990
+clapapa	Data East
+clapapa2	Data East
+claypign	Classics, before 1990
+clbowl	Classics, before 1990
+cleopatr	Taito
+cleopatro	Taito
+cloak	Atari
+cloakfr	Atari
+cloakgr	Atari
+cloaksp	Atari
+clocknch	Data East
+clocknchj	Data East
+cloud9	Atari
+clshroad	Classics, before 1990
+clshroadd	Classics, before 1990
+clshroads	Classics, before 1990
+cltchitr	Sega
+cltchitrd	Sega
+cltchitrj	Sega
+cltchitrjd	Sega
+clubpacm	Classics, before 1990
+cluckypo	Data East
+cmanhat	Data East
+cmissnx	Data East
+cnbe	Neo Geo
+cnbe2018	Neo Geo
+cndi	Neo Geo
+cnebula	Data East
+cnightst	Data East
+cnightst2	Data East
+cninja	Data East
+cninja1	Data East
+cninjaa	Data East
+cninjabl	Data East
+cninjau	Data East
+cobracom	Data East
+cobracoma	Data East
+cobracomb	Data East
+cobracomib	Data East
+cobracomj	Data East
+cobracomja	Data East
+cobracomjb	Data East
+cocean1a	Data East
+cocean6b	Data East
+colision	Classics, before 1990
+colony7	Taito
+colony7a	Taito
+colt	Taito
+column2j	Sega
+columns	Sega
+columns2	Sega
+columnsj	Sega
+columnsn	Neo Geo
+columnsu	Sega
+combat	Classics, before 1990
+combatsc	Konami
+combh	Classics, before 1990
+commando	Capcom
+commandob	Capcom
+commandob2	Capcom
+commandob3	Capcom
+commandoj	Capcom
+commandou	Capcom
+commandou2	Capcom
+commandw	Taito
+commsega	Sega
+comotion	Classics, before 1990
+comotionp	Classics, before 1990
+compgolf	Data East
+compgolfo	Data East
+complexx	Taito
+condor	Classics, before 1990
+condorbem	Classics, before 1990
+condorn	Classics, before 1990
+condorva	Classics, before 1990
+congo	Sega
+congoa	Sega
+contcirc	Taito
+contcircj	Taito
+contcircu	Taito
+contcircua	Taito
+contra	Konami
+contra1	Konami
+contrab	Konami
+contrabj	Konami
+contrabj1	Konami
+contrae	Konami
+contraj	Konami
+contraj1	Konami
+cookbib	SemiCom
+cookbib2	SemiCom
+cookbib2a	SemiCom
+cookbib2b	SemiCom
+cookbib2c	SemiCom
+cookbib3	SemiCom
+cookbiba	SemiCom
+coolmini	SemiCom
+coolminii	SemiCom
+coozumou	Data East
+cop01	Classics, before 1990
+cop01a	Classics, before 1990
+cosmccop	Irem
+cosmogng	Namco
+cotton	More arcade, 1990 on
+cottond	More arcade, 1990 on
+cottong	Konami
+cottonj	More arcade, 1990 on
+cottonja	More arcade, 1990 on
+cottonjad	More arcade, 1990 on
+cottonjd	More arcade, 1990 on
+cottonu	More arcade, 1990 on
+cottonud	More arcade, 1990 on
+countrun	Classics, before 1990
+countrunb	Classics, before 1990
+countryc	Classics, before 1990
+cphd	Neo Geo
+cppicf	Data East
+cppicf2	Data East
+cprobowl	Data East
+cprogolf	Data East
+cprogolf18	Data East
+cprogolfj	Data East
+cps1demo	CPS
+cps1frog	CPS
+cpsoccer	Data East
+cpsoccerj	Data East
+cptennis	Data East
+cptennisj	Data East
+cracksht	Classics, before 1990
+crash	Classics, before 1990
+crasha	Classics, before 1990
+crashh	More arcade, 1990 on
+crazyblk	Classics, before 1990
+crazycop	Konami
+crazyfgt	More arcade, 1990 on
+crazywar	More arcade, 1990 on
+crbaloon	Taito
+crbaloon2	Taito
+crimec	Taito
+crimecj	Taito
+crimecu	Taito
+crimfght	Konami
+crimfghtj	Konami
+crimfghtu	Konami
+crkdown	Sega
+crkdownj	Sega
+crkdownu	Sega
+crockman	Namco
+crockmnf	Namco
+croquis	More arcade, 1990 on
+croquisg	More arcade, 1990 on
+crospang	More arcade, 1990 on
+crossbld	Irem
+crossbow	Classics, before 1990
+crshrace	More arcade, 1990 on
+crshrace2	More arcade, 1990 on
+crshrace2a	More arcade, 1990 on
+crswd2bl	Neo Geo
+crswd2blp	Neo Geo
+crswd2rcm	Neo Geo
+crsword	Neo Geo
+cruisin	Jaleco
+crush	Classics, before 1990
+crush2	Classics, before 1990
+crush3	Classics, before 1990
+crush4	Classics, before 1990
+crush5	Classics, before 1990
+crushbl	Classics, before 1990
+crushbl2	Classics, before 1990
+crushbl3	Classics, before 1990
+crusherm	Cave
+crushrlf	Classics, before 1990
+crushs	Classics, before 1990
+crzrally	Classics, before 1990
+crzrallya	Classics, before 1990
+crzrallyg	Classics, before 1990
+crzrallyrf	Classics, before 1990
+csclub	CPS
+csclub1	CPS
+csclub1d	CPS
+cscluba	CPS
+csclubh	CPS
+csclubj	CPS
+csclubjy	CPS
+cscrtry	Data East
+cscrtry2	Data East
+csdtenis	Data East
+csilver	Data East
+csilverj	Data East
+csilverja	Data East
+cskater	Data East
+csprint	Atari
+csprint1	Atari
+csprint2	Atari
+csprintf	Atari
+csprintg	Atari
+csprintg1	Atari
+csprints	Atari
+csprints1	Atari
+csuperas	Data East
+csweetht	Data East
+ct2k3sa	Neo Geo
+ct2k3sp	Neo Geo
+cterrani	Data East
+cthd2003	Neo Geo
+cthd2k3a	Neo Geo
+ctisland	Data East
+ctisland2	Data East
+ctisland3	Data East
+ctomaday	Neo Geo
+ctornado	Data East
+ctower	Data East
+ctribe	Technos
+ctribeb	Technos
+ctribeb2	Technos
+ctribej	Technos
+ctribeu1	Technos
+ctribeua	Technos
+ctrpllrp	Namco
+ctsttape	Data East
+cubybop	More arcade, 1990 on
+cuebrick	Konami
+cuebrickj	Konami
+cultures	More arcade, 1990 on
+cupfinal	Taito
+curvebal	Classics, before 1990
+cutefght	SemiCom
+cutieq	Namco
+cworld	Capcom
+cworld2j	CPS
+cworld2ja	CPS
+cworld2jb	CPS
+cybattlr	Jaleco
+cyberlip	Neo Geo
+cybertnk	Classics, before 1990
+cyborgforce	Neo Geo
+cybots	CPS
+cybotsam	CPS
+cybotsj	CPS
+cybotsjd	CPS
+cybotsu	CPS
+cybotsud	CPS
+cyclemb	Taito
+cyclshtg	Taito
+cyclwarr	More arcade, 1990 on
+cyclwarra	More arcade, 1990 on
+cyclwarrb	More arcade, 1990 on
+cyvern	Kaneko
+cyvernj	Kaneko
+czeroize	Data East
+dacholer	Classics, before 1990
+dadandrn	Konami
+daikaiju	Taito
+daimakai	CPS
+daimakaib	CPS
+daimakaiknight	CPS
+daimakaimaiden	CPS
+daimakair	CPS
+daioh	More arcade, 1990 on
+daioha	More arcade, 1990 on
+daiohc	More arcade, 1990 on
+daiohp	More arcade, 1990 on
+daiohp2	More arcade, 1990 on
+dairesya	Konami
+daisenpu	Taito
+daitorid	More arcade, 1990 on
+daitorida	More arcade, 1990 on
+dambustr	Classics, before 1990
+dambustra	Classics, before 1990
+dambustruk	Classics, before 1990
+dangar	Classics, before 1990
+dangara	Classics, before 1990
+dangarb	Classics, before 1990
+dangarbt	Classics, before 1990
+dangarj	Classics, before 1990
+dangseed	Namco
+dankuga	Taito
+daraku	Psikyo
+darius	Taito
+darius2	Taito
+darius2d	Taito
+darius2do	Taito
+dariuse	Taito
+dariusg	Taito
+dariusgj	Taito
+dariusgu	Taito
+dariusgx	Taito
+dariusj	Taito
+dariuso	Taito
+dariusu	Taito
+darkadv	Konami
+darkedge	Sega
+darkedgej	Sega
+darkmist	Classics, before 1990
+darkplnt	Classics, before 1990
+darkseal	Data East
+darkseal1	Data East
+darkseal2	Data East
+darksealj	Data East
+darktowr	More arcade, 1990 on
+darwin	Data East
+dassault	Data East
+dassault4	Data East
+dblaxle	Taito
+dblaxleu	Taito
+dblaxleua	Taito
+dblaxleul	Taito
+dbldynj	Classics, before 1990
+dbldynu	Classics, before 1990
+dblewing	More arcade, 1990 on
+dblewinga	More arcade, 1990 on
+dblewingb	More arcade, 1990 on
+dblpoint	More arcade, 1990 on
+dblpointd	More arcade, 1990 on
+dbreed	Irem
+dbreedjm72	Irem
+dbreedm72	Irem
+dbz	More arcade, 1990 on
+dbz2	More arcade, 1990 on
+dbza	More arcade, 1990 on
+dbzvrvs	Sega
+dcclub	Sega
+dcclubfd	Sega
+dcclubj	Sega
+dcon	More arcade, 1990 on
+dday	Classics, before 1990
+ddayc	Classics, before 1990
+ddaydoo	More arcade, 1990 on
+ddayjlc	Jaleco
+ddayjlca	Jaleco
+ddcrew	Sega
+ddcrew1	Sega
+ddcrew1d	Sega
+ddcrew2	Sega
+ddcrew2d	Sega
+ddcrewd	Sega
+ddcrewj	Sega
+ddcrewj2	Sega
+ddcrewj2d	Sega
+ddcrewjd	Sega
+ddcrewu	Sega
+ddcrewud	Sega
+dderby	More arcade, 1990 on
+ddonpach	Cave
+ddonpacha	Cave
+ddonpachj	Cave
+ddp2	IGS PGM
+ddp2100	IGS PGM
+ddp2100c	IGS PGM
+ddp2100hk	IGS PGM
+ddp2100j	IGS PGM
+ddp2100k	IGS PGM
+ddp2100t	IGS PGM
+ddp2101	IGS PGM
+ddp2101c	IGS PGM
+ddp2101hk	IGS PGM
+ddp2101j	IGS PGM
+ddp2101k	IGS PGM
+ddp2101t	IGS PGM
+ddp2c	IGS PGM
+ddp2hk	IGS PGM
+ddp2j	IGS PGM
+ddp2k	IGS PGM
+ddp2t	IGS PGM
+ddp3	IGS PGM
+ddpdfk	Cave
+ddpdfk10	Cave
+ddpdoj	IGS PGM
+ddpdoja	IGS PGM
+ddpdojb	IGS PGM
+ddpdojblk	IGS PGM
+ddpdojblka	IGS PGM
+ddpdojblkb	IGS PGM
+ddpdojblkbl	IGS PGM
+ddpdojp	IGS PGM
+ddpdojt	IGS PGM
+ddpdojtd	IGS PGM
+ddpsdoj	Cave
+ddragon	Technos
+ddragon2	Technos
+ddragon2b2	Technos
+ddragon2bl	Technos
+ddragon2j	Technos
+ddragon2u	Technos
+ddragon3	More arcade, 1990 on
+ddragon3b	More arcade, 1990 on
+ddragon3j	More arcade, 1990 on
+ddragon3p	More arcade, 1990 on
+ddragona	Technos
+ddragonbl	Technos
+ddragonbl2	Technos
+ddragonbla	Technos
+ddragonj	Technos
+ddragonja	Technos
+ddragonu	Technos
+ddragonua	Technos
+ddragonub	Technos
+ddream95	Data East
+ddribble	Konami
+ddribblep	Konami
+ddsom	CPS
+ddsom1v4	CPS
+ddsoma	CPS
+ddsomar1	CPS
+ddsomb	CPS
+ddsomcfs	CPS
+ddsomh	CPS
+ddsomj	CPS
+ddsomjc	CPS
+ddsomjr1	CPS
+ddsomjr2	CPS
+ddsomr1	CPS
+ddsomr2	CPS
+ddsomr3	CPS
+ddsomu	CPS
+ddsomud	CPS
+ddsomudp	CPS
+ddsomur1	CPS
+ddtod	CPS
+ddtoda	CPS
+ddtodar1	CPS
+ddtodd	CPS
+ddtoddp	CPS
+ddtodh	CPS
+ddtodhr1	CPS
+ddtodhr2	CPS
+ddtodj	CPS
+ddtodjr1	CPS
+ddtodjr2	CPS
+ddtodr1	CPS
+ddtodu	CPS
+ddtodur1	CPS
+ddungeon	More arcade, 1990 on
+ddungeone	More arcade, 1990 on
+ddux	Sega
+ddux1	Sega
+dduxbl	Sega
+dduxd	Sega
+dduxj	Sega
+dduxjd	Sega
+deadang	Classics, before 1990
+deadconx	Taito
+deadconxj	Taito
+dealer	Classics, before 1990
+deathbrd	Data East
+deathsml	Cave
+decocass	-
+decomult	More arcade, 1990 on
+deerhunt	More arcade, 1990 on
+deerhunta	More arcade, 1990 on
+deerhuntb	More arcade, 1990 on
+deerhuntc	More arcade, 1990 on
+deerhuntd	More arcade, 1990 on
+deerhunte	More arcade, 1990 on
+deerhuntj	More arcade, 1990 on
+defcmnd	Williams / Midway
+defence	Williams / Midway
+defender	Williams / Midway
+defenderb	Williams / Midway
+defenderg	Williams / Midway
+defenderj	Williams / Midway
+defenderom	Williams / Midway
+defenderw	Williams / Midway
+defense	Sega
+defenseb	Williams / Midway
+deltrace	Williams / Midway
+deluxe4u	More arcade, 1990 on
+deluxe5	More arcade, 1990 on
+deluxe5a	More arcade, 1990 on
+deluxe5b	More arcade, 1990 on
+demndrgn	Classics, before 1990
+demoderb	Williams / Midway
+demoderbc	Williams / Midway
+demoderm	Williams / Midway
+demonwld	Toaplan
+demonwld1	Toaplan
+demonwld2	Toaplan
+demonwld3	Toaplan
+demonwld4	Toaplan
+demonwld5	Toaplan
+denjinmk	More arcade, 1990 on
+denjinmka	More arcade, 1990 on
+depthch	Classics, before 1990
+depthcho	Classics, before 1990
+deroon	More arcade, 1990 on
+deroon2	More arcade, 1990 on
+deroona	More arcade, 1990 on
+desertbr	Sega
+desertbrd	Sega
+desertbrj	Sega
+desertbrjd	Sega
+desertdn	Classics, before 1990
+desertwr	Jaleco
+detatwin	Konami
+devilfsh	Classics, before 1990
+devilfshg	Classics, before 1990
+devilfshgb	Classics, before 1990
+devilw	Konami
+devstors	Konami
+devstors2	Konami
+devstorsv	Konami
+devstorsx	Konami
+dfeveron	Cave
+dfjail	More arcade, 1990 on
+dfkbl	Cave
+dharma	More arcade, 1990 on
+dharmag	More arcade, 1990 on
+dharmaj	More arcade, 1990 on
+dharmak	More arcade, 1990 on
+diamrun	Classics, before 1990
+dicegame	More arcade, 1990 on
+dietgo	Data East
+dietgoe	Data East
+dietgoea	Data East
+dietgoeb	Data East
+dietgoj	Data East
+dietgou	Data East
+digdug	Namco
+digdug1	Namco
+digdug2	Namco
+digdug2o	Namco
+digdugat	Namco
+digger	Sega
+diggerma	Neo Geo
+dimahoo	CPS
+dimahoou	CPS
+dimahoud	CPS
+dingo	Classics, before 1990
+dino	CPS
+dino1v3	CPS
+dino3j	CPS
+dinoa	CPS
+dinods	CPS
+dinodw	CPS
+dinoeh	CPS
+dinofw	CPS
+dinoh	CPS
+dinohc	CPS
+dinohunt	CPS
+dinoj	CPS
+dinojd	CPS
+dinojj	CPS
+dinokr	CPS
+dinoly	CPS
+dinopic	CPS
+dinopic2	CPS
+dinopic3	CPS
+dinopic4	CPS
+dinopic5	CPS
+dinoplus	CPS
+dinore	CPS
+dinorex	Taito
+dinorexj	Taito
+dinorexu	Taito
+dinosdj	CPS
+dinosj	CPS
+dinoss	CPS
+dinosyn	CPS
+dinot	CPS
+dinotj	CPS
+dinotpic	CPS
+dinotw	CPS
+dinou	CPS
+dinowj	CPS
+dinoxz	CPS
+dinoyz	CPS
+dirtfoxj	Namco
+disco	Data East
+discoboy	More arcade, 1990 on
+discoboyp	More arcade, 1990 on
+discof	Data East
+divebomb	Konami
+diverboy	More arcade, 1990 on
+djboy	Kaneko
+djboyj	Kaneko
+djboyja	Kaneko
+djboyu	Kaneko
+djboyua	Kaneko
+djgirl	More arcade, 1990 on
+dkaccel	Nintendo
+dkbowser	Nintendo
+dkcbarrel	Nintendo
+dkchrmx	Nintendo
+dkchrte	Nintendo
+dkduel	Nintendo
+dkfreerun	Nintendo
+dkgensan	Irem
+dkgensanm72	Irem
+dkgensanm82	Irem
+dkhrthnt	Nintendo
+dking	Classics, before 1990
+dkingjr	Nintendo
+dkong	Nintendo
+dkong3	Nintendo
+dkong3abl	Nintendo
+dkong3b	Nintendo
+dkong3j	Nintendo
+dkong40y	Nintendo
+dkongbp	Nintendo
+dkongbp1	Nintendo
+dkongchm	Nintendo
+dkongchm1	Nintendo
+dkongf	Nintendo
+dkonghrd	Nintendo
+dkongitd	Nintendo
+dkongj	Nintendo
+dkongjnrj	Nintendo
+dkongjo	Nintendo
+dkongjo1	Nintendo
+dkongjr	Nintendo
+dkongjr2	Nintendo
+dkongjrb	Nintendo
+dkongjrj	Nintendo
+dkongjrm	Nintendo
+dkongo	Nintendo
+dkongotr	Nintendo
+dkongp	Nintendo
+dkongpac	Nintendo
+dkongpe	Nintendo
+dkongran1	Nintendo
+dkongrev	Nintendo
+dkongss	Nintendo
+dkongst	Nintendo
+dkongst2	Nintendo
+dkongte	Nintendo
+dkongtj	Nintendo
+dkongx	Nintendo
+dkongx11	Nintendo
+dkpace	Nintendo
+dkpmx	Nintendo
+dkrainbow	Nintendo
+dkrdemo	Nintendo
+dkremix	Nintendo
+dkrndmzr	Nintendo
+dkspkyrmx	Nintendo
+dkspkyte	Nintendo
+dktrainer	Nintendo
+dkwizardry	Nintendo
+dland	Taito
+dleague	Taito
+dleaguej	Taito
+dmnfrnt	IGS PGM
+dmnfrnt102	IGS PGM
+dmnfrnt103	IGS PGM
+dmnfrntpcb	IGS PGM
+dmnfrntpcba	IGS PGM
+dngrtrck	Namco
+docastle	Classics, before 1990
+docastle2	Classics, before 1990
+docastleo	Classics, before 1990
+dockman	Taito
+dockmanb	Taito
+dockmanc	Taito
+dodgeman	Classics, before 1990
+dogfgt	Technos
+dogfgtj	Technos
+dogfgtu	Technos
+dogfight	Classics, before 1990
+dogosokb	Classics, before 1990
+dogosoke	Classics, before 1990
+dogyuun	Toaplan
+dogyuuna	Toaplan
+dogyuunb	Toaplan
+dogyuunt	Toaplan
+dokaben	Capcom
+dokaben2	Capcom
+dolmen	More arcade, 1990 on
+dolmenk	More arcade, 1990 on
+domino	Williams / Midway
+dominoa	Williams / Midway
+dommy	Technos
+dondokod	Taito
+dondokodj	Taito
+dondokodu	Taito
+donight	More arcade, 1990 on
+donpachi	Cave
+donpachihk	Cave
+donpachij	Cave
+donpachijs	Cave
+donpachikr	Cave
+doomgeo	Neo Geo
+dorachan	Classics, before 1990
+dorodon	Classics, before 1990
+dorodon2	Classics, before 1990
+dorunrun	Classics, before 1990
+dorunrun2	Classics, before 1990
+dorunrunc	Classics, before 1990
+dorunrunca	Classics, before 1990
+dotrikun	Sega
+dotrikun2	Sega
+dotriman	Sega
+dotron	Williams / Midway
+dotrona	Williams / Midway
+dotrone	Williams / Midway
+dotronep	Williams / Midway
+doubldsp	Neo Geo
+doubled1	Neo Geo
+doubled1ed	Neo Geo
+doubledp	Neo Geo
+doubledr	Neo Geo
+doubledrbh	Neo Geo
+doubledt	Neo Geo
+douni	Classics, before 1990
+dowild	Classics, before 1990
+downtown	Classics, before 1990
+downtown2	Classics, before 1990
+downtownj	Classics, before 1990
+downtownp	Classics, before 1990
+dquizgo	SemiCom
+dquizgo2	SemiCom
+dragnblz	Psikyo
+dragngun	Data East
+dragngunj	Data East
+dragonsh	Neo Geo
+drakton	Classics, before 1990
+dreambal	More arcade, 1990 on
+dreamwld	SemiCom
+dremshpr	Classics, before 1990
+drgnbowl	More arcade, 1990 on
+drgnbowla	More arcade, 1990 on
+drgnbstr	Namco
+drgninja	Data East
+drgninjab	Data East
+drgninjab2	Data East
+drgnmst	More arcade, 1990 on
+drgnmst2	More arcade, 1990 on
+drgnunit	Classics, before 1990
+drgnwrld	More arcade, 1990 on
+drgnwrldv10c	More arcade, 1990 on
+drgnwrldv11h	More arcade, 1990 on
+drgnwrldv11ha	More arcade, 1990 on
+drgnwrldv20j	More arcade, 1990 on
+drgnwrldv21	More arcade, 1990 on
+drgnwrldv21j	More arcade, 1990 on
+drgnwrldv30	More arcade, 1990 on
+drgnwrldv40k	More arcade, 1990 on
+drgw2	IGS PGM
+drgw2100c	IGS PGM
+drgw2100hk	IGS PGM
+drgw2100j	IGS PGM
+drgw2100x	IGS PGM
+drgw2101c	IGS PGM
+drgw2101j	IGS PGM
+drgw3	IGS PGM
+drgw3100	IGS PGM
+drgw3103	IGS PGM
+drgw3105	IGS PGM
+dribling	Classics, before 1990
+driblinga	Classics, before 1990
+driblingam	Classics, before 1990
+driblingo	Classics, before 1990
+driblingvm	Classics, before 1990
+drifto94	Visco
+driftout	Visco
+driftoutj	Visco
+driveout	Visco
+drivfrcb	Classics, before 1990
+drivfrcg	Classics, before 1990
+drivfrcp	Classics, before 1990
+drivfrct	Classics, before 1990
+drktnjr	Classics, before 1990
+drmicro	Classics, before 1990
+drtomy	More arcade, 1990 on
+drtoppel	Kaneko
+drtoppela	Kaneko
+drtoppelj	Kaneko
+drtoppelu	Kaneko
+dsaber	Namco
+dsabera	Namco
+dsaberj	Namco
+dsmbl	Cave
+dsoccr94	Irem
+dsoccr94j	Irem
+dsoccr94k	Irem
+dspirit	Namco
+dspirit1	Namco
+dspirit2	Namco
+dstlk	CPS
+dstlka	CPS
+dstlkb	CPS
+dstlkh	CPS
+dstlku	CPS
+dstlku1d	CPS
+dstlkur1	CPS
+dtfamily	SemiCom
+dualaslt	Data East
+ducki	Neo Geo
+dumpmtmt	Sega
+dungeonm	Taito
+dungeonmu	Taito
+dunkshot	Sega
+dunkshota	Sega
+dunkshoto	Sega
+dw2001	IGS PGM
+dwex	IGS PGM
+dwex101cn	IGS PGM
+dwi	Neo Geo
+dwia	Neo Geo
+dwpc	IGS PGM
+dwpc101j	IGS PGM
+dyger	Classics, before 1990
+dygera	Classics, before 1990
+dynablst	Irem
+dynabomb	More arcade, 1990 on
+dynagear	More arcade, 1990 on
+dynamski	Classics, before 1990
+dynduke	Classics, before 1990
+dyndukea	Classics, before 1990
+dyndukej	Classics, before 1990
+dyndukeja	Classics, before 1990
+dyndukeu	Classics, before 1990
+dynwar	CPS
+dynwara	CPS
+dynwarj	CPS
+dynwarjr	CPS
+eagle	Classics, before 1990
+eagle2	Classics, before 1990
+eagle3	Classics, before 1990
+eaglshot	More arcade, 1990 on
+eaglshotj	More arcade, 1990 on
+earthjkr	Visco
+earthjkra	Visco
+earthjkrb	Visco
+earthjkrp	Visco
+ebases	Classics, before 1990
+ecofghtr	CPS
+ecofghtra	CPS
+ecofghtrd	CPS
+ecofghtrh	CPS
+ecofghtru	CPS
+ecofghtru1	CPS
+edf	Jaleco
+edfa	Jaleco
+edfb	Jaleco
+edfbl	Jaleco
+edfu	Jaleco
+edrandy	Data East
+edrandy1	Data East
+edrandy2	Data East
+edrandyj	Data East
+eeekk	Classics, before 1990
+eeekkp	Classics, before 1990
+efdt	Classics, before 1990
+egghunt	More arcade, 1990 on
+eggor	Classics, before 1990
+eggs	Technos
+eightfrc	More arcade, 1990 on
+eightman	Neo Geo
+ejanhs	More arcade, 1990 on
+ejsakura	More arcade, 1990 on
+ejsakura12	More arcade, 1990 on
+elecyoyo	Taito
+elecyoyoa	Taito
+elevator	Taito
+elevatora	Taito
+elevatorb	Taito
+elim2	Classics, before 1990
+elim2a	Classics, before 1990
+elim2c	Classics, before 1990
+elim4	Classics, before 1990
+elim4p	Classics, before 1990
+elvact2u	Taito
+elvactr	Taito
+elvactrj	Taito
+emeralda	Namco
+emeraldah	Namco
+emeraldaj	Namco
+emeraldajb	Namco
+emeraldajd	Namco
+empcity	Classics, before 1990
+empcityfr	Classics, before 1990
+empcityi	Classics, before 1990
+empcityj	Classics, before 1990
+empcityu	Classics, before 1990
+endurobl	Sega
+enduror	Sega
+enduror1	Sega
+enduror1d	Sega
+endurora	Sega
+endurorb	Sega
+endurord	Sega
+enforce	Taito
+enforcej	Taito
+enforceja	Taito
+enmadaio	Toaplan
+eprom	Atari
+equites	Classics, before 1990
+equitess	Classics, before 1990
+esb	Atari
+esckids	Konami
+esckidsj	Konami
+espgal	IGS PGM
+espgal2	Cave
+espgal2a	Cave
+espgal2b	Cave
+espgalbl	IGS PGM
+espial	Classics, before 1990
+espialj	Classics, before 1990
+espialn	Classics, before 1990
+espialu	Classics, before 1990
+esprade	Cave
+espradej	Cave
+espradejo	Cave
+eswat	Sega
+eswatbl	Sega
+eswatd	Sega
+eswatj	Sega
+eswatj1	Sega
+eswatj1d	Sega
+eswatjd	Sega
+eswatng	Neo Geo
+eswatu	Sega
+eswatud	Sega
+eto	Visco
+etoa	Visco
+euroch92	Taito
+euroch92j	Taito
+evilston	More arcade, 1990 on
+excelsr	More arcade, 1990 on
+excelsra	More arcade, 1990 on
+excthour	Technos
+exctleag	Sega
+exctleagd	Sega
+exctscc2	Classics, before 1990
+exctsccr	Classics, before 1990
+exctsccra	Classics, before 1990
+exctsccrb	Classics, before 1990
+exctsccrj	Classics, before 1990
+exctsccrjo	Classics, before 1990
+exctsccru	Classics, before 1990
+exedexes	Capcom
+exedexesrt	Capcom
+exerion	Jaleco
+exerionb	Jaleco
+exeriont	Jaleco
+exerizer	Jaleco
+exerizerb	Jaleco
+exodus	Classics, before 1990
+explbrkr	Kaneko
+explbrkrk	Kaneko
+explorer	Konami
+explorer2	Konami
+exprraid	Data East
+exprraidbl	Data East
+exprraidi	Data East
+exprraidu	Data East
+extdwnhl	More arcade, 1990 on
+exterm	Classics, before 1990
+extrmatn	Taito
+extrmatnj	Taito
+extrmatnu	Taito
+extrmatnur	Taito
+exvania	Namco
+exvaniaj	Namco
+exzisus	Taito
+exzisusa	Taito
+exzisust	Taito
+eyes	Classics, before 1990
+eyes2	Classics, before 1990
+eyesb	Classics, before 1990
+eyeszac	Classics, before 1990
+eyeszacb	Classics, before 1990
+f1dream	Capcom
+f1dreama	Capcom
+f1dreamb	Capcom
+f1dreamba	Capcom
+f1en	Sega
+f1enj	Sega
+f1enu	Sega
+f1gp	More arcade, 1990 on
+f1gp2	More arcade, 1990 on
+f1gpa	More arcade, 1990 on
+f1gpstar	Jaleco
+f1gpstar2	Jaleco
+f1gpstar3	Jaleco
+f1gpstr2	Jaleco
+f1lap	Sega
+f1lapj	Sega
+f1lapt	Sega
+fa	Namco
+faceoff	Namco
+falcon	Classics, before 1990
+falconz	Classics, before 1990
+fantasia	More arcade, 1990 on
+fantasiaa	More arcade, 1990 on
+fantasiab	More arcade, 1990 on
+fantasian	More arcade, 1990 on
+fantastc	Taito
+fantasyg	Classics, before 1990
+fantasyg2	Classics, before 1990
+fantasyj	Classics, before 1990
+fantasyu	Classics, before 1990
+fantazia	Classics, before 1990
+fantland	More arcade, 1990 on
+fantlanda	More arcade, 1990 on
+fantsia2	More arcade, 1990 on
+fantsia2a	More arcade, 1990 on
+fantsia2n	More arcade, 1990 on
+fantsy95	More arcade, 1990 on
+fantzn2	Sega
+fantzn2x	Sega
+fantzn2xp	Sega
+fantzn2xps2	Sega
+fantznps2	Sega
+fantznta	Sega
+fantzone	Sega
+fantzone1	Sega
+fantzonee	Sega
+fantzoneno	Sega
+fantzonenu	Sega
+fantzonep	Sega
+fantzonepr	Sega
+fantzoneta	Sega
+farmer	Classics, before 1990
+fastfred	Kaneko
+fastlane	Konami
+fatfursp	Neo Geo
+fatfurspa	Neo Geo
+fatfury1	Neo Geo
+fatfury2	Neo Geo
+fatfury2a	Neo Geo
+fatfury3	Neo Geo
+fatfury3a	Neo Geo
+fax	Classics, before 1990
+fax2	Classics, before 1990
+fball	More arcade, 1990 on
+fbfrenzy	Neo Geo
+fcombat	Jaleco
+fcrash	CPS
+fenix	Classics, before 1990
+fenixexpl	Classics, before 1990
+fenixn	Classics, before 1990
+feversos	Cave
+ffantasy	Data East
+ffantasya	Data East
+ffantasyb	Data East
+ffantasyj	Data East
+ffex2j	CPS
+ffex2r	CPS
+ffex2u	CPS
+ffigh1v2	CPS
+ffight	CPS
+ffighta	CPS
+ffightae	CPS
+ffightaec2	CPS
+ffightaec2ds	CPS
+ffightaemgc	CPS
+ffightbl	CPS
+ffightbla	CPS
+ffightdw	CPS
+ffightfw	CPS
+ffightj	CPS
+ffightj1	CPS
+ffightj2	CPS
+ffightj3	CPS
+ffightj4	CPS
+ffightjh	CPS
+ffightjs01	CPS
+ffightu	CPS
+ffightu1	CPS
+ffightu2	CPS
+ffightua	CPS
+ffightub	CPS
+ffightuc	CPS
+ffightus01	CPS
+ffurspbs	Neo Geo
+ffurspbt	Neo Geo
+ffury1bs	Neo Geo
+ffury2es	Neo Geo
+ffury3bs	Neo Geo
+ffury3eh	Neo Geo
+fghtatck	Namco
+fghtbskt	Classics, before 1990
+fghthist	Data East
+fghthista	Data East
+fghthistb	Data East
+fghthistj	Data East
+fghthistja	Data East
+fghthistjb	Data East
+fghthistu	Data East
+fghthistua	Data East
+fghthistub	Data East
+fghthistuc	Data East
+fhawk	Taito
+fhawkj	Taito
+fightfev	Neo Geo
+fightfeva	Neo Geo
+fightrol	Kaneko
+finalap2	Namco
+finalap2j	Namco
+finalap2jb	Namco
+finalap3	Namco
+finalap3a	Namco
+finalap3bl	Namco
+finalap3j	Namco
+finalap3jc	Namco
+finalb	Taito
+finalbj	Taito
+finalbu	Taito
+finalgdr	SemiCom
+finalizr	Konami
+finalizra	Konami
+finalizrb	Konami
+finallap	Namco
+finallapc	Namco
+finallapd	Namco
+finallapjb	Namco
+finallapjc	Namco
+finalttr	More arcade, 1990 on
+finehour	Namco
+finger	Classics, before 1990
+firebarr	Irem
+firebatl	Classics, before 1990
+firebeas	Atari
+firehawk	More arcade, 1990 on
+fireshrk	Toaplan
+fireshrka	Toaplan
+fireshrkd	Toaplan
+fireshrkdh	Toaplan
+firetrap	Classics, before 1990
+firetrapa	Classics, before 1990
+firetrapbl	Classics, before 1990
+firetrapj	Classics, before 1990
+fitegolf	Classics, before 1990
+fitegolfu	Classics, before 1990
+fitegolfua	Classics, before 1990
+fitter	Taito
+fitterbl	Taito
+fixeight	Toaplan
+fixeighta	Toaplan
+fixeightat	Toaplan
+fixeighth	Toaplan
+fixeightht	Toaplan
+fixeightj	Toaplan
+fixeightjt	Toaplan
+fixeightk	Toaplan
+fixeightkt	Toaplan
+fixeightt	Toaplan
+fixeighttw	Toaplan
+fixeighttwt	Toaplan
+fixeightu	Toaplan
+fixeightut	Toaplan
+fjbuster	Kaneko
+flagrall	More arcade, 1990 on
+flapchck	Neo Geo
+flashgal	Classics, before 1990
+flashgala	Classics, before 1990
+flashgalk	Classics, before 1990
+flicky	Sega
+flickya	Sega
+flickyb	Sega
+flickyg	Sega
+flickyo	Sega
+flickys1	Sega
+flickys2	Sega
+flickys2g	Sega
+flickyup	Sega
+flickyupa	Sega
+flipjack	Classics, before 1990
+flipshot	Neo Geo
+flipull	Taito
+flkatck	Konami
+flkatcka	Konami
+floritas	Classics, before 1990
+floritasm	Classics, before 1990
+flower	Classics, before 1990
+flowerj	Classics, before 1990
+flowerjb	Classics, before 1990
+flstory	Taito
+flstoryo	Taito
+flyboy	Kaneko
+flyboyb	Kaneko
+flytiger	More arcade, 1990 on
+flytigera	More arcade, 1990 on
+fncywld	More arcade, 1990 on
+fnkyfish	Classics, before 1990
+fnshark	Toaplan
+foodf	Classics, before 1990
+foodf1	Classics, before 1990
+foodf2	Classics, before 1990
+foodfc	Classics, before 1990
+foodfight	Neo Geo
+footchmp	Taito
+forcebrk	Data East
+forgottn	CPS
+forgottna	CPS
+forgottnj	CPS
+forgottnu	CPS
+forgottnua	CPS
+forgottnuaa	CPS
+forgottnuc	CPS
+forgottnue	CPS
+formatz	Jaleco
+fort2b	More arcade, 1990 on
+fort2ba	More arcade, 1990 on
+fourtrax	Namco
+fourtraxa	Namco
+fourtraxj	Namco
+fpoint	Sega
+fpoint1	Sega
+fpoint1d	Sega
+fpointbj	Sega
+fpointbl	Sega
+fpointd	Sega
+freedoom	Neo Geo
+freekick	Classics, before 1990
+freekicka	Classics, before 1990
+freekickb1	Classics, before 1990
+freekickb3	Classics, before 1990
+freeze	Classics, before 1990
+frenzy	Classics, before 1990
+friskyt	Classics, before 1990
+friskyta	Classics, before 1990
+friskytb	Classics, before 1990
+frogf	Konami
+frogg	Konami
+frogger	Konami
+froggereb	Konami
+froggermc	Konami
+froggers	Konami
+froggers1	Konami
+froggers2	Konami
+froggers3	Konami
+froggert	Konami
+froggrs	Konami
+froman2b	Neo Geo
+froman2bp	Neo Geo
+frontlin	Taito
+frontlina	Taito
+fround	Konami
+froundl	Konami
+fshark	Toaplan
+fsharkb	Toaplan
+fsharkbt	Toaplan
+fsoccer	Classics, before 1990
+fsoccerb	Classics, before 1990
+fsoccerba	Classics, before 1990
+fsoccerj	Classics, before 1990
+fspiderb	Taito
+fstarfrc	More arcade, 1990 on
+fstarfrcj	More arcade, 1990 on
+fstarfrcja	More arcade, 1990 on
+fstarfrcw	More arcade, 1990 on
+fswords	Neo Geo
+fullthrl	Taito
+funkybee	Classics, before 1990
+funkybeeb	Classics, before 1990
+funkyjet	More arcade, 1990 on
+funkyjeta	More arcade, 1990 on
+funkyjeta2	More arcade, 1990 on
+funkyjetj	More arcade, 1990 on
+funnymou	Taito
+funybubl	More arcade, 1990 on
+funybublc	More arcade, 1990 on
+futari10	Cave
+futari15	Cave
+futari15a	Cave
+futaribl	Cave
+futariblj	Cave
+futspy	Sega
+fx	Classics, before 1990
+ga2	Sega
+ga2j	Sega
+ga2u	Sega
+gaia	Cave
+gaialast	SemiCom
+gaiapols	Konami
+gaiapolsj	Konami
+gaiapolsu	Konami
+gaiden	Classics, before 1990
+galactica2	Namco
+galaga	Namco
+galaga3	Namco
+galaga3a	Namco
+galaga3b	Namco
+galaga3c	Namco
+galaga3m	Namco
+galaga88	Namco
+galaga88a	Namco
+galaga88j	Namco
+galagamf	Namco
+galagamk	Namco
+galagamw	Namco
+galagao	Namco
+galagap	Namco
+galagawm	Namco
+galaktron	Namco
+galaktrons3	Namco
+galap1	Namco
+galap2	Namco
+galap4	Namco
+galapx	Namco
+galastrm	Taito
+galaxbsf	Namco
+galaxbsf2	Namco
+galaxcirsa	Namco
+galaxian	Namco
+galaxiana	Namco
+galaxianbl	Namco
+galaxianbl2	Namco
+galaxianbl3	Namco
+galaxianem	Namco
+galaxiani	Namco
+galaxianiii	Namco
+galaxianm	Namco
+galaxianmo	Namco
+galaxianng	Neo Geo
+galaxianoly	Namco
+galaxianrp	Namco
+galaxiant	Namco
+galaxrcgg	Namco
+galaxrf	Namco
+galaxrfgg	Namco
+galaxyfg	Neo Geo
+galaxyfg03	Neo Geo
+galaxygn	Classics, before 1990
+galaxygnh	Classics, before 1990
+galaxyx	Namco
+galemp	Irem
+galgame	Classics, before 1990
+galhustl	More arcade, 1990 on
+galhustla	More arcade, 1990 on
+galivan	Classics, before 1990
+galivan2	Classics, before 1990
+galivan3	Classics, before 1990
+galkamika	Namco
+gallag	Namco
+gallop	Irem
+gallopm72	Irem
+galmedes	Visco
+galpani3	Kaneko
+galpani3hk	Kaneko
+galpani3j	Kaneko
+galpani3k	Kaneko
+galpani4	Kaneko
+galpani4a	Kaneko
+galpani4j	Kaneko
+galpani4k	Kaneko
+galpanic	Kaneko
+galpanica	Kaneko
+galpanicb	Kaneko
+galpanicc	Kaneko
+galpanidx	Kaneko
+galpaniex	Kaneko
+galpanis	Kaneko
+galpanisa	Kaneko
+galpanise	Kaneko
+galpanisj	Kaneko
+galpanisk	Kaneko
+galpaniska	Kaneko
+galpanisu	Kaneko
+galpans2	Kaneko
+galpans2a	Kaneko
+galpans2j	Kaneko
+galpans3	Kaneko
+galpansu	Kaneko
+galpansua	Kaneko
+galsnew	Kaneko
+galsnewj	Kaneko
+galsnewk	Kaneko
+galsnewt	Kaneko
+galsnewu	Kaneko
+galspnbl	More arcade, 1990 on
+galturbo	Namco
+galwars2	Williams / Midway
+gametngk	Jaleco
+ganbare	CPS
+gangonta	More arcade, 1990 on
+gangwars	Classics, before 1990
+gangwarsb	Classics, before 1990
+gangwarsj	Classics, before 1990
+gangwarsu	Classics, before 1990
+ganryu	Neo Geo
+gaplus	Namco
+gaplusa	Namco
+gaplusd	Namco
+gapluse	Namco
+gaplust	Namco
+gardia	Classics, before 1990
+gardiab	Classics, before 1990
+gardiaj	Classics, before 1990
+garogun	More arcade, 1990 on
+garou	Neo Geo
+garoubl	Neo Geo
+garoubs	Neo Geo
+garouh	Neo Geo
+garouha	Neo Geo
+garoujq	Neo Geo
+garoup	Neo Geo
+garuka	Konami
+garyoret	Data East
+gatedoom	Data East
+gatedoom1	Data East
+gaunt2	Atari
+gaunt22p	Atari
+gaunt22p1	Atari
+gaunt22pg	Atari
+gaunt2g	Atari
+gauntlet	Atari
+gauntlet2p	Atari
+gauntlet2pg	Atari
+gauntlet2pg1	Atari
+gauntlet2pj	Atari
+gauntlet2pj2	Atari
+gauntlet2pr3	Atari
+gauntletg	Atari
+gauntletgr3	Atari
+gauntletgr6	Atari
+gauntletgr8	Atari
+gauntletj	Atari
+gauntletj12	Atari
+gauntletr1	Atari
+gauntletr2	Atari
+gauntletr4	Atari
+gauntletr5	Atari
+gauntletr7	Atari
+gauntletr9	Atari
+gauntlets	Atari
+gberet	Konami
+gberetb	Konami
+gblchmp	Taito
+gbusters	Konami
+gbustersa	Konami
+gcastle	Classics, before 1990
+gdfs	More arcade, 1990 on
+geebee	Namco
+geebeea	Namco
+geebeeb	Namco
+geebeeg	Namco
+gekiridn	Taito
+gekiridnj	Taito
+gekisou	Classics, before 1990
+gemini	Classics, before 1990
+geminib	Classics, before 1990
+geminij	Classics, before 1990
+genix	More arcade, 1990 on
+genpeitd	Namco
+gensitou	Classics, before 1990
+geostorm	Irem
+getstarb1	Toaplan
+getstarb2	Toaplan
+getstarj	Toaplan
+gfire2	More arcade, 1990 on
+gforce2	Sega
+gforce2j	Sega
+gforce2ja	Sega
+gforce2sd	Sega
+gground	Sega
+ggroundj	Sega
+ghostb	Data East
+ghostb2a	Data East
+ghostb3	Data East
+ghostbi	Neo Geo
+ghostlop	Neo Geo
+ghostmun	Namco
+ghouls	CPS
+ghoulsknight	CPS
+ghoulsmaiden	CPS
+ghoulsu	CPS
+ghoulsuknight	CPS
+ghoulsumaiden	CPS
+ghox	Toaplan
+ghoxj	Toaplan
+ghoxjo	Toaplan
+ghunter	Classics, before 1990
+ghunters	Classics, before 1990
+gigaman2	CPS
+gigandes	Classics, before 1990
+gigandesa	Classics, before 1990
+gigas	Sega
+gigasb	Sega
+gigasm2	Sega
+gigasm2b	Sega
+gigawing	CPS
+gigawinga	CPS
+gigawingb	CPS
+gigawingd	CPS
+gigawingh	CPS
+gigawingj	CPS
+gigawingjd	CPS
+gijoe	Konami
+gijoea	Konami
+gijoeaa	Konami
+gijoeea	Konami
+gijoej	Konami
+gijoeu	Konami
+gijoeua	Konami
+ginganin	Jaleco
+ginganina	Jaleco
+ginkun	More arcade, 1990 on
+gladiatr	Classics, before 1990
+gladmort	Neo Geo
+gladmortcm	Neo Geo
+glass	More arcade, 1990 on
+glass10	More arcade, 1990 on
+glass10a	More arcade, 1990 on
+glass10b	More arcade, 1990 on
+glass10c	More arcade, 1990 on
+glass10d	More arcade, 1990 on
+glass10e	More arcade, 1990 on
+glassa	More arcade, 1990 on
+glassat	More arcade, 1990 on
+glasskr	More arcade, 1990 on
+glasskra	More arcade, 1990 on
+gloc	Sega
+glocj	Sega
+glocr360	Sega
+glocr360j	Sega
+glocu	Sega
+gmahou	CPS
+gmgalax	Classics, before 1990
+gnbarich	Psikyo
+gng	Capcom
+gnga	Capcom
+gngb	Capcom
+gngbl	Capcom
+gngbla	Capcom
+gngblb	Capcom
+gngblita	Capcom
+gngc	Capcom
+gngenh	Capcom
+gngknight	Capcom
+gngmaiden	Capcom
+gngprincess	Capcom
+gngprot	Capcom
+gngt	Capcom
+go2000	More arcade, 1990 on
+goalx3	Neo Geo
+godzilla	More arcade, 1990 on
+gogold	Taito
+gogomile	More arcade, 1990 on
+gogomileo	More arcade, 1990 on
+goindol	Classics, before 1990
+goindolj	Classics, before 1990
+goindolu	Classics, before 1990
+goldmedl	Classics, before 1990
+goldmedla	Classics, before 1990
+goldmedlb	Classics, before 1990
+goldnaxe	Sega
+goldnaxe1	Sega
+goldnaxe1d	Sega
+goldnaxe2	Sega
+goldnaxe3	Sega
+goldnaxe3d	Sega
+goldnaxej	Sega
+goldnaxejd	Sega
+goldnaxeng	Neo Geo
+goldnaxeu	Sega
+goldnaxeud	Sega
+gollygho	Namco
+gondo	Data East
+gondou	Data East
+goori	More arcade, 1990 on
+gorf	Classics, before 1990
+gorfirec	Classics, before 1990
+gorfpgm1	Classics, before 1990
+gorfpgm1f	Classics, before 1990
+gorfpgm1g	Classics, before 1990
+gorkans	Classics, before 1990
+gorodki	Classics, before 1990
+gotcha	More arcade, 1990 on
+gotya	Classics, before 1990
+gowcaiet	Neo Geo
+gowcaizr	Neo Geo
+gpgolf	More arcade, 1990 on
+gpgolfa	More arcade, 1990 on
+gpilots	Neo Geo
+gpilotsh	Neo Geo
+gpilotsp	Neo Geo
+gprider	Sega
+gpriderj	Sega
+gpriderjs	Sega
+gpriders	Sega
+gprideru	Sega
+gpriderus	Sega
+gradius	Konami
+gradius2	Konami
+gradius2a	Konami
+gradius2b	Konami
+gradius3	Konami
+gradius3a	Konami
+gradius3j	Konami
+gradius3ja	Konami
+gradius3jas	Konami
+grainbow	More arcade, 1990 on
+grainbowk	More arcade, 1990 on
+grasspin	Classics, before 1990
+gratia	Jaleco
+gratiaa	Jaleco
+gravitar	Atari
+gravitar1	Atari
+gravitar2	Atari
+grdian	Toaplan
+grdians	More arcade, 1990 on
+grdiansa	More arcade, 1990 on
+grdiansbl	More arcade, 1990 on
+grdiansds	More arcade, 1990 on
+grdianske	More arcade, 1990 on
+grdiansl	More arcade, 1990 on
+grdiansls	More arcade, 1990 on
+grdiansp	More arcade, 1990 on
+grdianssy	More arcade, 1990 on
+grdianszs	More arcade, 1990 on
+grdnstrm	More arcade, 1990 on
+grdnstrmau	More arcade, 1990 on
+grdnstrmg	More arcade, 1990 on
+grdnstrmj	More arcade, 1990 on
+grdnstrmk	More arcade, 1990 on
+grdnstrmv	More arcade, 1990 on
+greatgur	Classics, before 1990
+gridiron	Classics, before 1990
+gridlee	Classics, before 1990
+griffon	Classics, before 1990
+grindstm	Toaplan
+grindstma	Toaplan
+grmatch	Classics, before 1990
+grndtour	More arcade, 1990 on
+grobda	Namco
+grobda2	Namco
+grobda3	Namco
+groundfx	Taito
+growl	Taito
+growla	Taito
+growlp	Taito
+growlu	Taito
+gryzor	Konami
+gryzor1	Konami
+gseeker	Taito
+gseekerj	Taito
+gseekeru	Taito
+gslgr94j	Namco
+gslgr94u	Namco
+gslugrsj	Namco
+gstream	More arcade, 1990 on
+gstrik2	More arcade, 1990 on
+gt2k	More arcade, 1990 on
+gt2kp100	More arcade, 1990 on
+gt2ks100	More arcade, 1990 on
+gt2kt500	More arcade, 1990 on
+gt3d	More arcade, 1990 on
+gt3dl19	More arcade, 1990 on
+gt3dl191	More arcade, 1990 on
+gt3dl192	More arcade, 1990 on
+gt3ds192	More arcade, 1990 on
+gt3dt211	More arcade, 1990 on
+gt3dt230	More arcade, 1990 on
+gt3dt231	More arcade, 1990 on
+gt3dv14	More arcade, 1990 on
+gt3dv15	More arcade, 1990 on
+gt3dv16	More arcade, 1990 on
+gt3dv17	More arcade, 1990 on
+gt3dv18	More arcade, 1990 on
+gt97	More arcade, 1990 on
+gt97s121	More arcade, 1990 on
+gt97t240	More arcade, 1990 on
+gt97t243	More arcade, 1990 on
+gt97v120	More arcade, 1990 on
+gt97v121	More arcade, 1990 on
+gt97v122	More arcade, 1990 on
+gt98	More arcade, 1990 on
+gt98c100	More arcade, 1990 on
+gt98s100	More arcade, 1990 on
+gt98t302	More arcade, 1990 on
+gt98t303	More arcade, 1990 on
+gt98v100	More arcade, 1990 on
+gt99	More arcade, 1990 on
+gt99s100	More arcade, 1990 on
+gt99t400	More arcade, 1990 on
+gtclassc	More arcade, 1990 on
+gtclasscp	More arcade, 1990 on
+gtclasscs	More arcade, 1990 on
+gtdiamond	More arcade, 1990 on
+gteikoku	Irem
+gteikokub	Irem
+gteikokub2	Irem
+gteikokub3	Irem
+gtg	More arcade, 1990 on
+gtg2	More arcade, 1990 on
+gtg2j	More arcade, 1990 on
+gtg2t	More arcade, 1990 on
+gtgj31	More arcade, 1990 on
+gtgt10	More arcade, 1990 on
+gtgt20	More arcade, 1990 on
+gtgt21	More arcade, 1990 on
+gtmr	Kaneko
+gtmr2	Kaneko
+gtmr2a	Kaneko
+gtmr2u	Kaneko
+gtmr2ua	Kaneko
+gtmra	Kaneko
+gtmrb	Kaneko
+gtmre	Kaneko
+gtmro	Kaneko
+gtmrusa	Kaneko
+gtroyal	More arcade, 1990 on
+gtsupreme	More arcade, 1990 on
+guiness	Classics, before 1990
+gulfstrm	More arcade, 1990 on
+gulfstrma	More arcade, 1990 on
+gulfstrmb	More arcade, 1990 on
+gulfstrmk	More arcade, 1990 on
+gulfstrmm	More arcade, 1990 on
+gulfwar2	Toaplan
+gulfwar2a	Toaplan
+gulunpa	CPS
+gumbo	More arcade, 1990 on
+gunball	Data East
+gunbird	Psikyo
+gunbird2	Psikyo
+gunbird2a	Psikyo
+gunbirdj	Psikyo
+gunbirdk	Psikyo
+gunbuletj	Namco
+gunbuletw	Namco
+gunbustr	Taito
+gunbustrj	Taito
+gunbustru	Taito
+gundamex	More arcade, 1990 on
+gundhara	More arcade, 1990 on
+gundharac	More arcade, 1990 on
+gundl94	More arcade, 1990 on
+gunforc2	Irem
+gunforce	Irem
+gunforcej	Irem
+gunforceu	Irem
+gunfront	Taito
+gunfrontj	Taito
+gunhohki	Irem
+gunlock	Taito
+gunlocko	Taito
+gunmast	More arcade, 1990 on
+gunnail	More arcade, 1990 on
+gunnailp	More arcade, 1990 on
+gunsmoke	Capcom
+gunsmokeb	Capcom
+gunsmokeg	Capcom
+gunsmokej	Capcom
+gunsmokeu	Capcom
+gunsmokeua	Capcom
+gunsmokeub	Capcom
+gunsmokeuc	Capcom
+gururin	Neo Geo
+gussun	Irem
+gutangtn	Konami
+gutangtns	Konami
+gutsn	Kaneko
+guwange	Cave
+guwanges	Cave
+guzzler	Classics, before 1990
+guzzlers	Classics, before 1990
+gwar	Classics, before 1990
+gwara	Classics, before 1990
+gwarab	Classics, before 1990
+gwarb	Classics, before 1990
+gwarj	Classics, before 1990
+gwarrior	Konami
+gyrodine	Classics, before 1990
+gyrodinet	Classics, before 1990
+gyruss	Konami
+gyrussb	Konami
+gyrussce	Konami
+hachamf	More arcade, 1990 on
+hachamfa	More arcade, 1990 on
+hachamfb	More arcade, 1990 on
+hachamfp	More arcade, 1990 on
+hachoo	Jaleco
+hachooa	Jaleco
+hachooj	Jaleco
+hal21	Classics, before 1990
+hal21j	Classics, before 1990
+halfway	CPS
+halleysc	Taito
+halleysc87	Taito
+halleyscj	Taito
+halleyscja	Taito
+halleyscjp	Taito
+halozero	Neo Geo
+hamaway	Sega
+hamboy	More arcade, 1990 on
+hangly	Namco
+hangly2	Namco
+hangly3	Namco
+hangon	Sega
+hangon1	Sega
+hangon2	Sega
+hangonjr	Sega
+hangonng	Neo Geo
+hangonvf	Sega
+hangzo	More arcade, 1990 on
+happy6	IGS PGM
+happy6100cn	IGS PGM
+happy6100hk	IGS PGM
+happy6101	IGS PGM
+harddunk	Sega
+harddunkj	Sega
+hardhat	Classics, before 1990
+hardhea2	More arcade, 1990 on
+hardhea2a	More arcade, 1990 on
+hardhead	Classics, before 1990
+hardheadb	Classics, before 1990
+hardheadb3	Classics, before 1990
+hardyard	More arcade, 1990 on
+hardyard10	More arcade, 1990 on
+hardyard11	More arcade, 1990 on
+harem	Classics, before 1990
+hasamu	Irem
+hatena	Capcom
+hatris	More arcade, 1990 on
+hatrisj	More arcade, 1990 on
+hatrisp	More arcade, 1990 on
+hayaosi1	Jaleco
+hayaosi2	Jaleco
+hayaosi3	Jaleco
+hayaosi3a	Jaleco
+hbarrel	Data East
+hbarrelu	Data East
+hbarrelua	Data East
+hcastle	Konami
+hcastlee	Konami
+hcastlek	Konami
+hcrash	Konami
+hcrashc	Konami
+headon	Classics, before 1990
+headon1	Classics, before 1990
+headonb	Classics, before 1990
+headonch	More arcade, 1990 on
+headonmz	Classics, before 1990
+headonn	Classics, before 1990
+headons	Classics, before 1990
+headonsa	Classics, before 1990
+heatbrl	More arcade, 1990 on
+heatbrl2	More arcade, 1990 on
+heatbrl3	More arcade, 1990 on
+heatbrle	More arcade, 1990 on
+heatbrlo	More arcade, 1990 on
+heatbrlu	More arcade, 1990 on
+heberpop	More arcade, 1990 on
+hedpanic	More arcade, 1990 on
+hedpanic830	More arcade, 1990 on
+hedpanica	More arcade, 1990 on
+hedpanicf	More arcade, 1990 on
+heiankyo	Classics, before 1990
+hellfire	Toaplan
+hellfire1	Toaplan
+hellfire1a	Toaplan
+hellfire2a	Toaplan
+herbiedk	Classics, before 1990
+hero	Classics, before 1990
+herodk	Classics, before 1990
+herodku	Classics, before 1990
+heuksun	More arcade, 1990 on
+hexa	More arcade, 1990 on
+hexion	Konami
+hexionb	Konami
+hexpool	Classics, before 1990
+hexpoola	Classics, before 1990
+hgkairak	Psikyo
+hharry	Irem
+hharryb	Irem
+hharryu	Irem
+hidctch2	More arcade, 1990 on
+hidctch2a	More arcade, 1990 on
+hidctch3	More arcade, 1990 on
+hidnc2k	More arcade, 1990 on
+hidnctch	More arcade, 1990 on
+hidnctcha	More arcade, 1990 on
+higemaru	Capcom
+hiimpact	Williams / Midway
+hiimpact1	Williams / Midway
+hiimpact2	Williams / Midway
+hiimpact3	Williams / Midway
+hiimpact4	Williams / Midway
+hiimpactp	Williams / Midway
+himesiki	Classics, before 1990
+hipoly	Konami
+hippodrm	Data East
+hiryuken	Classics, before 1990
+hishouza	Toaplan
+hishouzab	Toaplan
+hitice	Taito
+hiticej	Taito
+hiticerb	Taito
+hitnmiss	Classics, before 1990
+hitnmiss2	Classics, before 1990
+hncholms	Classics, before 1990
+hoccer	Classics, before 1990
+hoccer2	Classics, before 1990
+hocrash	Classics, before 1990
+holeland	Classics, before 1990
+holeland2	Classics, before 1990
+holo	Sega
+homo	Classics, before 1990
+honeydol	More arcade, 1990 on
+hook	Irem
+hook1v4	Irem
+hook6h	Irem
+hookbo	Irem
+hookdj	Irem
+hookdszz	Irem
+hookdw	Irem
+hookgs	Irem
+hookgs2	Irem
+hookhd	Irem
+hookhd2	Irem
+hookj	Irem
+hookjy	Irem
+hookjyds	Irem
+hooknx	Irem
+hooknx2	Irem
+hookpj	Irem
+hookpls	Irem
+hooksw	Irem
+hooksw2	Irem
+hooku	Irem
+hookx2	Irem
+hookxr	Irem
+hookxx	Irem
+hoops95	Data East
+hoops96	Data East
+hopmappy	Namco
+hopprobo	Sega
+horekid	Classics, before 1990
+horekidb	Classics, before 1990
+horekidb3	Neo Geo
+horizon	Irem
+horshoes	Taito
+hotbubl	More arcade, 1990 on
+hotbubla	More arcade, 1990 on
+hotchase	Konami
+hotchasea	Konami
+hotdebut	Psikyo
+hotdogst	Cave
+hotgm4ev	Psikyo
+hotgmck	Psikyo
+hotgmck3	Psikyo
+hotgmcki	Psikyo
+hotmemry	More arcade, 1990 on
+hotmemry11	More arcade, 1990 on
+hotmind	More arcade, 1990 on
+hotminda	More arcade, 1990 on
+hotmindb	More arcade, 1990 on
+hotmindc	More arcade, 1990 on
+hotnight	More arcade, 1990 on
+hotpinbl	More arcade, 1990 on
+hotrod	Sega
+hotroda	Sega
+hotrodj	Sega
+hotrodja	Sega
+hotshock	Classics, before 1990
+hotshockb	Classics, before 1990
+hotsmash	Kaneko
+hpolym84	Konami
+hpuncher	Konami
+hrdtimes	More arcade, 1990 on
+hrdtimesa	More arcade, 1990 on
+hsf2	CPS
+hsf230b	CPS
+hsf2a	CPS
+hsf2app	CPS
+hsf2d	CPS
+hsf2da	CPS
+hsf2df	CPS
+hsf2ev2	CPS
+hsf2j	CPS
+hsf2j1	CPS
+hsf2j2	CPS
+hsf2jpp	CPS
+hsf2pp	CPS
+hstennis	More arcade, 1990 on
+hstennis10	More arcade, 1990 on
+htchctch	SemiCom
+hthero93	Taito
+hthero93u	Taito
+hthero94	Taito
+hthero95	Taito
+hthero95a	Taito
+hthero95u	Taito
+htheroj	Taito
+htherou	Taito
+hunchbak	Classics, before 1990
+hunchbkg	Classics, before 1990
+hunchbks	Classics, before 1990
+huncholy	Classics, before 1990
+hustle	Classics, before 1990
+hustler	Konami
+hustlerb	Konami
+hvoltage	Classics, before 1990
+hvymetal	Sega
+hvysmsh	Data East
+hvysmsha	Data East
+hvysmshj	Data East
+hvyunit	Kaneko
+hvyunitj	Kaneko
+hvyunitja	Kaneko
+hvyunitjo	Kaneko
+hvyunitu	Kaneko
+hwchamp	Sega
+hwchampa	Sega
+hwchampj	Sega
+hwchampjd	Sega
+hwrace	Taito
+hydra	Atari
+hydrap	Atari
+hyexevious	Namco
+hypernoid	Neo Geo
+hyperpac	SemiCom
+hyperpacb	SemiCom
+hyperspc	Atari
+hyperspt	Konami
+hypersptb	Konami
+hyprduel	More arcade, 1990 on
+hyprduel2	More arcade, 1990 on
+hypreac2	More arcade, 1990 on
+hypreact	More arcade, 1990 on
+hyprolym	Konami
+hyprolyma	Konami
+hyprolymb	Konami
+hyprolymba	Konami
+hypsptsp	Konami
+hyxevious	Namco
+ibara	Cave
+ibarablk	Cave
+ibarablka	Cave
+ibarao	Cave
+ichir	Sega
+ichirbl	Sega
+ichirj	Sega
+ichirjbl	Sega
+ichirk	Sega
+iganinju	Jaleco
+igmo	Classics, before 1990
+ikari	Classics, before 1990
+ikari3	Classics, before 1990
+ikari3j	Classics, before 1990
+ikari3k	Classics, before 1990
+ikari3u	Classics, before 1990
+ikari3w	Classics, before 1990
+ikaria	Classics, before 1990
+ikaria2	Classics, before 1990
+ikarijp	Classics, before 1990
+ikarijpb	Classics, before 1990
+ikarinc	Classics, before 1990
+ikariram	Classics, before 1990
+ikki	Classics, before 1990
+imago	Classics, before 1990
+imagoa	Classics, before 1990
+imgfight	Irem
+imgfightj	Irem
+imgfightjb	Irem
+imsorry	Classics, before 1990
+imsorryj	Classics, before 1990
+indytemp	Atari
+indytemp2	Atari
+indytemp3	Atari
+indytemp4	Atari
+indytempc	Atari
+indytempd	Atari
+inferno	Williams / Midway
+insector	Classics, before 1990
+insectx	Taito
+insectxbl	Taito
+insectxj	Taito
+intcup94	Taito
+inthehunt	Neo Geo
+inthunt	Irem
+inthuntk	Irem
+inthuntu	Irem
+intlaser	Williams / Midway
+intrepid	Classics, before 1990
+intrepid2	Classics, before 1990
+intrepidb	Classics, before 1990
+intrepidb2	Classics, before 1990
+intrepidb3	Classics, before 1990
+inufuku	More arcade, 1990 on
+invaders	Taito
+invds	Sega
+invinco	Sega
+inyourfa	Jaleco
+iqblock	More arcade, 1990 on
+irion	Jaleco
+ironclad	Neo Geo
+ironclado	Neo Geo
+ironfort	More arcade, 1990 on
+ironfortc	More arcade, 1990 on
+ironhors	Konami
+ironhorsh	Konami
+irrmaze	Neo Geo
+isgsm	-
+itaten	Classics, before 1990
+ixion	Sega
+jack	Classics, before 1990
+jack2	Classics, before 1990
+jack3	Classics, before 1990
+jackal	Konami
+jackalbl	Konami
+jackalj	Konami
+jackalr	Konami
+jackrabt	Classics, before 1990
+jackrabt2	Classics, before 1990
+jackrabts	Classics, before 1990
+jailbrek	Konami
+jailbrekb	Konami
+jammin	Atari
+janjans1	Visco
+janjans2	Visco
+janshin	Neo Geo
+jchan	Kaneko
+jchan2	Kaneko
+jchana	Kaneko
+jcross	Classics, before 1990
+jcrossa	Classics, before 1990
+jdreddp	Williams / Midway
+jedi	Atari
+jetpac	More arcade, 1990 on
+jigkmgri	Taito
+jigkmgria	Taito
+jin	Classics, before 1990
+jitsupro	Jaleco
+jjack	Classics, before 1990
+jjparad2	More arcade, 1990 on
+jjparads	More arcade, 1990 on
+jjsquawk	More arcade, 1990 on
+jjsquawkb	More arcade, 1990 on
+jjsquawkb2	More arcade, 1990 on
+jjsquawko	More arcade, 1990 on
+jleague	Sega
+jleagueo	Sega
+jmpbreak	More arcade, 1990 on
+jmpbreaka	More arcade, 1990 on
+jockeygp	Neo Geo
+jockeygpa	Neo Geo
+joemac	Data East
+joemacr	Data East
+joemacra	Data East
+joemacrj	Data East
+joinem	Classics, before 1990
+jojo	CPS
+jojoa	CPS
+jojoar1	CPS
+jojoar2	CPS
+jojoba	CPS
+jojobajr1	CPS
+jojobajr2	CPS
+jojoban	CPS
+jojobaner1	CPS
+jojobaner2	CPS
+jojobanr1	CPS
+jojobanr2	CPS
+jojobanrb	CPS
+jojobar1	CPS
+jojobar2	CPS
+jojoj	CPS
+jojojr1	CPS
+jojojr2	CPS
+jojon	CPS
+jojonr1	CPS
+jojonr2	CPS
+jojor1	CPS
+jojor2	CPS
+jojou	CPS
+jojour1	CPS
+jojour2	CPS
+jollyjgr	Taito
+jongpute	Classics, before 1990
+journey	Williams / Midway
+joust	Williams / Midway
+joust2	Williams / Midway
+joust2r1	Williams / Midway
+joustr	Williams / Midway
+jousty	Williams / Midway
+joyfulr	Classics, before 1990
+joyjoy	Neo Geo
+joyman	Namco
+jpark	Sega
+jparkj	Sega
+jparkja	Sega
+jparkjc	Sega
+jpopnics	More arcade, 1990 on
+jrking	Nintendo
+jrpacman	Williams / Midway
+jrpacmanf	Williams / Midway
+jt104	Classics, before 1990
+juju	Classics, before 1990
+jujub	Classics, before 1990
+jumpbug	Classics, before 1990
+jumpbugb	Classics, before 1990
+jumpcoas	Kaneko
+jumpcoasa	Kaneko
+jumpcoast	Kaneko
+jumping	Taito
+jumpinga	Taito
+jumpingi	Taito
+jumpkids	More arcade, 1990 on
+jumpkun	Kaneko
+jumppop	More arcade, 1990 on
+jumppope	More arcade, 1990 on
+jumpshot	Williams / Midway
+jumpshotp	Williams / Midway
+jungleby	Taito
+jungleh	Taito
+jungleha	Taito
+junglehbr	Taito
+junglek	Taito
+junglekas	Taito
+junglekj2	Taito
+junglekj2a	Taito
+jungler	Konami
+junofrst	Konami
+junofrstg	Konami
+jurassic99	CPS
+jurl	Neo Geo
+jyangoku	CPS
+kabukijq	Neo Geo
+kabukikl	Neo Geo
+kabukiklb	Neo Geo
+kabukiz	Kaneko
+kabukizj	Kaneko
+kageki	Kaneko
+kagekih	Kaneko
+kagekij	Kaneko
+kagekiu	Kaneko
+kaiserkn	Taito
+kaiserknj	Taito
+kaitei	Classics, before 1990
+kaiteids	Irem
+kaitein	Classics, before 1990
+kamakazi3	Namco
+kamenrid	More arcade, 1990 on
+kamikazesp	Konami
+kamikcab	Data East
+kangaroo	Classics, before 1990
+kangarooa	Classics, before 1990
+kangaroob	Classics, before 1990
+kangarool	Classics, before 1990
+karatblz	More arcade, 1990 on
+karatblza	More arcade, 1990 on
+karatblzbl	More arcade, 1990 on
+karatblzj	More arcade, 1990 on
+karatblzt	More arcade, 1990 on
+karatblzu	More arcade, 1990 on
+karateda	Data East
+karatedo	Data East
+karatevs	Data East
+karatour	More arcade, 1990 on
+karatourj	More arcade, 1990 on
+karianx	More arcade, 1990 on
+karnov	Data East
+karnova	Data East
+karnovj	Data East
+karnovng	Neo Geo
+karnovr	Neo Geo
+karnovre	Neo Geo
+kazan	Jaleco
+kbash	Toaplan
+kbash2	Toaplan
+kbashk	Toaplan
+kbashp	Toaplan
+kchamp	Data East
+kchamptec	Data East
+kchampvs	Data East
+kchampvs2	Data East
+kchampvs3	Data East
+kchampvs4	Data East
+keithlcy	Visco
+kengo	Irem
+kengoj	Irem
+keroppi	More arcade, 1990 on
+keroppij	More arcade, 1990 on
+ket	IGS PGM
+ket1	IGS PGM
+keta	IGS PGM
+ketarr	IGS PGM
+ketarr10	IGS PGM
+ketarr15	IGS PGM
+ketarr151	IGS PGM
+ketarrb	IGS PGM
+ketarrf	IGS PGM
+ketarrs15	IGS PGM
+ketarrs151	IGS PGM
+ketb	IGS PGM
+ketbl	IGS PGM
+ketikd	IGS PGM
+ketmatsuri	IGS PGM
+ketse	IGS PGM
+kf10thep	Neo Geo
+kf10thuo	Neo Geo
+kf10thup	Neo Geo
+kf2k1bh	Neo Geo
+kf2k1pkz	Neo Geo
+kf2k1pla	Neo Geo
+kf2k1pls	Neo Geo
+kf2k1ult	Neo Geo
+kf2k23rd	Neo Geo
+kf2k2mix	Neo Geo
+kf2k2mp	Neo Geo
+kf2k2mp2	Neo Geo
+kf2k2mp3	Neo Geo
+kf2k2mpl	Neo Geo
+kf2k2p17	Neo Geo
+kf2k2pl	Neo Geo
+kf2k2pla	Neo Geo
+kf2k2plb	Neo Geo
+kf2k2plc	Neo Geo
+kf2k2plh	Neo Geo
+kf2k2pls	Neo Geo
+kf2k2ps2re	Neo Geo
+kf2k3bl	Neo Geo
+kf2k3bla	Neo Geo
+kf2k3p2s	Neo Geo
+kf2k3pcb	Neo Geo
+kf2k3pl	Neo Geo
+kf2k3ps2	Neo Geo
+kf2k3upl	Neo Geo
+kf2k4pls	Neo Geo
+kf2k5uni	Neo Geo
+kick	Williams / Midway
+kickball	More arcade, 1990 on
+kickboy	Classics, before 1990
+kickc	Williams / Midway
+kicker	Konami
+kickgoal	More arcade, 1990 on
+kickgoala	More arcade, 1990 on
+kickman	Williams / Midway
+kicknrun	Taito
+kicknrunu	Taito
+kickoff	Jaleco
+kickridr	Classics, before 1990
+kidniki	Irem
+kidnikiu	Irem
+kikcubic	Irem
+kikcubicb	Irem
+kikikai	Taito
+kikstart	Taito
+killbld	IGS PGM
+killbld100	IGS PGM
+killbld104	IGS PGM
+killbld106	IGS PGM
+killbld109	IGS PGM
+killbldjq	IGS PGM
+killbldp	IGS PGM
+killbldqy	IGS PGM
+kingball	Namco
+kingballj	Namco
+kingdmgp	Toaplan
+kingofb	Classics, before 1990
+kingofbj	Classics, before 1990
+kinst	More arcade, 1990 on
+kinst13	More arcade, 1990 on
+kinst14	More arcade, 1990 on
+kinst15ai	More arcade, 1990 on
+kinst2	More arcade, 1990 on
+kinst210	More arcade, 1990 on
+kinst211	More arcade, 1990 on
+kinst213	More arcade, 1990 on
+kinst214ai	More arcade, 1990 on
+kinstp47	More arcade, 1990 on
+kirameki	Taito
+kirarast	Jaleco
+kittenk	Konami
+kizuna	Neo Geo
+kizuna4p	Neo Geo
+klax	Atari
+klax4	Atari
+klax5	Atari
+klaxd2	Atari
+klaxj3	Atari
+klaxj4	Atari
+klondkp	More arcade, 1990 on
+knckhead	Namco
+knckheadj	Namco
+knckheadjp	Namco
+kncljoe	Classics, before 1990
+kncljoea	Classics, before 1990
+kngtmare	Classics, before 1990
+knightb	Taito
+knightct	CPS
+knights	CPS
+knightsb	CPS
+knightsb2	CPS
+knightsb3	CPS
+knightsb4	CPS
+knightsb5	CPS
+knightsc	CPS
+knightsch	Neo Geo
+knightsh	CPS
+knightsh2	CPS
+knightsj	CPS
+knightsja	CPS
+knightsp	CPS
+knightsu	CPS
+knockout	Classics, before 1990
+kod	CPS
+kod1v3	CPS
+kodb	CPS
+kodbs	CPS
+kodda	CPS
+koddw	CPS
+kodh	CPS
+kodj	CPS
+kodja	CPS
+kodly	CPS
+kodlys	CPS
+kodr1	CPS
+kodr2	CPS
+kodsr	CPS
+kodu	CPS
+kodyh	CPS
+kof10th	Neo Geo
+kof10thd	Neo Geo
+kof2000	Neo Geo
+kof2000bc	Neo Geo
+kof2000n	Neo Geo
+kof2000t	Neo Geo
+kof2001	Neo Geo
+kof2001h	Neo Geo
+kof2002	Neo Geo
+kof2002b	Neo Geo
+kof2002m	Neo Geo
+kof2002t	Neo Geo
+kof2003	Neo Geo
+kof2003h	Neo Geo
+kof2003t	Neo Geo
+kof2k1bs	Neo Geo
+kof2k1fd	Neo Geo
+kof2k1rp	Neo Geo
+kof2k1ru	Neo Geo
+kof2k2br	Neo Geo
+kof2k2fd	Neo Geo
+kof2k2jq	Neo Geo
+kof2k2ly	Neo Geo
+kof2k2omg	Neo Geo
+kof2k2omg8	Neo Geo
+kof2k2omg9	Neo Geo
+kof2k2omg9b	Neo Geo
+kof2k2ru	Neo Geo
+kof2k2ts	Neo Geo
+kof2k3br	Neo Geo
+kof2k3fd	Neo Geo
+kof2k4se	Neo Geo
+kof2kfd	Neo Geo
+kof2kotc	Neo Geo
+kof2kpls	Neo Geo
+kof2kps2	Neo Geo
+kof2ksp	Neo Geo
+kof2kxxx	Neo Geo
+kof94	Neo Geo
+kof94br	Neo Geo
+kof94bs	Neo Geo
+kof94nr2	Neo Geo
+kof94rz	Neo Geo
+kof94te	Neo Geo
+kof94tea	Neo Geo
+kof95	Neo Geo
+kof95a	Neo Geo
+kof95b	Neo Geo
+kof95bs	Neo Geo
+kof95h	Neo Geo
+kof95jq	Neo Geo
+kof95sp	Neo Geo
+kof95sr3	Neo Geo
+kof95t	Neo Geo
+kof96	Neo Geo
+kof96a	Neo Geo
+kof96ae	Neo Geo
+kof96cn	Neo Geo
+kof96ep	Neo Geo
+kof96h	Neo Geo
+kof96pls	Neo Geo
+kof96r	Neo Geo
+kof96rp	Neo Geo
+kof96rss	Neo Geo
+kof97	Neo Geo
+kof97ae	Neo Geo
+kof97ae230625	Neo Geo
+kof97bs	Neo Geo
+kof97bt	Neo Geo
+kof97cb	Neo Geo
+kof97cbt	Neo Geo
+kof97ce	Neo Geo
+kof97cn	Neo Geo
+kof97eb	Neo Geo
+kof97evf	Neo Geo
+kof97evn	Neo Geo
+kof97h	Neo Geo
+kof97inv	Neo Geo
+kof97k	Neo Geo
+kof97m	Neo Geo
+kof97oro	Neo Geo
+kof97pla	Neo Geo
+kof97plc	Neo Geo
+kof97plh	Neo Geo
+kof97pls	Neo Geo
+kof97pm	Neo Geo
+kof97ps	Neo Geo
+kof97rc	Neo Geo
+kof97rm	Neo Geo
+kof97sp	Neo Geo
+kof97st	Neo Geo
+kof97t	Neo Geo
+kof97ts	Neo Geo
+kof97ubp	Neo Geo
+kof97xt	Neo Geo
+kof98	Neo Geo
+kof98a	Neo Geo
+kof98ae	Neo Geo
+kof98bc2k2	Neo Geo
+kof98bc2nd	Neo Geo
+kof98bsc	Neo Geo
+kof98cb	Neo Geo
+kof98cp	Neo Geo
+kof98eck	Neo Geo
+kof98evo	Neo Geo
+kof98h	Neo Geo
+kof98k	Neo Geo
+kof98ka	Neo Geo
+kof98mix	Neo Geo
+kof98pfe	Neo Geo
+kof98plc	Neo Geo
+kof98rat	Neo Geo
+kof98ult	Neo Geo
+kof98umh	IGS PGM
+kof98umhd	IGS PGM
+kof99	Neo Geo
+kof99ae	Neo Geo
+kof99cb	Neo Geo
+kof99e	Neo Geo
+kof99eur	Neo Geo
+kof99fd	Neo Geo
+kof99h	Neo Geo
+kof99jh	Neo Geo
+kof99jq	Neo Geo
+kof99k	Neo Geo
+kof99ka	Neo Geo
+kof99p	Neo Geo
+kof99pls	Neo Geo
+kof99rp	Neo Geo
+kof99sk	Neo Geo
+kof99sr	Neo Geo
+kof99t	Neo Geo
+kog	Neo Geo
+kogplus	Neo Geo
+koikois2	Visco
+kokoroj	Sega
+kokoroj2	Sega
+kokoroja	Sega
+konami88	Konami
+konamigt	Konami
+konek	Classics, before 1990
+kong	Taito
+kong2600	Nintendo
+kontest	Konami
+korokoro	Cave
+koroleva	Classics, before 1990
+korosuke	Classics, before 1990
+koshien	Taito
+kot	Classics, before 1990
+kotm	Neo Geo
+kotm2	Neo Geo
+kotm2a	Neo Geo
+kotm2p	Neo Geo
+kotmh	Neo Geo
+kouyakyu	Classics, before 1990
+kov	IGS PGM
+kov111	IGS PGM
+kov114	IGS PGM
+kov115	IGS PGM
+kov2	IGS PGM
+kov2100	IGS PGM
+kov2101	IGS PGM
+kov2102	IGS PGM
+kov21022	IGS PGM
+kov2103	IGS PGM
+kov2104	IGS PGM
+kov2106	IGS PGM
+kov2dzxx	IGS PGM
+kov2nl	IGS PGM
+kov2nl_300	IGS PGM
+kov2nl_300cn	IGS PGM
+kov2nl_300hk	IGS PGM
+kov2nl_300jp	IGS PGM
+kov2nl_300tw	IGS PGM
+kov2nl_301	IGS PGM
+kov2nl_301cn	IGS PGM
+kov2nl_301hk	IGS PGM
+kov2nl_301jp	IGS PGM
+kov2nl_301tw	IGS PGM
+kov2nl_302cn	IGS PGM
+kov2nl_302hk	IGS PGM
+kov2nl_302jp	IGS PGM
+kov2nl_302tw	IGS PGM
+kov2nld	IGS PGM
+kov2nld_300	IGS PGM
+kov2nld_301	IGS PGM
+kov2p	IGS PGM
+kov2p200	IGS PGM
+kov2p202	IGS PGM
+kov2p203	IGS PGM
+kov2p204	IGS PGM
+kov2pemp	IGS PGM
+kov2pfwll	IGS PGM
+kov2pfwlys	IGS PGM
+kov2pshjz	IGS PGM
+kov2pshpd	IGS PGM
+kov3	IGS PGM
+kov3_100	IGS PGM
+kov3_101	IGS PGM
+kov3_102	IGS PGM
+kov3d	IGS PGM
+kov3d_100	IGS PGM
+kov3d_101	IGS PGM
+kov3d_102	IGS PGM
+kovassg	IGS PGM
+kovassge	IGS PGM
+kovassgn	IGS PGM
+kovbl	IGS PGM
+kovfyzq4in1	IGS PGM
+kovlsqho	IGS PGM
+kovlsyx	IGS PGM
+kovlsyxqszl	IGS PGM
+kovlsyxqxzl	IGS PGM
+kovlsyxqxzlp	IGS PGM
+kovp12dw	IGS PGM
+kovp12em	IGS PGM
+kovphsqj	IGS PGM
+kovplus	IGS PGM
+kovplus20tx	IGS PGM
+kovplusa	IGS PGM
+kovplusbl	IGS PGM
+kovplusq	IGS PGM
+kovptstd	IGS PGM
+kovpxba	IGS PGM
+kovpxbb	IGS PGM
+kovqhsgs	IGS PGM
+kovqhsgsa	IGS PGM
+kovqhsgsd	IGS PGM
+kovqxzbws	IGS PGM
+kovsgqyz	IGS PGM
+kovsgqyza	IGS PGM
+kovsgqyzb	IGS PGM
+kovsgqyzc	IGS PGM
+kovsgqyzd	IGS PGM
+kovsh	IGS PGM
+kovsh100	IGS PGM
+kovsh101	IGS PGM
+kovsh102	IGS PGM
+kovsh103	IGS PGM
+kovshbl	IGS PGM
+kovshdf	IGS PGM
+kovshmg	IGS PGM
+kovshp	IGS PGM
+kovshp100	IGS PGM
+kovshp101	IGS PGM
+kovshp101a	IGS PGM
+kovshpd3dw	IGS PGM
+kovshpqszl	IGS PGM
+kovshpqszltw	IGS PGM
+kovshpzqhl	IGS PGM
+kovshszl	IGS PGM
+kovshxsh	IGS PGM
+kovytzy	IGS PGM
+kovytzyce	IGS PGM
+kovytzyws	IGS PGM
+kovytzywscw	IGS PGM
+kozure	Classics, before 1990
+kram	Taito
+krama	Taito
+kroozr	Williams / Midway
+krull	Classics, before 1990
+krzybowl	More arcade, 1990 on
+ksayakyu	Taito
+ktiger	Toaplan
+ktiger2	Taito
+ktigera	Toaplan
+kuhga	Data East
+kungfub	Irem
+kungfub2	Irem
+kungfub3	Irem
+kungfub3s	Irem
+kungfum	Irem
+kungfumd	Irem
+kungfut	Classics, before 1990
+kungfuta	Classics, before 1990
+kuniokun	Technos
+kuniokunb	Technos
+kurikint	Taito
+kurikinta	Taito
+kurikintj	Taito
+kurikintu	Taito
+kurikintw	Taito
+kyros	Classics, before 1990
+kyrosj	Classics, before 1990
+kyukaidk	Namco
+kyukaidko	Namco
+kyustrkr	Classics, before 1990
+labyrunr	Konami
+labyrunrf	Konami
+labyrunrk	Konami
+ladybug	Classics, before 1990
+ladybugb	Classics, before 1990
+ladybugb2	Classics, before 1990
+ladybugg	Classics, before 1990
+ladyfrog	More arcade, 1990 on
+ladykill	More arcade, 1990 on
+ladymstr	Kaneko
+ladymstra	Kaneko
+lagirl	More arcade, 1990 on
+landbrk	More arcade, 1990 on
+landbrka	More arcade, 1990 on
+landbrkb	More arcade, 1990 on
+landmakr	Taito
+landmakrhe	Taito
+landmakrj	Taito
+landmakrp	Taito
+lans2004	Neo Geo
+lasso	Classics, before 1990
+lastbd2b	Neo Geo
+lastbd2e	Neo Geo
+lastbd2i	Neo Geo
+lastbd2p	Neo Geo
+lastbd2t	Neo Geo
+lastblad	Neo Geo
+lastblada	Neo Geo
+lastbladh	Neo Geo
+lastbld2	Neo Geo
+lastbldi	Neo Geo
+lastbldp	Neo Geo
+lastblsp	Neo Geo
+lastday	More arcade, 1990 on
+lastdaya	More arcade, 1990 on
+lastduel	Capcom
+lastduelb	Capcom
+lastduelj	Capcom
+lastduelo	Capcom
+lastfort	More arcade, 1990 on
+lastforte	More arcade, 1990 on
+lastfortea	More arcade, 1990 on
+lastfortg	More arcade, 1990 on
+lastfortj	More arcade, 1990 on
+lastfortk	More arcade, 1990 on
+lasthope	Neo Geo
+lasthopepb	Neo Geo
+lastkm	More arcade, 1990 on
+lastkma	More arcade, 1990 on
+lastmisn	Data East
+lastmisnj	Data East
+lastmisnu5	Data East
+lastmisnu6	Data East
+lastsold	Neo Geo
+lastsurv	Sega
+lastsurvd	Sega
+lazybug	Classics, before 1990
+lbowling	Neo Geo
+ldrun	Irem
+ldrun2	Irem
+ldrun3	Irem
+ldrun3j	Irem
+ldrun3jc	Irem
+ldrun4	Irem
+ldruna	Irem
+leadang	Classics, before 1990
+leaguemn	Irem
+leaguemna	Irem
+leds2011	Capcom
+leds2011u	Capcom
+ledstorm	Capcom
+legend	Classics, before 1990
+legendb	Classics, before 1990
+legendoh	More arcade, 1990 on
+legendos	Neo Geo
+legion	Classics, before 1990
+legionj	Classics, before 1990
+legionj2	Classics, before 1990
+legionjb	Classics, before 1990
+legionna	More arcade, 1990 on
+legionnaj	More arcade, 1990 on
+legionnau	More arcade, 1990 on
+legofair	Classics, before 1990
+lemmings	Data East
+lethalen	Konami
+lethaleneaa	Konami
+lethaleneab	Konami
+lethalenead	Konami
+lethaleneae	Konami
+lethalenua	Konami
+lethalenub	Konami
+lethalenux	Konami
+lethalth	Irem
+levers	Classics, before 1990
+lghost	Sega
+lghostd	Sega
+lghostj	Sega
+lghostu	Sega
+lghostud	Sega
+lgtnfght	Konami
+lgtnfghta	Konami
+lgtnfghtu	Konami
+lhcdb	Neo Geo
+liberate	Data East
+liblrabl	Namco
+lifefrce	Konami
+lifefrcej	Konami
+lightbr	Taito
+lightbrj	Taito
+linkypip	More arcade, 1990 on
+liquidk	Taito
+liquidku	Taito
+lithero	Irem
+littlerb	More arcade, 1990 on
+livequiz	More arcade, 1990 on
+lizardhunt	More arcade, 1990 on
+lizwiz	Classics, before 1990
+lkage	Taito
+lkagea	Taito
+lkageb	Taito
+lkagebl1	Taito
+lkagebl2	Taito
+lkagebl3	Taito
+lkagebl4	Taito
+llander	Atari
+llander1	Atari
+lnc	Data East
+lockon	Classics, before 1990
+lockonc	Classics, before 1990
+lockonph	More arcade, 1990 on
+locoboot	Konami
+locomotn	Konami
+loderndf	Psikyo
+loderndfa	Psikyo
+loffire	Sega
+loffired	Sega
+loffirej	Sega
+loffirejd	Sega
+loffireu	Sega
+loffireud	Sega
+logicpr2	More arcade, 1990 on
+logicpro	More arcade, 1990 on
+loht	Irem
+loht_ms	Irem
+lohtb	Irem
+lohtb2	Irem
+lohtb3	Irem
+lohtj	Irem
+lomakai	Jaleco
+looper	Classics, before 1990
+looptris	Neo Geo
+looptrsp	Neo Geo
+lordgun	More arcade, 1990 on
+lordgunu	More arcade, 1990 on
+lordofk	Jaleco
+losttomb	Classics, before 1990
+losttombh	Classics, before 1990
+lostwrld	CPS
+lostwrldo	CPS
+lotlot	Irem
+lottofun	Classics, before 1990
+loverboy	Classics, before 1990
+lresort	Neo Geo
+lresortp	Neo Geo
+lsasquad	Taito
+ltorb	Neo Geo
+ltswords	Irem
+luckboom	More arcade, 1990 on
+luckboomh	More arcade, 1990 on
+luckywld	Namco
+luckywldj	Namco
+luctoday	Classics, before 1990
+lunarba1	Atari
+lunarbat	Atari
+luplup	More arcade, 1990 on
+luplup10	More arcade, 1990 on
+luplup29	More arcade, 1990 on
+lvgirl94	More arcade, 1990 on
+lwings	Capcom
+lwingsa	Capcom
+lwingsb	Capcom
+lwingsj	Capcom
+lwingsja	Capcom
+m660	Classics, before 1990
+m660b	Classics, before 1990
+m660j	Classics, before 1990
+mach9	Capcom
+machbrkr	Namco
+machbrkrj	Namco
+machomou	Classics, before 1990
+macross	More arcade, 1990 on
+macross2	More arcade, 1990 on
+macross2g	More arcade, 1990 on
+macross2k	More arcade, 1990 on
+macrossp	More arcade, 1990 on
+madcrash	Classics, before 1990
+madcrush	Classics, before 1990
+maddonna	More arcade, 1990 on
+madgear	Capcom
+madgearj	Capcom
+madmotor	Classics, before 1990
+madmotora	Classics, before 1990
+madshark	More arcade, 1990 on
+magdrop	Data East
+magdrop2	Neo Geo
+magdrop3	Neo Geo
+magdrop3bh	Neo Geo
+magdrop3te	Neo Geo
+magdropp	Data East
+magerror	More arcade, 1990 on
+magicbal	SemiCom
+magicbub	More arcade, 1990 on
+magicbuba	More arcade, 1990 on
+magicbubb	More arcade, 1990 on
+magicbubc	More arcade, 1990 on
+magicstk	More arcade, 1990 on
+magipur	More arcade, 1990 on
+magix	More arcade, 1990 on
+magixb	More arcade, 1990 on
+maglord	Neo Geo
+maglordacfh	Neo Geo
+maglordfacfh	Neo Geo
+maglordh	Neo Geo
+magmax	Classics, before 1990
+magmaxa	Classics, before 1990
+mahoudai	Toaplan
+mahretsu	Neo Geo
+mainevt	Konami
+mainevt2p	Konami
+mainevto	Konami
+mainsnk	Classics, before 1990
+maiya	Neo Geo
+majest12j	Taito
+majest12u	Taito
+majest12ua	Taito
+majest12ub	Taito
+majtitl2	Irem
+majtitl2a	Irem
+majtitl2b	Irem
+majtitl2j	Irem
+majtitle	Irem
+majtitlej	Irem
+majuu	Konami
+makaiden	Jaleco
+makaimur	Capcom
+makaimurb	Capcom
+makaimurbbl	Capcom
+makaimurc	Capcom
+makaimurenh	Capcom
+makaimurg	Capcom
+maketrax	Classics, before 1990
+maketrxb	Classics, before 1990
+makknight	Capcom
+makmaiden	Capcom
+makprincess	Capcom
+makyosen	Data East
+mangchi	More arcade, 1990 on
+manhatan	Konami
+maniach	Technos
+maniach2	Technos
+maniacsp	More arcade, 1990 on
+maniacsq	More arcade, 1990 on
+maniacsqa	More arcade, 1990 on
+maniacsqb	More arcade, 1990 on
+maniacsqc	More arcade, 1990 on
+manpac	Williams / Midway
+manybloc	More arcade, 1990 on
+mappy	Namco
+mappyj	Namco
+marble	Atari
+marble2	Atari
+marble3	Atari
+marble4	Atari
+marble5	Atari
+marblmd2	Atari
+marineb	Classics, before 1990
+mariner	Classics, before 1990
+mario	Nintendo
+mariobl	Nintendo
+mariobla	Nintendo
+mariof	Nintendo
+mariog	Nintendo
+marioj	Nintendo
+marioja	Nintendo
+markham	Classics, before 1990
+marmatcp	IGS PGM
+marmatsc	IGS PGM
+mars	Classics, before 1990
+martmast	IGS PGM
+martmast102c	IGS PGM
+martmast103c	IGS PGM
+martmast104c	IGS PGM
+marukin	More arcade, 1990 on
+marukina	More arcade, 1990 on
+marukodq	Neo Geo
+marvins	Classics, before 1990
+marvland	Namco
+marvlandup	Namco
+masao	Nintendo
+mastboyo	Classics, before 1990
+mastboyoa	Classics, before 1990
+mastboyob	Classics, before 1990
+mastboyoc	Classics, before 1990
+mastboyod	Classics, before 1990
+masterw	Taito
+masterwj	Taito
+masterwu	Taito
+mastfury	More arcade, 1990 on
+mastkin	Classics, before 1990
+matchit	Classics, before 1990
+matchit2	More arcade, 1990 on
+matchitb	Classics, before 1990
+matmania	Technos
+matrim	Neo Geo
+matrimbh	Neo Geo
+matrimbl	Neo Geo
+matsuri15	Cave
+maxrpm	Williams / Midway
+mayday	Classics, before 1990
+maydaya	Classics, before 1990
+maydayb	Classics, before 1990
+mazebl	Williams / Midway
+mazeinv	Atari
+mazinger	Cave
+mazingerj	Cave
+mbomberj	CPS
+mbombrd	CPS
+mbombrdj	CPS
+mbrush	Classics, before 1990
+mcatadv	More arcade, 1990 on
+mcatadvj	More arcade, 1990 on
+mchampdx	More arcade, 1990 on
+mchampdxa	More arcade, 1990 on
+mchampdxb	More arcade, 1990 on
+mechatt	Classics, before 1990
+mechattj	Classics, before 1990
+mechattu	Classics, before 1990
+mechattu1	Classics, before 1990
+megablst	Taito
+megablstj	Taito
+megablstu	Taito
+megadon	Classics, before 1990
+megaforc	Classics, before 1990
+megaforcu	Classics, before 1990
+megaman	CPS
+megaman2	CPS
+megaman2a	CPS
+megaman2h	CPS
+megamana	CPS
+megamn2d	CPS
+megaphx	More arcade, 1990 on
+megazone	Konami
+megazonea	Konami
+megazoneb	Konami
+megazoneh	Konami
+megazonei	Konami
+megazonej	Konami
+megrescu	Sega
+meijinsn	Classics, before 1990
+meijinsna	Classics, before 1990
+meikyuh	Data East
+meikyuhbl	Data East
+meosism	More arcade, 1990 on
+mercenario	Capcom
+mercs	CPS
+mercsc	CPS
+mercsj	CPS
+mercsu	CPS
+mercsur1	CPS
+merlinmm	Classics, before 1990
+metafox	Classics, before 1990
+metalb	Taito
+metalba	Taito
+metalbj	Taito
+metamrph	Konami
+metamrpha	Konami
+metamrphe	Konami
+metamrphj	Konami
+metamrphu	Konami
+meteorbl	Atari
+meteorho	Atari
+meteorite	Atari
+meteorts	Atari
+metlclsh	Data East
+metlfrzr	Classics, before 1990
+metlhawk	Namco
+metlhawkj	Namco
+metlsavr	More arcade, 1990 on
+metmqstr	Cave
+metrocrs	Namco
+metrocrsa	Namco
+mexico86	Taito
+mgakuen	Classics, before 1990
+mgakuen2	Classics, before 1990
+mgcrystl	Kaneko
+mgcrystlj	Kaneko
+mgcrystlo	Kaneko
+mhavoc	Atari
+mhavoc2	Atari
+mhavocp	Atari
+mhavocrv	Atari
+mia	Konami
+mia2	Konami
+miaj	Konami
+micon2	Classics, before 1990
+midnight	Neo Geo
+midres	Data East
+midres2	Data East
+midresj	Data East
+midresu	Data East
+midssio	-
+miexchng	Neo Geo
+mightguy	Classics, before 1990
+mikie	Konami
+mikiehs	Konami
+mikiej	Konami
+mikiek	Konami
+milliped	Atari
+mimonkey	Classics, before 1990
+mimonsco	Classics, before 1990
+mimonscr	Classics, before 1990
+mimonscra	Classics, before 1990
+minasan	Neo Geo
+minefld	Classics, before 1990
+mineswpr	Classics, before 1990
+mineswpr4	Classics, before 1990
+minivadr	Taito
+mirage	More arcade, 1990 on
+mirax	Classics, before 1990
+miraxa	Classics, before 1990
+miraxb	Classics, before 1990
+mirninja	Namco
+mirninjaa	Namco
+misncrft	More arcade, 1990 on
+misncrfta	More arcade, 1990 on
+missb2	More arcade, 1990 on
+missile	Atari
+missile1	Atari
+missile2	Atari
+missmw96	More arcade, 1990 on
+missw02	More arcade, 1990 on
+missw02d	More arcade, 1990 on
+missw96	More arcade, 1990 on
+missw96a	More arcade, 1990 on
+missw96b	More arcade, 1990 on
+missw96c	More arcade, 1990 on
+mizubaku	Taito
+mj4simai	More arcade, 1990 on
+mjgtaste	Psikyo
+mjkjidai	Classics, before 1990
+mjleague	Sega
+mjnquest	Taito
+mjnquestb	Taito
+mk	Williams / Midway
+mk2	Williams / Midway
+mk2chal	Williams / Midway
+mk2p	Williams / Midway
+mk2r11	Williams / Midway
+mk2r14	Williams / Midway
+mk2r20	Williams / Midway
+mk2r21	Williams / Midway
+mk2r30	Williams / Midway
+mk2r31e	Williams / Midway
+mk2r32e	Williams / Midway
+mk2r42	Williams / Midway
+mk2r91	Williams / Midway
+mk2rev4	Williams / Midway
+mk2ute	Williams / Midway
+mk3	Williams / Midway
+mk3p40	Williams / Midway
+mk3r10	Williams / Midway
+mk3r20	Williams / Midway
+mkla1	Williams / Midway
+mkla2	Williams / Midway
+mkla3	Williams / Midway
+mkla4	Williams / Midway
+mknifty	Williams / Midway
+mknifty666	Williams / Midway
+mkplus	Williams / Midway
+mkprot4	Williams / Midway
+mkprot8	Williams / Midway
+mkprot9	Williams / Midway
+mkr4	Williams / Midway
+mktturbo	Williams / Midway
+mkyawdim	Williams / Midway
+mkyawdim2	Williams / Midway
+mkyawdim3	Williams / Midway
+mkyawdim4	Williams / Midway
+mkyawdim5	Williams / Midway
+mkyawdim6	Williams / Midway
+mkyturbo	Williams / Midway
+mkyturboe	Williams / Midway
+mltiwars	Irem
+mmagic	Nintendo
+mmancp2u	CPS
+mmancp2ur1	CPS
+mmancp2ur2	CPS
+mmatrix	CPS
+mmatrixa	CPS
+mmatrixd	CPS
+mmatrixi	CPS
+mmatrixj	CPS
+mmaulers	Konami
+mmaze	Namco
+mmaze2	Namco
+mmonkey	Technos
+mmonkeyj	Technos
+mmpork	Cave
+mnchmobl	Classics, before 1990
+mnight	Classics, before 1990
+mnightj	Classics, before 1990
+moegonta	More arcade, 1990 on
+mofflott	Taito
+moguchan	Classics, before 1990
+mogura	Konami
+mole	Classics, before 1990
+momoko	Jaleco
+momokob	Jaleco
+momokoe	Jaleco
+monkelf	Jaleco
+monkeyd	Classics, before 1990
+monsterb	Sega
+monsterb2	Sega
+monymony	Classics, before 1990
+monymony2	Classics, before 1990
+moomesa	Konami
+moomesaaab	Konami
+moomesauab	Konami
+moomesauac	Konami
+moonal2	Namco
+moonal2b	Namco
+moonaln	Namco
+mooncmw	Classics, before 1990
+mooncptc	Classics, before 1990
+mooncrecm	Classics, before 1990
+mooncreg	Classics, before 1990
+mooncreg2	Classics, before 1990
+mooncrgx	Classics, before 1990
+mooncrs2	Classics, before 1990
+mooncrs3	Classics, before 1990
+mooncrs4	Classics, before 1990
+mooncrs5	Classics, before 1990
+mooncrsb	Classics, before 1990
+mooncrsl	Classics, before 1990
+mooncrst	Classics, before 1990
+mooncrstg	Classics, before 1990
+mooncrsto	Classics, before 1990
+mooncrstso	Classics, before 1990
+mooncrstu	Classics, before 1990
+mooncrstuk	Classics, before 1990
+mooncrstuku	Classics, before 1990
+mooncrstuu	Classics, before 1990
+moonqsr	Classics, before 1990
+moonwar	Classics, before 1990
+moonwara	Classics, before 1990
+moonwarp	Classics, before 1990
+moremore	SemiCom
+moremorp	SemiCom
+mortalr	More arcade, 1990 on
+mosaic	More arcade, 1990 on
+mosaica	More arcade, 1990 on
+mosaicf2	More arcade, 1990 on
+moshougi	Neo Geo
+motorace	Irem
+motos	Namco
+mototour	Irem
+mototoura	Irem
+mouncrst	Classics, before 1990
+mouser	Classics, before 1990
+mouserc	Classics, before 1990
+mpang	CPS
+mpanga	CPS
+mpangj	CPS
+mpangjd	CPS
+mpangr1	CPS
+mpangu	CPS
+mpatrol	Irem
+mpatrolut	Irem
+mpatrolw	Irem
+mplanets	Classics, before 1990
+mplanetsuk	Classics, before 1990
+mpumpkin	CPS
+mranger	Irem
+mrdig	More arcade, 1990 on
+mrdo	Classics, before 1990
+mrdobl	Classics, before 1990
+mrdofabr	Classics, before 1990
+mrdofix	Classics, before 1990
+mrdot	Classics, before 1990
+mrdoy	Classics, before 1990
+mrdu	Classics, before 1990
+mrflea	Classics, before 1990
+mrgoemon	Konami
+mrheli	Irem
+mrjong	Classics, before 1990
+mrkicker	SemiCom
+mrkougar	Classics, before 1990
+mrkougar2	Classics, before 1990
+mrkougb	Classics, before 1990
+mrkougb2	Classics, before 1990
+mrlo	Classics, before 1990
+mrsdyna	Classics, before 1990
+mrtnt	Classics, before 1990
+mrviking	Sega
+mrvikingj	Sega
+ms21v2	Neo Geo
+ms31v2	Neo Geo
+ms3dbpls	Neo Geo
+ms41v2	Neo Geo
+ms4plus	Neo Geo
+ms51v2	Neo Geo
+ms5esr	Neo Geo
+ms5pcb	Neo Geo
+ms5plus	Neo Geo
+ms5plush	Neo Geo
+ms5sgf	Neo Geo
+msbingo	More arcade, 1990 on
+mschamp	Williams / Midway
+mschamps	Williams / Midway
+msgogo	More arcade, 1990 on
+msgundam	More arcade, 1990 on
+msgundam1	More arcade, 1990 on
+msh	CPS
+msha	CPS
+mshb	CPS
+mshbh	CPS
+mshbr1	CPS
+msheartb	Williams / Midway
+mshh	CPS
+mshj	CPS
+mshjr1	CPS
+mshtag	CPS
+mshu	CPS
+mshud	CPS
+mshuttle	Classics, before 1990
+mshuttle2	Classics, before 1990
+mshuttlea	Classics, before 1990
+mshuttlej	Classics, before 1990
+mshuttlej2	Classics, before 1990
+mshvsf	CPS
+mshvsfa	CPS
+mshvsfa1	CPS
+mshvsfb	CPS
+mshvsfb1	CPS
+mshvsfbh	CPS
+mshvsfcph	CPS
+mshvsfem	CPS
+mshvsfex	CPS
+mshvsfexj	CPS
+mshvsfh	CPS
+mshvsfj	CPS
+mshvsfj1	CPS
+mshvsfj2	CPS
+mshvsfre	CPS
+mshvsfrej	CPS
+mshvsfu	CPS
+mshvsfu1	CPS
+mshvsfu1d	CPS
+msisaac	Taito
+mslider	Visco
+mslug	Neo Geo
+mslug1v2	Neo Geo
+mslug2	Neo Geo
+mslug2ct	Neo Geo
+mslug2dd	Neo Geo
+mslug2dg	Neo Geo
+mslug2eg	Neo Geo
+mslug2fm	Neo Geo
+mslug2p	Neo Geo
+mslug2r	Neo Geo
+mslug2t	Neo Geo
+mslug2unity	Neo Geo
+mslug3	Neo Geo
+mslug3a	Neo Geo
+mslug3b6	Neo Geo
+mslug3c	Neo Geo
+mslug3cq	Neo Geo
+mslug3cqi	Neo Geo
+mslug3cqt	Neo Geo
+mslug3cqz	Neo Geo
+mslug3dd	Neo Geo
+mslug3eb	Neo Geo
+mslug3fd	Neo Geo
+mslug3g	Neo Geo
+mslug3gw	Neo Geo
+mslug3h	Neo Geo
+mslug3i	Neo Geo
+mslug3ki	Neo Geo
+mslug3lw	Neo Geo
+mslug3ps	Neo Geo
+mslug3sc	Neo Geo
+mslug3sd	Neo Geo
+mslug3se	Neo Geo
+mslug3unity	Neo Geo
+mslug3v	Neo Geo
+mslug3x	Neo Geo
+mslug3zh	Neo Geo
+mslug4	Neo Geo
+mslug4a	Neo Geo
+mslug4ar	Neo Geo
+mslug4c	Neo Geo
+mslug4cqi	Neo Geo
+mslug4dd	Neo Geo
+mslug4dg	Neo Geo
+mslug4fd	Neo Geo
+mslug4h	Neo Geo
+mslug4ki	Neo Geo
+mslug4lq	Neo Geo
+mslug4lw	Neo Geo
+mslug4q	Neo Geo
+mslug4unity	Neo Geo
+mslug5	Neo Geo
+mslug5ae	Neo Geo
+mslug5ar	Neo Geo
+mslug5b	Neo Geo
+mslug5b2	Neo Geo
+mslug5bs	Neo Geo
+mslug5c	Neo Geo
+mslug5cqi	Neo Geo
+mslug5db	Neo Geo
+mslug5dd	Neo Geo
+mslug5dg	Neo Geo
+mslug5es	Neo Geo
+mslug5ex	Neo Geo
+mslug5f	Neo Geo
+mslug5fd	Neo Geo
+mslug5h	Neo Geo
+mslug5ki	Neo Geo
+mslug5mg	Neo Geo
+mslug5nd	Neo Geo
+mslug5sc	Neo Geo
+mslug5sg	Neo Geo
+mslug5unity	Neo Geo
+mslug5w	Neo Geo
+mslug5x	Neo Geo
+mslug5zh	Neo Geo
+mslugdg	Neo Geo
+mslugdyf2	Neo Geo
+mslugfc1	Neo Geo
+mslugfc2	Neo Geo
+mslugfs	Neo Geo
+mslugqy	Neo Geo
+mslugunity	Neo Geo
+mslugx	Neo Geo
+mslugx2r	Neo Geo
+mslugxc1	Neo Geo
+mslugxc2	Neo Geo
+mslugxcq	Neo Geo
+mslugxcqi	Neo Geo
+mslugxdd	Neo Geo
+mslugxdg	Neo Geo
+mslugxeb	Neo Geo
+mslugxif	Neo Geo
+mslugxlb	Neo Geo
+mslugxsc	Neo Geo
+mslugxsv	Neo Geo
+mslugxunity	Neo Geo
+mslugxxb	Neo Geo
+mslugxxr	Neo Geo
+mspackpls	Williams / Midway
+mspacmab	Williams / Midway
+mspacmab2	Williams / Midway
+mspacmab3	Namco
+mspacmab4	Williams / Midway
+mspacmab5	Namco
+mspacman	Williams / Midway
+mspacmanbcc	Williams / Midway
+mspacmanbco	Williams / Midway
+mspacmanbg	Williams / Midway
+mspacmanbg2	Williams / Midway
+mspacmanbgc	Williams / Midway
+mspacmanbgd	Williams / Midway
+mspacmanbgf	Williams / Midway
+mspacmanbhe	Williams / Midway
+mspacmanbi	Williams / Midway
+mspacmanblt	Williams / Midway
+mspacmanblt2	Williams / Midway
+mspacmanblt3	Williams / Midway
+mspacmane	Williams / Midway
+mspacmane2	Williams / Midway
+mspacmanlai	Williams / Midway
+mspacmap	Williams / Midway
+mspacmat	Williams / Midway
+mspacmbe	Williams / Midway
+mspacmbmc	Williams / Midway
+mspacmnf	Williams / Midway
+mspacpls	Williams / Midway
+mspactwin	More arcade, 1990 on
+mspactwina	More arcade, 1990 on
+mspuzzle	More arcade, 1990 on
+mspuzzlea	More arcade, 1990 on
+mspuzzleb	More arcade, 1990 on
+mspuzzleg	More arcade, 1990 on
+msqyfc1	Neo Geo
+mstadium	Konami
+mstworld	More arcade, 1990 on
+msword	CPS
+mswordj	CPS
+mswordr1	CPS
+mswordu	CPS
+msx1v2	Neo Geo
+msx2r1v2	Neo Geo
+msx2reb	Neo Geo
+msxsrf	Neo Geo
+mtlchamp	Konami
+mtlchamp1	Konami
+mtlchampa	Konami
+mtlchampj	Konami
+mtlchampu	Konami
+mtlchampu1	Konami
+mtrap	Classics, before 1990
+mtrap2	Classics, before 1990
+mtrap3	Classics, before 1990
+mtrap4	Classics, before 1990
+mtrap4g	Classics, before 1990
+mtrapb	Classics, before 1990
+mtrapb2	Classics, before 1990
+mtwins	CPS
+mtwinsb	CPS
+mugsmash	More arcade, 1990 on
+multchmp	More arcade, 1990 on
+multchmp25	More arcade, 1990 on
+multchmpa	More arcade, 1990 on
+multchmpk	More arcade, 1990 on
+multi96	More arcade, 1990 on
+musclem	More arcade, 1990 on
+mushisam	Cave
+mushisama	Cave
+mushisamb	Cave
+mushitam	Cave
+mushitama	Cave
+musicbal	Classics, before 1990
+mustache	Classics, before 1990
+mustachei	Classics, before 1990
+mustang	More arcade, 1990 on
+mustangb	More arcade, 1990 on
+mustangb2	More arcade, 1990 on
+mustangs	More arcade, 1990 on
+mutantf	Data East
+mutantf1	Data East
+mutantf2	Data East
+mutantf3	Data East
+mutantf4	Data East
+mutnat	Neo Geo
+mvp	Sega
+mvpd	Sega
+mvpj	Sega
+mvpjd	Sega
+mvsc	CPS
+mvsca	CPS
+mvscar1	CPS
+mvscb	CPS
+mvscbh	CPS
+mvscdhc	CPS
+mvscem	CPS
+mvsch	CPS
+mvscj	CPS
+mvscjr1	CPS
+mvscjsing	CPS
+mvscr1	CPS
+mvscu	CPS
+mvscud	CPS
+mvscur1	CPS
+mwalk	Sega
+mwalkbl2	Sega
+mwalkd	Sega
+mwalkj	Sega
+mwalkjd	Sega
+mwalku	Sega
+mwalkud	Sega
+mwarr	More arcade, 1990 on
+mx5000	Konami
+mx5000r	Konami
+myangel	More arcade, 1990 on
+myangel2	More arcade, 1990 on
+myhero	Classics, before 1990
+myherobl	Classics, before 1990
+myherok	Classics, before 1990
+myqbert	Classics, before 1990
+mysticm	Williams / Midway
+mysticmp	Williams / Midway
+mysticri	Irem
+mysticrib	Irem
+mystston	Technos
+myststono	Technos
+myststonoi	Technos
+mystwarr	Konami
+mystwarra	Konami
+mystwarraa	Konami
+mystwarrj	Konami
+mystwarru	Konami
+nam1975	Neo Geo
+namcoc69	-
+namcoc70	-
+namcoc75	-
+namenayo	Classics, before 1990
+naname	More arcade, 1990 on
+narc	Williams / Midway
+narc1	Williams / Midway
+narc2	Williams / Midway
+narc3	Williams / Midway
+narc4	Williams / Midway
+narc6	Williams / Midway
+nastar	Taito
+nastarw	Taito
+natodef	Classics, before 1990
+natodefa	Classics, before 1990
+naughtyb	Jaleco
+naughtyba	Jaleco
+naughtybb	Jaleco
+naughtybc	Jaleco
+navarone	Namco
+nbahangt	Williams / Midway
+nbahangtl11	Williams / Midway
+nbahangtl12	Williams / Midway
+nbahangtm11	Williams / Midway
+nbahangtm12	Williams / Midway
+nbahangtm13	Williams / Midway
+nbajam	Williams / Midway
+nbajamp1	Williams / Midway
+nbajamp2	Williams / Midway
+nbajamr1	Williams / Midway
+nbajamr2	Williams / Midway
+nbajamr4j	Williams / Midway
+nbajamre	Williams / Midway
+nbajamse	Williams / Midway
+nbajamse502	Williams / Midway
+nbajamte	Williams / Midway
+nbajamte1	Williams / Midway
+nbajamte2	Williams / Midway
+nbajamte2a	Williams / Midway
+nbajamte3	Williams / Midway
+nbajamte3a	Williams / Midway
+nbajamte4	Williams / Midway
+nbajamten	Williams / Midway
+nbajamtep2	Williams / Midway
+nbamht	Williams / Midway
+nbamhtl10	Williams / Midway
+nbamhtm10	Williams / Midway
+nbamhtp	Williams / Midway
+nbamhtx	Williams / Midway
+nbbat1v2	Irem
+nbbat1v4	Irem
+nbbat1v8	Irem
+nbbatman	Irem
+nbbatmano	Irem
+nbbatmanu	Irem
+nbbatmbh	Irem
+nbbatmx2	Irem
+nblktiger	Neo Geo
+ncombat	Neo Geo
+ncombath	Neo Geo
+ncommand	Neo Geo
+nebulbee	Namco
+nebulray	Namco
+nebulrayj	Namco
+neckneck	More arcade, 1990 on
+nemesis	Konami
+nemesisuk	Konami
+nemo	CPS
+nemoj	CPS
+nemoja	CPS
+nemor1	CPS
+neo2048	Neo Geo
+neo2500	Neo Geo
+neo3ddmo	Neo Geo
+neobattl	More arcade, 1990 on
+neobombe	Neo Geo
+neocdz	Neo Geo
+neocstlv	Neo Geo
+neocup98	Neo Geo
+neodemo	Neo Geo
+neodrift	Neo Geo
+neogalag	Neo Geo
+neogalaga	Neo Geo
+neogeo	-
+neomrdo	Neo Geo
+neonopon	Neo Geo
+neopang	Neo Geo
+neopong	Neo Geo
+neoponga	Neo Geo
+neoprimo	Neo Geo
+neotet	Neo Geo
+neothndr	Neo Geo
+neotris	Neo Geo
+neoww2	Neo Geo
+netwars	Classics, before 1990
+newapunk	Irem
+newfant	More arcade, 1990 on
+newfanta	More arcade, 1990 on
+newpuc2	Namco
+newpuc2b	Namco
+newpuckx	Namco
+news	More arcade, 1990 on
+newsa	More arcade, 1990 on
+newsin7	Classics, before 1990
+newtangl	Irem
+newxpang	More arcade, 1990 on
+newxpanga	More arcade, 1990 on
+nextcent	Williams / Midway
+nextfase	Classics, before 1990
+ng_mv1	Neo Geo
+ng_mv1f	Neo Geo
+ng_mv1fz	Neo Geo
+ng_mv2f	Neo Geo
+ng_mv4f	Neo Geo
+ngcdtdd0	Neo Geo
+ngem2k	Neo Geo
+ngfrog	Neo Geo
+ngftdemo	Neo Geo
+ngmontst	Neo Geo
+nhidctch	More arcade, 1990 on
+nibbler	Classics, before 1990
+nibbler6	Classics, before 1990
+nibbler7	Classics, before 1990
+nibbler8	Classics, before 1990
+nibblera	Classics, before 1990
+nibblero	Classics, before 1990
+nibblerp	Classics, before 1990
+nightstr	Taito
+nightstrj	Taito
+nightstru	Taito
+ninclown	More arcade, 1990 on
+ninja	Sega
+ninjak	Taito
+ninjakd2	Classics, before 1990
+ninjakd2a	Classics, before 1990
+ninjakd2b	Classics, before 1990
+ninjakd2c	Classics, before 1990
+ninjakj	Taito
+ninjaku	Taito
+ninjakun	Classics, before 1990
+ninjamas	Neo Geo
+ninjamasha	Neo Geo
+ninjaw	Taito
+ninjaw1	Taito
+ninjawj	Taito
+ninjawu	Taito
+ninjemak	Classics, before 1990
+nitd	Neo Geo
+nitdbl	Neo Geo
+nitedrvr	Atari
+nitrobal	Data East
+nitrobala	Data East
+nitrobalb	Data East
+nkdodge	Technos
+nkdodgeb	Technos
+nmaster	Cave
+nmg5	More arcade, 1990 on
+nmg5a	More arcade, 1990 on
+nmg5e	More arcade, 1990 on
+nmk004	-
+nmouse	Classics, before 1990
+nmouseb	Classics, before 1990
+nob	Classics, before 1990
+nobb	Classics, before 1990
+nost	More arcade, 1990 on
+nostj	More arcade, 1990 on
+nostk	More arcade, 1990 on
+nostromo	Classics, before 1990
+nouryoku	More arcade, 1990 on
+nouryokup	More arcade, 1990 on
+nova2001	Classics, before 1990
+nova2001h	Classics, before 1990
+nova2001u	Classics, before 1990
+nprinces	Sega
+nprincesb	Sega
+nprinceso	Sega
+nprincesu	Sega
+nrallyx	Namco
+nslasher	Data East
+nslasherj	Data East
+nslashers	Data East
+nslasheru	Data East
+nsmb	Neo Geo
+nspirit	Irem
+nspiritj	Irem
+nsplashkr	More arcade, 1990 on
+nsplashkra	More arcade, 1990 on
+nsub	Sega
+numanath	Namco
+numanathj	Namco
+nunchaku	Kaneko
+nwarr	CPS
+nwarra	CPS
+nwarrb	CPS
+nwarrh	CPS
+nwarrre	CPS
+nwarru	CPS
+nwarrud	CPS
+nyanpani	Konami
+nycaptor	Taito
+nzeroteam	More arcade, 1990 on
+nzeroteama	More arcade, 1990 on
+nzeroteamb	More arcade, 1990 on
+nzteamp	More arcade, 1990 on
+oedfight	Kaneko
+oedfighta	Kaneko
+offensiv	Konami
+ogonsiro	Classics, before 1990
+ohmygod	More arcade, 1990 on
+oisipuzl	More arcade, 1990 on
+olds	IGS PGM
+olds100	IGS PGM
+olds100a	IGS PGM
+olds103t	IGS PGM
+oldsdsgl	IGS PGM
+oldsmx	IGS PGM
+oldsplus	IGS PGM
+oldsplus203	IGS PGM
+oldsplusnr	IGS PGM
+oldsplusok	IGS PGM
+olibochu	Irem
+olibug	Classics, before 1990
+omega	Classics, before 1990
+omegaa	Classics, before 1990
+omegab	Konami
+omegaf	Classics, before 1990
+omegafa	Classics, before 1990
+omegafs	Classics, before 1990
+omegrace	Williams / Midway
+omegrace2	Williams / Midway
+omegrace3	Williams / Midway
+omni	More arcade, 1990 on
+oneshot	More arcade, 1990 on
+onetwo	More arcade, 1990 on
+onetwoe	More arcade, 1990 on
+onna34ro	Taito
+onna34roa	Taito
+ooparts	More arcade, 1990 on
+opaopa	Sega
+opaopan	Sega
+openice	Williams / Midway
+openicea	Williams / Midway
+opwolf	Taito
+opwolf3	Taito
+opwolf3j	Taito
+opwolf3u	Taito
+opwolfa	Taito
+opwolfb	Taito
+opwolfj	Taito
+opwolfjsc	Taito
+opwolfu	Taito
+orbitron	Classics, before 1990
+orbs	More arcade, 1990 on
+ordyne	Namco
+ordynej	Namco
+ordyneje	Namco
+orius	Konami
+orleg2	IGS PGM
+orleg2_101	IGS PGM
+orleg2_101cn	IGS PGM
+orleg2_101hk	IGS PGM
+orleg2_101jp	IGS PGM
+orleg2_101tw	IGS PGM
+orleg2_103	IGS PGM
+orleg2_103cn	IGS PGM
+orleg2_103hk	IGS PGM
+orleg2_103jp	IGS PGM
+orleg2_103tw	IGS PGM
+orleg2_104cn	IGS PGM
+orleg2_104hk	IGS PGM
+orleg2_104jp	IGS PGM
+orleg2_104tw	IGS PGM
+orleg2d	IGS PGM
+orleg2d_101	IGS PGM
+orleg2d_103	IGS PGM
+orlegend	IGS PGM
+orlegend105k	IGS PGM
+orlegend105t	IGS PGM
+orlegend111c	IGS PGM
+orlegend111k	IGS PGM
+orlegend111t	IGS PGM
+orlegendc	IGS PGM
+orlegendca	IGS PGM
+orlegende	IGS PGM
+orlegendea	IGS PGM
+orunners	Sega
+orunnersj	Sega
+orunnersu	Sega
+oscar	Data East
+oscarj1	Data East
+oscarj2	Data East
+oscaru	Data East
+osman	More arcade, 1990 on
+othunder	Taito
+othunderj	Taito
+othunderjsc	Taito
+othundero	Taito
+othunderu	Taito
+othunderua	Taito
+ottopz	Williams / Midway
+outfxies	Namco
+outfxiesa	Namco
+outfxiesj	Namco
+outfxiesja	Namco
+outrun	Sega
+outrunb	Sega
+outrundx	Sega
+outrundxa	Sega
+outrundxeh	Sega
+outrundxeha	Sega
+outrundxj	Sega
+outruneh	Sega
+outruneha	Sega
+outrunehb	Sega
+outrungb	Sega
+outrunm	Sega
+outrunra	Sega
+outzone	Toaplan
+outzonea	Toaplan
+outzoneb	Toaplan
+outzonec	Toaplan
+outzonecv	Toaplan
+outzoneh	Toaplan
+overtop	Neo Geo
+ozmawars	Classics, before 1990
+ozmawars2	Classics, before 1990
+ozmawars3	Classics, before 1990
+ozon1	Classics, before 1990
+p47	Jaleco
+p47a	Jaleco
+p47aces	Jaleco
+p47acesa	Jaleco
+p47j	Jaleco
+p47je	Jaleco
+pacgal	Williams / Midway
+pacheart	Namco
+packbang	Kaneko
+packbangp	Kaneko
+packetman	Namco
+pacland	Namco
+paclandj	Namco
+paclandjo	Namco
+paclandjo2	Namco
+paclandm	Namco
+paclandm2	Namco
+pacman	Namco
+pacmanbl	Namco
+pacmanbla	Namco
+pacmanblb	Namco
+pacmanblc	Namco
+pacmanblv	Namco
+pacmanf	Namco
+pacmanfm	Namco
+pacmania	Namco
+pacmaniaj	Namco
+pacmaniao	Namco
+pacmanjpm	Namco
+pacmanmr	Namco
+pacmanp	Namco
+pacmanpe	Namco
+pacmanso	Namco
+pacmansp	Namco
+pacmanug	Namco
+pacmanvg	Namco
+pacminer	Namco
+pacmod	Namco
+pacnchmp	Namco
+pacnpal	Namco
+pacnpal2	Namco
+pacplus	Namco
+pacuman	Namco
+pacupacu	Namco
+paddle2	Taito
+paddlema	Classics, before 1990
+painter	Classics, before 1990
+paintlad	More arcade, 1990 on
+paintrlr	Classics, before 1990
+pairlove	More arcade, 1990 on
+pairs	More arcade, 1990 on
+pairsa	More arcade, 1990 on
+pairsred	More arcade, 1990 on
+pajaroes	Irem
+palamed	More arcade, 1990 on
+palamedj	More arcade, 1990 on
+pandajump	More arcade, 1990 on
+pandajump2	More arcade, 1990 on
+pandoras	Konami
+pang	Classics, before 1990
+pang3	CPS
+pang3b	CPS
+pang3b2	CPS
+pang3b3	CPS
+pang3b4	CPS
+pang3b5	CPS
+pang3b6	CPS
+pang3b7	CPS
+pang3j	CPS
+pang3r1	CPS
+pang3r1a	CPS
+pangb	Classics, before 1990
+pangb2	Classics, before 1990
+pangbold	Classics, before 1990
+pangbold2	Classics, before 1990
+pangbold3	Classics, before 1990
+pangpang	More arcade, 1990 on
+pangpoms	More arcade, 1990 on
+pangpomsm	More arcade, 1990 on
+pangpomsn	More arcade, 1990 on
+panicbom	Neo Geo
+panicstr	Kaneko
+panzer	Classics, before 1990
+paperboy	Atari
+paperboyp	Atari
+paperboyr1	Atari
+paperboyr2	Atari
+paprazzi	More arcade, 1990 on
+parodius	Konami
+parodiusa	Konami
+parodiuse	Konami
+parodiusj	Konami
+pasha2	More arcade, 1990 on
+pass	More arcade, 1990 on
+passsht	Sega
+passsht16a	Sega
+passshta	Sega
+passshtad	Sega
+passshtd	Sega
+passshtj	Sega
+passshtjd	Sega
+pastelis	Visco
+patapata	More arcade, 1990 on
+pbaction	Classics, before 1990
+pbaction2	Classics, before 1990
+pbaction3	Classics, before 1990
+pbaction4	Classics, before 1990
+pbactiont	Classics, before 1990
+pballoon	Classics, before 1990
+pballoonr	Classics, before 1990
+pbancho	More arcade, 1990 on
+pbanchoa	More arcade, 1990 on
+pbillian	Kaneko
+pbillianb	Kaneko
+pbillrd	Classics, before 1990
+pbillrdsa	Classics, before 1990
+pbobbl2n	Neo Geo
+pbobble	Taito
+pbobble2	Taito
+pbobble2j	Taito
+pbobble2o	Taito
+pbobble2u	Taito
+pbobble2x	Taito
+pbobble3	Taito
+pbobble3j	Taito
+pbobble3rc	Taito
+pbobble3u	Taito
+pbobble4	Taito
+pbobble4j	Taito
+pbobble4u	Taito
+pbobblen	Neo Geo
+pbobblenb	Neo Geo
+pcktgal	Data East
+pcktgal2	Data East
+pcktgal2j	Data East
+pcktgalb	Data East
+pcktgalba	Data East
+pclubj	More arcade, 1990 on
+pclubys	More arcade, 1990 on
+pclubysa	More arcade, 1990 on
+pdrift	Sega
+pdrifta	Sega
+pdrifte	Sega
+pdriftj	Sega
+pdriftja	Sega
+pdriftjb	Sega
+peekaboo	Jaleco
+peekaboou	Jaleco
+peggle	More arcade, 1990 on
+pegglet	More arcade, 1990 on
+penbros	More arcade, 1990 on
+penfan	More arcade, 1990 on
+penfana	More arcade, 1990 on
+pengadvb	Classics, before 1990
+pengo	Sega
+pengoa	Sega
+pengob	Sega
+pengoc	Sega
+pengoj	Sega
+pengoja	Sega
+pengojb	Sega
+pengojbl	Sega
+penta	Sega
+pepper2	Classics, before 1990
+pepper27	Classics, before 1990
+percuss	Classics, before 1990
+perestro	More arcade, 1990 on
+perestrof	More arcade, 1990 on
+perfrman	Toaplan
+perfrmanu	Toaplan
+pestplce	Nintendo
+peterpak	Atari
+pettanp	Classics, before 1990
+pfghtj	CPS
+pfghtsc	CPS
+pgalvip	More arcade, 1990 on
+pgalvipa	More arcade, 1990 on
+pgear	CPS
+pgearr1	CPS
+pgemeni	IGS PGM
+pgm	-
+pgm3in1	IGS PGM
+pgm3in1c100	IGS PGM
+pgmdemo	IGS PGM
+pgmfrog	IGS PGM
+pgoal	Neo Geo
+phantasm	Jaleco
+phantom	Classics, before 1990
+phantoma	Classics, before 1990
+phelios	Namco
+pheliosj	Namco
+phoenix	Classics, before 1990
+phoenix2	Classics, before 1990
+phoenix3	Classics, before 1990
+phoenixa	Classics, before 1990
+phoenixass	Classics, before 1990
+phoenixass2	Classics, before 1990
+phoenixb	Classics, before 1990
+phoenixbl	Classics, before 1990
+phoenixc	Classics, before 1990
+phoenixc2	Classics, before 1990
+phoenixc3	Classics, before 1990
+phoenixc4	Classics, before 1990
+phoenixdal	Classics, before 1990
+phoenixgu	Classics, before 1990
+phoenixha	Classics, before 1990
+phoenixi	Classics, before 1990
+phoenixj	Classics, before 1990
+phoenixs	Classics, before 1990
+phoenixt	Classics, before 1990
+phoenxp2	Classics, before 1990
+photof	Jaleco
+photoy2k	IGS PGM
+photoy2k102j	IGS PGM
+photoy2k103j	IGS PGM
+photoy2k104	IGS PGM
+phozon	Namco
+phozons	Namco
+pickin	Classics, before 1990
+pignewt	Sega
+pignewta	Sega
+pigskin	Williams / Midway
+pigskina	Williams / Midway
+pigskinb	Williams / Midway
+pinbo	Jaleco
+pinboa	Jaleco
+pinbos	Jaleco
+pingpong	Konami
+pinkswts	Cave
+pinkswtsa	Cave
+pinkswtsb	Cave
+pinkswtssc	Cave
+pinkswtsx	Cave
+pipedrm	More arcade, 1990 on
+pipedrmj	More arcade, 1990 on
+pipedrmt	More arcade, 1990 on
+pipedrmu	More arcade, 1990 on
+pipibibs	Toaplan
+pipibibsa	Toaplan
+pipibibsp	Toaplan
+piranha	Namco
+piranhah	Namco
+piranhao	Namco
+pirates	More arcade, 1990 on
+piratesb	More arcade, 1990 on
+piratpet	Taito
+pisces	More arcade, 1990 on
+piscesb	More arcade, 1990 on
+pistoldm	Namco
+pitapat	More arcade, 1990 on
+pitapata	More arcade, 1990 on
+pitfall2	Sega
+pitfall2a	Sega
+pitfall2u	Sega
+pitfight	Atari
+pitfight3	Atari
+pitnrun	Taito
+pitnruna	Taito
+pitnrunb	Taito
+pkladies	Classics, before 1990
+pkladiesl	Classics, before 1990
+pkladiesla	Classics, before 1990
+pkscram	More arcade, 1990 on
+pktgaldx	Data East
+pktgaldxa	Data East
+pktgaldxj	Data East
+pkunwar	Classics, before 1990
+pkunwarj	Classics, before 1990
+pkunwarja	Classics, before 1990
+playball	Williams / Midway
+plegends	Cave
+plegendsj	Cave
+plegendsjq	Cave
+pleiadbl	Classics, before 1990
+pleiadce	Classics, before 1990
+pleiads	Classics, before 1990
+pleiadsb2	Classics, before 1990
+pleiadsgmp	Classics, before 1990
+pleiadsi	Classics, before 1990
+pleiadsia	Classics, before 1990
+pleiadsn	Classics, before 1990
+pleiadss	Classics, before 1990
+plgirls	More arcade, 1990 on
+plgirls2	More arcade, 1990 on
+plgirls2b	More arcade, 1990 on
+plgirls2j	More arcade, 1990 on
+plotting	Taito
+plottinga	Taito
+plottingb	Taito
+plottingu	Taito
+plumppop	Taito
+plusalph	Jaleco
+pnc	Data East
+pnickj	CPS
+pnyaa	Neo Geo
+pnyaaa	Neo Geo
+poitto	More arcade, 1990 on
+poittoc	More arcade, 1990 on
+poknight	Neo Geo
+pokonyan	CPS
+pokrdice	More arcade, 1990 on
+pollux	More arcade, 1990 on
+polluxa	More arcade, 1990 on
+polluxa2	More arcade, 1990 on
+polluxn	More arcade, 1990 on
+pompingw	Classics, before 1990
+ponpoko	Classics, before 1990
+ponpokov	Classics, before 1990
+poosho	More arcade, 1990 on
+pootan	Konami
+pooyan	Konami
+pooyans	Konami
+pop_hh	Classics, before 1990
+popbingo	More arcade, 1990 on
+popbounc	Neo Geo
+popeye	Nintendo
+popeyeb3	Nintendo
+popeyebl	Nintendo
+popeyef	Nintendo
+popeyej	Nintendo
+popeyejo	Nintendo
+popeyeman	Namco
+popeyeu	Nintendo
+popflame	Jaleco
+popflamea	Jaleco
+popflameb	Jaleco
+popflamen	Jaleco
+popnpop	Taito
+popnpopj	Taito
+popnpopu	Taito
+popper	Classics, before 1990
+popspops	More arcade, 1990 on
+porky	Classics, before 1990
+porter	Taito
+portman	Taito
+portmanj	Taito
+potopoto	Sega
+poundfor	Irem
+poundforj	Irem
+poundforu	Irem
+pow	Classics, before 1990
+powa	Classics, before 1990
+powerbal	More arcade, 1990 on
+powerdrv	Williams / Midway
+powerins	More arcade, 1990 on
+powerinsa	More arcade, 1990 on
+powerinsb	More arcade, 1990 on
+powerinsc	More arcade, 1990 on
+powerinsj	More arcade, 1990 on
+powerinspj	More arcade, 1990 on
+powerinspu	More arcade, 1990 on
+powernbr	More arcade, 1990 on
+powj	Classics, before 1990
+ppan	Irem
+ppchamp	More arcade, 1990 on
+ppchampa	More arcade, 1990 on
+ppmast93	More arcade, 1990 on
+pprobe	Classics, before 1990
+prehisle	Classics, before 1990
+prehislea	Classics, before 1990
+prehisleb	Classics, before 1990
+prehislek	Classics, before 1990
+prehisleu	Classics, before 1990
+preisle2	Neo Geo
+primella	More arcade, 1990 on
+prmtmfgt	Taito
+prmtmfgto	Taito
+profpac	Classics, before 1990
+progear	CPS
+progeara	CPS
+progearj	CPS
+progearjbl	CPS
+progearjd	CPS
+progearu	CPS
+progearud	CPS
+progolf	Data East
+progress	Classics, before 1990
+promutrv	Classics, before 1990
+promutrva	Classics, before 1990
+promutrvb	Classics, before 1990
+promutrvc	Classics, before 1990
+proneon	Neo Geo
+prtytime	More arcade, 1990 on
+psoldier	Irem
+pspikes	More arcade, 1990 on
+pspikes2	Neo Geo
+pspikesb	More arcade, 1990 on
+pspikesba	More arcade, 1990 on
+pspikesc	More arcade, 1990 on
+pspikesk	More arcade, 1990 on
+pspikesu	More arcade, 1990 on
+psurge	Classics, before 1990
+psychic5	Jaleco
+psychic5j	Jaleco
+psychos	Classics, before 1990
+psychosj	Classics, before 1990
+ptblank	Namco
+ptblanka	Namco
+pturn	Jaleco
+pubball	Williams / Midway
+puchicar	Taito
+puchicarj	Taito
+puchicaru	Taito
+puckman	Namco
+puckmana	Namco
+puckmanb	Namco
+puckmanb3	Namco
+puckmanf	Namco
+puckmanh	Namco
+puckmod	Namco
+pulirula	Taito
+pulirulaa	Taito
+pulirulaj	Taito
+pulstar	Neo Geo
+pulstara	Neo Geo
+pulstarae	Neo Geo
+punchita	Nintendo
+punchkid	Irem
+punchout	Nintendo
+punchouta	Nintendo
+punchoutah	Nintendo
+punchoutj	Nintendo
+punipic	CPS
+punipic2	CPS
+punipic3	CPS
+punishbs	CPS
+punishdw	CPS
+punisher	CPS
+punisherb	CPS
+punisherbz	CPS
+punisherh	CPS
+punisherj	CPS
+punisheru	CPS
+punishfw	CPS
+punishhr	CPS
+punishly	CPS
+punishpf	CPS
+punkshot	Konami
+punkshot2	Konami
+punkshot2a	Konami
+punkshot2e	Konami
+punkshotj	Konami
+punkshotjh	Konami
+pururun	More arcade, 1990 on
+pururuna	More arcade, 1990 on
+pushman	More arcade, 1990 on
+pushmana	More arcade, 1990 on
+pushmans	More arcade, 1990 on
+pushmant	More arcade, 1990 on
+puyo	More arcade, 1990 on
+puyobl	More arcade, 1990 on
+puyoj	More arcade, 1990 on
+puyoja	More arcade, 1990 on
+puyopuy2	More arcade, 1990 on
+puzlbang	More arcade, 1990 on
+puzlbanga	More arcade, 1990 on
+puzlclub	Namco
+puzlstar	IGS PGM
+puzlstara	IGS PGM
+puzzldpr	Neo Geo
+puzzledp	Neo Geo
+puzzlekg	More arcade, 1990 on
+puzzli	More arcade, 1990 on
+puzzli2	IGS PGM
+puzzli2s	IGS PGM
+puzzlia	More arcade, 1990 on
+puzzloop	More arcade, 1990 on
+puzzloopa	More arcade, 1990 on
+puzzloope	More arcade, 1990 on
+puzzloopj	More arcade, 1990 on
+puzzloopk	More arcade, 1990 on
+puzzloopu	More arcade, 1990 on
+puzzlove	More arcade, 1990 on
+puzzlovek	More arcade, 1990 on
+puzznic	Taito
+puzznicb	Taito
+puzznicba	Taito
+puzznici	Taito
+puzznicj	Taito
+puzznicu	Taito
+pwheelsj	Taito
+pwrgoal	Taito
+pwrinst2	Cave
+pwrinst2a	Cave
+pwrinst2j	Cave
+pwrinst2ja	Cave
+pwrinst2k	Cave
+py2k2	IGS PGM
+py2k2100	IGS PGM
+pyros	Toaplan
+pzlbowl	More arcade, 1990 on
+pzlbreak	SemiCom
+pzlbreaka	SemiCom
+pzloop2	CPS
+pzloop2j	CPS
+pzloop2jd	CPS
+pzloop2jp	CPS
+pzloop2jr1	CPS
+qad	CPS
+qadjr	CPS
+qbert	Classics, before 1990
+qberta	Classics, before 1990
+qbertj	Classics, before 1990
+qbertqub	Classics, before 1990
+qberttst	Classics, before 1990
+qcrayon	Taito
+qcrayon2	Taito
+qgakumon	Konami
+qgh	Sega
+qix	Taito
+qix2	Taito
+qixa	Taito
+qixb	Taito
+qixo	Taito
+qjinsei	Taito
+qndream	CPS
+qrouka	Sega
+qsangoku	Capcom
+qsww	Sega
+qtheater	Taito
+qtono1	Capcom
+qtono2j	CPS
+qtorimon	Taito
+quantum	Classics, before 1990
+quantum1	Classics, before 1990
+quantump	Classics, before 1990
+quartet	Sega
+quartet2	Sega
+quartet2a	Sega
+quarteta	Sega
+quarth	Konami
+quester	Namco
+questers	Namco
+quickshts	More arcade, 1990 on
+quiz18k	More arcade, 1990 on
+quizdai2	Neo Geo
+quizdais	Neo Geo
+quizdaisk	Neo Geo
+quizf1	Irem
+quizhq	Taito
+quizhuhu	Taito
+quizkof	Neo Geo
+quizkofk	Neo Geo
+quizmeku	Sega
+quizmoon	More arcade, 1990 on
+quizo	Classics, before 1990
+quizoa	Classics, before 1990
+quiztou	Namco
+qzchikyu	Taito
+qzkklgy2	More arcade, 1990 on
+qzkklogy	More arcade, 1990 on
+qzquest	Taito
+qzshowby	Taito
+r2dtank	Classics, before 1990
+r2dx_v33	More arcade, 1990 on
+r2dx_v33_r2	More arcade, 1990 on
+rabbit	More arcade, 1990 on
+rabbita	More arcade, 1990 on
+rabbitj	More arcade, 1990 on
+rabbitjt	More arcade, 1990 on
+rabiolep	Classics, before 1990
+raccoon	More arcade, 1990 on
+rachero	Sega
+racherod	Sega
+racingb	Taito
+racingbj	Taito
+rackemup	Konami
+racknrol	Classics, before 1990
+radarscp	Nintendo
+radarscp1	Nintendo
+radarscpc	Nintendo
+radm	Sega
+radmu	Sega
+radr	Sega
+radrad	Classics, before 1990
+radradj	Classics, before 1990
+radrj	Sega
+radru	Sega
+raflesia	Classics, before 1990
+raflesiau	Classics, before 1990
+ragnagrd	Neo Geo
+ragtime	Data East
+ragtimea	Data East
+raiden	More arcade, 1990 on
+raiden2	More arcade, 1990 on
+raiden2au	More arcade, 1990 on
+raiden2dx	More arcade, 1990 on
+raiden2e	More arcade, 1990 on
+raiden2ea	More arcade, 1990 on
+raiden2eg	More arcade, 1990 on
+raiden2es	More arcade, 1990 on
+raiden2eu	More arcade, 1990 on
+raiden2eua	More arcade, 1990 on
+raiden2eub	More arcade, 1990 on
+raiden2eup	More arcade, 1990 on
+raiden2f	More arcade, 1990 on
+raiden2g	More arcade, 1990 on
+raiden2gb	More arcade, 1990 on
+raiden2hk	More arcade, 1990 on
+raiden2i	More arcade, 1990 on
+raiden2j	More arcade, 1990 on
+raiden2k	More arcade, 1990 on
+raiden2nl	More arcade, 1990 on
+raiden2sw	More arcade, 1990 on
+raiden2u	More arcade, 1990 on
+raidenb	More arcade, 1990 on
+raidendx	More arcade, 1990 on
+raidendxa1	More arcade, 1990 on
+raidendxa2	More arcade, 1990 on
+raidendxch	More arcade, 1990 on
+raidendxg	More arcade, 1990 on
+raidendxj	More arcade, 1990 on
+raidendxja	More arcade, 1990 on
+raidendxk	More arcade, 1990 on
+raidendxnl	More arcade, 1990 on
+raidendxpt	More arcade, 1990 on
+raidendxu	More arcade, 1990 on
+raidenj	More arcade, 1990 on
+raidenk	More arcade, 1990 on
+raidenkb	More arcade, 1990 on
+raident	More arcade, 1990 on
+raidenu	More arcade, 1990 on
+raidenua	More arcade, 1990 on
+raidenub	More arcade, 1990 on
+raiders5	Classics, before 1990
+raiders5t	Classics, before 1990
+raiders5ta	Classics, before 1990
+raiga	More arcade, 1990 on
+raigaa	More arcade, 1990 on
+raimais	Taito
+raimaisj	Taito
+raimaisjo	Taito
+rallybik	Toaplan
+rallych	Neo Geo
+rallys	Classics, before 1990
+rallysa	Classics, before 1990
+rallyx	Namco
+rallyxa	Namco
+rallyxeg	Namco
+rallyxm	Namco
+rallyxmr	Namco
+rallyxtd	Namco
+rambo3	Taito
+rambo3p	Taito
+rambo3u	Taito
+rampage	Williams / Midway
+rampage2	Williams / Midway
+rampart	Atari
+rampart2p	Atari
+rampart2pa	Atari
+rampartj	Atari
+ranggyu	Neo Geo
+raphero	More arcade, 1990 on
+rapheroa	More arcade, 1990 on
+rastan	Taito
+rastana	Taito
+rastanb	Taito
+rastanu	Taito
+rastanua	Taito
+rastanub	Taito
+rastsag2	Taito
+rastsaga	Taito
+rastsagaa	Taito
+rastsagaabl	Taito
+rastsagab	Taito
+rastsagabr	Taito
+rayforce	Taito
+rayforcej	Taito
+razmataz	Sega
+rbff1	Neo Geo
+rbff1a	Neo Geo
+rbff1k	Neo Geo
+rbff1ka	Neo Geo
+rbff2	Neo Geo
+rbff2bs	Neo Geo
+rbff2h	Neo Geo
+rbff2k	Neo Geo
+rbffspbs	Neo Geo
+rbffspec	Neo Geo
+rbffspeck	Neo Geo
+rbisland	Taito
+rbislande	Taito
+rbislando	Taito
+rbtapper	Williams / Midway
+rchase	Sega
+rchasej	Sega
+rchasejb	Sega
+rdaction	Classics, before 1990
+rdft	More arcade, 1990 on
+rdft2	More arcade, 1990 on
+rdft22kc	More arcade, 1990 on
+rdft2a	More arcade, 1990 on
+rdft2aa	More arcade, 1990 on
+rdft2it	More arcade, 1990 on
+rdft2j	More arcade, 1990 on
+rdft2ja	More arcade, 1990 on
+rdft2jb	More arcade, 1990 on
+rdft2jc	More arcade, 1990 on
+rdft2s	More arcade, 1990 on
+rdft2t	More arcade, 1990 on
+rdft2u	More arcade, 1990 on
+rdft2us	More arcade, 1990 on
+rdfta	More arcade, 1990 on
+rdftadi	More arcade, 1990 on
+rdftadia	More arcade, 1990 on
+rdftam	More arcade, 1990 on
+rdftau	More arcade, 1990 on
+rdftauge	More arcade, 1990 on
+rdftgb	More arcade, 1990 on
+rdftgr	More arcade, 1990 on
+rdftit	More arcade, 1990 on
+rdftj	More arcade, 1990 on
+rdftja	More arcade, 1990 on
+rdftjb	More arcade, 1990 on
+rdfts	More arcade, 1990 on
+rdftu	More arcade, 1990 on
+rdftua	More arcade, 1990 on
+reactor	Classics, before 1990
+reaktor	Classics, before 1990
+recalh	Taito
+recordbr	Taito
+redbaron	Atari
+redbarona	Atari
+redbird	Nintendo
+redclash	Kaneko
+redclashs	Kaneko
+redclasht	Kaneko
+redclashta	Kaneko
+redearth	CPS
+redearthn	CPS
+redearthnr1	CPS
+redearthr1	CPS
+redfoxwp2	More arcade, 1990 on
+redfoxwp2a	More arcade, 1990 on
+redhawk	More arcade, 1990 on
+redhawkb	More arcade, 1990 on
+redhawkc	More arcade, 1990 on
+redhawke	More arcade, 1990 on
+redhawkg	More arcade, 1990 on
+redhawki	More arcade, 1990 on
+redhawkk	More arcade, 1990 on
+redhawks	More arcade, 1990 on
+redhawksa	More arcade, 1990 on
+redrobin	Classics, before 1990
+redufo	Classics, before 1990
+redufob	Classics, before 1990
+redufob2	Classics, before 1990
+redufob3	Classics, before 1990
+regulus	Sega
+reguluso	Sega
+regulusu	Sega
+relief	Atari
+relief2	Atari
+relief3	Atari
+reliefs1	Atari
+renegade	Technos
+renegadeb	Technos
+repulse	Classics, before 1990
+rescue	Classics, before 1990
+retofinv	Taito
+retofinvb	Taito
+retofinvb1	Taito
+retofinvb2	Taito
+retofinvb3	Taito
+retofinvbv	Taito
+revenger	Classics, before 1990
+revngr84	Classics, before 1990
+revx	Williams / Midway
+revx1	Williams / Midway
+revxp5	Williams / Midway
+rezon	More arcade, 1990 on
+rezono	More arcade, 1990 on
+rf2	Konami
+rfjet	More arcade, 1990 on
+rfjet2kc	More arcade, 1990 on
+rfjeta	More arcade, 1990 on
+rfjetj	More arcade, 1990 on
+rfjets	More arcade, 1990 on
+rfjetsa	More arcade, 1990 on
+rfjett	More arcade, 1990 on
+rfjetu	More arcade, 1990 on
+ribbit	Sega
+ribbitj	Sega
+rickdangdx	Neo Geo
+ridhero	Neo Geo
+ridheroh	Neo Geo
+ridingf	Taito
+ridingfj	Taito
+ridingfu	Taito
+ridleofp	Sega
+rimrockn	More arcade, 1990 on
+rimrockn12	More arcade, 1990 on
+rimrockn12b	More arcade, 1990 on
+rimrockn15	More arcade, 1990 on
+rimrockn16	More arcade, 1990 on
+rimrockn20	More arcade, 1990 on
+ringdest	CPS
+ringdesta	CPS
+ringdestb	CPS
+ringdesth	CPS
+ringdstd	CPS
+ringfgt	Kaneko
+ringfgta	Kaneko
+ringking	Classics, before 1990
+ringking2	Classics, before 1990
+ringking3	Classics, before 1990
+ringkingw	Classics, before 1990
+ringohja	Konami
+ringrage	Taito
+ringragej	Taito
+ringrageu	Taito
+riot	More arcade, 1990 on
+riotcity	Sega
+riotw	More arcade, 1990 on
+ripcord	Classics, before 1990
+riskchal	Irem
+rittam	Jaleco
+rjammer	Classics, before 1990
+rmancp2j	CPS
+rmpgwt	Williams / Midway
+rmpgwt11	Williams / Midway
+roadblst	Atari
+roadblst1	Atari
+roadblst2	Atari
+roadblst3	Atari
+roadblstc	Atari
+roadblstc1	Atari
+roadblstcg	Atari
+roadblstg	Atari
+roadblstg1	Atari
+roadblstg2	Atari
+roadblstgu	Atari
+roadf	Konami
+roadf2	Konami
+roadf3	Konami
+roadrunn	Atari
+roadrunn1	Atari
+roadrunn2	Atari
+robby	Classics, before 1990
+roboarmy	Neo Geo
+roboarmya	Neo Geo
+robocop	Data East
+robocop2	Data East
+robocop2j	Data East
+robocop2u	Data East
+robocop2ua	Data East
+robocopb	Data East
+robocopb2	Data East
+robocopi	Neo Geo
+robocopj	Data East
+robocopng	Neo Geo
+robocopu	Data East
+robocopu0	Data East
+robocopw	Data East
+robokid	Classics, before 1990
+robokidj	Classics, before 1990
+robokidj2	Classics, before 1990
+robokidj3	Classics, before 1990
+robotbwl	Classics, before 1990
+robotron	Williams / Midway
+robotron12	Williams / Midway
+robotron87	Williams / Midway
+robotronr3	Williams / Midway
+robotrontd	Williams / Midway
+robotronun	Williams / Midway
+robotronyo	Williams / Midway
+robowres	Classics, before 1990
+rockclim	Taito
+rockduck	Classics, before 1990
+rockman2j	CPS
+rockmanj	CPS
+rockn	Jaleco
+rockn2	Jaleco
+rockn3	Jaleco
+rockn4	Jaleco
+rockna	Jaleco
+rockrage	Konami
+rockragea	Konami
+rockragej	Konami
+rocktris	More arcade, 1990 on
+rocktrv2	Classics, before 1990
+rocnrope	Konami
+rocnropek	Konami
+rodland	Jaleco
+rodlanda	Jaleco
+rodlandj	Jaleco
+rodlandjb	Jaleco
+rodlandjb2	Jaleco
+rohga	Data East
+rohga1	Data East
+rohga2	Data East
+rohgah	Data East
+rohgau	Data East
+roishtar	Namco
+rolcrush	SemiCom
+rolcrusha	SemiCom
+roldfrog	More arcade, 1990 on
+roldfroga	More arcade, 1990 on
+rollace	Kaneko
+rollace2	Kaneko
+rollerg	Konami
+rollerga	Konami
+rollergj	Konami
+rompers	Namco
+romperso	Namco
+ropeman	Konami
+rotd	Neo Geo
+rotdbr	Neo Geo
+rotddh	Neo Geo
+rotdh	Neo Geo
+roughrac	Sega
+roundup	Taito
+route16	Classics, before 1990
+route16a	Classics, before 1990
+route16b	Classics, before 1990
+route16bl	Classics, before 1990
+route16bl2	Classics, before 1990
+route16c	Classics, before 1990
+route16d	Classics, before 1990
+routex	Classics, before 1990
+routexa	Classics, before 1990
+rpatrol	Classics, before 1990
+rpatrolb	Classics, before 1990
+rpatroln	Classics, before 1990
+rpunch	Classics, before 1990
+rranger	Classics, before 1990
+rrangerb	Classics, before 1990
+rshark	More arcade, 1990 on
+rsharka	More arcade, 1990 on
+rthun2	Namco
+rthun2j	Namco
+rthunder	Namco
+rthunder0	Namco
+rthunder1	Namco
+rthunder2	Namco
+rthundera	Namco
+rtype	Irem
+rtype2	Irem
+rtype2j	Irem
+rtype2jc	Irem
+rtype2m82b	Irem
+rtypeb	Irem
+rtypej	Irem
+rtypejp	Irem
+rtypeleo	Irem
+rtypeleoj	Irem
+rtypem82b	Irem
+rtypeu	Irem
+rugrats	Classics, before 1990
+rumba	Taito
+runark	Taito
+rundeep	Classics, before 1990
+runrun	Classics, before 1990
+rushatck	Konami
+rushcrsh	Capcom
+rygar	Classics, before 1990
+rygar2	Classics, before 1990
+rygar3	Classics, before 1990
+rygarb	Classics, before 1990
+rygarc	Classics, before 1990
+rygarj	Classics, before 1990
+rygarj2	Classics, before 1990
+rygark	Classics, before 1990
+ryorioh	Visco
+ryouran	More arcade, 1990 on
+ryourano	More arcade, 1990 on
+ryujin	Taito
+ryujina	Taito
+ryukendn	Classics, before 1990
+ryukendna	Classics, before 1990
+ryukendnb	Classics, before 1990
+ryukyu	More arcade, 1990 on
+ryukyua	More arcade, 1990 on
+ryukyud	More arcade, 1990 on
+s1945	Psikyo
+s1945a	Psikyo
+s1945ii	Psikyo
+s1945iii	Psikyo
+s1945j	Psikyo
+s1945k	Psikyo
+s1945n	Psikyo
+s1945nj	Psikyo
+s1945p	Neo Geo
+sabotenb	More arcade, 1990 on
+sabotenba	More arcade, 1990 on
+sadari	More arcade, 1990 on
+safarir	Classics, before 1990
+safarirj	Classics, before 1990
+sagaia	Taito
+sailmndf	Cave
+sailmnee	Cave
+sailmnhx	Cave
+sailmnhy	Cave
+sailmnkf	Cave
+sailmnopt	Cave
+sailmnsl	Cave
+sailmnwx	Cave
+sailmnxy	Cave
+sailmnxys	Cave
+sailmnyg	Cave
+sailmnyh	Cave
+sailmnyy	Cave
+sailmnzy	Cave
+sailormn	Cave
+sailormne	Cave
+sailormnffj	Cave
+sailormnh	Cave
+sailormnk	Cave
+sailormnne	Cave
+sailormnnh	Cave
+sailormnnj	Cave
+sailormnnk	Cave
+sailormnnt	Cave
+sailormnnu	Cave
+sailormnoe	Cave
+sailormnoh	Cave
+sailormnoj	Cave
+sailormnok	Cave
+sailormnot	Cave
+sailormnou	Cave
+sailormnrot	Cave
+sailormnt	Cave
+sailormnu	Cave
+saiyugou	Technos
+saiyugoub1	Technos
+saiyugoub2	Technos
+salamand	Konami
+salamandj	Konami
+salamandt	Konami
+samesame	Toaplan
+samesame2	Toaplan
+samesamecn	Toaplan
+samesamenh	Toaplan
+samsh2jq	Neo Geo
+samsh2sp	Neo Geo
+samsh3bs	Neo Geo
+samsh4bs	Neo Geo
+samsh4sp	Neo Geo
+samsh5bs	Neo Geo
+samsh5fd	Neo Geo
+samsh5fe	Neo Geo
+samsh5pf	Neo Geo
+samsh5sp	Neo Geo
+samsh5sph	Neo Geo
+samsh5spho	Neo Geo
+samsho	Neo Geo
+samsho2	Neo Geo
+samsho2k	Neo Geo
+samsho2ka	Neo Geo
+samsho2pe	Neo Geo
+samsho2t	Neo Geo
+samsho3	Neo Geo
+samsho3en	Neo Geo
+samsho3h	Neo Geo
+samsho4	Neo Geo
+samsho4k	Neo Geo
+samsho5	Neo Geo
+samsho5a	Neo Geo
+samsho5b	Neo Geo
+samsho5h	Neo Geo
+samsho5x	Neo Geo
+samshoa	Neo Geo
+samshobs	Neo Geo
+samshoh	Neo Geo
+samurai	Sega
+samuraia	Psikyo
+samuraiak	Psikyo
+samuraij	Sega
+sandscrp	More arcade, 1990 on
+sandscrpa	More arcade, 1990 on
+sandscrpb	More arcade, 1990 on
+santaball	Neo Geo
+sarge	Williams / Midway
+sarukani	Kaneko
+sasuke	Classics, before 1990
+sasukea	Classics, before 1990
+satansat	Classics, before 1990
+satansata	Classics, before 1990
+satansatind	Classics, before 1990
+sathena	Classics, before 1990
+saturnzi	Classics, before 1990
+saurnfrnt	Williams / Midway
+sauro	Classics, before 1990
+sauroa	Classics, before 1990
+saurob	Classics, before 1990
+saurobl	Classics, before 1990
+sauroc	Classics, before 1990
+saurop	Classics, before 1990
+saurorr	Classics, before 1990
+savagere	Neo Geo
+savagereb	Neo Geo
+savagerp	Neo Geo
+savgbees	Capcom
+sb2003	More arcade, 1990 on
+sb2003a	More arcade, 1990 on
+sbagman	Classics, before 1990
+sbagman2	Classics, before 1990
+sbagmani	Classics, before 1990
+sbagmans	Classics, before 1990
+sbasebal	Classics, before 1990
+sbasebalj	Classics, before 1990
+sbasketb	Konami
+sbaskete	Konami
+sbasketg	Konami
+sbasketga	Konami
+sbasketh	Konami
+sbbros	More arcade, 1990 on
+sbishi	Konami
+sbishik	Konami
+sbishika	Konami
+sbm	Taito
+sbmj	Taito
+sboblbobl	Taito
+sboblbobla	Taito
+sboblboblb	Taito
+sboblboblc	Taito
+sboblbobld	Taito
+sboblboble	Taito
+sboblboblf	Taito
+sbomber	Psikyo
+sbombera	Psikyo
+sbosco	Namco
+sbowling	Taito
+sbp	Neo Geo
+sbsgomo	More arcade, 1990 on
+sbubsm	More arcade, 1990 on
+scessjoe	Taito
+scfinals	Taito
+scfinalso	Taito
+scfinalsoc	Taito
+schmeisr	More arcade, 1990 on
+sci	Taito
+scia	Taito
+scij	Taito
+scin	Taito
+scion	Classics, before 1990
+scionc	Classics, before 1990
+sciu	Taito
+scobra	Konami
+scobrab	Konami
+scobrae	Konami
+scobrae2	Konami
+scobrag	Konami
+scobraggi	Konami
+scobras	Konami
+scobrase	Konami
+scontra	Konami
+scontraa	Konami
+scontraj	Konami
+scorpion	Classics, before 1990
+scorpiona	Classics, before 1990
+scorpionb	Classics, before 1990
+scorpionmc	Classics, before 1990
+scotrsht	Konami
+scramb2	Konami
+scramblb	Konami
+scramble	Konami
+scramblebb	Konami
+scramblebf	Konami
+scrambler	Konami
+scrambles	Konami
+scrambp	Konami
+scramce	Konami
+scrampt	Konami
+scramrf	Konami
+scregg	Technos
+screwloo	Classics, before 1990
+scross	Sega
+scrossa	Sega
+scrossu	Sega
+scudhamm	Jaleco
+scudhamma	Jaleco
+sderby	More arcade, 1990 on
+sderbya	More arcade, 1990 on
+sdfight	SemiCom
+sdgndmps	More arcade, 1990 on
+sdi	Sega
+sdia	Sega
+sdib	Sega
+sdibl	Sega
+sdibl2	Sega
+sdibl3	Sega
+sdibl4	Sega
+sdibl5	Sega
+sdibl6	Sega
+sdodgeb	Neo Geo
+sdodgebh	Neo Geo
+sdojak	Cave
+sdungeon	Taito
+sdungeona	Taito
+searchar	Classics, before 1990
+searcharj	Classics, before 1990
+searcharu	Classics, before 1990
+searchey	More arcade, 1990 on
+searcheya	More arcade, 1990 on
+searchp2	More arcade, 1990 on
+seawolf2	Classics, before 1990
+seawolft	Classics, before 1990
+secretag	Data East
+secretagj	Data East
+sectionz	Capcom
+sectionza	Capcom
+sectrzon	Classics, before 1990
+sectrzona	Classics, before 1990
+sectrzont	Classics, before 1990
+seganinj	Sega
+seganinja	Sega
+seganinju	Sega
+seicross	Classics, before 1990
+seicrossa	Classics, before 1990
+selfeena	More arcade, 1990 on
+semibase	SemiCom
+sengekis	Kaneko
+sengekisj	Kaneko
+sengk3eb	Neo Geo
+sengk3fd	Neo Geo
+sengk3fs	Neo Geo
+sengok3i	Neo Geo
+sengoku	Neo Geo
+sengoku2	Neo Geo
+sengoku2rb	Neo Geo
+sengoku3	Neo Geo
+sengoku3a	Neo Geo
+sengoku3s	Neo Geo
+sengokuh	Neo Geo
+senjyo	Classics, before 1990
+senknow	Kaneko
+senkyu	More arcade, 1990 on
+senkyua	More arcade, 1990 on
+sf	Capcom
+sf2	CPS
+sf2acc	CPS
+sf2acca	CPS
+sf2accp2	CPS
+sf2amf	CPS
+sf2amf10	CPS
+sf2amf11	CPS
+sf2amf12	CPS
+sf2amf13	CPS
+sf2amf14	CPS
+sf2amf2	CPS
+sf2amf3	CPS
+sf2amf4	CPS
+sf2amf5	CPS
+sf2amf6	CPS
+sf2amf7	CPS
+sf2amf8	CPS
+sf2amf9	CPS
+sf2b	CPS
+sf2b2	CPS
+sf2b3	CPS
+sf2b4	CPS
+sf2b5	CPS
+sf2bhh	CPS
+sf2bs	CPS
+sf2ce	CPS
+sf2ceb	CPS
+sf2ceb2	CPS
+sf2ceb3	CPS
+sf2ceb4	CPS
+sf2ceb5	CPS
+sf2ceblp	CPS
+sf2cebltw	CPS
+sf2cebr	CPS
+sf2ceda	CPS
+sf2ceea	CPS
+sf2ceeab2	CPS
+sf2ceeab3	CPS
+sf2ceeabl	CPS
+sf2ceec	CPS
+sf2ceja	CPS
+sf2cejab2	CPS
+sf2cejabl	CPS
+sf2cejb	CPS
+sf2cejc	CPS
+sf2cems6a	CPS
+sf2cet	CPS
+sf2ceua	CPS
+sf2ceuab2	CPS
+sf2ceuab3	CPS
+sf2ceuab4	CPS
+sf2ceuab5	CPS
+sf2ceuab6	CPS
+sf2ceuab7	CPS
+sf2ceuab8	CPS
+sf2ceuab9	CPS
+sf2ceuabl	CPS
+sf2ceub	CPS
+sf2ceuc	CPS
+sf2ceucbl	CPS
+sf2ceupl	CPS
+sf2cre	CPS
+sf2dkot2	CPS
+sf2dongb	CPS
+sf2ea	CPS
+sf2eb	CPS
+sf2ebbl	CPS
+sf2ebbl2	CPS
+sf2ebbl3	CPS
+sf2ebbl4	CPS
+sf2ed	CPS
+sf2ee	CPS
+sf2ef	CPS
+sf2em	CPS
+sf2en	CPS
+sf2gm	CPS
+sf2hf	CPS
+sf2hfj	CPS
+sf2hfjb	CPS
+sf2hfjb2	CPS
+sf2hfsce	CPS
+sf2hfu	CPS
+sf2j	CPS
+sf2j17	CPS
+sf2ja	CPS
+sf2jc	CPS
+sf2jf	CPS
+sf2jh	CPS
+sf2jl	CPS
+sf2jla	CPS
+sf2koryu	CPS
+sf2koryu2	CPS
+sf2koryu3	CPS
+sf2level	CPS
+sf2ly	CPS
+sf2md	CPS
+sf2mdt	CPS
+sf2mdta	CPS
+sf2mdtb	CPS
+sf2mdtc	CPS
+sf2mega	CPS
+sf2mega2	CPS
+sf2mix	CPS
+sf2mkot	CPS
+sf2mkot2	CPS
+sf2pp	CPS
+sf2prime	CPS
+sf2qp1	CPS
+sf2qp2	CPS
+sf2rb	CPS
+sf2rb2	CPS
+sf2rb3	CPS
+sf2rb4	CPS
+sf2rb5	CPS
+sf2rb6	CPS
+sf2re	CPS
+sf2red	CPS
+sf2red2	CPS
+sf2reda	CPS
+sf2redp2	CPS
+sf2rk	CPS
+sf2rk2	CPS
+sf2rules	CPS
+sf2sl73a	CPS
+sf2stt	CPS
+sf2thndr	CPS
+sf2thndr2	CPS
+sf2tlona	CPS
+sf2tlonb	CPS
+sf2tlonc	CPS
+sf2ua	CPS
+sf2ub	CPS
+sf2uc	CPS
+sf2ud	CPS
+sf2ue	CPS
+sf2uf	CPS
+sf2ug	CPS
+sf2uh	CPS
+sf2ui	CPS
+sf2uk	CPS
+sf2um	CPS
+sf2v004	CPS
+sf2v0042	CPS
+sf2v0043	CPS
+sf2yyc	CPS
+sf2yyc2	CPS
+sfa	CPS
+sfa2	CPS
+sfa2ds	CPS
+sfa2ex	CPS
+sfa2gl	CPS
+sfa2re	CPS
+sfa2u	CPS
+sfa2uhc	CPS
+sfa2ultra	CPS
+sfa2ur1	CPS
+sfa3	CPS
+sfa3b	CPS
+sfa3br	CPS
+sfa3ce	CPS
+sfa3h	CPS
+sfa3hr1	CPS
+sfa3re	CPS
+sfa3sp2	CPS
+sfa3u	CPS
+sfa3ud	CPS
+sfa3ur1	CPS
+sfa3us	CPS
+sfa3xl	CPS
+sfach	CPS
+sfad	CPS
+sfaex	CPS
+sfan	Capcom
+sfar1	CPS
+sfar2	CPS
+sfar3	CPS
+sfare	CPS
+sfau	CPS
+sfaud	CPS
+sfiii	CPS
+sfiii2	CPS
+sfiii2a	CPS
+sfiii2bh	CPS
+sfiii2h	CPS
+sfiii2j	CPS
+sfiii2n	CPS
+sfiii3	CPS
+sfiii3bh	CPS
+sfiii3j	CPS
+sfiii3jr1	CPS
+sfiii3n	CPS
+sfiii3na	CPS
+sfiii3nar1	CPS
+sfiii3nr1	CPS
+sfiii3r1	CPS
+sfiii3tag	CPS
+sfiii3tag6p	CPS
+sfiii3th	CPS
+sfiii3u	CPS
+sfiii3ur1	CPS
+sfiii3ws	CPS
+sfiii4fs	CPS
+sfiii4n	CPS
+sfiiia	CPS
+sfiiibh	CPS
+sfiiih	CPS
+sfiiij	CPS
+sfiiin	CPS
+sfiiina	CPS
+sfiiiu	CPS
+sfj	Capcom
+sfjan	Capcom
+sformula	Classics, before 1990
+sformulaa	Classics, before 1990
+sfp	Capcom
+sfposeid	Taito
+sfpp	Capcom
+sftm	Capcom
+sftm110	Capcom
+sftm111	Capcom
+sftmj112	Capcom
+sftmj114	Capcom
+sftmk112	Capcom
+sfua	Capcom
+sfw	Capcom
+sfx	Classics, before 1990
+sfz2a	CPS
+sfz2ad	CPS
+sfz2adl	CPS
+sfz2al	CPS
+sfz2alb	CPS
+sfz2ald	CPS
+sfz2aldash	CPS
+sfz2alh	CPS
+sfz2alj	CPS
+sfz2alr1	CPS
+sfz2alre	CPS
+sfz2b	CPS
+sfz2br1	CPS
+sfz2dsa	CPS
+sfz2dsj	CPS
+sfz2exj	CPS
+sfz2h	CPS
+sfz2j	CPS
+sfz2jd	CPS
+sfz2jr1	CPS
+sfz2n	CPS
+sfz2rea	CPS
+sfz2rej	CPS
+sfz3a	CPS
+sfz3ar1	CPS
+sfz3j	CPS
+sfz3jr1	CPS
+sfz3jr2	CPS
+sfz3jr2d	CPS
+sfz3mix	CPS
+sfz3mix13	CPS
+sfz3rej	CPS
+sfz3te	CPS
+sfza	CPS
+sfzar1	CPS
+sfzb	CPS
+sfzbch	CPS
+sfzbr1	CPS
+sfzch	CPS
+sfzcha	CPS
+sfzexa	CPS
+sfzexj	CPS
+sfzh	CPS
+sfzhr1	CPS
+sfzj	CPS
+sfzjr1	CPS
+sfzjr2	CPS
+sfzrea	CPS
+sfzrej	CPS
+sgemf	CPS
+sgemfa	CPS
+sgemfd	CPS
+sgemfh	CPS
+sgladiat	Classics, before 1990
+sgmast	Sega
+sgmastc	Sega
+sgmastj	Sega
+sgunner	Namco
+sgunner2	Namco
+sgunner2j	Namco
+sgunnerj	Namco
+sgyxz	CPS
+sgyxza	CPS
+sgyxzb	CPS
+sgz	Neo Geo
+shackled	Data East
+shadfrce	Technos
+shadfrcej	Technos
+shadfrceu	Technos
+shadowld	Namco
+shadowlf	Neo Geo
+shadoww	Classics, before 1990
+shadowwa	Classics, before 1990
+shangha3	More arcade, 1990 on
+shangha3j	More arcade, 1990 on
+shangha3u	More arcade, 1990 on
+shangha3up	More arcade, 1990 on
+shangkid	Classics, before 1990
+shangon	Sega
+shangon1	Sega
+shangon2	Sega
+shangon3	Sega
+shangon3d	Sega
+shangoneh	Sega
+shangonle	Sega
+shangonleeh	Sega
+shaolinb	Konami
+shaolins	Konami
+sharkatt	Classics, before 1990
+sharrier	Sega
+sharrier1	Sega
+shdancer	Sega
+shdancer1	Sega
+shdancerj	Sega
+shimpact	Williams / Midway
+shimpactl1	Williams / Midway
+shimpactp4	Williams / Midway
+shimpactp5	Williams / Midway
+shimpactp6	Williams / Midway
+shinfz	More arcade, 1990 on
+shinobi	Sega
+shinobi1	Sega
+shinobi1d	Sega
+shinobi2	Sega
+shinobi2d	Sega
+shinobi3	Sega
+shinobi4	Sega
+shinobi5	Sega
+shinobi6	Sega
+shinobing	Neo Geo
+shinoblb	Sega
+shinobls	Sega
+shinobls2	Sega
+shinygld	More arcade, 1990 on
+shippumd	Toaplan
+shisen	Classics, before 1990
+shisen2	More arcade, 1990 on
+shisena	Classics, before 1990
+shocking	More arcade, 1990 on
+shockingk	More arcade, 1990 on
+shockingko	More arcade, 1990 on
+shocktr2	Neo Geo
+shocktro	Neo Geo
+shocktroa	Neo Geo
+shogwarr	Kaneko
+shogwarrk	Kaneko
+shogwarru	Kaneko
+shollow	Williams / Midway
+shollow2	Williams / Midway
+shootout	Data East
+shootoutb	Data East
+shootoutj	Data East
+shoottv	More arcade, 1990 on
+showdown	Classics, before 1990
+showdown4	Classics, before 1990
+shtngmst	Sega
+shtrider	Classics, before 1990
+shtridera	Classics, before 1990
+shtriderb	Classics, before 1990
+shufshot	More arcade, 1990 on
+shufshot135	More arcade, 1990 on
+shufshot137	More arcade, 1990 on
+shufshot138	More arcade, 1990 on
+shufshot139	More arcade, 1990 on
+shuuz	Atari
+shuuz2	Atari
+sichuan2	Classics, before 1990
+sichuan2a	Classics, before 1990
+sidearms	Capcom
+sidearmsj	Capcom
+sidearmsu	Capcom
+sidearmsur1	Capcom
+sidepckt	Data East
+sidepcktb	Data East
+sidepcktb2	Data East
+sidepcktj	Data East
+sidetrac	Classics, before 1990
+silentd	Taito
+silentdj	Taito
+silentdu	Taito
+silkroad	More arcade, 1990 on
+silkroada	More arcade, 1990 on
+silkworm	Classics, before 1990
+silkwormb	Classics, before 1990
+silkwormb2	Classics, before 1990
+silkwormj	Classics, before 1990
+silkwormp	Classics, before 1990
+silvland	Classics, before 1990
+silvmil	More arcade, 1990 on
+simpsonjr	More arcade, 1990 on
+simpsons	Konami
+simpsons2p	Konami
+simpsons2p2	Konami
+simpsons2p3	Konami
+simpsons2pa	Konami
+simpsons2pj	Konami
+simpsons4pa	Konami
+simpsons4pe	Konami
+simpsons4pe2	Konami
+sindbadm	Sega
+sinistar	Williams / Midway
+sinistar2	Williams / Midway
+sinistarc	Williams / Midway
+sinistarc2	Williams / Midway
+sinistarcsm	Williams / Midway
+sinistarp	Williams / Midway
+sinistarsm	Williams / Midway
+sinistarsm25	Williams / Midway
+sinvasn	Capcom
+sinvasnb	Capcom
+sirio2	Classics, before 1990
+sisv	Taito
+sisv1	Taito
+sisv2	Taito
+sisv3	Taito
+sitv	Taito
+sitv1	Taito
+sjryuko	Classics, before 1990
+sjryuko1	Classics, before 1990
+skingame	Irem
+skingame2	Irem
+skns	-
+skullfng	Data East
+skullfnga	Data East
+skullfngj	Data East
+skullxbo	Atari
+skyadvnt	Classics, before 1990
+skyadvntj	Classics, before 1990
+skyadvntu	Classics, before 1990
+skyalert	More arcade, 1990 on
+skyarmy	Classics, before 1990
+skybase	Classics, before 1990
+skydest	Taito
+skyfox	Jaleco
+skykid	Namco
+skykidd	Namco
+skykiddx	Namco
+skykiddxo	Namco
+skykido	Namco
+skykids	Namco
+skylance	Neo Geo
+skylancr	Classics, before 1990
+skylancre	Classics, before 1990
+skyraidr	Irem
+skyrobo	Classics, before 1990
+skyshark	Toaplan
+skysharka	Toaplan
+skysharkb	Toaplan
+skyskipr	Nintendo
+skysmash	More arcade, 1990 on
+skysoldr	Classics, before 1990
+skysoldrbl	Classics, before 1990
+skywolf	Classics, before 1990
+skywolf2	Classics, before 1990
+skywolf3	Classics, before 1990
+slammast	CPS
+slammastu	CPS
+slampic	CPS
+slampic2	CPS
+slapfigh	Toaplan
+slapfigha	Toaplan
+slapfighb1	Toaplan
+slapfighb2	Toaplan
+slapfighb3	Toaplan
+slapshot	Taito
+slapshotj	Taito
+slapshtr	Sega
+slipstrm	Capcom
+slipstrmh	Capcom
+slither	Classics, before 1990
+slithera	Classics, before 1990
+slspirit	More arcade, 1990 on
+slyspy	Data East
+slyspy2	Data East
+slyspy3	Data East
+smash	Classics, before 1990
+smashtv	Williams / Midway
+smashtv3	Williams / Midway
+smashtv4	Williams / Midway
+smashtv5	Williams / Midway
+smashtv6	Williams / Midway
+smbneo	Neo Geo
+smbomb	CPS
+smbombr1	CPS
+smgp	Sega
+smgp5	Sega
+smgp5d	Sega
+smgp6	Sega
+smgp6d	Sega
+smgpd	Sega
+smgpj	Sega
+smgpja	Sega
+smgpjd	Sega
+smgpu	Sega
+smgpu1	Sega
+smgpu1d	Sega
+smgpu2	Sega
+smgpu2d	Sega
+smgpud	Sega
+smiconk	Classics, before 1990
+smissw	More arcade, 1990 on
+smooncrs	Classics, before 1990
+snapjack	Classics, before 1990
+snapper	More arcade, 1990 on
+sngkace	Psikyo
+sngkacea	Psikyo
+snowboar	More arcade, 1990 on
+snowboara	More arcade, 1990 on
+snowbro2	Toaplan
+snowbro2b	Toaplan
+snowbro2b2	Toaplan
+snowbro2ny	Toaplan
+snowbro3	More arcade, 1990 on
+snowbros	More arcade, 1990 on
+snowbrosa	More arcade, 1990 on
+snowbrosb	More arcade, 1990 on
+snowbrosc	More arcade, 1990 on
+snowbrosd	More arcade, 1990 on
+snowbrosj	More arcade, 1990 on
+snowbroswb	More arcade, 1990 on
+socbrawl	Neo Geo
+socbrawlh	Neo Geo
+sokoban	More arcade, 1990 on
+sokonuke	More arcade, 1990 on
+solarfox	Williams / Midway
+soldam	Jaleco
+soldamj	Jaleco
+soldivid	Psikyo
+soldividk	Psikyo
+solfigtr	Taito
+solomon	Classics, before 1990
+solomonc	Classics, before 1990
+solomonj	Classics, before 1990
+solomonjx	Classics, before 1990
+solrwarr	Technos
+sonic	Sega
+sonicbom	Sega
+sonicbomd	Sega
+soniccar	Sega
+sonicfgt	Sega
+sonicfgtj	Sega
+sonicp	Sega
+sonicwi	More arcade, 1990 on
+sonicwi2	Neo Geo
+sonicwi3	Neo Geo
+sonofphx	Classics, before 1990
+sonson	Capcom
+sonsonj	Capcom
+sos	Classics, before 1990
+sosterm	Classics, before 1990
+sotsugyo	More arcade, 1990 on
+sotsugyok	More arcade, 1990 on
+soukobdx	Namco
+spacbat2	Irem
+spacbatt	Irem
+spacduel	Atari
+spacduel0	Atari
+spacduel1	Atari
+spacebrd	Nintendo
+spacecho	Classics, before 1990
+spacecho2	Classics, before 1990
+spacecr	Taito
+spacedem	Nintendo
+spacedx	Taito
+spacedxj	Taito
+spacedxo	Taito
+spacefb	Nintendo
+spacefba	Nintendo
+spacefbb	Nintendo
+spacefbe	Nintendo
+spacefbe2	Nintendo
+spacefbg	Nintendo
+spacegun	Taito
+spacegunj	Taito
+spacegunu	Taito
+spacempr	Irem
+spaceod	Sega
+spaceod2	Sega
+spaceplt	Konami
+spaceplta	Konami
+spaceskr	Taito
+spacewin	More arcade, 1990 on
+spacezap	Williams / Midway
+spacfury	Sega
+spacfurya	Sega
+spacfuryb	Sega
+spacian2	Namco
+spang	More arcade, 1990 on
+spangj	More arcade, 1990 on
+sparkman	Classics, before 1990
+sparkmana	Classics, before 1990
+sparkz	Atari
+spartanx	Irem
+spatter	Sega
+spattera	Sega
+spbactn	More arcade, 1990 on
+spbactnj	More arcade, 1990 on
+spbactnp	More arcade, 1990 on
+spcdrag	Classics, before 1990
+spcinv95	Taito
+spcinv95u	Taito
+spcinvdj	Taito
+spcmission	Konami
+spcpostn	Sega
+spcrocks	Atari
+spctbird	Classics, before 1990
+spctrek	Konami
+spdball	Williams / Midway
+spdcoin	Classics, before 1990
+spdodgeb	Technos
+speakhlp	Classics, before 1990
+speakres	Classics, before 1990
+speakresb	Classics, before 1990
+spec2k	More arcade, 1990 on
+spec2kh	More arcade, 1990 on
+speccies	More arcade, 1990 on
+spectar	Classics, before 1990
+spectar1	Classics, before 1990
+spectarrf	Classics, before 1990
+speedbal	Classics, before 1990
+speedbala	Classics, before 1990
+speedbalb	Classics, before 1990
+speedspn	More arcade, 1990 on
+spelunk2	Irem
+spelunkr	Irem
+spelunkrj	Irem
+spf2t	CPS
+spf2ta	CPS
+spf2tb	CPS
+spf2tcb	CPS
+spf2td	CPS
+spf2th	CPS
+spf2tu	CPS
+spf2xj	CPS
+spf2xjd	CPS
+spf2xpri	CPS
+spidermi	Neo Geo
+spidman	Sega
+spidmanj	Sega
+spidmanu	Sega
+spiero	Classics, before 1990
+spikes91	More arcade, 1990 on
+spikes91b	More arcade, 1990 on
+spinlbrk	More arcade, 1990 on
+spinlbrkj	More arcade, 1990 on
+spinlbrku	More arcade, 1990 on
+spinlbrkup	More arcade, 1990 on
+spinmast	Neo Geo
+splash	More arcade, 1990 on
+splash10	More arcade, 1990 on
+splash11	More arcade, 1990 on
+splash12	More arcade, 1990 on
+splashkr	More arcade, 1990 on
+splashna	More arcade, 1990 on
+splat	Williams / Midway
+splatter	Namco
+splatter2	Namco
+splatterj	Namco
+splndrbt	Classics, before 1990
+splndrbt2	Classics, before 1990
+splndrbta	Classics, before 1990
+splndrbtb	Classics, before 1990
+spnchout	Nintendo
+spnchouta	Nintendo
+spnchoutj	Nintendo
+spool3	Data East
+spool3i	Data East
+spotty	More arcade, 1990 on
+sprcros2	Classics, before 1990
+sprcros2a	Classics, before 1990
+sprglbpg	Classics, before 1990
+sprglobp	Classics, before 1990
+springbd	Classics, before 1990
+springer	Classics, before 1990
+spy	Konami
+spyhunt	Williams / Midway
+spyhunt2	Williams / Midway
+spyhunt2a	Williams / Midway
+spyhuntp	Williams / Midway
+spyu	Konami
+sqbert	Classics, before 1990
+sqij	More arcade, 1990 on
+sqix	Kaneko
+sqixb2	Kaneko
+sqixr0	Kaneko
+sqixr1	Kaneko
+sqixu	Kaneko
+squaitsa	Classics, before 1990
+squash	More arcade, 1990 on
+squasha	More arcade, 1990 on
+sraider	Classics, before 1990
+sranger	Classics, before 1990
+srangerb	Classics, before 1990
+srangern	Classics, before 1990
+srangero	Classics, before 1990
+srangerw	Classics, before 1990
+srdarwin	Data East
+srdarwinj	Data East
+srdmissn	Classics, before 1990
+srmp4	More arcade, 1990 on
+srmp4o	More arcade, 1990 on
+srmp7	More arcade, 1990 on
+srumbler	Capcom
+srumbler2	Capcom
+srumbler3	Capcom
+ss5spfd	Neo Geo
+ssanchan	Sega
+sscandal	Classics, before 1990
+ssf2	CPS
+ssf2a	CPS
+ssf2ar1	CPS
+ssf2d	CPS
+ssf2h	CPS
+ssf2j	CPS
+ssf2jr1	CPS
+ssf2jr2	CPS
+ssf2r1	CPS
+ssf2t	CPS
+ssf2ta	CPS
+ssf2tad	CPS
+ssf2tb	CPS
+ssf2tba	CPS
+ssf2tbd	CPS
+ssf2tbh	CPS
+ssf2tbj	CPS
+ssf2tbj1	CPS
+ssf2tbr1	CPS
+ssf2tbu	CPS
+ssf2td	CPS
+ssf2tdf	CPS
+ssf2tgmc	CPS
+ssf2th	CPS
+ssf2tnl	CPS
+ssf2ttag	CPS
+ssf2tu	CPS
+ssf2tuc	CPS
+ssf2tur1	CPS
+ssf2u	CPS
+ssf2ud	CPS
+ssf2us2	CPS
+ssf2xdced	CPS
+ssf2xj	CPS
+ssf2xjjs	CPS
+ssf2xjr1	CPS
+ssf2xjr1d	CPS
+ssf2xjr1r	CPS
+ssf2xjr1trn	CPS
+ssf2xucj	CPS
+sshangha	More arcade, 1990 on
+sshanghab	More arcade, 1990 on
+sshanghaj	More arcade, 1990 on
+sshanghak	More arcade, 1990 on
+ssho2emb	Neo Geo
+ssi	Taito
+ssia	Taito
+ssib	Taito
+ssideki	Neo Geo
+ssideki2	Neo Geo
+ssideki3	Neo Geo
+ssideki4	Neo Geo
+ssmissin	More arcade, 1990 on
+ssoldier	Irem
+ssonicbr	More arcade, 1990 on
+ssozumo	Technos
+sspiritj	Sega
+sspirits	Sega
+sspirtfc	Sega
+ssplash	More arcade, 1990 on
+ssplash10	More arcade, 1990 on
+ssprint	Atari
+ssprint1	Atari
+ssprint3	Atari
+ssprintf	Atari
+ssprintg	Atari
+ssprintg1	Atari
+ssprints	Atari
+ssriders	Konami
+ssridersabd	Konami
+ssridersadd	Konami
+ssriderseaa	Konami
+ssridersebc	Konami
+ssridersebd	Konami
+ssridershs	Konami
+ssridersjac	Konami
+ssridersjad	Konami
+ssridersjbd	Konami
+ssridersuab	Konami
+ssridersuac	Konami
+ssridersubc	Konami
+ssridersuda	Konami
+ssrj	Taito
+sstarcrs	Classics, before 1990
+sstingry	Classics, before 1990
+sstrangr	Classics, before 1990
+sstrangr2	Classics, before 1990
+sstriker	Toaplan
+sstrikerk	Toaplan
+stadhero	Data East
+stadhr96	Data East
+stadhr96j	Data East
+stadhr96j2	Data East
+stadhr96k	Data East
+stadhr96u	Data East
+stagger1	More arcade, 1990 on
+stakwin	Neo Geo
+stakwin2	Neo Geo
+stapper	Williams / Midway
+stapper1	Williams / Midway
+starfght	Namco
+starfgmc	Classics, before 1990
+starfigh	More arcade, 1990 on
+starforc	Classics, before 1990
+starforca	Classics, before 1990
+starforcb	Classics, before 1990
+starforce	Classics, before 1990
+stargate	Williams / Midway
+stargrds	Williams / Midway
+starjack	Sega
+starjacks	Sega
+starrkr	Sega
+startrek	Sega
+startrkd	Williams / Midway
+startrks	Classics, before 1990
+starwarr	Nintendo
+starwars	Atari
+starwars1	Atari
+starwarso	Atari
+stdragon	Jaleco
+stdragona	Jaleco
+stdragonb	Jaleco
+stealsee	More arcade, 1990 on
+stera	Classics, before 1990
+stfight	Classics, before 1990
+stfighta	Classics, before 1990
+stfightgb	Classics, before 1990
+stg	More arcade, 1990 on
+stinger	Classics, before 1990
+stinger2	Classics, before 1990
+stkclmns	Sega
+stkclmnsj	Sega
+stlforce	More arcade, 1990 on
+stmblade	Visco
+stmbladej	Visco
+stoffy	More arcade, 1990 on
+stoffyu	More arcade, 1990 on
+stoneage	Data East
+stonebal	More arcade, 1990 on
+stonebal2	More arcade, 1990 on
+stonebal2o	More arcade, 1990 on
+storming	Taito
+storminga	Taito
+strahl	More arcade, 1990 on
+strahlj	More arcade, 1990 on
+strahlja	More arcade, 1990 on
+stratab	More arcade, 1990 on
+stratab1	More arcade, 1990 on
+stratgys	Konami
+stratgyx	Konami
+stratof	More arcade, 1990 on
+stratvox	Classics, before 1990
+stratvoxa	Classics, before 1990
+stratvoxb	Classics, before 1990
+streakng	Classics, before 1990
+streaknga	Classics, before 1990
+streetsm	Classics, before 1990
+streetsm1	Classics, before 1990
+streetsmj	Classics, before 1990
+streetsmw	Classics, before 1990
+streetsmwbl	Classics, before 1990
+strfbomb	Konami
+strhoop	Neo Geo
+strider	CPS
+striderfix	CPS
+striderj	CPS
+striderjr	CPS
+striderjs01	CPS
+striderua	CPS
+strideruc	CPS
+striderus01	CPS
+strkfgtr	Sega
+strkfgtrj	Sega
+strkforc	Williams / Midway
+strnskil	Classics, before 1990
+strongx	Konami
+strvmstr	Classics, before 1990
+stuntair	Classics, before 1990
+sub	Classics, before 1990
+subhunt	Classics, before 1990
+subroc3d	Sega
+sucasino	Classics, before 1990
+suchie2	Jaleco
+suchie2o	Jaleco
+sunaq	More arcade, 1990 on
+supbtime	Data East
+supbtimea	Data East
+supbtimej	Data East
+supcrash	Classics, before 1990
+supduck	More arcade, 1990 on
+superbar	More arcade, 1990 on
+superbon	Classics, before 1990
+superchs	Taito
+superchsj	Taito
+superchsu	Taito
+superg	Namco
+superman	Taito
+supermanj	Taito
+supermanu	Taito
+superpac	Namco
+superpacm	Namco
+superpc1	Namco
+superpcp	Namco
+superpcs	Namco
+supershp	More arcade, 1990 on
+superspy	Neo Geo
+superten	Classics, before 1990
+superx	More arcade, 1990 on
+superxm	More arcade, 1990 on
+suplup	More arcade, 1990 on
+supmodel	More arcade, 1990 on
+supmodl2	More arcade, 1990 on
+suprglob	Classics, before 1990
+suprheli	Konami
+suprleag	Sega
+suprloco	Sega
+suprlocoo	Sega
+suprmatk	Atari
+suprmatkd	Atari
+suprmous	Taito
+suprridr	Taito
+suprtrio	More arcade, 1990 on
+suratk	Konami
+suratka	Konami
+suratkj	Konami
+survarts	More arcade, 1990 on
+survartsj	More arcade, 1990 on
+survartsu	More arcade, 1990 on
+sutapper	Williams / Midway
+suzuk8h2	Namco
+suzuk8h2j	Namco
+suzuka8h	Namco
+suzuka8hj	Namco
+svc	Neo Geo
+svcboot	Neo Geo
+svcfd	Neo Geo
+svcpcb	Neo Geo
+svcpcba	Neo Geo
+svcplus	Neo Geo
+svcplusa	Neo Geo
+svcsplse	Neo Geo
+svcsplus	Neo Geo
+svf	Sega
+svfo	Sega
+svg	IGS PGM
+svghk	IGS PGM
+svgpcb	IGS PGM
+svolley	Classics, before 1990
+svolleyk	Classics, before 1990
+svolleyu	Classics, before 1990
+svolleyua	Classics, before 1990
+svolly91	More arcade, 1990 on
+svs	Sega
+swarm	Namco
+swat	Classics, before 1990
+swatpolc	More arcade, 1990 on
+swcourt	Namco
+swcourtb	Namco
+swcourtj	Namco
+swimmer	Classics, before 1990
+swimmera	Classics, before 1990
+swimmerb	Classics, before 1990
+sws	Namco
+sws92	Namco
+sws92g	Namco
+sws93	Namco
+sws95	Namco
+sws96	Namco
+sws97	Namco
+swsodan	Neo Geo
+sxevious	Namco
+sxeviousj	Namco
+sxyreac2	More arcade, 1990 on
+sxyreact	More arcade, 1990 on
+syscheck	Neo Geo
+syvalion	Taito
+syvalionp	Taito
+syvalionu	Taito
+syvalionw	Taito
+szaxxon	Sega
+tacscan	Sega
+tactcian	Konami
+tactcian2	Konami
+tagteam	Technos
+tail2nos	Classics, before 1990
+tail2nosa	Classics, before 1990
+talbot	Classics, before 1990
+tangramq	Classics, before 1990
+tangtang	More arcade, 1990 on
+tangtanga	More arcade, 1990 on
+tankbatt	Namco
+tankbattb	Namco
+tankbust	Classics, before 1990
+tankfrce	Namco
+tankfrce4	Namco
+tankfrcej	Namco
+tantr	Sega
+tantrbl	Sega
+tantrbl2	Sega
+tantrbl3	Sega
+tantrbl4	Sega
+tantrkor	Sega
+taotaido	More arcade, 1990 on
+taotaido3	More arcade, 1990 on
+taotaidoa	More arcade, 1990 on
+tapper	Williams / Midway
+tappera	Williams / Midway
+tapperb	Williams / Midway
+tapperg	Williams / Midway
+targ	Classics, before 1990
+targc	Classics, before 1990
+targeth	More arcade, 1990 on
+targeth10	More arcade, 1990 on
+targetha	More arcade, 1990 on
+targethb	More arcade, 1990 on
+tattack	Classics, before 1990
+tattass	Data East
+tattassa	Data East
+tattasso	Data East
+taxidriv	Classics, before 1990
+tazmani2	Classics, before 1990
+tazmania	Classics, before 1990
+tazzmang	Classics, before 1990
+tazzmang2	Classics, before 1990
+tbowl	Classics, before 1990
+tbowla	Classics, before 1990
+tbowlj	Classics, before 1990
+tbowlp	Classics, before 1990
+tceptor	Namco
+tceptor2	Namco
+tcobra2	Taito
+tcobra2u	Taito
+tdfever	Classics, before 1990
+tdfever2	Classics, before 1990
+tdfever2b	Classics, before 1990
+tdfeverj	Classics, before 1990
+tdpgal	Classics, before 1990
+tdpgala	Classics, before 1990
+tdragon	More arcade, 1990 on
+tdragon1	More arcade, 1990 on
+tdragon2	More arcade, 1990 on
+tdragon2a	More arcade, 1990 on
+tdragon3h	More arcade, 1990 on
+tdragonb	More arcade, 1990 on
+tdragonb3	More arcade, 1990 on
+teddybb	Sega
+teddybbo	Sega
+teddybboa	Sega
+teddybbobl	Sega
+teedoff	Classics, before 1990
+teedoffj	Classics, before 1990
+teetert	Classics, before 1990
+tehkanwc	Classics, before 1990
+tehkanwcb	Classics, before 1990
+tehkanwcc	Classics, before 1990
+tehkanwcd	Classics, before 1990
+tehkanwch	Classics, before 1990
+tekipaki	Toaplan
+tekipakit	Toaplan
+teljan	More arcade, 1990 on
+tempall	Atari
+temped	Atari
+tempest	Atari
+tempest1	Atari
+tempest1r	Atari
+tempest2	Atari
+tempest3	Atari
+temptube	Atari
+temptwst	Atari
+tengai	Psikyo
+tengaij	Psikyo
+teot	Neo Geo
+term2	Williams / Midway
+term2la1	Williams / Midway
+term2la2	Williams / Midway
+term2la3	Williams / Midway
+term2lg1	Williams / Midway
+term2pa2	Williams / Midway
+terracre	Classics, before 1990
+terracrea	Classics, before 1990
+terracren	Classics, before 1990
+terracreo	Classics, before 1990
+terraf	Classics, before 1990
+terrafb	Classics, before 1990
+terrafj	Classics, before 1990
+terrafjb	Classics, before 1990
+terrafu	Classics, before 1990
+terrafua	Classics, before 1990
+test240p	Neo Geo
+tetrbx	More arcade, 1990 on
+tetris	Sega
+tetris1	Sega
+tetris1d	Sega
+tetris2	Sega
+tetris2d	Sega
+tetris3	Sega
+tetris3d	Sega
+tetrisbl	Sega
+tetrisd	Sega
+tetrisp	Jaleco
+tetrisp2	Jaleco
+tetrisp2a	Jaleco
+tetrisp2j	Jaleco
+tetrisp2ja	Jaleco
+tetrisse	Sega
+tetrist	Sega
+tetrista	Sega
+tetristh	Sega
+tetrsark	More arcade, 1990 on
+tetrsark2	More arcade, 1990 on
+tfrceac	More arcade, 1990 on
+tfrceacb	More arcade, 1990 on
+tfrceacj	More arcade, 1990 on
+tfrceacjpb	More arcade, 1990 on
+tgm2	Psikyo
+tgm2p	Psikyo
+tharrier	Classics, before 1990
+tharrieru	Classics, before 1990
+the26thz	Classics, before 1990
+thedeep	Classics, before 1990
+theend	Konami
+theends	Konami
+theendss	Konami
+theglad	IGS PGM
+theglad100	IGS PGM
+theglad101	IGS PGM
+theglad104	IGS PGM
+thegladpcb	IGS PGM
+thegladpcba	IGS PGM
+theglob	Classics, before 1990
+theglob2	Classics, before 1990
+theglob3	Classics, before 1990
+theglobp	Classics, before 1990
+theglobpa	Classics, before 1990
+theglobpb	Classics, before 1990
+thehand	Classics, before 1990
+thehole	Classics, before 1990
+thehustl	Konami
+thehustlj	Konami
+thepit	Classics, before 1990
+thepitj	Classics, before 1990
+thepitm	Classics, before 1990
+thepitu1	Classics, before 1990
+thepitu2	Classics, before 1990
+thepitu3	Classics, before 1990
+theroes	Cave
+theroesa	Cave
+thetogyu	Classics, before 1990
+thief	Classics, before 1990
+thndblst	Irem
+thndrbld	Sega
+thndrbld1	Sega
+thndrbldd	Sega
+thndrx2	Konami
+thndrx2a	Konami
+thndrx2j	Konami
+thndzone	Data East
+thndzone4	Data East
+thndzonea	Data East
+thndzonej	Data East
+thoop	More arcade, 1990 on
+thoop2	More arcade, 1990 on
+thoop2a	More arcade, 1990 on
+thoop2b	More arcade, 1990 on
+thoop2c	More arcade, 1990 on
+thoop2d	More arcade, 1990 on
+thoop2e	More arcade, 1990 on
+thoopa	More arcade, 1990 on
+thoopb	More arcade, 1990 on
+thoopna	More arcade, 1990 on
+thoopnna	More arcade, 1990 on
+thoopnnaa	More arcade, 1990 on
+thunderj	Atari
+thunderja	Atari
+thunderl	More arcade, 1990 on
+thunderla	More arcade, 1990 on
+thunderx	Konami
+thunderxa	Konami
+thunderxb	Konami
+thunderxj	Konami
+thundfox	Taito
+thundfoxj	Taito
+thundfoxu	Taito
+tigerh	Toaplan
+tigerhb1	Toaplan
+tigerhb2	Toaplan
+tigerhb3	Toaplan
+tigerhbt	Toaplan
+tigerhj	Toaplan
+tigeroad	Capcom
+tigeroadb	Capcom
+tigeroadba	Capcom
+tigeroadu	Capcom
+timber	Williams / Midway
+timefgtr	Taito
+timekill	More arcade, 1990 on
+timekill100	More arcade, 1990 on
+timekill120	More arcade, 1990 on
+timekill121	More arcade, 1990 on
+timekill121a	More arcade, 1990 on
+timekill131	More arcade, 1990 on
+timekill132i	More arcade, 1990 on
+timelimt	Classics, before 1990
+timeplt	Konami
+timeplta	Konami
+timepltc	Konami
+timescan	Sega
+timescan1	Sega
+timescan3	Sega
+timesold	Classics, before 1990
+timesold1	Classics, before 1990
+timesup	Neo Geo
+timesupd	Neo Geo
+timetunl	Taito
+tinklpit	Namco
+tinstar	Taito
+tinstara	Taito
+tinyvaders	Taito
+tiptop	Sega
+titanpac	Namco
+titlef	Sega
+titlefj	Sega
+titlefu	Sega
+tkdensho	More arcade, 1990 on
+tkdenshoa	More arcade, 1990 on
+tknight	Classics, before 1990
+tmht	Konami
+tmht22pe	Konami
+tmht24pe	Konami
+tmht2p	Konami
+tmht2pa	Konami
+tmhta	Konami
+tmhtb	Konami
+tmnt	Konami
+tmnt2	Konami
+tmnt22pu	Konami
+tmnt24pu	Konami
+tmnt2a	Konami
+tmnt2o	Konami
+tmnt2pj	Konami
+tmnt2po	Konami
+tmnta	Konami
+tmnti	Neo Geo
+tmntia	Neo Geo
+tmntj	Konami
+tmntu	Konami
+tmntua	Konami
+tmntub	Konami
+tmntuc	Konami
+tndrcade	Classics, before 1990
+tndrcadej	Classics, before 1990
+tnextspc	Classics, before 1990
+tnextspc2	Classics, before 1990
+tnextspcj	Classics, before 1990
+tnk3	Classics, before 1990
+tnk3b	Classics, before 1990
+tnk3j	Classics, before 1990
+tnzs	Taito
+tnzsj	Taito
+tnzsjo	Taito
+tnzso	Taito
+tnzsoa	Taito
+tnzsop	Taito
+tnzsuo	Taito
+todruaga	Namco
+todruagao	Namco
+todruagas	Namco
+toffy	More arcade, 1990 on
+toffya	More arcade, 1990 on
+toki	Classics, before 1990
+tokia	Classics, before 1990
+tokib	Classics, before 1990
+tokibr	Classics, before 1990
+tokio	Taito
+tokiob	Taito
+tokioo	Taito
+tokiou	Taito
+tokip	Classics, before 1990
+tokisens	Sega
+tokisensa	Sega
+tokiu	Classics, before 1990
+tokiua	Classics, before 1990
+tomagic	More arcade, 1990 on
+tomcatsw	Atari
+toobin	Atari
+toobin1	Atari
+toobin2	Atari
+toobin2e	Atari
+toobine	Atari
+toobing	Atari
+topdrive	More arcade, 1990 on
+topgunbl	Konami
+topgunr	Konami
+tophuntr	Neo Geo
+tophuntrh	Neo Geo
+toppyrap	SemiCom
+toprollr	Jaleco
+topsecex	Classics, before 1990
+topsecrt	Capcom
+topsecrt2	Capcom
+topshoot	More arcade, 1990 on
+topspeed	Taito
+topspeedu	Taito
+toramich	Capcom
+toride2g	More arcade, 1990 on
+toride2gg	More arcade, 1990 on
+toride2gk	More arcade, 1990 on
+toride2j	More arcade, 1990 on
+toride2ji	More arcade, 1990 on
+tornado1	Williams / Midway
+toryumon	Sega
+toryumondx	Sega
+totc	Neo Geo
+totcarn	Williams / Midway
+totcarnp1	Williams / Midway
+totcarnp2	Williams / Midway
+toto	More arcade, 1990 on
+toucheme	More arcade, 1990 on
+touchemea	More arcade, 1990 on
+touchgo	More arcade, 1990 on
+touchgoa	More arcade, 1990 on
+touchgona	More arcade, 1990 on
+touchgonna	More arcade, 1990 on
+touchgonnaa	More arcade, 1990 on
+touchgonnab	More arcade, 1990 on
+touchgonnac	More arcade, 1990 on
+touchgoun	More arcade, 1990 on
+toutrun	Sega
+toutrun1	Sega
+toutrun3	Sega
+toutrun3d	Sega
+toutrund	Sega
+toutrunj	Sega
+toutrunj1	Sega
+toutrunj1d	Sega
+toutrunjd	Sega
+toyland	SemiCom
+toypop	Namco
+tp2m32	Jaleco
+tp84	Konami
+tp84a	Konami
+tp84b	Konami
+tpgolf	Neo Geo
+trackfld	Konami
+trackfldc	Konami
+trackfldnz	Konami
+trackfldu	Konami
+trally	Neo Geo
+tranqgun	Sega
+transfrm	Sega
+trapeze	Classics, before 1990
+travrusa	Irem
+travrusab	Irem
+travrusab2	Irem
+trckydoc	Classics, before 1990
+trckydoca	Classics, before 1990
+treahunt	Classics, before 1990
+tricktrp	Konami
+trigon	Konami
+trikitri	Classics, before 1990
+triothep	Data East
+triothepj	Data East
+triplep	Classics, before 1990
+triplepa	Classics, before 1990
+triplfun	More arcade, 1990 on
+triplfunk	More arcade, 1990 on
+tripool	Classics, before 1990
+tripoola	Classics, before 1990
+trisport	Williams / Midway
+troangel	Irem
+trog	Williams / Midway
+trog3	Williams / Midway
+trog3a	Williams / Midway
+trog4	Williams / Midway
+trogpa4	Williams / Midway
+trogpa5	Williams / Midway
+trogpa6	Williams / Midway
+trojan	Capcom
+trojana	Capcom
+trojanb	Capcom
+trojanj	Capcom
+trojanjo	Capcom
+trojanlt	Capcom
+trojanr	Capcom
+trojanra	Capcom
+tron	Williams / Midway
+tron2	Williams / Midway
+tron3	Williams / Midway
+tron4	Williams / Midway
+tron5	Williams / Midway
+tronger	Williams / Midway
+trophyh	More arcade, 1990 on
+trstar	Taito
+trstarj	Taito
+trstaro	Taito
+trstaroj	Taito
+truxton	Toaplan
+truxton2	Toaplan
+trvgns	Classics, before 1990
+trvmstr	Classics, before 1990
+trvmstra	Classics, before 1990
+trvmstrb	Classics, before 1990
+trvmstrc	Classics, before 1990
+trvmstrd	Classics, before 1990
+tsamurai	Kaneko
+tsamuraia	Kaneko
+tsamuraih	Kaneko
+tshingen	Jaleco
+tshingena	Jaleco
+tshoot	Williams / Midway
+tst_galx	Namco
+tstrike	More arcade, 1990 on
+tstrikea	More arcade, 1990 on
+ttfitter	Taito
+ttmahjng	Classics, before 1990
+tturf	Sega
+tturfu	Sega
+tubeit	Taito
+tubep	Classics, before 1990
+tubepb	Classics, before 1990
+tumbleb	Data East
+tumbleb2	Data East
+tumblep	Data East
+tumblepj	Data East
+turbo	Sega
+turboa	Sega
+turbob	Sega
+turbobl	Sega
+turboc	Sega
+turbod	Sega
+turboe	Sega
+turbofrc	More arcade, 1990 on
+turbofrco	More arcade, 1990 on
+turbofrcu	More arcade, 1990 on
+turbofrcua	More arcade, 1990 on
+turfmast	Neo Geo
+turfmastsc	Neo Geo
+turkhunt	More arcade, 1990 on
+turpin	Konami
+turpins	Konami
+turtles	Konami
+turtship	Classics, before 1990
+turtshipj	Classics, before 1990
+turtshipk	Classics, before 1990
+turtshipkn	Classics, before 1990
+turtshipko	Classics, before 1990
+tutankhm	Konami
+tutankhmb	Konami
+tutankhms	Konami
+twcup90	Classics, before 1990
+twcup90a	Classics, before 1990
+twcup90b	Classics, before 1990
+twcup90b1	Classics, before 1990
+twcup90b2	Classics, before 1990
+twcup90b3	Classics, before 1990
+twcup90b4	Classics, before 1990
+twcup90ba	Classics, before 1990
+twcup90bb	Classics, before 1990
+twcup90c	Classics, before 1990
+twcup90t	Classics, before 1990
+twinactn	More arcade, 1990 on
+twinadv	More arcade, 1990 on
+twinadvk	More arcade, 1990 on
+twinbee	Konami
+twinbrat	More arcade, 1990 on
+twinbrata	More arcade, 1990 on
+twinbratb	More arcade, 1990 on
+twincobr	Toaplan
+twincobru	Toaplan
+twineag2	More arcade, 1990 on
+twineagl	Classics, before 1990
+twinfalc	Classics, before 1990
+twinhawk	Taito
+twinhawku	Taito
+twinkle	SemiCom
+twinklea	SemiCom
+twinqix	Taito
+twinqixjh	Taito
+twinspri	Neo Geo
+twinsqua	Sega
+twocrude	Data East
+twocrudea	Data East
+twotiger	Williams / Midway
+twsoc96	Neo Geo
+tx1	Classics, before 1990
+tx1jb	Classics, before 1990
+tx1jc	Classics, before 1990
+tylz	Classics, before 1990
+typhoon	Konami
+uballoon	More arcade, 1990 on
+uccops	Irem
+uccopsar	Irem
+uccopsaru	Irem
+uccopsj	Irem
+uccopsu	Irem
+uecology	CPS
+ufosensi	Sega
+ultennis	More arcade, 1990 on
+ultennisj	More arcade, 1990 on
+ultracin	Sega
+ultraman	More arcade, 1990 on
+ultrax	More arcade, 1990 on
+ultraxg	More arcade, 1990 on
+umanclub	More arcade, 1990 on
+umk3	Williams / Midway
+umk3p	Williams / Midway
+umk3r10	Williams / Midway
+umk3r11	Williams / Midway
+umk3te	Williams / Midway
+umk3uk	Williams / Midway
+umk3w	Williams / Midway
+umk3wp	Williams / Midway
+unclepoo	Classics, before 1990
+undrfire	Taito
+undrfirej	Taito
+undrfireu	Taito
+uniwars	Irem
+uniwarsa	Irem
+unkpacg	More arcade, 1990 on
+unkpacga	More arcade, 1990 on
+unkpacgb	More arcade, 1990 on
+unkpacgc	More arcade, 1990 on
+unkpacgd	More arcade, 1990 on
+unksig	More arcade, 1990 on
+unksiga	More arcade, 1990 on
+unksigb	More arcade, 1990 on
+unsquad	CPS
+uopoko	Cave
+uopokoj	Cave
+upndown	Sega
+upndownu	Sega
+usclssic	Classics, before 1990
+usf2j	CPS
+usf2u	CPS
+usg182	More arcade, 1990 on
+usg185	More arcade, 1990 on
+usg187c	More arcade, 1990 on
+usg211c	More arcade, 1990 on
+usg251	More arcade, 1990 on
+usg32	Classics, before 1990
+usg82	Classics, before 1990
+usg83x	Classics, before 1990
+usgames	More arcade, 1990 on
+utoukond	More arcade, 1990 on
+valkyrie	Namco
+valkyrienmv5	Namco
+valtric	Classics, before 1990
+vamphalf	More arcade, 1990 on
+vamphalfk	More arcade, 1990 on
+vamphalfr1	More arcade, 1990 on
+vampire	Classics, before 1990
+vampj	CPS
+vampja	CPS
+vampjbh	CPS
+vampjr1	CPS
+vamprest	CPS
+vandyke	More arcade, 1990 on
+vandykeb	More arcade, 1990 on
+vandykejal	More arcade, 1990 on
+vandykejal2	More arcade, 1990 on
+vangrd2	Classics, before 1990
+vanguard	Classics, before 1990
+vanguardc	Classics, before 1990
+vanguardg	Classics, before 1990
+vanguardj	Classics, before 1990
+vanvan	Classics, before 1990
+vanvanb	Classics, before 1990
+vanvank	Classics, before 1990
+vaportra	Data East
+vaportra3	Data East
+vaportrau	Data East
+varth	CPS
+varthb	CPS
+varthb2	CPS
+varthb3	CPS
+varthj	CPS
+varthjr	CPS
+varthr1	CPS
+varthu	CPS
+vasara	Visco
+vasara2	Visco
+vasara2a	Visco
+vastar	Classics, before 1990
+vastar2	Classics, before 1990
+vastar3	Classics, before 1990
+vastar4	Classics, before 1990
+vautour	Classics, before 1990
+vautourz	Classics, before 1990
+vautourza	Classics, before 1990
+vball	Technos
+vball2pj	Technos
+vball2pjb	Technos
+vballb	Technos
+vblokbrk	Kaneko
+vblokbrka	Kaneko
+vbowl	More arcade, 1990 on
+vbowlhk	More arcade, 1990 on
+vbowlj	More arcade, 1990 on
+vbrakout	Atari
+vectrgal	Namco
+vectrsup	Namco
+vendetta	Konami
+vendetta2pd	Konami
+vendetta2peba	Konami
+vendetta2pp	Konami
+vendetta2pu	Konami
+vendetta2pun	Konami
+vendetta2pw	Konami
+vendettan	Konami
+vendettar	Konami
+vendettaun	Konami
+vendettaz	Konami
+venture	Classics, before 1990
+venture4	Classics, before 1990
+venture5a	Classics, before 1990
+venture5b	Classics, before 1990
+venus	Konami
+verbena	Sega
+vfive	Toaplan
+vhunt2	CPS
+vhunt2d	CPS
+vhunt2r1	CPS
+vhunt2s02	CPS
+vhunt2s03	CPS
+vhunt2te	CPS
+vhuntj	CPS
+vhuntjr1	CPS
+vhuntjr1s	CPS
+vhuntjr2	CPS
+victnine	Taito
+victoryc	Classics, before 1990
+victorycb	Classics, before 1990
+victroad	Classics, before 1990
+vidvince	Classics, before 1990
+viewpoin	Neo Geo
+viewpoinp	Neo Geo
+vigilant	Irem
+vigilanta	Irem
+vigilantb	Irem
+vigilantbl	Irem
+vigilantc	Irem
+vigilantd	Irem
+vigilantg	Irem
+vigilanto	Irem
+vimana	Toaplan
+vimanaj	Toaplan
+vimanan	Toaplan
+vindctr2	Atari
+vindctr2r1	Atari
+vindctr2r2	Atari
+vindictr	Atari
+vindictr1	Atari
+vindictr2	Atari
+vindictr4	Atari
+vindictre	Atari
+vindictre3	Atari
+vindictre4	Atari
+vindictrg	Atari
+viofight	Taito
+viofightj	Taito
+viofightu	Taito
+violentv	Neo Geo
+viostorm	Konami
+viostorma	Konami
+viostormab	Konami
+viostormeb	Konami
+viostormj	Konami
+viostormu	Konami
+viostormub	Konami
+viostormubbl	Konami
+viprp1	More arcade, 1990 on
+viprp1h	More arcade, 1990 on
+viprp1hk	More arcade, 1990 on
+viprp1j	More arcade, 1990 on
+viprp1k	More arcade, 1990 on
+viprp1oj	More arcade, 1990 on
+viprp1ot	More arcade, 1990 on
+viprp1pt	More arcade, 1990 on
+viprp1s	More arcade, 1990 on
+viprp1t	More arcade, 1990 on
+viprp1u	More arcade, 1990 on
+viprp1ua	More arcade, 1990 on
+vliner	Neo Geo
+vliner53	Neo Geo
+vliner54	Neo Geo
+vliner6e	Neo Geo
+vliner7e	Neo Geo
+vmetal	More arcade, 1990 on
+vmetaln	More arcade, 1990 on
+volfied	Taito
+volfiedj	Taito
+volfiedjo	Taito
+volfiedo	Taito
+volfiedu	Taito
+volfieduo	Taito
+vpool	Konami
+vs10yard	Irem
+vs10yardj	Irem
+vs10yardu	Irem
+vsav	CPS
+vsav2	CPS
+vsav2d	CPS
+vsav2s05	CPS
+vsav2s06	CPS
+vsav2te	CPS
+vsava	CPS
+vsavb	CPS
+vsavd	CPS
+vsavh	CPS
+vsavj	CPS
+vsavre	CPS
+vsavs01	CPS
+vsavs02	CPS
+vsavu	CPS
+vsbattlecity	Namco
+vscastlevania	Konami
+vsclucluland	Nintendo
+vsdrmario	Nintendo
+vsduckhunt	Nintendo
+vsexcitebike	Nintendo
+vsfreedomforce	Classics, before 1990
+vsfrombelow	More arcade, 1990 on
+vsgongf	Kaneko
+vsgoonies	Konami
+vsgradius	Konami
+vsgumshoe	Nintendo
+vshogansalley	Nintendo
+vshoot	Namco
+vsiceclimber	Nintendo
+vsmachrider	Nintendo
+vsmightybomjack	Classics, before 1990
+vsninjajkun	Jaleco
+vspinball	Nintendo
+vsplatoon	Classics, before 1990
+vsraidbbay	Classics, before 1990
+vsrbibbal	Nintendo
+vsslalom	Nintendo
+vssmb	Nintendo
+vssmbneo	Neo Geo
+vssmgolf	Nintendo
+vssmgolfla	Nintendo
+vssoccer	Nintendo
+vsstarluster	Namco
+vssuperskykid	Namco
+vssuperxevious	Namco
+vstetris	Atari
+vstkoboxing	Data East
+vstopgun	Konami
+vsurbanchamp	Nintendo
+vueloesp	Irem
+vulcan	Konami
+vulcana	Konami
+vulcanb	Konami
+vulgus	Capcom
+vulgusa	Capcom
+vulgusj	Capcom
+wacko	Williams / Midway
+wakuw7jq	Neo Geo
+wakuwak7	Neo Geo
+wakuwak7bh	Neo Geo
+wallc	Classics, before 1990
+wallca	Classics, before 1990
+wanted	Classics, before 1990
+wardner	Toaplan
+wardnerb	Toaplan
+wardnerj	Toaplan
+wardnerjb	Toaplan
+warlords	Atari
+warofbug	Classics, before 1990
+warofbugu	Classics, before 1990
+warpwarp	Namco
+warpwarpr	Namco
+warpwarpr2	Namco
+warriorb	Taito
+warriorman	Neo Geo
+warzard	CPS
+warzardr1	CPS
+waterski	Taito
+watrball	More arcade, 1990 on
+wavybug	Classics, before 1990
+wb3	Sega
+wb31	Sega
+wb31d	Sega
+wb32	Sega
+wb32d	Sega
+wb33	Sega
+wb33d	Sega
+wb34	Sega
+wb34d	Sega
+wb35	Sega
+wb35d	Sega
+wbbc97	More arcade, 1990 on
+wbdeluxe	Classics, before 1990
+wbeachvl	More arcade, 1990 on
+wbeachvl2	More arcade, 1990 on
+wbeachvl3	More arcade, 1990 on
+wbml	Sega
+wbmlb	Sega
+wbmlb2	Sega
+wbmlbg	Sega
+wbmlbge	Sega
+wbmld	Sega
+wbmlh	Sega
+wbmljb	Sega
+wbmljo	Sega
+wbmljod	Sega
+wbmlvc	Sega
+wbmlvcd	Sega
+wboy	Classics, before 1990
+wboy2	Classics, before 1990
+wboy2u	Classics, before 1990
+wboy3	Classics, before 1990
+wboy4	Classics, before 1990
+wboy5	Classics, before 1990
+wboy6	Classics, before 1990
+wboyblt	Classics, before 1990
+wboyo	Classics, before 1990
+wboysys2	Classics, before 1990
+wboysys2a	Classics, before 1990
+wboyu	Classics, before 1990
+wboyub	Classics, before 1990
+wcbowl	More arcade, 1990 on
+wcbowl10	More arcade, 1990 on
+wcbowl11	More arcade, 1990 on
+wcbowl12	More arcade, 1990 on
+wcbowl13	More arcade, 1990 on
+wcbowl130	More arcade, 1990 on
+wcbowl13j	More arcade, 1990 on
+wcbowl14	More arcade, 1990 on
+wcbowl140	More arcade, 1990 on
+wcbowl15	More arcade, 1990 on
+wcbowl16	More arcade, 1990 on
+wcbowl161	More arcade, 1990 on
+wcbowl165	More arcade, 1990 on
+wcbowldx	More arcade, 1990 on
+wcvol95	Data East
+wcvol95j	Data East
+wcvol95x	Data East
+wecleman	Konami
+weclemana	Konami
+weclemanb	Konami
+weclemanc	Konami
+welltris	More arcade, 1990 on
+welltrisj	More arcade, 1990 on
+wexpress	Data East
+wexpressb1	Data East
+wexpressb2	Data East
+wexpressb3	Data East
+wfortune	Classics, before 1990
+wfortunea	Classics, before 1990
+wh1	Neo Geo
+wh1h	Neo Geo
+wh1ha	Neo Geo
+wh2	Neo Geo
+wh2es	Neo Geo
+wh2h	Neo Geo
+wh2j	Neo Geo
+wh2ja	Neo Geo
+wh2jes	Neo Geo
+wheelrun	More arcade, 1990 on
+whizz	Classics, before 1990
+whodunit	Classics, before 1990
+whodunit8	Classics, before 1990
+whoopee	Toaplan
+whp	Neo Geo
+whpjq	Neo Geo
+wiggie	More arcade, 1990 on
+wildfang	Classics, before 1990
+wildfangh	Classics, before 1990
+wildfangs	Classics, before 1990
+wildplt	Jaleco
+willow	CPS
+willowbr	CPS
+willowj	CPS
+willowu	CPS
+willowuo	CPS
+wilytowr	Irem
+wingforc	More arcade, 1990 on
+wink	Classics, before 1990
+winka	Classics, before 1990
+wintbob	More arcade, 1990 on
+wiping	Classics, before 1990
+wits	Classics, before 1990
+wivernwg	SemiCom
+wiz	Classics, before 1990
+wizdfire	Data East
+wizdfirea	Data East
+wizdfireu	Data East
+wizt	Classics, before 1990
+wizta	Classics, before 1990
+wizwarz	Classics, before 1990
+wizzquiz	Classics, before 1990
+wizzquiza	Classics, before 1990
+wjammeb	Neo Geo
+wjammers	Neo Geo
+wldcourt	Namco
+wlstar	More arcade, 1990 on
+wmatch	Sega
+wndrmomo	Namco
+wndrplnt	Data East
+wof	CPS
+wof1v3	CPS
+wof1v3p	CPS
+wofa	CPS
+wofabl	CPS
+wofabla	CPS
+wofah	CPS
+wofaha	CPS
+wofahb	CPS
+wofc	CPS
+wofch	CPS
+wofchdx	CPS
+wofchp	CPS
+wofdr	CPS
+wofdr20	CPS
+wofhfh	CPS
+wofj	CPS
+wofjh	CPS
+wofkm3	CPS
+wofmws	CPS
+wofmz1v3	CPS
+wofpic	CPS
+wofr1	CPS
+wofr1bl	CPS
+wofsc	CPS
+wofsgzb	CPS
+wofsj	CPS
+wofsja	CPS
+wofsjb	CPS
+wofsjs	CPS
+wofsjsa	CPS
+wofsjsb	CPS
+wofsm	CPS
+wofssj	CPS
+wofssja	CPS
+wofu	CPS
+wofwjq	CPS
+wofwp	CPS
+wofzl	CPS
+wolffang	Data East
+wolfn3d	Neo Geo
+wonder3	CPS
+wondl96	SemiCom
+wondstck	More arcade, 1990 on
+wondstcka	More arcade, 1990 on
+woodpeca	Classics, before 1990
+woodpeck	Classics, before 1990
+worldadv	More arcade, 1990 on
+worldwar	Classics, before 1990
+wow	Classics, before 1990
+wowg	Classics, before 1990
+wownfant	More arcade, 1990 on
+wownfanta	More arcade, 1990 on
+wpksocv2	Jaleco
+wrally	More arcade, 1990 on
+wrally2	More arcade, 1990 on
+wrally2a	More arcade, 1990 on
+wrally2b	More arcade, 1990 on
+wrally2c	More arcade, 1990 on
+wrally2d	More arcade, 1990 on
+wrallya	More arcade, 1990 on
+wrallyac	More arcade, 1990 on
+wrallyat	More arcade, 1990 on
+wrallyata	More arcade, 1990 on
+wrallyb	More arcade, 1990 on
+wrallyc	More arcade, 1990 on
+wrallyd	More arcade, 1990 on
+wrallye	More arcade, 1990 on
+wrallyng	Neo Geo
+wrestwar	Sega
+wrestwar1	Sega
+wrestwar1d	Sega
+wrestwar2	Sega
+wrestwar2d	Sega
+wrldrc32	Neo Geo
+wrofaero	More arcade, 1990 on
+ws	Namco
+ws89	Namco
+ws90	Namco
+wschamp	More arcade, 1990 on
+wschampa	More arcade, 1990 on
+wschampb	More arcade, 1990 on
+wwallyj	Sega
+wwallyja	Sega
+wwallyja3p	Sega
+wwallyjad	Sega
+wwallyjd	Sega
+wwanpanm	Sega
+wwanpanmo	Sega
+wwestern	Taito
+wwestern1	Taito
+wwfmanac	Williams / Midway
+wwfmania	Williams / Midway
+wwfmaniab	Williams / Midway
+wwfmaniac	Williams / Midway
+wwfmaniap	Williams / Midway
+wwfsstar	Technos
+wwfsstarb	Technos
+wwfsstarc	Technos
+wwfsstarj	Technos
+wwfsstaru4	Technos
+wwfsstaru6	Technos
+wwfsstaru7	Technos
+wwfwfest	Technos
+wwfwfestj	Technos
+wwfwfestk	Technos
+wwfwfestu	Technos
+wwfwfestu1	Technos
+wwfwfestub	Technos
+wwjgtin	Jaleco
+wwmarine	Sega
+wyvernf0	Taito
+wyvernf0a	Taito
+wyvernwg	SemiCom
+wyvernwga	SemiCom
+x2222	More arcade, 1990 on
+x2222o	More arcade, 1990 on
+xday2	Namco
+xenocrisis	Neo Geo
+xenophob	Williams / Midway
+xevious	Namco
+xeviousa	Namco
+xeviousb	Namco
+xeviousc	Namco
+xeviousd	Namco
+xeviousng	Neo Geo
+xexex	Konami
+xexexa	Konami
+xexexj	Konami
+xmcota	CPS
+xmcotaa	CPS
+xmcotaar1	CPS
+xmcotaar2	CPS
+xmcotab	CPS
+xmcotabh	CPS
+xmcotah	CPS
+xmcotahr1	CPS
+xmcotaj	CPS
+xmcotaj1	CPS
+xmcotaj2	CPS
+xmcotaj3	CPS
+xmcotajr	CPS
+xmcotar1	CPS
+xmcotar1d	CPS
+xmcotatag	CPS
+xmcotau	CPS
+xmen	Konami
+xmen2pa	Konami
+xmen2pe	Konami
+xmen2pj	Konami
+xmen2pu	Konami
+xmen6p	Konami
+xmen6pu	Konami
+xmena	Konami
+xmenaa	Konami
+xmenj	Konami
+xmenja	Konami
+xmenu	Konami
+xmenua	Konami
+xmultipl	Irem
+xmultiplm72	Irem
+xmvsf	CPS
+xmvsf3v3	CPS
+xmvsf3v3w	CPS
+xmvsf6p	CPS
+xmvsf6pw	CPS
+xmvsfa	CPS
+xmvsfar1	CPS
+xmvsfar2	CPS
+xmvsfar3	CPS
+xmvsfb	CPS
+xmvsfcph	CPS
+xmvsfem	CPS
+xmvsfh	CPS
+xmvsfj	CPS
+xmvsfjr1	CPS
+xmvsfjr2	CPS
+xmvsfjr3	CPS
+xmvsfjr4	CPS
+xmvsfr1	CPS
+xmvsfu	CPS
+xmvsfu1d	CPS
+xmvsfur1	CPS
+xmvsfur2	CPS
+xorwldms	More arcade, 1990 on
+xorwldmsa	More arcade, 1990 on
+xorworld	More arcade, 1990 on
+xorworlda	More arcade, 1990 on
+xsedae	More arcade, 1990 on
+xsleena	Technos
+xsleenab	Technos
+xsleenaba	Technos
+xsleenabb	Technos
+xsleenaj	Technos
+xxmissio	Classics, before 1990
+xybots	Atari
+xybots0	Atari
+xybots1	Atari
+xybotsf	Atari
+xybotsg	Atari
+xyonix	Classics, before 1990
+yamagchi	Kaneko
+yamato	Sega
+yamatoa	Sega
+yamatou	Sega
+yanchamr	Irem
+yankeedo	Classics, before 1990
+yellowcbb	Data East
+yellowcbj	Data East
+yesnoj	Taito
+yiear	Konami
+yiear2	Konami
+yieartf	Konami
+ym2608	-
+youjyudn	Irem
+youkaidk1	Namco
+youkaidk2	Namco
+youma	Classics, before 1990
+youma2	Classics, before 1990
+yoyoshkn	Neo Geo
+yoyospel	More arcade, 1990 on
+yukiwo	Taito
+yukon	Classics, before 1990
+yukon1	Classics, before 1990
+yuyugogo	Taito
+zarzon	Classics, before 1990
+zaviga	Data East
+zavigaj	Data East
+zaxxon	Sega
+zaxxon2	Sega
+zaxxon3	Sega
+zaxxonb	Sega
+zaxxonj	Sega
+zedblade	Neo Geo
+zektor	Sega
+zero	Williams / Midway
+zero2	Williams / Midway
+zerofxz	IGS PGM
+zerohour	Classics, before 1990
+zerohoura	Classics, before 1990
+zerohouri	Classics, before 1990
+zeropnt	More arcade, 1990 on
+zeropnt2	More arcade, 1990 on
+zeropnta	More arcade, 1990 on
+zeropntj	More arcade, 1990 on
+zeroteam	More arcade, 1990 on
+zeroteama	More arcade, 1990 on
+zeroteamb	More arcade, 1990 on
+zeroteamc	More arcade, 1990 on
+zeroteamd	More arcade, 1990 on
+zeroteame	More arcade, 1990 on
+zeroteams	More arcade, 1990 on
+zeroteamsr	More arcade, 1990 on
+zerotime	Namco
+zerotimea	Namco
+zerotimeb	Namco
+zerotimed	Namco
+zerotimemc	Namco
+zerotm2k	More arcade, 1990 on
+zerowing	Toaplan
+zerowing1	Toaplan
+zerowingw	Toaplan
+zerozone	More arcade, 1990 on
+zetsuxeving	Neo Geo
+zigzagb	Classics, before 1990
+zigzagb2	Classics, before 1990
+zingzip	More arcade, 1990 on
+zintrckb	Neo Geo
+zintrckbp	Neo Geo
+zintrkcd	Neo Geo
+zipzap	More arcade, 1990 on
+zipzapa	More arcade, 1990 on
+zoar	Data East
+zodiack	Classics, before 1990
+zolapac	Williams / Midway
+zombraid	More arcade, 1990 on
+zombraidp	More arcade, 1990 on
+zombraidpj	More arcade, 1990 on
+zookeep	Taito
+zookeep2	Taito
+zookeep3	Taito
+zoom909	Sega
+zteam1v4	More arcade, 1990 on
+zteamdr	More arcade, 1990 on
+zteamdw	More arcade, 1990 on
+zteamem	More arcade, 1990 on
+zteaml6	More arcade, 1990 on
+zteammm	More arcade, 1990 on
+zteampls	More arcade, 1990 on
+zteamwh	More arcade, 1990 on
+zteamwxp	More arcade, 1990 on
+zteamym	More arcade, 1990 on
+zteamymp	More arcade, 1990 on
+zteamys	More arcade, 1990 on
+zteamzs	More arcade, 1990 on
+zunkyou	Sega
+zupapa	Neo Geo
+zwackery	Williams / Midway
+zzyzzyxx	Classics, before 1990
+zzyzzyxx2	Classics, before 1990

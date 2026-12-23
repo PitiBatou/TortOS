@@ -85,6 +85,9 @@ cp "$ROOT/res/multitap/"*.txt "$P/res/multitap/"
 # RikuGame: the PC Engine games that use a 6-button pad, for its Auto
 mkdir -p "$P/res/pad6"
 cp "$ROOT/res/pad6/"*.txt "$P/res/pad6/"
+# RikuGame: the Arcade shelf's boards and each set's board (src/rikugame_arcade.h)
+mkdir -p "$P/res/arcade"
+cp "$ROOT/res/arcade/boards.txt" "$ROOT/res/arcade/shelves.txt" "$P/res/arcade/"
 # RikuGame: SDL's controller layouts for external pads, with their license
 # (src/device/arcs_pads.h)
 mkdir -p "$P/res/controllers"
