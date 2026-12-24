@@ -45,6 +45,10 @@ static const struct { const char *tag, *core, *map; } input_maps[] = {
 	{ "SAT",  "yabanjin",          "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
 	/* ST-V: Yabanjin with the cabinet's switches where the Saturn pad has its buttons */
 	{ "STV",  "yabanjin_stv",      "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
+	/* Segata, on both shelves: Mednafen's pad as Yabanjin's, the RetroPad's B A R and Y X L its
+	 * A B C and X Y Z, L2 R2 its L R; the ST-V's switches where the pad has its buttons */
+	{ "SAT",  "segata",            "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
+	{ "STV",  "segata",            "a:b,b:a,c:r1,x:y,y:x,z:l1,l1:l2,r1:r2" },
 	/* Arcade: its button columns, by position */
 	{ "ARC",  "fbneo",             "a:b,b:a,c:r1,x:y,y:x,z:l1" },
 };
@@ -164,6 +168,10 @@ static const plat_opt opts_rg_ntsc[] = { RG_NTSC };
 static const plat_opt opts_sat[] = {
 	RG_NTSC,
 	{ "yabanjin_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
+};
+static const plat_opt opts_segata[] = {
+	RG_NTSC,
+	{ "segata_deinterlace", "Deinterlacing", "weave", N(ov_sat_deint), ov_sat_deint },
 };
 static const plat_opt opts_gpgx[] = {
 	RG_NTSC,
@@ -318,6 +326,8 @@ static const plat_opt pads_pce[]  = { { "sgx_multitap", "4-Player Adapter", "ena
 static const plat_opt pads_nes[]  = { { "rikugame_nes_tap", "4-Player Adapter", "auto", N(pv_nes), pv_nes } };
 static const plat_opt pads_ps[]   = { { "rikugame_ps_tap", "4-Player Adapter", "off", N(pv_ps), pv_ps } };
 static const plat_opt pads_sat[]  = { { "yabanjin_multitap_port1", "4-Player Adapter", "auto", N(pv_sat), pv_sat } };
+/* Segata's: the same values, its Auto by the same header */
+static const plat_opt pads_segata[] = { { "segata_multitap_port1", "4-Player Adapter", "auto", N(pv_sat), pv_sat } };
 
 const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 {
@@ -331,6 +341,7 @@ const plat_opt *rg_core_adapters(const char *tag, const char *core, int *count)
 	if (!strcmp(core, "genesis_plus_gx") && !strcmp(tag, "SCD")) return pads_scd;
 	if (!strcmp(core, "mednafen_supergrafx"))              { *count = N(pads_pce); return pads_pce; }
 	if (!strcmp(core, "yabanjin"))                         return pads_sat;
+	if (!strcmp(core, "segata") && !strcmp(tag, "SAT"))    return pads_segata;
 	*count = 0;
 	return NULL;
 }
@@ -347,6 +358,7 @@ const plat_opt *rg_core_options(const char *tag, const char *core, int *count)
 		return NULL;
 	}
 	if (!strcmp(core, "yabanjin"))                       { *count = N(opts_sat);      return opts_sat; }
+	if (!strcmp(core, "segata") && !strcmp(tag, "SAT"))  { *count = N(opts_segata);   return opts_segata; }
 	/* Diatom's NTSC look alone (32X, PC Engine, PlayStation) */
 	if (!strcmp(core, "picodrive") || !strcmp(core, "mednafen_supergrafx") ||
 	    !strcmp(core, "pcsx_rearmed")) {

@@ -291,6 +291,14 @@ static void profiles(void)
 	o = rg_core_adapters("SAT", "yabanjin", &n);
 	CHECK(n == 1 && !strcmp(o->key, "yabanjin_multitap_port1") && !strcmp(o->dflt, "auto") &&
 	      has_value(o, "enabled") && has_value(o, "disabled"), "the Saturn: the 6Player, Auto first");
+	o = rg_core_adapters("SAT", "segata", &n);
+	CHECK(n == 1 && !strcmp(o->key, "segata_multitap_port1") && !strcmp(o->dflt, "auto") &&
+	      o->nvalues == 3, "Segata's 6Player: its own key, the same values");
+	o = rg_core_adapters("STV", "segata", &n);
+	CHECK(n == 0 && !o, "no adapter on the ST-V shelf with Segata");
+	CHECK(rg_core_input_map("SAT", "segata") && rg_core_input_map("STV", "segata"), "Segata's maps on both shelves");
+	o = rg_core_options("SAT", "segata", &n);
+	CHECK(n == 2 && !strcmp(o[1].key, "segata_deinterlace"), "Segata's Display rows: Video Signal, Deinterlacing");
 	o = rg_core_adapters("STV", "yabanjin_stv", &n);
 	CHECK(o == NULL && n == 0, "ST-V: no adapter");
 	/* The PC Engine's 6-Button Pad: Auto following res/pad6, the map's

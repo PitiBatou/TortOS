@@ -183,7 +183,8 @@ option with it:
 - **Color Correction** for the Neo Geo Pocket Color and the Game Gear: Off,
   On. diatom draws it (`rikugame_color_correction`).
 - **Saturn Deinterlacing:** Weave, Bob. This is Yabanjin's
-  `yabanjin_deinterlace`.
+  `yabanjin_deinterlace`, or Segata's `segata_deinterlace`. With Segata, the
+  Saturn shelf also has the Video Signal.
 
 A value can set other options with it, through the `more` field of
 `plat_opt_value`. At start, every saved value sets its `more` options again
@@ -469,9 +470,9 @@ Its values:
 - **PC Engine:** On, Off.
 - **PlayStation:** Off, On. The adapter is on port 1
   (`rikugame_ps_tap`).
-- **Saturn:** Auto, Off, 6Player. The 6Player is on port 1. Yabanjin decides
-  Auto from the disc's boot header. The header lists the 6Player for the
-  games that take it.
+- **Saturn:** Auto, Off, 6Player. The 6Player is on port 1. Yabanjin, or
+  Segata (`segata_multitap_port1`), decides Auto from the disc's boot header.
+  The header lists the 6Player for the games that take it.
 
 On SNES and Mega Drive, Auto looks the game up in `res/multitap/` by its
 ROM's CRC32. A listed game gets its adapter. Any other game gets plain pads.
