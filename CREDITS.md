@@ -194,6 +194,9 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
     arcade dat file at the shipped commit.
   - The ST-V shelf's names, `res/names/STV.txt`, are from Mednafen 1.32.1's
     game table, as Yabanjin's ST-V port carries them.
+- **Arcade boards:** the Arcade shelf's boards, `res/arcade/`, come from
+  FinalBurn Neo's drivers (each set's hardware, maker and year) at the shipped
+  commit.
 - **Dan Patrick**, platform logos (Professionally Redrawn + Official Versions,
   v2.1, https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionally-redrawn-official-versions-new-bigbox-defaults/).
   They are every logo on the Black Belt card sets (JP, EU, US),
@@ -201,7 +204,7 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
   Segata White sets, `res/cards/segata-white-*`, from its Dark - Color
   folder. The workspace's `shelf-art/cards/genlogocards.py`
   makes the cards. The logos are their owners' trademarks. The ST-V card's
-  mark comes from the same pack.
+  mark and the Arcade boards' cards, `ARC-*.png`, come from the same pack.
 - **Turan Kent**, "Modern Web" icons (Apache 2.0). They are the star and the
   music note on every set's Favorites and Muse cards. Muse's is
   recoloured.

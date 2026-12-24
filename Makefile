@@ -25,7 +25,7 @@ CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
-          check-web check-discs check-replay check-quick check-shelves
+          check-web check-discs check-replay check-quick check-shelves check-arcade
 
 # RikuGame: the shelves' order (src/rikugame_shelves.c)
 .PHONY: check-shelves
@@ -37,6 +37,17 @@ build-native/rikugame-shelves-check: tools/rikugame-shelves-check.c src/rikugame
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -o $@ tools/rikugame-shelves-check.c \
 	      src/rikugame_shelves.c src/stats.c src/db.c src/atomic.c -lsqlite3
+
+# RikuGame: the Arcade shelf's boards (src/rikugame_arcade.c)
+.PHONY: check-arcade
+check-arcade: build-native/rikugame-arcade-check
+	@./build-native/rikugame-arcade-check
+
+build-native/rikugame-arcade-check: tools/rikugame-arcade-check.c src/rikugame_arcade.c \
+                                    src/rikugame_arcade.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g -fsanitize=address,undefined \
+	      -o $@ tools/rikugame-arcade-check.c src/rikugame_arcade.c
 
 # RikuGame: every change to an upstream file marked, none in ours
 .PHONY: check-marks

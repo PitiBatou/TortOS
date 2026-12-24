@@ -360,6 +360,41 @@ By Maker, Most Played or Recently Played.
 - **Checks:** `make check-shelves` (`tools/rikugame-shelves-check.c`): every
   order on known sessions, the step round, and the saved setting.
 
+### Arcade boards
+
+The Arcade shelf stays one shelf on the systems row. Its games row opens on
+board cards: All games, then the boards and makers with sets on the card (CPS,
+Capcom, Neo Geo, Cave, Toaplan, IGS PGM, Psikyo, Taito, Sega, ...) and two
+eras for the rest (Classics, before 1990; More arcade, 1990 on).
+
+- A on a board card opens that board's sets, behind a Boards card. B, or A on
+  Boards, goes back to the board cards, with the cursor on the board left.
+- X and Y do nothing on a board card. Sorts keep the board cards in front.
+- The shelf's count, Favorites, the last game played, Play Activity's jumps and
+  the autolaunch see every set, whatever board is showing.
+- Each set's board comes from FinalBurn Neo's drivers at the shipped core's
+  commit: its hardware first, then its maker, then its year. A clone takes its
+  parent's. BIOS sets are on no board, only in All games.
+- The cards are in every card set as `ARC-<board>.png`, made like the systems'.
+  A board with no logo in the pack (SemiCom) shows its name card.
+
+- **Ours:** `src/rikugame_arcade.[ch]`: the tables, the levels, the board
+  cards. `res/arcade/shelves.txt` (each set's board) and `res/arcade/boards.txt`
+  (the boards in order, with their cards), made by the workspace's
+  `workbench/names/arcade-shelves.py`. The cards, `res/cards/*/ARC-*.png`.
+- **Hooks:**
+  - `src/main.c`: `scan_all` hands the scanned list to the module;
+    `rg_arcade_show`, `rg_arcade_seek` and `rg_arcade_keys` beside the update
+    toast; A, B, X and Y in `update_games` and `update_both`; the places
+    that look a game up by its file (`playing_restore`, `restore_place`, Play
+    Activity's jump, the autolaunch, `build_favorites_shelf`); `sort_shelf`'s
+    pin; the game counts in `draw_systems` and the system menu; a board card's
+    art in `box_art_path`.
+  - `mk/payload.sh`: `res/arcade` on the card.
+- **Checks:** `make check-arcade` (`tools/rikugame-arcade-check.c`): every
+  board in the tables, every board's card in every card set, and the levels on
+  a sample list.
+
 ### External controllers
 
 USB pads on the OTG port and Bluetooth pads play as player 1, beside the

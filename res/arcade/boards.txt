@@ -1,0 +1,25 @@
+# The Arcade shelf's boards, in order: the name, its card, its accent.
+# From the workspace's workbench/names/arcade-shelves.py.
+CPS	ARC-CPS.png	E8423A
+Capcom	ARC-Capcom.png	F2B134
+Neo Geo	ARC-NeoGeo.png	E8E8E8
+Cave	ARC-Cave.png	C25CF0
+Toaplan	ARC-Toaplan.png	38C6A0
+IGS PGM	ARC-IGSPGM.png	FF8A3D
+Psikyo	ARC-Psikyo.png	4FC3F7
+Taito	ARC-Taito.png	3D7BFF
+Sega	ARC-Sega.png	4F8CFF
+Konami	ARC-Konami.png	E8423A
+Data East	ARC-DataEast.png	F2B134
+Namco	ARC-Namco.png	E85A8A
+Williams / Midway	ARC-WilliamsMidway.png	9AA0A6
+Atari	ARC-Atari.png	E8423A
+Jaleco	ARC-Jaleco.png	38C6A0
+Irem	ARC-Irem.png	FF8A3D
+Kaneko	ARC-Kaneko.png	C25CF0
+SemiCom	ARC-SemiCom.png	9AA0A6
+Nintendo	ARC-Nintendo.png	E8423A
+Technos	ARC-Technos.png	4FC3F7
+Visco	ARC-Visco.png	9AA0A6
+Classics, before 1990	ARC-Classics.png	8C8C8C
+More arcade, 1990 on	ARC-Morearcade.png	8C8C8C
