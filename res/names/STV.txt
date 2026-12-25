@@ -2,7 +2,7 @@
 # carries it; the workspace's workbench/names/stv-names.py.
 # One per line: the set's file, a tab, its name; a leading dot hides it.
 # A map.txt beside the games, in the same form, wins over this file.
-astrass.zip	Astra SuperStars (not working)
+astrass.zip	Astra SuperStars
 bakubaku.zip	Baku Baku Animal
 batmanfr.zip	Batman Forever (not working)
 colmns97.zip	Columns '97
@@ -40,7 +40,7 @@ shanhigw.zip	Shanghai: The Great Wall
 shienryu.zip	Shienryu
 skychal.zip	Sky Challenger (not working)
 sokyugrt.zip	Soukyu Gurentai
-sss.zip	Steep Slope Sliders (not working)
+sss.zip	Steep Slope Sliders
 supgoal.zip	Nerae Super Goal (not working)
 thunt.zip	Puzzle & Action: Treasure Hunt
 thuntk.zip	Puzzle & Action: BoMulEul Chajara

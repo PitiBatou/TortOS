@@ -185,8 +185,10 @@ SuperGrafx and PCSX ReARMed. Each patch says what it changes.
   - Bart Trzynadlowski's sh2d disassembler (public domain).
 
   Its README lists each one's part. The ST-V shelf runs its ST-V port. That
-  port is modelled on Mednafen 1.32.1's (the Mednafen Team). The cartridge
-  list's product codes come from Mednafen's and Ymir's databases.
+  port is modelled on Mednafen 1.32.1's (the Mednafen Team). Its 315-5881
+  protection chip is ported from MAME's, by Andreas Naive, Olivier Galibert
+  and David Haywood. The cartridge list's product codes come from Mednafen's
+  and Ymir's databases.
 - **FinalBurn Neo** (https://github.com/libretro/FBNeo): the FBNeo team, from
   FinalBurn and FinalBurn Alpha.
 - **Game names:**
