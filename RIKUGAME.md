@@ -3,7 +3,7 @@
 This is the `arc-s` branch of TortOS. It is part of RikuGame
 ("ree-koo-gah-meh", リクガメ, Japanese for "tortoise"), a port of TortOS, diatom
 and plastron to the Anbernic RG ARC-S. The branch is based on upstream's
-v2.3.0.
+v2.4.0.
 
 This file maps where the branch differs from upstream. It is a guide for
 merging. [DECISIONS.md](DECISIONS.md) holds the reasons and measurements
