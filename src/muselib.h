@@ -37,7 +37,15 @@
  * the overlays' timings being for its own. Only the package file is read, a
  * few milliseconds a book, and only for a folder with an EPUB in it. An EPUB
  * without overlays or audio, a damaged one, or one not in a book's folder of
- * its own is not a book.
+ * its own is not a book there.
+ *
+ * BOOKS (#110) holds the books to read: every EPUB in it is one, BY ITS NAME
+ * ALONE. No file is opened for them in the scan, which runs at every boot, so
+ * a shelf of ebooks costs the boot nothing but the names; what a book is
+ * called and who wrote it are for whoever first shows it. A folder at the top
+ * of Books is its author, as one is in Audiobooks, with the EPUBs in it and in
+ * two levels of folders below; an EPUB lying in Books itself is an author of
+ * its own until its names are read.
  *
  * Pure: directory reads and the EPUBs' package files, nothing else, so
  * tools/muselib-check.c can hand it a folder and look. */
@@ -53,10 +61,17 @@ typedef struct { char name[128]; char path[LIB_PATH]; } ml_track;
  * the album's own folder, "Audiobooks/Author/Book" of both
  * "Audiobooks/Author/Book/01.mp3" and "Audiobooks/Author/Book/Book.epub/OEBPS/
  * Audio/00001-00001.mp4". */
+/* `ordered`: its tracks have been put in the album's own order since the scan,
+ * or left in name order for good (#114). The scan leaves it false and reads
+ * no tag: whoever first shows or plays the album settles it. */
+/* `text`: a book to read (#110), an EPUB in Books. Its one track is the EPUB
+ * itself, and `folder` is the whole of the EPUB's path, which is what keeps
+ * one book's place, names and cover apart from the next one's in the same
+ * folder. */
 typedef struct {
 	char name[128];
 	int first, n;                   /* tracks[first..] */
-	bool book, singles, read_along;
+	bool book, singles, read_along, ordered, text;
 	int folder;
 } ml_album;
 #define ML_SINGLES "Singles"
@@ -83,6 +98,19 @@ bool ml_scan_card(const char *card, ml_lib *out);
 /* Whether the folder `dir` holds a read-along book's EPUB, as the scan would
  * take it: for the transfer page, which shows a book's folder as one. */
 bool ml_read_along_in(const char *dir);
+
+/* AN ALBUM IN ITS OWN ORDER (#114). `files` are an album's, in name order,
+ * and `disc` and `track` what each one's tags say, 0 for none. They are put
+ * in the album's order, by disc and then by track, when every file has a track
+ * number and no two share a disc and a track; a file with no disc is on the
+ * first. Otherwise nothing moves, and the album plays in name order as it
+ * always has: a half-numbered album sorted by half its tags is neither order.
+ * True when the tags' order was taken, even where it is the names' too. */
+bool ml_tag_order(char **files, const int *disc, const int *track, int n);
+
+/* The same for album `al` of a library: `disc` and `track` are for its tracks
+ * as they stand, and the tracks themselves are moved. */
+bool ml_album_tag_order(ml_lib *l, int al, const int *disc, const int *track);
 
 /* How many albums of one kind: books, or music. */
 int ml_count(const ml_lib *l, bool books);
@@ -124,18 +152,42 @@ bool ml_tidy_file(const char *name, char *out, size_t n);
 bool ml_tidy_file_in(const char *name, size_t shared, char *out, size_t n);
 bool ml_tidy_folder(const char *name, const char *artist, char *out, size_t n);
 
+/* NAMES FROM TAGS, for Tidy names: what a track or an album is called when
+ * its files' tags say. Tags keep what a file name throws away ("Don't Stop",
+ * not "dont_stop"), so they come first, and these make them names a card can
+ * hold.
+ *
+ * ml_fix_case: a title with no capital at all gets one on each word, and one
+ * starting with a small letter gets it capitalised; anything else is left as
+ * the tag has it, since guessing better than a tag is only guessing.
+ * ml_safe_name: the characters a card's filesystem refuses or a page can't
+ * show, swapped or dropped (/ and \ to -, : to " -", " to ', ? * < > | and
+ * control bytes gone), spaces run together, and no dot or space at either
+ * end. False when nothing is left.
+ * ml_tag_file_name: "07 - Title.ext", or "Title.ext" with no number.
+ * ml_tag_album_name: the album, less a disc ("Disc 1", "CD 2", "(Disc 1)")
+ * or a single's format ("CDM", "CDS") at its end. */
+void ml_fix_case(char *s);
+bool ml_safe_name(const char *in, char *out, size_t n);
+bool ml_tag_file_name(int track, const char *title, const char *ext, char *out, size_t n);
+bool ml_tag_album_name(const char *album, char *out, size_t n);
+
 /* A BOOK'S NAMES (#103), as Lore shows them: who wrote it, what it is called,
  * and what it sorts by among the authors. From the most deliberate source
  * there is:
  *
  *   author  the folder it was filed under, Audiobooks/<author>/<book>
  *           (`author_folder`, NULL for a book straight in Audiobooks); then
- *           its first file's tags, album artist before artist; then the
+ *           its first file's tags, album artist before artist unless the two
+ *           differ and the book's folder names the artist and not the album
+ *           artist, the other being a narrator; then the
  *           book's folder's name up to its first " - ", a guess. "Banks, Iain
  *           M" is shown "Iain M. Banks" when the shape leaves no doubt, and
  *           sorts as it was written.
  *   title   the album tag; a lone file's title tag; the folder's name after
- *           its last " - ". Without a series or edition at its end, in
+ *           its last " - ", up to a bracket that says what the download
+ *           was ("(32 kbps)", "(Unabr - CD ...)") or one never closed.
+ *           Without a series or edition at its end, in
  *           brackets ("(Culture book 10)", "[Unabridged]") or after a colon
  *           naming a book's number (": Dungeon Crawler Carl, Book 3"), and
  *           never left empty.
@@ -147,11 +199,23 @@ typedef struct { char author[128], title[128], sort[128]; } ml_book_names;
 void ml_book_name(const char *folder, const char *author_folder, const file_tags *t,
                   int files, ml_book_names *out);
 
+/* The series and the book's number in it, from a book's folder: a part
+ * between its first " - " and its last that names a book's number ("Bk 1",
+ * "Book 3", "Vol. 2", "#4"), its quotes gone: "Stephen King - 'The Dark
+ * Tower', Bk 1 - The Gunslinger" is "The Dark Tower, Bk 1". False with none. */
+bool ml_book_series(const char *folder, char *out, size_t n);
+
 /* A file's name under its book's title, without the title in front: "The
  * Hobbit 01-03" under "The Hobbit" is "01-03". A leading The, A or An is passed
  * over on both, and case is not minded. `name` itself when it does not start
  * with the title, or nothing would be left. */
 const char *ml_drop_title(const char *name, const char *title, char *out, size_t n);
+
+/* What Lore lists a book's track as: ml_drop_title's, or where that would be
+ * only the book's title again - a book whose files are "001 Revival.mp3" in
+ * "Revival" lists 124 "Revival"s - the number its file `path` starts with,
+ * "001". `name` when its file has none. */
+const char *ml_book_label(const char *name, const char *path, const char *title, char *out, size_t n);
 
 /* The album `track` - a path relative to the root - is in, or -1. By folder,
  * not by name: two artists can each have a "Greatest Hits", and the folder is

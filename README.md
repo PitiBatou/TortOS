@@ -61,14 +61,14 @@ https://github.com/user-attachments/assets/09b52bf2-bdb6-4a93-8613-27059d825ebf
 - **Two looks:** Plain Jane cards, or Fancy Pants photos of each console.
 - **RetroAchievements:** sign in on the device. A game's achievements download once and then work offline, and anything you unlock offline is sent later.
 - **Box art the Brick finds itself,** from libretro's collection with no account, or from ScreenScraper with a free one, which brings each game's year, genre and synopsis too. Or add your own.
-- **Over The Hare:** move games, music, audiobooks, saves and covers on and off the card from any browser on your Wi-Fi, behind a PIN. Or over a USB cable from your computer, with no Wi-Fi at all, as Down To The Wire.
+- **Over The Hare:** move games, music, audiobooks, ebooks, saves and covers on and off the card from any browser on your Wi-Fi, behind a PIN. Or over a USB cable from your computer, with no Wi-Fi at all, as Down To The Wire.
 - **Autosave and resume,** plus six save slots for when you want a checkpoint.
 - **Turbo buttons:** X and Y press A and B for you, on the nine consoles whose controllers had two face buttons. On Game Boy Advance, L2 and R2 do the same for L and R.
 - **Fast forward:** hold MENU and press R1 to run a game at 2x, 3x or 4x, and once more to go back.
 - **A USB-C headphone adapter:** plug one in and the sound goes there, ahead of the headphone jack, in games and in Muse. It's a choice of its own in Audio Output.
 - **Bluetooth headphones,** paired on the device, with the Brick's volume buttons reaching them and their own buttons playing and skipping in Muse. Plug in wired ones and they take over.
 - **Mono audio,** for anyone who hears with one ear: Audio Channels plays games and Muse in mono, or in mono in just the left or right ear on headphones.
-- **Muse and Lore, a music player and an audiobook player:** your albums and your books each on a shelf of their own covers, and every book picks up where you left it. SELECT opens Muse and START opens Lore from anywhere, even the in-game menu, and they keep playing when you close them. While one plays, the game is silent. A read-along book, one with its words inside, shows them as it plays, the ones being read lit up.
+- **Muse and Lore, for music and books:** your albums and your books each on a shelf of their own covers, and every book picks up where you left it. Lore plays audiobooks and reads ebooks, with autoread to scroll the page at the speed you set. SELECT opens Muse and START opens Lore from anywhere, even the in-game menu, and they keep playing when you close them. While one plays, the game is silent. A read-along book, one with its words inside, shows them as it plays, the ones being read lit up.
 - **Play Time:** how long you've played each game or console, today, this week, this month, this year or ever.
 - **Favorites and sorting:** Y favorites a game, and each console sorts by name, play time, last played or recently added.
 
@@ -132,7 +132,7 @@ Writing the image by hand erases the card.
 1. Join a network under **MENU > Wi-Fi**.
 2. Open **MENU > Over The Hare**. It shows an address and a PIN.
 3. Open that address in a browser on your phone or computer, and type the PIN.
-4. Drag games into their console's folder, albums into `Music` or books into `Audiobooks`. They're on the shelf when you leave the screen.
+4. Drag games into their console's folder, albums into `Music`, audiobooks into `Audiobooks` or ebooks into `Books`. They're on the shelf when you leave the screen.
 
 The PIN is new every time you open Over The Hare.
 
@@ -145,7 +145,7 @@ The same thing over a cable, with no Wi-Fi, called Down To The Wire. It works wi
 1. Plug the device into the computer with a USB cable.
 2. Open **MENU > Down To The Wire**, which takes Over The Hare's place while a computer is on the cable. It shows an address and a PIN.
 3. Open that address in a browser on that computer, `http://10.55.0.2` on the Brick or `http://10.42.0.1` on the Pixel 2, and type the PIN.
-4. Drag games into their console's folder, albums into `Music` or books into `Audiobooks`. They're on the shelf when you leave the screen.
+4. Drag games into their console's folder, albums into `Music`, audiobooks into `Audiobooks` or ebooks into `Books`. They're on the shelf when you leave the screen.
 
 ### Removing TortOS
 
@@ -159,7 +159,7 @@ Everything TortOS keeps is on the card, Wi-Fi passwords and Bluetooth pairings i
 |---|---|
 | **A / B** | Choose and back |
 | **MENU** | Settings for whatever you're looking at. In a game: save, load, quit and more |
-| **SELECT** | Muse, the music and audiobook player, from anywhere |
+| **SELECT / START** | Muse, the music player, and Lore, for books, from anywhere |
 | **MENU + R1** | Fast forward a game |
 | **X / Y** | In a game, turbo A and B. On the shelf, a game's details and favorite |
 | **POWER** | Save and turn off |
@@ -209,7 +209,9 @@ The Pixel 2 has no Bluetooth: use wired headphones, or a USB-C headphone adapter
 <details>
 <summary><b>How do I add music?</b></summary>
 
-Put it in `Music/` on the card, from a computer, over Wi-Fi with Over The Hare, or over the USB cable with Down To The Wire, a folder per artist and a folder inside that per album: `Music/Radiohead/The Bends/01 Planet Telex.mp3`. An album folder put straight into `Music/` is moved under its artist when its tags name one, and songs in no folder at all are moved into `Music/Singles/`, an album of their own. MP3, M4A, M4B, MP4, AAC, FLAC, Ogg, Opus and WAV all play. Muse appears on the shelf once there's music, and each album's cover comes from its own files, or a picture in the album's folder. **MENU > Album Art** on Muse's shelf fetches a sharper cover over Wi-Fi from [MusicBrainz](https://musicbrainz.org)'s Cover Art Archive for any album whose files carry none, or only a small one.
+Put it in `Music/` on the card, from a computer, over Wi-Fi with Over The Hare, or over the USB cable with Down To The Wire, a folder per artist and a folder inside that per album: `Music/Radiohead/The Bends/01 Planet Telex.mp3`. An album folder put straight into `Music/` is moved under its artist when its tags name one, and songs in no folder at all are moved into `Music/Singles/`, an album of their own. An album plays in the order its files' tags give, by disc and then track, when every file in it has a track number. Otherwise it plays in name order, so a number in front of each name (`01 Planet Telex.mp3`) sets it. WAV and bare AAC files carry no such tags, so an album of those plays in name order. MP3, M4A, M4B, MP4, AAC, FLAC, Ogg, Opus and WAV all play. Muse appears on the shelf once there's music, and each album's cover comes from its own files, or a picture in the album's folder. **MENU > Album Art** on Muse's shelf fetches a sharper cover over Wi-Fi from [MusicBrainz](https://musicbrainz.org)'s Cover Art Archive for any album whose files carry none, or only a small one.
+
+**Tidy names**, on Down To The Wire's and Over The Hare's page, renames an album's tracks from their tags (`01 - Planet Telex.mp3`) and its folder after the album, and removes what isn't music, like playlists and download notes. In `Audiobooks/` it names a book's folder after its author and title, and its files after the book in the order they play. It lists every change first, and what it removes is gone for good.
 
 </details>
 
@@ -223,7 +225,18 @@ Put each book in its own folder in `Audiobooks/`, with an author's folder above 
 <details>
 <summary><b>Can I read along with a book?</b></summary>
 
-Yes, with a read-along book: an EPUB 3 that holds the book's text, its narration and the timing between them (a "media overlay"). Some publishers sell them, and [Storyteller](https://storyteller-platform.dev/) makes one from an ebook and its audiobook; TortOS is tested with a book it made at its default setting, marked sentence by sentence. Put the `.epub` in a folder of its own in `Audiobooks/`, like any other book, and it joins Lore's shelf with its own cover. While it plays, **X** on Now Playing opens the text: the words being read are bright, the rest dim, and the page turns by itself. L1 and R1 move a sentence back or on, Left and Right seek, A pauses, and B or X goes back. An ordinary ebook, with no narration inside, isn't shown.
+Yes, with a read-along book: an EPUB 3 that holds the book's text, its narration and the timing between them (a "media overlay"). Some publishers sell them, and [Storyteller](https://storyteller-platform.dev/) makes one from an ebook and its audiobook; TortOS is tested with a book it made at its default setting, marked sentence by sentence. Put the `.epub` in a folder of its own in `Audiobooks/`, like any other book, and it joins Lore's shelf with its own cover. While it plays, **X** on Now Playing opens the text: the words being read are bright, the rest dim, and the page turns by itself. L1 and R1 move a sentence back or on, Left and Right seek, A pauses, and B or X goes back. An ordinary ebook, with no narration inside, isn't shown there: put it in `Books/` to read it.
+
+</details>
+
+<details>
+<summary><b>How do I read an ebook?</b></summary>
+
+Put the `.epub` in `Books/` on the card, from a computer, over Wi-Fi with Over The Hare, or over the USB cable with Down To The Wire, on its own or in an author's folder: `Books/Jane Austen/Emma.epub` or `Books/Emma.epub`. Folders inside an author's folder work too, two deep. Ebooks share Lore's shelf with the audiobooks, each by its own title, author and cover, and an audiobook wears a gold corner with headphones in it so you can tell the two apart. A opens a book where you left it.
+
+On the page, Up and Down move a line, Left and Right a page, and L1 and R1 a chapter. **A** starts autoread: the page scrolls smoothly at the speed you set, keeping the line you're reading halfway down the screen. It goes on into the next chapter and stops at the end of the book, and Auto Off waits while it reads. A again pauses it, and moving by hand stops it. **X** shows the book and chapter, how far through the book you are, and the minutes left in the chapter. **Y** opens the options: the font (Literata, Crimson Pro, Atkinson Hyperlegible or Inter), the size, the colors (Night, Dusk, Amber or Sepia), autoread's speed from 200 to 600 words a minute, and the list of chapters. They're the same for every book. B goes back and keeps your place, and a book read to the end is marked finished.
+
+Pictures, tables, links, books with DRM and books in Chinese aren't supported.
 
 </details>
 

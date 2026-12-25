@@ -4,6 +4,7 @@
 #include "epub.h"
 
 #include <ctype.h>
+#include <stddef.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -181,7 +182,7 @@ static void trimmed(char *out, size_t n, const char *s)
  * "Vol" with a number after it, or "#" and a number */
 static bool names_a_number(const char *s)
 {
-	static const char *const words[] = { "book ", "volume ", "vol. ", "vol ", NULL };
+	static const char *const words[] = { "book ", "bk ", "bk. ", "volume ", "vol. ", "vol ", NULL };
 	const char *p;
 	int i;
 
@@ -201,6 +202,37 @@ static bool names_a_number(const char *s)
  * "[Unabridged]", or ": Dungeon Crawler Carl, Book 3" - the colon only when
  * what follows it names a book's number, so a subtitle stays. Never empty:
  * a title that is nothing but brackets is kept. */
+/* A title taken from a folder, up to a bracket that says what the download
+ * was - a bitrate, a size, a format, "Unabr", a CD count - or one never
+ * closed: "11-22-63  (32 kbps) NMR" is "11-22-63", "The Gunslinger  (NMR"
+ * "The Gunslinger" */
+static void cut_download(char *s)
+{
+	static const char *const words[] = {
+		"kbps", "kbit", " gb", " mb", "mp3", "m4b", "m4a", "flac", "unabr", " cd", NULL
+	};
+	char *p, *close, inside[160];
+	size_t len;
+	int i;
+
+	for (p = s; *p; p++) {
+		if (*p != '(' && *p != '[') continue;
+		if (p == s) continue;
+		close = strchr(p, *p == '(' ? ')' : ']');
+		len = close ? (size_t)(close - p - 1) : strlen(p + 1);
+		if (len > sizeof inside - 2) len = sizeof inside - 2;
+		inside[0] = ' ';
+		memcpy(inside + 1, p + 1, len);
+		inside[len + 1] = '\0';
+		for (i = 0; words[i] && !strcasestr(inside, words[i]); i++) ;
+		if (!close || words[i]) {
+			while (p > s && p[-1] == ' ') p--;
+			*p = '\0';
+			return;
+		}
+	}
+}
+
 static void clean_title(char *s, size_t n)
 {
 	char was[128], *c;
@@ -267,16 +299,56 @@ static void turn_round(const char *name, char *out, size_t n)
 	snprintf(out, n, "%s %s", first, last);
 }
 
+/* Whether `name` is in `folder`, letters and digits alone and capitals
+ * aside: "Stephen King" is in "Stephen_King_-_Revival__2015__MP3" */
+static bool folder_names(const char *folder, const char *name)
+{
+	char f[256], s[128];
+	size_t i, k;
+
+	for (i = k = 0; folder[i] && k + 1 < sizeof f; i++)
+		if (isalnum((unsigned char)folder[i]) || (unsigned char)folder[i] >= 0x80)
+			f[k++] = (char)tolower((unsigned char)folder[i]);
+	f[k] = '\0';
+	for (i = k = 0; name[i] && k + 1 < sizeof s; i++)
+		if (isalnum((unsigned char)name[i]) || (unsigned char)name[i] >= 0x80)
+			s[k++] = (char)tolower((unsigned char)name[i]);
+	s[k] = '\0';
+	return k && strstr(f, s);
+}
+
+/* Past a release group's tag at the front of a folder's name, a short word
+ * and a dash with no space before it: "NMR- Stephen King - ..." */
+static const char *past_group(const char *folder)
+{
+	const char *p = folder;
+
+	while (isalnum((unsigned char)*p)) p++;
+	return p - folder >= 2 && p - folder <= 8 && p[0] == '-' && p[1] == ' ' ? p + 2 : folder;
+}
+
 void ml_book_name(const char *folder, const char *author_folder, const file_tags *t,
                   int files, ml_book_names *out)
 {
-	char author[128] = "", title[128] = "", tag[128];
-	const char *d, *last = folder;
+	char author[128] = "", title[128] = "", tag[128], artist[128] = "";
+	const char *d, *last;
 
-	/* Who wrote it: a folder filed under, the tags, then a guess */
+	folder = past_group(folder);
+	last = folder;
+
+	/* Who wrote it: a folder filed under, the tags, then a guess. Of the
+	 * tags, the album artist, unless it and the artist name two people and
+	 * the book's folder names the artist alone: a narrator is put in either
+	 * ("Revival", album artist David Nathan, artist Stephen King, in
+	 * "Stephen_King_-_Revival"), and the folder is the one other witness */
 	if (author_folder && author_folder[0]) trimmed(author, sizeof author, author_folder);
-	if (!author[0] && t) trimmed(author, sizeof author, t->album_artist);
-	if (!author[0] && t) trimmed(author, sizeof author, t->artist);
+	if (!author[0] && t) {
+		trimmed(author, sizeof author, t->album_artist);
+		trimmed(artist, sizeof artist, t->artist);
+		if (!author[0] || (artist[0] && strcasecmp(author, artist) && folder_names(folder, artist) &&
+		                   !folder_names(folder, author)))
+			snprintf(author, sizeof author, "%s", artist);
+	}
 	if (!author[0] && !author_folder && (d = strstr(folder, " - ")))
 		snprintf(author, sizeof author, "%.*s", (int)(d - folder), folder);
 
@@ -286,6 +358,7 @@ void ml_book_name(const char *folder, const char *author_folder, const file_tags
 	if (!title[0]) {
 		for (d = folder; (d = strstr(d, " - ")); d += 3) last = d + 3;
 		trimmed(tag, sizeof tag, last);
+		cut_download(tag);
 		snprintf(title, sizeof title, "%s", tag[0] ? tag : folder);
 	}
 	clean_title(title, sizeof title);
@@ -293,6 +366,35 @@ void ml_book_name(const char *folder, const char *author_folder, const file_tags
 	snprintf(out->title, sizeof out->title, "%s", title);
 	turn_round(author, out->author, sizeof out->author);
 	snprintf(out->sort, sizeof out->sort, "%s", author);
+}
+
+bool ml_book_series(const char *folder, char *out, size_t n)
+{
+	const char *start = strstr(folder, " - "), *end;
+	char part[128];
+	size_t i, k;
+
+	/* Each part between the first " - " and the last, the first naming a
+	 * book's number */
+	for (; start && (end = strstr(start + 3, " - ")); start = end) {
+		const char *p = start + 3;
+		size_t len = (size_t)(end - p);
+
+		if (len >= sizeof part) continue;
+		for (i = k = 0; i < len; i++) {
+			bool letter_before = i > 0 && isalnum((unsigned char)p[i - 1]);
+			bool letter_after = i + 1 < len && isalnum((unsigned char)p[i + 1]);
+
+			/* quotes round a name go; an apostrophe in a word stays */
+			if ((p[i] == '\'' || p[i] == '"') && !(letter_before && letter_after)) continue;
+			part[k++] = p[i];
+		}
+		part[k] = '\0';
+		if (!names_a_number(part)) continue;
+		trimmed(out, n, part);
+		return out[0] != '\0';
+	}
+	return false;
 }
 
 /* Past a leading The, A or An */
@@ -321,6 +423,24 @@ const char *ml_drop_title(const char *name, const char *title, char *out, size_t
 	while (is_gap(*a)) a++;
 	if (!*a) return name;
 	snprintf(out, n, "%s", a);
+	return out;
+}
+
+static const char *after_number(const char *file, const char *dot);
+
+const char *ml_book_label(const char *name, const char *path, const char *title, char *out, size_t n)
+{
+	const char *got = ml_drop_title(name, title, out, n), *file, *dot, *start, *end;
+
+	if (got != name || strcasecmp(past_article(name), past_article(title))) return got;
+	/* Nothing but the book's title, "001 Revival.mp3" in "Revival": the
+	 * number its file starts with, and any disc's with it ("1-03") */
+	file = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
+	dot = strrchr(file, '.');
+	start = after_number(file, dot);
+	if (start == file) return name;
+	for (end = start; end > file && strchr(" -._", end[-1]); end--) ;
+	if ((size_t)snprintf(out, n, "%.*s", (int)(end - file), file) >= n) return name;
 	return out;
 }
 
@@ -369,7 +489,11 @@ void ml_track_name_in(const char *file, size_t shared, char *out, int n)
 
 	/* The shared part, and then a number it may have had in front of it:
 	 * "Weezer - 04 - Buddy Holly" is "04 - Buddy Holly" and then a title. */
-	if (shared && dot && p + shared < dot) p = after_number(p + shared, dot);
+	if (shared && dot && p + shared < dot) {
+		p += shared;
+		while (*p == ' ') p++;       /* "Title -  D01": a second space of its own */
+		p = after_number(p, dot);
+	}
 	len = dot && dot > p ? (int)(dot - p) : (int)strlen(p);
 	if (len >= n) len = n - 1;
 	memcpy(out, p, (size_t)len);
@@ -420,17 +544,121 @@ size_t ml_shared_prefix(const char *const *files, int n)
 
 bool ml_tidy_file_in(const char *name, size_t shared, char *out, size_t n)
 {
-	const char *dot = strrchr(name, '.'), *p = after_number(name, dot);
+	const char *dot = strrchr(name, '.'), *p = after_number(name, dot), *rest;
 	char cut[256];
 
 	if (!shared || !dot || p + shared >= dot) return ml_tidy_file(name, out, n);
+	/* Not the spaces after the cut: "Title -  D01.01.mp3" has a second of its
+	 * own, which would start the name and keep its dots */
+	for (rest = p + shared; *rest == ' '; rest++) ;
+	if (rest >= dot) return ml_tidy_file(name, out, n);
 	/* The file's own number and whatever joined it on stay as they are, so
 	 * "07 - The Zombies - Changes.mp3" is "07 - Changes.mp3"; then the rest
 	 * of the tidying, if it wants any. */
-	if ((size_t)snprintf(cut, sizeof cut, "%.*s%s", (int)(p - name), name, p + shared) >= sizeof cut)
+	if ((size_t)snprintf(cut, sizeof cut, "%.*s%s", (int)(p - name), name, rest) >= sizeof cut)
 		return false;
 	if (ml_tidy_file(cut, out, n)) return true;
 	return (size_t)snprintf(out, n, "%s", cut) < n;
+}
+
+void ml_fix_case(char *s)
+{
+	bool upper = false, lower = false, start = true;
+	char *p;
+
+	for (p = s; *p; p++) {
+		if (isupper((unsigned char)*p)) upper = true;
+		if (islower((unsigned char)*p)) lower = true;
+	}
+	if (!lower) return;
+	if (!upper) {
+		for (p = s; *p; p++) {
+			if (start && islower((unsigned char)*p)) *p = (char)toupper((unsigned char)*p);
+			start = *p == ' ' || *p == '(' || *p == '[' || *p == '"';
+		}
+		return;
+	}
+	if (islower((unsigned char)s[0])) s[0] = (char)toupper((unsigned char)s[0]);
+}
+
+bool ml_safe_name(const char *in, char *out, size_t n)
+{
+	size_t k = 0;
+	const unsigned char *p;
+
+	if (!n) return false;
+	for (p = (const unsigned char *)in; *p; p++) {
+		const char *put;
+		char one[2] = { (char)*p, '\0' };
+
+		if (*p < 0x20 || *p == 0x7f || strchr("?*<>|", *p)) continue;
+		put = *p == '/' || *p == '\\' ? "-" : *p == ':' ? " -" : *p == '"' ? "'" : one;
+		for (; *put; put++) {
+			if (*put == ' ' && (k == 0 || out[k - 1] == ' ')) continue;
+			if (k + 1 >= n) { out[k] = '\0'; return false; }
+			out[k++] = *put;
+		}
+	}
+	while (k && (out[k - 1] == ' ' || out[k - 1] == '.')) k--;
+	out[k] = '\0';
+	{
+		size_t lead = 0;
+
+		while (out[lead] == '.' || out[lead] == ' ') lead++;
+		if (lead) memmove(out, out + lead, k - lead + 1);
+	}
+	return out[0] != '\0';
+}
+
+bool ml_tag_file_name(int track, const char *title, const char *ext, char *out, size_t n)
+{
+	char t[256], safe[256];
+
+	snprintf(t, sizeof t, "%s", title);
+	ml_fix_case(t);
+	if (!ml_safe_name(t, safe, sizeof safe)) return false;
+	if (track > 0) return (size_t)snprintf(out, n, "%02d - %s%s", track, safe, ext) < n;
+	return (size_t)snprintf(out, n, "%s%s", safe, ext) < n;
+}
+
+/* A word at the end of `s` (after a space, a dash or a bracket), "Disc 1"
+ * style with its number when `numbered`: its length with what joins it on, 0
+ * when it isn't there */
+static size_t tail_word(const char *s, size_t len, const char *word, bool numbered)
+{
+	size_t w = strlen(word), end = len, i;
+
+	if (end && (s[end - 1] == ')' || s[end - 1] == ']')) end--;
+	i = end;
+	if (numbered) {
+		while (i && isdigit((unsigned char)s[i - 1])) i--;
+		if (i == end) return 0;
+		while (i && s[i - 1] == ' ') i--;
+	}
+	if (i < w || strncasecmp(s + i - w, word, w)) return 0;
+	i -= w;
+	if (i && isalnum((unsigned char)s[i - 1])) return 0;
+	while (i && (s[i - 1] == ' ' || s[i - 1] == '-' || s[i - 1] == '(' || s[i - 1] == '[')) i--;
+	return i ? len - i : 0;
+}
+
+bool ml_tag_album_name(const char *album, char *out, size_t n)
+{
+	static const struct { const char *word; bool numbered; } tails[] = {
+		{ "Disc", true }, { "Disk", true }, { "CD", true }, { "CDM", false }, { "CDS", false },
+	};
+	char a[256];
+	size_t len, cut, k;
+
+	snprintf(a, sizeof a, "%s", album);
+	len = strlen(a);
+	for (k = 0; k < sizeof tails / sizeof tails[0]; k++)
+		if ((cut = tail_word(a, len, tails[k].word, tails[k].numbered))) {
+			len -= cut;
+			a[len] = '\0';
+			break;
+		}
+	return ml_safe_name(a, out, n);
 }
 
 /* How much of a path is its folder: "A/B/c.mp3" is 3, "c.mp3" is 0. */
@@ -454,6 +682,12 @@ int ml_album_of(const ml_lib *l, const char *track)
 
 		if (al->n <= 0) continue;
 		p = l->tracks[al->first].path;
+		/* A book to read is its one file (#110), and a folder of them is
+		 * not one album */
+		if (al->text) {
+			if (!strcmp(p, track)) return i;
+			continue;
+		}
 		/* A read-along book's files are anywhere inside its EPUB: the
 		 * EPUB's path and a slash */
 		if (al->read_along) {
@@ -545,6 +779,71 @@ static void list_dir(const char *dir, names *dirs, names *files, names *epubs)
 	if (epubs) qsort(epubs->v, (size_t)epubs->n, sizeof *epubs->v, cmp_name);
 }
 
+/* ---- an album's own order (#114) ----------------------------------------- */
+
+/* A file as the album order compares it: its disc, its track, and where it
+ * stood by name, which is how the file is found again afterwards */
+typedef struct { int disc, track, at; } album_key;
+
+static int by_disc_and_track(const void *a, const void *b)
+{
+	const album_key *x = a, *y = b;
+
+	if (x->disc != y->disc) return x->disc - y->disc;
+	return x->track - y->track;
+}
+
+bool ml_tag_order(char **files, const int *disc, const int *track, int n)
+{
+	album_key *k;
+	char **was;
+	int i;
+
+	if (n < 1) return false;
+	for (i = 0; i < n; i++)
+		if (track[i] <= 0) return false;
+	k = malloc(sizeof *k * (size_t)n);
+	was = malloc(sizeof *was * (size_t)n);
+	if (!k || !was) { free(k); free(was); return false; }
+	for (i = 0; i < n; i++) {
+		k[i].disc  = disc[i] > 0 ? disc[i] : 1;
+		k[i].track = track[i];
+		k[i].at    = i;
+		was[i]     = files[i];
+	}
+	qsort(k, (size_t)n, sizeof *k, by_disc_and_track);
+	for (i = 1; i < n; i++)
+		if (k[i].disc == k[i - 1].disc && k[i].track == k[i - 1].track) break;
+	if (i < n) { free(k); free(was); return false; }      /* two files, one number */
+	for (i = 0; i < n; i++) files[i] = was[k[i].at];
+	free(k);
+	free(was);
+	return true;
+}
+
+bool ml_album_tag_order(ml_lib *l, int al, const int *disc, const int *track)
+{
+	ml_track *first, *was;
+	char **paths;
+	bool taken;
+	int i, n;
+
+	if (al < 0 || al >= l->nalbums || (n = l->albums[al].n) < 1) return false;
+	first = &l->tracks[l->albums[al].first];
+	paths = malloc(sizeof *paths * (size_t)n);
+	was = malloc(sizeof *was * (size_t)n);
+	if (!paths || !was) { free(paths); free(was); return false; }
+	memcpy(was, first, sizeof *was * (size_t)n);
+	for (i = 0; i < n; i++) paths[i] = was[i].path;
+	taken = ml_tag_order(paths, disc, track, n);
+	/* Each path points into `was`, at the track it came from */
+	for (i = 0; taken && i < n; i++)
+		first[i] = *(ml_track *)(void *)(paths[i] - offsetof(ml_track, path));
+	free(paths);
+	free(was);
+	return taken;
+}
+
 /* ---- the library ---------------------------------------------------------- */
 
 static bool grow(void **v, int n, int *cap, size_t sz)
@@ -582,7 +881,9 @@ static void add_album(ml_lib *l, int *acap, int *tcap, bool book, bool read_alon
 	snprintf(al->name, sizeof al->name, "%s", name);
 	al->book = book;
 	al->singles = false;
+	al->ordered = false;
 	al->read_along = read_along;
+	al->text = false;
 	al->folder = (int)strlen(rel);
 	al->first = l->ntracks;
 	al->n = 0;
@@ -603,6 +904,31 @@ static void add_album(ml_lib *l, int *acap, int *tcap, bool book, bool read_alon
 		al->n++;
 	}
 	free(base);
+}
+
+/* A book to read (#110): the EPUB `file` in the folder `rel`, as an album of
+ * one track, the EPUB, called by its file's name until whoever shows it has
+ * read the one inside. Its `folder` is the EPUB's whole path, which is what
+ * keeps one book's place, names and cover apart from the next one's. */
+static void add_text_book(ml_lib *l, int *acap, int *tcap, const char *rel, const char *file)
+{
+	ml_album *al;
+	ml_track *t;
+	const char *dot = strrchr(file, '.');
+
+	if (!grow((void **)&l->tracks, l->ntracks, tcap, sizeof *l->tracks)) return;
+	t = &l->tracks[l->ntracks];
+	if (snprintf(t->path, sizeof t->path, "%s/%s", rel, file) >= (int)sizeof t->path) return;
+	if (!grow((void **)&l->albums, l->nalbums, acap, sizeof *l->albums)) return;
+	snprintf(t->name, sizeof t->name, "%.*s", dot ? (int)(dot - file) : (int)strlen(file), file);
+	al = &l->albums[l->nalbums++];
+	memset(al, 0, sizeof *al);
+	snprintf(al->name, sizeof al->name, "%s", t->name);
+	al->book = true;
+	al->text = true;
+	al->folder = (int)strlen(t->path);
+	al->first = l->ntracks++;
+	al->n = 1;
 }
 
 /* A read-along book (#102): the first of a book's folder's EPUBs, by name,
@@ -747,6 +1073,72 @@ bool ml_scan(const char *root, ml_lib *out)
 	return scan_into(out, &c, root, "", false);
 }
 
+/* Every EPUB in `dir` and the folders in it, `depth` more levels down, each a
+ * book to read, `rel` being `dir` in the library. None is opened. */
+static void add_text_books(ml_lib *l, caps_t *c, const char *dir, const char *rel, int depth)
+{
+	names sub = { 0 }, epubs = { 0 };
+	int i;
+
+	list_dir(dir, depth > 0 ? &sub : NULL, NULL, &epubs);
+	for (i = 0; i < epubs.n; i++) add_text_book(l, &c->a, &c->t, rel, epubs.v[i]);
+	for (i = 0; i < sub.n; i++) {
+		char d[LIB_PATH * 2], r[LIB_PATH];
+
+		if (snprintf(d, sizeof d, "%s/%s", dir, sub.v[i]) >= (int)sizeof d ||
+		    snprintf(r, sizeof r, "%s/%s", rel, sub.v[i]) >= (int)sizeof r)
+			continue;
+		add_text_books(l, c, d, r, depth - 1);
+	}
+	names_free(&sub);
+	names_free(&epubs);
+}
+
+/* Books (#110): a book to read for every EPUB in it, opened by nobody here.
+ * A folder at the top is its author, the way one is in Audiobooks, with
+ * every EPUB in it and in the two levels of folders below it (a series, say);
+ * an EPUB lying in Books itself is an author of its own until its own names
+ * are read. */
+static bool scan_books(ml_lib *out, caps_t *c, const char *root)
+{
+	names top = { 0 }, loose = { 0 };
+	struct stat st;
+	int i;
+
+	if (stat(root, &st) != 0 || !S_ISDIR(st.st_mode)) return false;
+	list_dir(root, &top, NULL, &loose);
+	for (i = 0; i < top.n + loose.n; i++) {
+		char dir[LIB_PATH * 2], rel[LIB_PATH];
+		int before = out->nalbums;
+		ml_artist *ar;
+
+		if (i < top.n) {
+			if (snprintf(dir, sizeof dir, "%s/%s", root, top.v[i]) >= (int)sizeof dir ||
+			    snprintf(rel, sizeof rel, "Books/%s", top.v[i]) >= (int)sizeof rel)
+				continue;
+			add_text_books(out, c, dir, rel, 2);
+		} else {
+			add_text_book(out, &c->a, &c->t, "Books", loose.v[i - top.n]);
+		}
+		if (out->nalbums == before) continue;
+		if (!grow((void **)&out->artists, out->nartists, &c->r, sizeof *out->artists)) {
+			out->ntracks -= out->nalbums - before;
+			out->nalbums = before;
+			break;
+		}
+		ar = &out->artists[out->nartists++];
+		if (i >= top.n) ml_clean_album(out->albums[before].name, NULL);
+		snprintf(ar->name, sizeof ar->name, "%s",
+		         i < top.n ? top.v[i] : out->albums[before].name);
+		ar->first = before;
+		ar->n = out->nalbums - before;
+		ar->book = true;
+	}
+	names_free(&top);
+	names_free(&loose);
+	return true;
+}
+
 bool ml_scan_card(const char *card, ml_lib *out)
 {
 	char dir[LIB_PATH * 2];
@@ -758,6 +1150,8 @@ bool ml_scan_card(const char *card, ml_lib *out)
 	music = scan_into(out, &c, dir, "Music", false);
 	snprintf(dir, sizeof dir, "%s/Audiobooks", card);
 	books = scan_into(out, &c, dir, "Audiobooks", true);
+	snprintf(dir, sizeof dir, "%s/Books", card);
+	books = scan_books(out, &c, dir) || books;
 	return music || books;
 }
 

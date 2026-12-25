@@ -133,7 +133,7 @@ installer's **Update** puts the system back with everything else kept.
 | **MENU+R1** (in game) | fast forward: 2x, 3x, 4x, then back to normal |
 | **MENU** (inside any menu) | closes the whole menu, however deep in it you are. B goes back one screen |
 | **SELECT** | Muse, the music player, from anywhere but a running game - the in-game menu included. Again to close it |
-| **START** | Lore, the audiobook player, the same way. Inside either, the other button switches to the other |
+| **START** | Lore, for audiobooks and ebooks, the same way. Inside either, the other button switches to the other |
 | **POWER** | powers off. In a game, the game is saved first |
 
 **On the Pixel 2:**
@@ -407,8 +407,8 @@ does not wait for the launcher to notice the headset is gone.
 
 ## Muse and Lore
 
-Muse plays the music on the card and Lore the audiobooks, each with a card of
-its own at the end of the shelf, Lore's before Muse's. A card is there when the
+Muse plays the music on the card and Lore the audiobooks and ebooks, each with
+a card of its own at the end of the shelf, Lore's before Muse's. A card is there when the
 card has music, or books. Muse's card opens Muse the same as SELECT does, and
 Lore's opens Lore the same as START does: Now Playing when something of its
 kind is playing or paused, and otherwise a shelf of covers, the way a
@@ -482,19 +482,110 @@ made by [Storyteller](https://storyteller-platform.dev/) at its default
 setting, which marks the text sentence by sentence and stores the audio as it
 is.
 
-**Tidy names** puts the names the shelf shows on the card itself. It is a
-button on Down To The Wire's and Over The Hare's page, in any folder inside
-`Music/` or `Audiobooks/`. Dots and underscores between words become spaces,
-so `03.Used.To.Be.mp3` becomes `03 Used To Be.mp3`. A start every file in the
-folder shares and that ends in a dash, like `Artist - Album - ` in front of
-each title, comes off too, on the shelf and in the rename, unless a name would
-be left with only its number. The folder's own name
-loses an artist's name at its front, a release year and anything after it,
-and words like FLAC, WEB or 320kbps. Every rename is listed first, the old name
-above the new, and nothing changes until you press Rename all. A name that
-would land on one already there is skipped, never overwritten. An album keeps
-its cover and a book its place. It doesn't shorten a long name: one too long
-for the screen scrolls there instead.
+**Ebooks** go in `Books/`: every `.epub` in it is a book to read, with no
+narration. A folder at the top of `Books/` is the author, with the EPUBs in it
+or in folders inside it, two deep: `Books/Jane Austen/Emma.epub`, or
+`Books/Jane Austen/Novels/Emma.epub`. An EPUB straight in `Books/` is a book
+of its own. Nothing in them is read when the device starts, only their names:
+the first time Lore opens, each book's title, author and cover are read from
+the EPUB and remembered until the file changes, and the shelf is put in order
+by them. Ebooks share Lore's shelf with the audiobooks, and Sort By orders
+them together. To tell the two apart, an audiobook's cover, a read-along
+book's too, has its top right corner in gold with headphones in it.
+
+A on an ebook opens it where you left it, the whole screen given to the page.
+A thin line along the bottom is how far through the book you are.
+
+| | |
+|---|---|
+| **Up/Down** | a line, and on into the next chapter or back into the last |
+| **Left/Right** | a page, the last line of one the first of the next |
+| **L1/R1** | the chapter before or after |
+| **A** | autoread, below, or pause it |
+| **X** | the bars: the book and the chapter at the top; at the bottom how far through the book you are, the minutes left in the chapter at autoread's speed, and the buttons. X again, or B, hides them |
+| **Y** | the options |
+| **B** | back to the shelf, keeping your place |
+
+The place is kept when you leave the book, and a few seconds after you stop
+moving in it. A book left at its last words says Finished under its cover,
+and only looking into a finished book later leaves it finished. MENU >
+Controls > In a book has these too, but for Up/Down.
+
+**Autoread** scrolls the book at the speed you set. You start at the top of
+the page, and once the reading is halfway down it, the page moves up smoothly
+at the pace of the reading, each line taking as long as its words do at that
+speed, so the line you're on stays halfway down the screen. At a chapter's
+end the page stops and the reading carries on down its last lines, then the
+next chapter starts from its top. It stops at the book's end, which then says
+Finished. A pauses it where it is and A again carries on; the options and
+MENU pause it too. Moving by hand stops it on the nearest whole line. The
+place is kept every half minute, when it pauses, and as each chapter starts.
+Auto Off waits while autoread runs, as it does while music plays, and counts
+again from the moment it pauses.
+
+**The options** apply to every book. Up/Down picks one, Left/Right changes it,
+and B is done.
+
+| | |
+|---|---|
+| **Font** | Literata, Crimson Pro, Atkinson Hyperlegible or Inter |
+| **Size** | Small, Medium or Large |
+| **Colors** | Night, Dusk, Amber or Sepia |
+| **Speed** | autoread's, 200 to 600 words a minute in steps of 50 |
+| **Chapters** | the book's chapters by name, to go to one |
+
+A chapter's name is its first heading. Where a book splits a heading in two,
+a number and a name, it is shown as one: "V: Dulce Domum".
+
+`Books/` is on Down To The Wire's and Over The Hare's page too. An EPUB sent
+there is on the shelf when you leave the screen, a book or an author's folder
+deletes with everything in it, and renaming either keeps the book's place and
+cover. Tidy names isn't offered there: a book's name on the shelf comes from
+inside its EPUB, not from the file's name.
+
+Pictures and tables in a book aren't shown, links aren't followed, a book with
+DRM can't be read, and the reading fonts have no Chinese.
+
+**Tidy names** renames an album's files from their own tags and clears out
+what isn't music. It is a button on Down To The Wire's and Over The Hare's
+page, in any folder inside `Music/` or `Audiobooks/`. In an album's folder in
+`Music/`, each track is named from its tags, number and title, whatever the
+file was called before: `01 - Planet Telex.mp3`. On an album of more
+than one disc the disc comes first, `2-01 - Title.mp3`, and tracks in a
+disc's own folder, like `Disc 1` or `CD2`, move up into the album's, since
+Muse shows an album's own tracks and not a folder inside it. The folder takes
+the album's name from the tags, less a "Disc 1" at its end. A picture of the
+cover becomes `cover.jpg`, unless there is one already, and what isn't music
+is removed: playlists, a release's or a download's notes and checksums, and
+photos of the disc or its rip log. Booklets and scans stay. In an artist's
+folder it names the folder for the artist every album in it is tagged with,
+and leaves it as it is when they don't agree.
+
+In a book's folder in `Audiobooks/`, the folder is named the way Lore names
+the book, author and title, or the title alone in an author's folder, and a
+series with the book's number in it is kept from the old name:
+`Iain M. Banks - Culture, Book 10 - The Hydrogen Sonata`. The book's files
+are named for it and numbered in the order they play now,
+`The Hydrogen Sonata - 001.mp3`, and a book of one file is just the book.
+
+A track in `Music/` whose tags give no title goes by the shelf's own rules
+for names. Dots and underscores between words become spaces, so
+`03.Used.To.Be.mp3` becomes `03 Used To Be.mp3`, and a start every file in
+the folder shares that ends in a dash, like `Artist - Album - ` in front of
+each title, comes off. The folder's name loses an artist's name at its front,
+a release year and anything after it, and words like FLAC, WEB or 320kbps.
+An album whose tags don't number every track plays in name order, so where
+new names would change that order its tracks keep theirs, and the list says
+so.
+
+Everything is listed first: the folder, the cover, each track's old name above
+its new one, and what goes, crossed out in red. Nothing changes until you
+press the button, which says how many it renames and removes. What is removed
+is gone for good, since the card has no trash. A name that would land on one
+already there is skipped, never overwritten, and a folder of more than 2000
+tracks is left as it is rather than half done. An album keeps its cover and a
+book its place. It doesn't shorten a long name: one too long for the screen
+scrolls there instead.
 
 **Lock Screen**, for a device in a pocket: on the Brick, hold **F1+F2**
 together for a second anywhere in Muse or Lore while something is playing -

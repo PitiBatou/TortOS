@@ -21,7 +21,7 @@ all: check
 CHECKS = check-cheevos check-hare check-httpd check-idle check-rahash \
          check-raset check-xfer check-menus check-artscrape check-artrun check-audioout \
          check-db check-stats check-sort check-bt check-ss \
-         check-muselib check-tags check-epub check-readpage check-musequeue check-museart check-controls check-logpack \
+         check-muselib check-tags check-epub check-readpage check-readstyle check-musequeue check-museart check-controls check-logpack \
          check-clock check-update check-release
 # RikuGame
 CHECKS += check-controllers check-profiles check-dac check-names check-coreopts check-pads check-marks \
@@ -75,7 +75,7 @@ check-asan:
 
 # One version number: plastron reads it from here for the card and the About
 # page (its package/tortos/tortos.mk).
-VERSION ?= 2.3.0
+VERSION ?= 2.4.0
 
 # The ScreenScraper developer pair, from .screenscraper.env in this directory
 # (gitignored, never committed). A value already in the environment wins, and
@@ -118,12 +118,12 @@ check-hare: build-native/hare-check
 	@./build-native/hare-check
 
 build-native/hare-check: tools/hare-check.c src/hare.c src/httpd.c src/xfer.c src/muselib.c \
-                         src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c FORCE
+                         src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c src/tags.c FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE -O1 -g \
 	      -DTORTOS_VERSION='"check"' \
 	      -o $@ tools/hare-check.c src/hare.c src/httpd.c src/xfer.c src/muselib.c \
-	      src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c -lz
+	      src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c src/tags.c -lz
 
 # Hare's transport, driven by a real client over a real socket. An HTTP parser
 # is where "looks right" and "is right" part company: every browser sends the
@@ -527,6 +527,15 @@ build-native/readpage-check: tools/readpage-check.c src/readpage.c src/readpage.
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g \
 	      -o $@ tools/readpage-check.c src/readpage.c
+
+# How a book to read looks (#110): each font's sizes against its table
+check-readstyle: build-native/readstyle-check
+	@./build-native/readstyle-check
+
+build-native/readstyle-check: tools/readstyle-check.c src/readstyle.c src/readstyle.h FORCE
+	@mkdir -p build-native
+	$(CC) -std=gnu11 -Wall -Wextra -D_GNU_SOURCE -O1 -g $(shell pkg-config --cflags sdl2 SDL2_ttf) \
+	      -o $@ tools/readstyle-check.c src/readstyle.c $(shell pkg-config --libs sdl2 SDL2_ttf)
 
 check-muselib: build-native/muselib-check
 	@./build-native/muselib-check

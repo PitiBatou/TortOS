@@ -131,6 +131,26 @@ static void ilst_item(buf *ilst, const char *type, const char *s)
 	free(item.b);
 }
 
+/* A track's or a disc's number as an MP4 keeps it: binary, after two bytes of
+ * nothing, with how many there are behind it */
+static void ilst_number(buf *ilst, const char *type, int number, int of)
+{
+	buf data = { 0 }, item = { 0 };
+	unsigned char b[8] = { 0, 0, (unsigned char)(number >> 8), (unsigned char)number,
+	                       (unsigned char)(of >> 8), (unsigned char)of, 0, 0 };
+
+	put_be32(&data, 0);            /* binary */
+	put_be32(&data, 0);            /* locale */
+	put(&data, b, type[0] == 't' ? 8 : 6);
+	atom(&item, "data", &data);
+	atom(ilst, type, &item);
+	free(data.b);
+	free(item.b);
+}
+
+/* What the next mp4_file is given for its track and its disc, 0 for none */
+static int mp4_track, mp4_disc;
+
 /* An M4B: ftyp, then moov (with udta/meta/ilst) before or after the audio.
  * `big` writes the audio's atom with a 64-bit size, as long books need. */
 static void mp4_file(const char *name, bool tags_first, bool big, const char *title,
@@ -146,6 +166,8 @@ static void mp4_file(const char *name, bool tags_first, bool big, const char *ti
 	if (artist) ilst_item(&ilst, "\251ART", artist);
 	if (album) ilst_item(&ilst, "\251alb", album);
 	if (aartist) ilst_item(&ilst, "aART", aartist);
+	if (mp4_track) ilst_number(&ilst, "trkn", mp4_track, 12);
+	if (mp4_disc) ilst_number(&ilst, "disk", mp4_disc, 2);
 	put_be32(&meta, 0);                                  /* meta is a full box */
 	zeros(&hdlr, 24);
 	atom(&meta, "hdlr", &hdlr);
@@ -178,6 +200,122 @@ static void mp4_file(const char *name, bool tags_first, bool big, const char *ti
 	fclose(f);
 	free(ftyp.b); free(ilst.b); free(meta.b); free(udta.b); free(trak.b); free(moov_body.b);
 	free(moov.b); free(x.b); free(hdlr.b); free(mdat.b); free(tkhd.b);
+}
+
+static void put_le32(buf *x, unsigned long v)
+{
+	unsigned char b[4] = { (unsigned char)v, (unsigned char)(v >> 8),
+	                       (unsigned char)(v >> 16), (unsigned char)(v >> 24) };
+	put(x, b, 4);
+}
+
+/* Vorbis comments as FLAC, Ogg Vorbis and Opus all keep them: the writer's
+ * name, how many, then each as its length and "NAME=value". `big` puts a
+ * comment of that many bytes first, as a cover picture is. */
+static void comments(buf *x, const char *const *list, int n, size_t big)
+{
+	int i;
+
+	put_le32(x, 6);
+	put(x, "a test", 6);
+	put_le32(x, (unsigned long)n + (big ? 1 : 0));
+	if (big) {
+		put_le32(x, (unsigned long)big);
+		put(x, "METADATA_BLOCK_PICTURE=", 23);
+		{
+			size_t left = big - 23;
+
+			while (left--) put(x, "A", 1);
+		}
+	}
+	for (i = 0; i < n; i++) {
+		put_le32(x, (unsigned long)strlen(list[i]));
+		put(x, list[i], strlen(list[i]));
+	}
+}
+
+static void write_file(const char *name, const buf *x)
+{
+	char path[512];
+	FILE *f;
+
+	snprintf(path, sizeof path, "%s/%s", root, name);
+	f = fopen(path, "wb");
+	fwrite(x->b, 1, x->n, f);
+	fclose(f);
+}
+
+/* One FLAC block: what it is, the top bit on the last, and its length */
+static void flac_block(buf *x, int type, bool last, const buf *body)
+{
+	unsigned char h[4] = { (unsigned char)(type | (last ? 128 : 0)), (unsigned char)(body->n >> 16),
+	                       (unsigned char)(body->n >> 8), (unsigned char)body->n };
+
+	put(x, h, 4);
+	put(x, body->b, body->n);
+}
+
+/* A FLAC: its stream's block, a picture's when `picture`, the comments, audio */
+static void flac_file(const char *name, const char *const *list, int n, size_t picture)
+{
+	buf x = { 0 }, info = { 0 }, pic = { 0 }, vc = { 0 };
+
+	put(&x, "fLaC", 4);
+	zeros(&info, 34);
+	flac_block(&x, 0, false, &info);
+	if (picture) {
+		zeros(&pic, picture);
+		flac_block(&x, 6, false, &pic);
+	}
+	comments(&vc, list, n, 0);
+	flac_block(&x, 4, true, &vc);
+	zeros(&x, 3000);
+	write_file(name, &x);
+	free(x.b); free(info.b); free(pic.b); free(vc.b);
+}
+
+/* One packet onto an Ogg stream, cut into pages of at most `per` segments,
+ * the way a long one runs on from page to page */
+static void ogg_packet(buf *x, const buf *packet, int per)
+{
+	size_t at = 0;
+	bool done = false;
+
+	while (!done) {
+		unsigned char h[27] = { 'O', 'g', 'g', 'S' }, table[255];
+		int nseg = 0;
+		size_t from = at;
+
+		while (nseg < per && !done) {
+			size_t take = packet->n - at < 255 ? packet->n - at : 255;
+
+			table[nseg++] = (unsigned char)take;
+			at += take;
+			if (take < 255) done = true;
+		}
+		h[26] = (unsigned char)nseg;
+		put(x, h, 27);
+		put(x, table, (size_t)nseg);
+		put(x, packet->b + from, at - from);
+	}
+}
+
+/* An Ogg Vorbis or an Opus file: its first packet, its comments, some audio */
+static void ogg_file(const char *name, bool opus, const char *const *list, int n, size_t big,
+                     int per)
+{
+	buf x = { 0 }, first = { 0 }, vc = { 0 }, audio = { 0 };
+
+	if (opus) put(&first, "OpusHead\1\2\0\0\200\273\0\0\0\0\0", 19);
+	else { put(&first, "\1vorbis", 7); zeros(&first, 23); }
+	ogg_packet(&x, &first, 255);
+	put(&vc, opus ? "OpusTags" : "\3vorbis", opus ? 8 : 7);
+	comments(&vc, list, n, big);
+	ogg_packet(&x, &vc, per);
+	zeros(&audio, 700);
+	ogg_packet(&x, &audio, 255);
+	write_file(name, &x);
+	free(x.b); free(first.b); free(vc.b); free(audio.b);
 }
 
 static void raw_file(const char *name, const void *b, size_t n)
@@ -384,6 +522,322 @@ static void mp4s(void)
 	      "no names where the file has none");
 }
 
+/* Where a song sits in its album (#114) */
+static void numbers(void)
+{
+	file_tags t;
+
+	printf("MP3, a track and a disc, plain and as \"3/12\"\n");
+	{
+		buf fr = { 0 };
+
+		text(&fr, 3, "TALB", "The Bends");
+		text(&fr, 3, "TRCK", "3/12");
+		text(&fr, 3, "TPOS", "2");
+		id3_file("numbered.mp3", 3, &fr, 500, 0);
+		CHECK(read_back("numbered.mp3", &t), "a numbered MP3 has tags");
+		CHECK(t.track == 3, "\"3/12\" is track 3, was %d", t.track);
+		CHECK(t.disc == 2, "\"2\" is disc 2, was %d", t.disc);
+		SAME(album, "The Bends", "beside its numbers");
+		free(fr.b);
+	}
+
+	printf("MP3, ID3v2.4 in UTF-8 and ID3v2.2's three letters, with a zero in front\n");
+	{
+		buf fr = { 0 }, old = { 0 };
+		const char wide[] = "\xff\xfe" "1\0" "1\0";          /* "11" in UTF-16 */
+
+		id3_frame(&fr, 4, "TRCK", 3, "07", 2);
+		id3_frame(&fr, 4, "TPOS", 1, wide, sizeof wide - 1);
+		id3_file("v24n.mp3", 4, &fr, 500, 0);
+		CHECK(read_back("v24n.mp3", &t), "a v2.4 tag reads");
+		CHECK(t.track == 7, "\"07\" is track 7, was %d", t.track);
+		CHECK(t.disc == 11, "a UTF-16 \"11\" is disc 11, was %d", t.disc);
+
+		text(&old, 2, "TRK", "12/12");
+		text(&old, 2, "TPA", "1/2");
+		id3_file("v22n.mp3", 2, &old, 500, 0);
+		CHECK(read_back("v22n.mp3", &t), "a v2.2 tag reads");
+		CHECK(t.track == 12 && t.disc == 1, "v2.2: track %d, disc %d, wanted 12 and 1",
+		      t.track, t.disc);
+		free(fr.b);
+		free(old.b);
+	}
+
+	printf("MP3, no number, and text that isn't one\n");
+	{
+		buf fr = { 0 }, odd = { 0 };
+
+		text(&fr, 3, "TIT2", "Planet Telex");
+		id3_file("unnumbered.mp3", 3, &fr, 500, 0);
+		CHECK(read_back("unnumbered.mp3", &t), "an unnumbered MP3 has tags");
+		CHECK(t.track == 0 && t.disc == 0, "no number is 0: track %d, disc %d", t.track, t.disc);
+
+		text(&odd, 3, "TRCK", "A1");
+		text(&odd, 3, "TPOS", "99999999999999999999");
+		id3_file("odd.mp3", 3, &odd, 500, 0);
+		CHECK(read_back("odd.mp3", &t), "an oddly numbered MP3 has tags");
+		CHECK(t.track == 0, "\"A1\" is no number, was %d", t.track);
+		CHECK(t.disc == 0, "a number too long to be one is none, was %d", t.disc);
+		free(fr.b);
+		free(odd.b);
+	}
+
+	printf("M4A, a track and a disc, and neither\n");
+	mp4_track = 9;
+	mp4_disc = 2;
+	mp4_file("numbered.m4a", true, false, "Sulk", NULL, "The Bends", NULL);
+	CHECK(read_back("numbered.m4a", &t), "a numbered M4A has tags");
+	CHECK(t.track == 9 && t.disc == 2, "M4A: track %d, disc %d, wanted 9 and 2", t.track, t.disc);
+	SAME(title, "Sulk", "beside its numbers");
+	mp4_track = 300;
+	mp4_disc = 0;
+	mp4_file("long.m4a", false, false, NULL, NULL, "A Long Album", NULL);
+	CHECK(read_back("long.m4a", &t), "an M4A with moov last has tags");
+	CHECK(t.track == 300 && t.disc == 0, "M4A: track %d, disc %d, wanted 300 and 0",
+	      t.track, t.disc);
+	mp4_track = 0;
+	mp4_file("plain.m4a", true, false, "Sulk", NULL, NULL, NULL);
+	CHECK(read_back("plain.m4a", &t), "an unnumbered M4A has tags");
+	CHECK(t.track == 0 && t.disc == 0, "no number is 0: track %d, disc %d", t.track, t.disc);
+}
+
+/* FLAC, Ogg Vorbis and Opus, whose tags are Vorbis comments (#114) */
+static void vorbis(void)
+{
+	static const char *const bends[] = {
+		"TITLE=Planet T\xc3\xa9lex", "ARTIST=Radiohead", "ALBUM=The Bends",
+		"ALBUMARTIST=Radiohead and friends", "TRACKNUMBER=3/12", "DISCNUMBER=2",
+	};
+	static const char *const lower[] = {
+		"title=Sulk", "Album Artist=Radiohead", "tracknumber=09", "discnumber=1/2",
+		"TITLE=A second title", "COMMENT=nothing with an equals = in it matters",
+		"no equals sign at all",
+	};
+	static const char *const named[] = { "ALBUM=Kid A" };
+	file_tags t;
+
+	printf("FLAC, its comments after its stream's block\n");
+	flac_file("bends.flac", bends, 6, 0);
+	CHECK(read_back("bends.flac", &t), "a tagged FLAC has tags");
+	SAME(title, "Planet T\xc3\xa9lex", "FLAC");
+	SAME(artist, "Radiohead", "FLAC");
+	SAME(album, "The Bends", "FLAC");
+	SAME(album_artist, "Radiohead and friends", "FLAC");
+	CHECK(t.track == 3 && t.disc == 2, "FLAC: track %d, disc %d, wanted 3 and 2", t.track, t.disc);
+
+	printf("FLAC, a cover picture in front, names in small letters\n");
+	flac_file("lower.flac", lower, 7, 200000);
+	CHECK(read_back("lower.flac", &t), "a FLAC with a picture has tags");
+	SAME(title, "Sulk", "the first of two titles");
+	SAME(album_artist, "Radiohead", "\"Album Artist\" with a space");
+	CHECK(t.track == 9 && t.disc == 1, "FLAC: track %d, disc %d, wanted 9 and 1", t.track, t.disc);
+
+	printf("FLAC with no comments\n");
+	flac_file("bare.flac", NULL, 0, 0);
+	CHECK(read_back("bare.flac", &t), "a FLAC is a file the reader knows");
+	CHECK(!t.title[0] && !t.album[0] && !t.track && !t.disc, "and it has nothing to say");
+
+	printf("Ogg Vorbis and Opus, the comments in one page\n");
+	ogg_file("bends.ogg", false, bends, 6, 0, 255);
+	CHECK(read_back("bends.ogg", &t), "a tagged Ogg Vorbis file has tags");
+	SAME(title, "Planet T\xc3\xa9lex", "Ogg Vorbis");
+	SAME(album_artist, "Radiohead and friends", "Ogg Vorbis");
+	CHECK(t.track == 3 && t.disc == 2, "Ogg Vorbis: track %d, disc %d, wanted 3 and 2", t.track, t.disc);
+	ogg_file("bends.opus", true, bends, 6, 0, 255);
+	CHECK(read_back("bends.opus", &t), "a tagged Opus file has tags");
+	SAME(album, "The Bends", "Opus");
+	CHECK(t.track == 3 && t.disc == 2, "Opus: track %d, disc %d, wanted 3 and 2", t.track, t.disc);
+
+	printf("Ogg Vorbis and Opus, a cover picture before the names, over many pages\n");
+	ogg_file("pic.ogg", false, bends, 6, 300000, 17);
+	CHECK(read_back("pic.ogg", &t), "an Ogg Vorbis file with a picture has tags");
+	SAME(title, "Planet T\xc3\xa9lex", "past a picture");
+	CHECK(t.track == 3 && t.disc == 2, "past a picture: track %d, disc %d", t.track, t.disc);
+	ogg_file("pic.opus", true, lower, 7, 255 * 40, 1);
+	CHECK(read_back("pic.opus", &t), "an Opus file a segment to a page has tags");
+	SAME(title, "Sulk", "a segment to a page");
+	CHECK(t.track == 9 && t.disc == 1, "a segment to a page: track %d, disc %d", t.track, t.disc);
+
+	printf("Ogg and FLAC files cut short or lying about their lengths\n");
+	{
+		buf x = { 0 }, vc = { 0 }, first = { 0 };
+		char path[512];
+		FILE *f;
+		long cut;
+
+		/* Every length an Ogg file with a picture can be cut to, in steps */
+		snprintf(path, sizeof path, "%s/pic.ogg", root);
+		f = fopen(path, "rb");
+		put(&x, "", 0);
+		{
+			unsigned char b[4096];
+			size_t got;
+
+			while ((got = fread(b, 1, sizeof b, f)) > 0) put(&x, b, got);
+		}
+		fclose(f);
+		for (cut = 0; cut < (long)x.n; cut += 997) {
+			raw_file("cut.ogg", x.b, (size_t)cut);
+			read_back("cut.ogg", &t);
+			CHECK(strlen(t.title) < sizeof t.title && t.track >= 0, "a cut Ogg file is read safely");
+		}
+		free(x.b);
+
+		/* A comment that says it is four gigabytes, and a count of as many */
+		memset(&x, 0, sizeof x);
+		put(&first, "\1vorbis", 7);
+		zeros(&first, 23);
+		ogg_packet(&x, &first, 255);
+		put(&vc, "\3vorbis", 7);
+		put_le32(&vc, 0);
+		put_le32(&vc, 0xffffffffUL);
+		put_le32(&vc, 0xffffffffUL);
+		put(&vc, "ALBUM=x", 7);
+		ogg_packet(&x, &vc, 255);
+		write_file("lies.ogg", &x);
+		read_back("lies.ogg", &t);
+		CHECK(!t.album[0], "a comment longer than its packet gives nothing");
+		free(x.b); free(vc.b); free(first.b);
+
+		memset(&x, 0, sizeof x);
+		memset(&vc, 0, sizeof vc);
+		put(&x, "fLaC", 4);
+		put(&x, "\204\377\377\377", 4);              /* comments, far past the end */
+		put(&x, "ALBUM=x", 7);
+		write_file("runs.flac", &x);
+		read_back("runs.flac", &t);
+		CHECK(!t.album[0], "a FLAC block that runs past its file gives nothing");
+		free(x.b);
+
+		memset(&x, 0, sizeof x);
+		put(&x, "fLaC", 4);
+		comments(&vc, named, 1, 0);
+		vc.n -= 3;                                         /* the last comment cut off */
+		flac_block(&x, 4, true, &vc);
+		write_file("short.flac", &x);
+		read_back("short.flac", &t);
+		CHECK(!t.album[0], "a comment longer than its block gives nothing");
+		free(x.b); free(vc.b);
+	}
+
+	printf("an Ogg file of something else\n");
+	{
+		buf x = { 0 }, first = { 0 };
+
+		put(&first, "\177FLAC\1\0", 7);
+		zeros(&first, 40);
+		ogg_packet(&x, &first, 255);
+		write_file("flac.oga", &x);
+		CHECK(!read_back("flac.oga", &t), "FLAC inside Ogg is not read: false");
+		free(x.b); free(first.b);
+	}
+}
+
+/* An ID3v1 tag, 128 bytes: title, artist and album NUL-padded, a year, and
+ * with `track` an ID3v1.1 comment (a NUL, then the number) */
+static void v1_tag(buf *x, const char *title, const char *artist, const char *album, int track)
+{
+	unsigned char b[128];
+
+	memset(b, 0, sizeof b);
+	memcpy(b, "TAG", 3);
+	memcpy(b + 3, title, strlen(title) > 30 ? 30 : strlen(title));
+	memcpy(b + 33, artist, strlen(artist) > 30 ? 30 : strlen(artist));
+	memcpy(b + 63, album, strlen(album) > 30 ? 30 : strlen(album));
+	memcpy(b + 93, "1995", 4);
+	if (track) b[126] = (unsigned char)track;
+	else memset(b + 97, 'x', 30);           /* ID3v1.0: a full comment, no number */
+	b[127] = 255;
+	put(x, b, sizeof b);
+}
+
+static void id3v1s(void)
+{
+	file_tags t;
+
+	printf("MP3, ID3v1.1 alone at the end, Latin-1 and space padding\n");
+	{
+		buf x = { 0 };
+		char title[] = "Caf\xe9 Song      ";
+
+		zeros(&x, 3000);
+		memset(x.b, 0xff, 3000);
+		v1_tag(&x, title, "Ministry", "Filth Pig", 9);
+		write_file("v1.mp3", &x);
+		CHECK(read_back("v1.mp3", &t), "an MP3 with only ID3v1 has tags");
+		SAME(title, "Caf\xc3\xa9 Song", "v1.1, Latin-1 to UTF-8, padding gone");
+		SAME(artist, "Ministry", "v1.1");
+		SAME(album, "Filth Pig", "v1.1");
+		CHECK(t.track == 9, "v1.1's track number: %d", t.track);
+		free(x.b);
+	}
+
+	printf("MP3, ID3v1.0, a whole comment and no number\n");
+	{
+		buf x = { 0 };
+
+		zeros(&x, 500);
+		v1_tag(&x, "A Title Thirty Characters Long", "Artist", "Album", 0);
+		write_file("v10.mp3", &x);
+		CHECK(read_back("v10.mp3", &t), "ID3v1.0 has tags");
+		SAME(title, "A Title Thirty Characters Long", "v1.0, all 30");
+		CHECK(t.track == 0, "no number in v1.0: %d", t.track);
+		free(x.b);
+	}
+
+	printf("MP3, ID3v2 at the front and ID3v1 at the end\n");
+	{
+		buf fr = { 0 }, x = { 0 };
+		char path[512];
+		FILE *f;
+
+		text(&fr, 3, "TIT2", "A Name Longer Than Thirty Characters Can Hold");
+		id3_file("both.mp3", 3, &fr, 2000, 0);
+		v1_tag(&x, "A Name Longer Than Thirty Cha", "Old Artist", "Old Album", 4);
+		snprintf(path, sizeof path, "%s/both.mp3", root);
+		f = fopen(path, "ab");
+		fwrite(x.b, 1, x.n, f);
+		fclose(f);
+		CHECK(read_back("both.mp3", &t), "both tags read");
+		SAME(title, "A Name Longer Than Thirty Characters Can Hold", "ID3v2's name wins");
+		SAME(artist, "Old Artist", "ID3v1 fills what ID3v2 left empty");
+		SAME(album, "Old Album", "and the album");
+		CHECK(t.track == 4, "and the number: %d", t.track);
+		free(fr.b);
+		free(x.b);
+	}
+
+	printf("FLAC with an ID3v1 tag tacked on\n");
+	{
+		const char *list[] = { "TITLE=Prisoner", "ALBUM=Transistor" };
+		buf x = { 0 };
+		char path[512];
+		FILE *f;
+
+		flac_file("tacked.flac", list, 2, 0);
+		v1_tag(&x, "Wrong", "Wrong", "Wrong", 1);
+		snprintf(path, sizeof path, "%s/tacked.flac", root);
+		f = fopen(path, "ab");
+		fwrite(x.b, 1, x.n, f);
+		fclose(f);
+		CHECK(read_back("tacked.flac", &t), "the FLAC's own tags");
+		SAME(title, "Prisoner", "the FLAC's comments, not the tacked-on tag");
+		SAME(album, "Transistor", "the FLAC's album");
+		free(x.b);
+	}
+
+	printf("MP3, a file shorter than a tag\n");
+	{
+		unsigned char b[100];
+
+		memset(b, 0, sizeof b);
+		memcpy(b + 97, "TAG", 3);
+		raw_file("short.mp3", b, sizeof b);
+		CHECK(!read_back("short.mp3", &t), "shorter than 128 bytes: false");
+	}
+}
+
 static void damaged(void)
 {
 	file_tags t;
@@ -436,6 +890,9 @@ int main(void)
 	printf("tags: a book's names from its first file\n");
 	mp3s();
 	mp4s();
+	numbers();
+	vorbis();
+	id3v1s();
 	damaged();
 
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);

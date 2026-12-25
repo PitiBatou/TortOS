@@ -44,8 +44,10 @@ fi
 [ -n "$(ls "$CORES"/*.so 2>/dev/null)" ] || { echo "payload: no cores in $CORES; run mk/fetch-vendor.sh first"; exit 1; }
 
 rm -rf "$OUT"
+# Books with the rest, as the README says to put ebooks there; nothing makes
+# it at boot, and only the transfer screens otherwise do
 mkdir -p "$P/cards" "$P/cores" "$P/res/web" \
-         "$OUT/Roms" "$OUT/Music" "$OUT/Audiobooks" "$OUT/Bios" "$OUT/Saves"
+         "$OUT/Roms" "$OUT/Music" "$OUT/Audiobooks" "$OUT/Books" "$OUT/Bios" "$OUT/Saves"
 
 cp "$TORTOS_ELF" "$P/tortos.elf"
 cp "$MUSE_ELF" "$P/muse"                  # the audio player's engine; Muse cannot play without it
@@ -73,6 +75,10 @@ rm -rf "$P/cards/classic" "$P/cards/fancy"
 cp "$ROOT/res/fonts/menu.ttf" "$P/"       # the UI face, and the in-game menu's
 # RikuGame: the face of diatom's performance overlay, whole, with its license
 cp "$ROOT/res/fonts/FiraSans-Regular.ttf" "$ROOT/res/fonts/FiraSans-OFL.txt" "$P/"
+# Lore's faces for a book to read (#110), regular and italic, opened when a
+# book's page is (src/readstyle.h)
+mkdir -p "$P/fonts"
+cp "$ROOT/res/fonts/reading/"*.ttf "$P/fonts/"
 cp "$ROOT/res/singles.png" "$P/"          # Muse's cover for Singles, the loose songs
 # RikuGame: shipped game names by shelf tag, Arcade's from FinalBurn Neo's dat
 # (src/rikugame_names.h)
@@ -115,6 +121,12 @@ cp "$ROOT/res/ssl/cacert.pem" "$P/"
 # folder of its own, where plastron puts its notices and Diatom's beside it
 mkdir -p "$OUT/Licenses"
 cp "$ROOT/THIRD-PARTY-LICENSES.md" "$OUT/Licenses/TortOS.md"
+# and beside them the license each font came with: Josefin Sans, the menus'
+# face, and each of Lore's reading faces
+cp "$ROOT/res/fonts/OFL.txt" "$OUT/Licenses/JosefinSans-OFL.txt"
+for ofl in "$ROOT/res/fonts/reading/"*-OFL.txt; do
+	cp "$ofl" "$OUT/Licenses/$(basename "$ofl")"
+done
 cp "$DIATOM_ELF" "$P/diatom"
 cp "$CORES/"*.so "$P/cores/"   # RikuGame
 
