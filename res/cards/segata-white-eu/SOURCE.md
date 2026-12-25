@@ -16,6 +16,10 @@ platform. The pack itself is not in this repository.
 ST-V: Sega's ST-V mark (SEGA over ST-V) from the same pack's Dark - Color
 folder. The same card in every set.
 
+Arcade boards: the `ARC-*.png` cards, one a board or maker of the Arcade
+shelf, from the same pack's Arcade folder. SemiCom has no logo there and
+shows its name card.
+
 Favorites and Muse: Turan Kent's "Modern Web" icons (star, 120554; music note,
 120542; https://icon-icons.com/icon/star-favourite-bookmark/120554 and
 https://icon-icons.com/icon/music-note-musical/120542), Apache License 2.0,

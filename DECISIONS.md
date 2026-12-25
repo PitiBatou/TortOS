@@ -413,6 +413,14 @@ buttons.
 - **Makers sort by name, with Arcade after them.** The Arcade shelf holds many
   makers' boards.
 
+## Arcade boards
+
+- **One Arcade shelf, opened on board cards, not a shelf a board.** The systems
+  row keeps one Arcade card. Favorites, the shelf's count, the last game played
+  and Play Activity see every set, whatever board is showing.
+- **A set's board comes from FinalBurn Neo's drivers at the shipped commit.**
+  Its hardware first, then its maker, then its year, so no list is kept by hand.
+
 ## Our screens stay in main.c
 
 - **The Display, Info and Controllers screens, and the per-output helpers,

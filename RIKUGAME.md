@@ -421,6 +421,8 @@ went, in red.
   - `mk/payload.sh`: `res/controllers`.
   - `src/bt.c`: the `bredr` in `bt_scan`; `bt_bond_sink` in
     `bt_disconnect_others`, and in `src/main.c`'s `bt_screen`.
+  - `src/bt.h`: `bt_bond_sink`.
+  - `tools/bt-check.c`: `sinks`.
   - `src/platform.h`: `plat_pad_gone_note`.
 - **Checks:** `make check-pads` checks that the copies match, and `make
   check-bt` tells headsets from pads. diatom has `make check-padrules`.

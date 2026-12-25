@@ -1,4 +1,4 @@
-# The Arcade Edition's shelves: each FBNeo set's shelf, from FinalBurn Neo's
+# The Arcade shelf's boards: each FBNeo set's board, from FinalBurn Neo's
 # drivers at libretro/FBNeo 384609f (the workspace's workbench/names/arcade-shelves.py).
 # A board shelf by the driver's hardware, else its maker, else its year; a clone
 # takes its parent's. One per line: the set, a tab, its shelf. A set not listed
