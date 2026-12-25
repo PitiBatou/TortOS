@@ -265,13 +265,13 @@ check-web: build-native/rikugame-web-check
 build-native/rikugame-web-check: tools/rikugame-web-check.c src/rikugame_web.c src/rikugame_web.h \
                                  src/hare.c src/httpd.c src/xfer.c src/muselib.c src/epub.c src/update.c \
                                  src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
-                                 src/rikugame_names.c src/config.c src/cheevos.c FORCE
+                                 src/rikugame_names.c src/config.c src/cheevos.c src/tags.c FORCE
 	@mkdir -p build-native
 	$(CC) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE -O1 -g \
 	      -fsanitize=address,undefined -DTORTOS_VERSION='"check"' $$(pkg-config --cflags sdl2) \
 	      -o $@ tools/rikugame-web-check.c src/rikugame_web.c src/hare.c src/httpd.c src/xfer.c \
 	      src/muselib.c src/epub.c src/update.c src/rajson.c src/net.c src/atomic.c src/db.c src/library.c \
-	      src/rikugame_names.c src/config.c src/cheevos.c -lsqlite3 -lpthread -lz
+	      src/rikugame_names.c src/config.c src/cheevos.c src/tags.c -lsqlite3 -lpthread -lz
 
 # RikuGame: games on several discs: their playlists, the shelf, the Disc row
 .PHONY: check-discs
