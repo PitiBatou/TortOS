@@ -4853,7 +4853,8 @@ static void menu_draw_ex(app *a, const char *heading, const menu_row *rows,
 			                            (Uint8)accent, 255 }, sel_w)
 			     : UI_TEXT_DIM;
 		/* RikuGame: the theme's colour for a value that is on */
-		if (rg_pal->on.a && rows[i].live && rows[i].value && !strcasecmp(rows[i].value, "on"))
+		if (rg_pal->on.a && rows[i].live && rows[i].value && !ROW_IS_NOTE(rows[i]) &&
+		    !strcasecmp(rows[i].value, "on"))
 			vc = rg_pal->on;
 
 		/* Trimmed to the panel, HERE, rather than by every caller.
